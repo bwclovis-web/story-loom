@@ -65,7 +65,6 @@ async function main() {
     title: "Chapter: Confession quay",
     body: "Chapter frame before the break.\n\n---\n\nChapter frame after.",
     authorityStatus: "draft",
-    protected: false,
   });
   await ensureRecord(db, {
     recordId: CHAPTER_NEST,
@@ -73,7 +72,6 @@ async function main() {
     title: "Chapter: Nested locks",
     body: "Nest chapter proper before.\n\n---\n\nNest chapter proper after.",
     authorityStatus: "draft",
-    protected: false,
   });
 
   for (const scene of [
@@ -121,7 +119,6 @@ async function main() {
       body: scene.body,
       authorityStatus: "draft",
       parentRecordId: scene.parent,
-      protected: false,
     });
   }
 
@@ -216,7 +213,7 @@ async function main() {
     const title = names[i]!;
     if (!(await db.record.findFirst({ where: { id } }))) {
       const profile = emptyCharacterDevelopment();
-      profile.foundation.summary = `${title} keeps a lantern watch.`;
+      profile.foundation.publicRole = `${title} keeps a lantern watch.`;
       const fields = withCharacterDevelopment({}, profile);
       await createRecord(db, PROJECT, {
         recordId: id,
@@ -225,7 +222,6 @@ async function main() {
         body: `# ${title}\n\nInvented dossier for retrieval-cap checks.`,
         fields,
         authorityStatus: "approved",
-        protected: false,
       });
     }
     const link = await db.recordLink.findFirst({
