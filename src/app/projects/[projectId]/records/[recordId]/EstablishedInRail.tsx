@@ -1,11 +1,11 @@
 "use client";
 import { Button } from "@/components/ui/Atoms/Button";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ContextSection } from "@/components/ContextSection";
 import { IssueList } from "@/components/IssueList";
+import { ManuscriptRecordLinks, PinnedEvidenceLinks } from "@/components/writing/ManuscriptTargetLinks";
 import type { Issue } from "@/domain/issues";
 import {
   EVIDENCE_KINDS,
@@ -71,8 +71,6 @@ export function EstablishedInRail({
   const [draftId, setDraftId] = useState(drafts[0]?.id ?? "");
   const [sceneId, setSceneId] = useState("");
   const [check, setCheck] = useState<CharacterKnowledgeCheckResult | null>(null);
-  const base = `/projects/${encodeURIComponent(projectId)}/records`;
-
   const pendingFacts = useMemo(() => facts.filter((f) => f.status === "pending"), [facts]);
   const acceptedFacts = useMemo(() => facts.filter((f) => f.status === "accepted"), [facts]);
   const sceneChoices = useMemo(
@@ -192,11 +190,16 @@ export function EstablishedInRail({
                       <ul className="context-links">
                         {f.evidence.map((e) => (
                           <li key={e.id}>
-                            <Link href={`${base}/${encodeURIComponent(e.sourceRecordId)}`}>{e.sourceTitle}</Link>
-                            <span className="small muted">
-                              {" "}
-                              (rev {e.revisionNumber}, {e.evidenceKindLabel})
-                            </span>
+                            <PinnedEvidenceLinks
+                              projectId={projectId}
+                              sourceRecordId={e.sourceRecordId}
+                              sourceTitle={e.sourceTitle}
+                              revisionNumber={e.revisionNumber}
+                              currentRevision={e.sourceCurrentRevision}
+                              kind={e.sourceType}
+                              unavailable={e.unavailable}
+                            />
+                            <span className="small muted"> · {e.evidenceKindLabel}</span>
                             {e.needsRecheck ? <div className="small warning-text">{WORLD.needsRecheck}</div> : null}
                             <blockquote className="small" style={{ margin: "0.25rem 0" }}>
                               {e.passageExcerpt}
@@ -405,7 +408,14 @@ export function EstablishedInRail({
             <div className="stack" style={{ marginTop: "0.75rem" }}>
               <p className="small muted">
                 {check.draftLabel ? `${check.draftLabel} · ` : ""}
-                {check.sceneTitle} · {EVIDENCE_KIND_LABELS[check.evidenceKind]}
+                <ManuscriptRecordLinks
+                  projectId={projectId}
+                  recordId={check.sceneId}
+                  title={check.sceneTitle}
+                  kind="manuscript_scene"
+                  showOpenAction
+                />{" "}
+                · {EVIDENCE_KIND_LABELS[check.evidenceKind]}
               </p>
               <h3 className="small">{WORLD.passagesChecked}</h3>
               {check.passagesMatched > check.passagesChecked.length ? (

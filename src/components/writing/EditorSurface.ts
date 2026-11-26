@@ -29,7 +29,16 @@ export interface EditorSurface {
    * Replace the chapter body and the nested scene bodies shown in locked ranges.
    * Used after structure edits so the nest at each break matches book order.
    */
-  setComposedChapter?(chapter: string, scenes: readonly { body: string }[]): void;
+  setComposedChapter?(
+    chapter: string,
+    scenes: readonly { body: string; id?: string; title?: string }[],
+  ): void;
+  /** Nested-scene locks dropped because they no longer belong to the document. */
+  getUnresolvedNestedLocks?(): readonly {
+    sceneId?: string;
+    sceneTitle?: string;
+    body: string;
+  }[];
 }
 
 export function isEditorSurface(value: unknown): value is EditorSurface {

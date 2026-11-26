@@ -314,11 +314,13 @@ export default async function RecordPage({
           href: c.href,
           severity: c.severity,
           worldHref: c.worldHref,
+          worldTitle: c.worldTitle,
           needsRecheck: c.needsRecheck,
           evidence: c.evidence,
           applicableCanon: c.applicableCanon,
           storyLocation: c.storyLocation,
           explanation: c.explanation,
+          pinnedEvidence: c.pinnedEvidence,
         }))}
         manuscriptSplitOptions={manuscriptSplitOptions}
         preferredSplitIds={sources.map((s) => s.toRecordId)}
@@ -600,6 +602,27 @@ async function resolveCanvasBack(
     if (parsed.surface === "maps") {
       const map = await getWorldMap(getDb(), projectId, parsed.surfaceId);
       return { href: parsed.href, label: WORLD.backToMap(map.title) };
+    }
+    if (parsed.surface === "events") {
+      if (!parsed.surfaceId) return { href: parsed.href, label: WORLD.storyTimeline };
+      const event = await getDb().storyEvent.findFirst({
+        where: { id: parsed.surfaceId, projectId },
+        select: { id: true, title: true },
+      });
+      if (!event) return { unavailable: true };
+      return { href: parsed.href, label: WORLD.backToEvent(event.title) };
+    }
+    if (parsed.surface === "continuity") {
+      return {
+        href: parsed.href,
+        label: parsed.surfaceId ? WORLD.backToFinding : WORLD.backToContinuity,
+      };
+    }
+    if (parsed.surface === "development") {
+      return {
+        href: parsed.href,
+        label: parsed.surfaceId ? WORLD.backToFinding : WORLD.backToAnalysis,
+      };
     }
     const board = await getBoard(getDb(), projectId, parsed.surfaceId);
     return { href: parsed.href, label: WORLD.backToBoard(board.title) };

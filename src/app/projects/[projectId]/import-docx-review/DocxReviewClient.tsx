@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { RadioGroup } from "@/components/ui/RadioGroup";
 import { FileInput } from "@/components/ui/FileInput";
 import type { DiffPart } from "@/changePackage/diff";
-import type { DocxReviewOutcome, DocxReviewPreview } from "@/server/services/docxReviewService";
+import type { DocxReviewMatchReason, DocxReviewOutcome, DocxReviewPreview } from "@/server/services/docxReviewService";
 import { DOCX_REVIEW } from "@/ui/labels";
 import { applyDocxReviewAction, previewDocxReviewAction } from "./actions";
 
@@ -19,6 +19,10 @@ async function fileToBase64(file: File): Promise<string> {
   const bytes = new Uint8Array(buf);
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
   return btoa(binary);
+}
+
+function matchReasonLabel(reason: DocxReviewMatchReason): string {
+  return DOCX_REVIEW.matchReason[reason] ?? reason;
 }
 
 function DiffView({ parts }: { parts: DiffPart[] }) {
@@ -43,6 +47,14 @@ function DiffView({ parts }: { parts: DiffPart[] }) {
   );
 }
 
+function pinnedRevisions(preview: DocxReviewPreview): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const c of preview.chapters) {
+    if (c.recordId && c.currentRevision !== null) out[c.recordId] = c.currentRevision;
+  }
+  return out;
+}
+
 export function DocxReviewClient({ projectId }: { projectId: string }) {
   const [filename, setFilename] = useState("");
   const [base64, setBase64] = useState("");
@@ -51,6 +63,7 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
   const [applyMode, setApplyMode] = useState<"full" | "comments_only">("full");
   const [importComments, setImportComments] = useState(true);
   const [confirmProtected, setConfirmProtected] = useState(false);
+  const [confirmUncertain, setConfirmUncertain] = useState(false);
   const commentsOnly = applyMode === "comments_only";
   const [outcome, setOutcome] = useState<DocxReviewOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +74,7 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
     setOutcome(null);
     setError(null);
     setConfirmProtected(false);
+    setConfirmUncertain(false);
     if (!list?.[0]) return;
     const file = list[0];
     startTransition(async () => {
@@ -89,7 +103,7 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
     const next: Record<number, boolean> = {};
     for (const c of p.chapters) {
       next[c.index] =
-        mode === "comments_only" ? Boolean(c.recordId && c.comments.length) : c.selected;
+        mode === "comments_only" ? Boolean(c.recordId && c.comments.length && c.matchReason !== "ambiguous") : c.selected;
     }
     setSelected(next);
   };
@@ -97,24 +111,37 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
   const protectedSelected =
     commentsOnly ? 0 : (preview?.chapters.filter((c) => selected[c.index] && c.protected && c.hasBodyChange).length ?? 0);
 
+  const uncertainSelected =
+    preview?.chapters.filter((c) => selected[c.index] && c.uncertain && c.recordId).length ?? 0;
+
+  const hasUncertainInPreview = preview?.chapters.some((c) => c.uncertain && c.recordId && c.hasBodyChange) ?? false;
+
   const chapterSelectable = (c: DocxReviewPreview["chapters"][number]) => {
     if (!c.recordId) return false;
+    if (c.matchReason === "ambiguous") return false;
     if (commentsOnly) return c.comments.length > 0;
     return c.hasBodyChange || (importComments && c.comments.length > 0);
   };
 
   const run = () =>
     startTransition(async () => {
+      if (!preview) return;
       const result = await applyDocxReviewAction(projectId, {
         filename,
         base64,
+        contentHash: preview.contentHash,
+        recordRevisions: pinnedRevisions(preview),
         acceptIndexes,
         importComments: commentsOnly || importComments,
         commentsOnly,
         confirmProtected,
+        confirmUncertainMatches: confirmUncertain,
       });
       setOutcome(result);
-      if (result.status === "rejected") setError(result.issues[0]?.message ?? DOCX_REVIEW.rejected);
+      if (result.status === "rejected") {
+        const stale = result.issues.some((i) => i.code === "STALE_REVISION");
+        setError(stale ? DOCX_REVIEW.stalePreview : (result.issues[0]?.message ?? DOCX_REVIEW.rejected));
+      }
     });
 
   if (outcome?.status === "applied") {
@@ -157,6 +184,7 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
         <>
           {preview.hasTrackedChanges && !commentsOnly ? <Banner tone="warn">{DOCX_REVIEW.trackedHint}</Banner> : null}
           {commentsOnly ? <Banner tone="info">{DOCX_REVIEW.applyModeCommentsHint}</Banner> : null}
+          {hasUncertainInPreview && !commentsOnly ? <Banner tone="warn">{DOCX_REVIEW.uncertainHint}</Banner> : null}
           <ol className="chapter-import-list">
             {preview.chapters.map((c) => (
               <li key={c.index} className="panel stack">
@@ -169,8 +197,10 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
                   />
                   <span className="small muted">
                     {c.recordId
-                      ? DOCX_REVIEW.matched(c.recordTitle ?? c.title, c.matchReason)
-                      : DOCX_REVIEW.unmatched}
+                      ? DOCX_REVIEW.matched(c.recordTitle ?? c.title, matchReasonLabel(c.matchReason))
+                      : c.matchReason === "ambiguous"
+                        ? DOCX_REVIEW.ambiguousHint
+                        : DOCX_REVIEW.unmatched}
                   </span>
                 </div>
                 {commentsOnly ? null : c.hasBodyChange ? (
@@ -209,6 +239,7 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
               onValueChange={(value) => {
                 const mode = value === "comments_only" ? "comments_only" : "full";
                 setApplyMode(mode);
+                setConfirmUncertain(false);
                 if (preview) setSelectionForMode(preview, mode);
               }}
               options={[
@@ -224,6 +255,13 @@ export function DocxReviewClient({ projectId }: { projectId: string }) {
                 checked={confirmProtected}
                 onChange={(e) => setConfirmProtected(e.target.checked)}
                 label={DOCX_REVIEW.confirmProtected(protectedSelected)}
+              />
+            ) : null}
+            {uncertainSelected > 0 ? (
+              <Checkbox
+                checked={confirmUncertain}
+                onChange={(e) => setConfirmUncertain(e.target.checked)}
+                label={DOCX_REVIEW.confirmUncertain(uncertainSelected)}
               />
             ) : null}
             <IssueList issues={outcome?.status === "rejected" ? outcome.issues : []} />

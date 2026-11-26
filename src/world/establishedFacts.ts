@@ -28,6 +28,9 @@ export interface FactEvidenceView {
   sourceRecordId: string;
   sourceTitle: string;
   sourceTypeLabel: string;
+  sourceType: string;
+  sourceCurrentRevision: number | null;
+  unavailable: boolean;
   revisionNumber: number;
   passageStart: number;
   passageEnd: number;

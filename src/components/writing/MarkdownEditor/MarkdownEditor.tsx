@@ -1,11 +1,18 @@
 "use client";
 
-import { defaultKeymap, history, historyKeymap, redo, undo } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, invertedEffects, redo, undo } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { searchKeymap } from "@codemirror/search";
 import { Annotation, Compartment, EditorState, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, drawSelection, EditorView, keymap, placeholder as cmPlaceholder } from "@codemirror/view";
+import {
+  Decoration,
+  drawSelection,
+  EditorView,
+  keymap,
+  placeholder as cmPlaceholder,
+  WidgetType,
+} from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { SpellFlag } from "@/spelling/dictionary";
@@ -25,6 +32,14 @@ import {
 } from "@/writing/nestedSceneTail";
 
 export type EditorChrome = "live" | "raw";
+
+/** A nested-scene lock that was dropped because it no longer belongs to the document. */
+export interface UnresolvedNestedLock {
+  sceneId?: string;
+  sceneTitle?: string;
+  /** Scene body at discard time — enough to rebuild from authoritative scene data. */
+  body: string;
+}
 
 export interface MarkdownEditorProps {
   id?: string;
@@ -49,42 +64,210 @@ export interface MarkdownEditorProps {
   onChange?: (doc: string) => void;
   onSelectionChange?: (selection: { start: number; end: number }) => void;
   onDomKeyDown?: (event: KeyboardEvent) => void;
+  /** Fired when nested-scene locks are discarded or cleared by a rebuild. */
+  onUnresolvedLocksChange?: (unresolved: readonly UnresolvedNestedLock[]) => void;
 }
 
-const replaceWholeDoc = Annotation.define<boolean>();
+/** Marks a full-document replace so spell marks rebuild instead of mapping across a length mismatch. */
+export const replaceWholeDoc = Annotation.define<boolean>();
 
 const setLockedRanges = StateEffect.define<readonly LockedRange[]>();
 
-/** Map locked scene ranges through a doc change without throwing on stale positions. */
+function identityOf(range: LockedRange): Pick<LockedRange, "sceneId" | "sceneTitle"> {
+  return {
+    ...(range.sceneId ? { sceneId: range.sceneId } : {}),
+    ...(range.sceneTitle ? { sceneTitle: range.sceneTitle } : {}),
+  };
+}
+
+/** Keep only ranges that belong to `docLength` (start document or absolute compose). */
+export function sanitizeLockedRanges(ranges: readonly LockedRange[], docLength: number): LockedRange[] {
+  return ranges.filter((range) => range.start >= 0 && range.end <= docLength && range.end > range.start);
+}
+
+export function sanitizeLockedRangesDetailed(
+  ranges: readonly LockedRange[],
+  docLength: number,
+  docText?: string,
+): { kept: LockedRange[]; discarded: UnresolvedNestedLock[] } {
+  const kept: LockedRange[] = [];
+  const discarded: UnresolvedNestedLock[] = [];
+  for (const range of ranges) {
+    if (range.start >= 0 && range.end <= docLength && range.end > range.start) {
+      kept.push(range);
+      continue;
+    }
+    discarded.push({
+      ...identityOf(range),
+      body: docText ? docText.slice(Math.max(0, range.start), Math.min(docText.length, range.end)) : "",
+    });
+  }
+  return { kept, discarded };
+}
+
+/**
+ * Map locked scene ranges through a transaction's start document.
+ * Ranges that are not fully inside the start doc are dropped — never clamped onto
+ * unrelated chapter text.
+ */
 export function mapLockedRangesThroughChange(
   ranges: readonly LockedRange[],
   changes: { length: number; mapPos: (pos: number, assoc?: number) => number },
   nextLength: number,
 ): LockedRange[] {
-  const fromLen = changes.length;
-  const out: LockedRange[] = [];
-  for (const range of ranges) {
-    if (range.end <= 0 || range.start >= fromLen) continue;
-    const from = Math.max(0, Math.min(range.start, fromLen));
-    const to = Math.max(from, Math.min(range.end, fromLen));
-    const start = Math.max(0, Math.min(changes.mapPos(from, 1), nextLength));
-    const end = Math.max(start, Math.min(changes.mapPos(to, -1), nextLength));
-    if (end > start) out.push({ start, end });
-  }
-  return out;
+  return mapLockedRangesThroughChangeDetailed(ranges, changes, nextLength).kept;
 }
 
-const lockedRangesField = StateField.define<readonly LockedRange[]>({
-  create: () => [],
+export function mapLockedRangesThroughChangeDetailed(
+  ranges: readonly LockedRange[],
+  changes: { length: number; mapPos: (pos: number, assoc?: number) => number },
+  nextLength: number,
+  startDoc?: string,
+): { kept: LockedRange[]; discarded: UnresolvedNestedLock[] } {
+  const fromLen = changes.length;
+  const kept: LockedRange[] = [];
+  const discarded: UnresolvedNestedLock[] = [];
+  for (const range of ranges) {
+    if (range.start < 0 || range.end > fromLen || range.start >= range.end) {
+      discarded.push({
+        ...identityOf(range),
+        body: startDoc ? startDoc.slice(Math.max(0, range.start), Math.min(startDoc.length, range.end)) : "",
+      });
+      continue;
+    }
+    const start = changes.mapPos(range.start, 1);
+    const end = changes.mapPos(range.end, -1);
+    if (end > start && start >= 0 && end <= nextLength) {
+      kept.push({ start, end, ...identityOf(range) });
+    } else {
+      discarded.push({
+        ...identityOf(range),
+        body: startDoc ? startDoc.slice(range.start, range.end) : "",
+      });
+    }
+  }
+  return { kept, discarded };
+}
+
+/**
+ * Re-attach nested-scene locks by finding their bodies in the document after a
+ * mapping/sanitize miss. Avoids freezing chapter editing when offsets went stale
+ * but the scene prose is still on screen.
+ */
+export function recoverNestedLocksInDoc(
+  doc: string,
+  unresolved: readonly UnresolvedNestedLock[],
+  alreadyKept: readonly LockedRange[] = [],
+): { ranges: LockedRange[]; unresolved: UnresolvedNestedLock[] } {
+  const ranges: LockedRange[] = [...alreadyKept];
+  const still: UnresolvedNestedLock[] = [];
+  const overlaps = (start: number, end: number) => ranges.some((range) => start < range.end && end > range.start);
+
+  for (const item of unresolved) {
+    const raw = item.body;
+    if (!raw) {
+      still.push(item);
+      continue;
+    }
+    const trimmed = raw.replace(/^\n+/, "").replace(/\s+$/, "");
+    const candidates: string[] = [];
+    if (raw) candidates.push(raw);
+    if (trimmed && trimmed !== raw) {
+      candidates.push(`\n\n${trimmed}\n`, `\n\n${trimmed}`, trimmed);
+    }
+    let placed = false;
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      let from = 0;
+      while (from <= doc.length) {
+        const at = doc.indexOf(candidate, from);
+        if (at < 0) break;
+        const end = at + candidate.length;
+        if (!overlaps(at, end)) {
+          ranges.push({
+            start: at,
+            end,
+            ...(item.sceneId ? { sceneId: item.sceneId } : {}),
+            ...(item.sceneTitle ? { sceneTitle: item.sceneTitle } : {}),
+          });
+          placed = true;
+          break;
+        }
+        from = at + 1;
+      }
+      if (placed) break;
+    }
+    if (!placed) still.push(item);
+  }
+
+  ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+  return { ranges, unresolved: still };
+}
+
+/** Chapter text for React/save when some locks may have been dropped. */
+export function chapterTextWithLockFallback(
+  doc: string,
+  ranges: readonly LockedRange[],
+  unresolved: readonly UnresolvedNestedLock[],
+): string {
+  let chapter = chapterWithoutScenes(doc, ranges);
+  if (unresolved.length === 0) return chapter;
+  for (const item of unresolved) {
+    const raw = item.body;
+    if (!raw) continue;
+    const trimmed = raw.replace(/^\n+/, "").replace(/\s+$/, "");
+    for (const candidate of [raw, `\n\n${trimmed}\n`, `\n\n${trimmed}`, trimmed]) {
+      if (!candidate) continue;
+      const at = chapter.indexOf(candidate);
+      if (at < 0) continue;
+      chapter = chapter.slice(0, at) + chapter.slice(at + candidate.length);
+      break;
+    }
+  }
+  return chapter;
+}
+
+type LockState = {
+  ranges: readonly LockedRange[];
+  unresolved: readonly UnresolvedNestedLock[];
+};
+
+const lockedRangesField = StateField.define<LockState>({
+  create: () => ({ ranges: [], unresolved: [] }),
   update(value, tr) {
-    for (const effect of tr.effects) if (effect.is(setLockedRanges)) return effect.value;
+    for (const effect of tr.effects) {
+      if (effect.is(setLockedRanges)) {
+        // Absolute locks must belong to the document after this transaction.
+        // Rebuild clears unresolved state — authoritative scene data is back.
+        const { kept, discarded } = sanitizeLockedRangesDetailed(
+          effect.value,
+          tr.state.doc.length,
+          tr.state.doc.toString(),
+        );
+        // Absolute setLockedRanges is authoritative: do not content-match recover
+        // here (a truncated stale range could lock the whole short document).
+        return { ranges: kept, unresolved: discarded };
+      }
+    }
     if (!tr.docChanged) return value;
-    return mapLockedRangesThroughChange(value, tr.changes, tr.state.doc.length);
+    const { kept, discarded } = mapLockedRangesThroughChangeDetailed(
+      value.ranges,
+      tr.changes,
+      tr.state.doc.length,
+      tr.startState.doc.toString(),
+    );
+    if (discarded.length === 0) return { ranges: kept, unresolved: value.unresolved };
+    // Mapping miss: scene prose often remains in the doc — re-attach by body.
+    return recoverNestedLocksInDoc(tr.state.doc.toString(), [...value.unresolved, ...discarded], kept);
   },
 });
 
 function rangesOf(state: EditorState): readonly LockedRange[] {
-  return state.field(lockedRangesField, false) ?? [];
+  return state.field(lockedRangesField, false)?.ranges ?? [];
+}
+
+function unresolvedOf(state: EditorState): readonly UnresolvedNestedLock[] {
+  return state.field(lockedRangesField, false)?.unresolved ?? [];
 }
 
 function hitsLocked(from: number, to: number, ranges: readonly LockedRange[]): boolean {
@@ -96,20 +279,51 @@ const sceneMark = Decoration.mark({
   attributes: { title: "Scene. Edit it on its own page. It is not saved with the chapter." },
 });
 
+class NestedSceneLabelWidget extends WidgetType {
+  constructor(readonly title: string) {
+    super();
+  }
+  eq(other: NestedSceneLabelWidget) {
+    return this.title === other.title;
+  }
+  toDOM() {
+    const el = document.createElement("span");
+    el.className = "cm-nested-scene-label";
+    el.textContent = this.title.trim() ? `Scene · ${this.title.trim()}` : "Nested scene";
+    el.title = "Locked here. Edit this scene on its own page. It is not saved with the chapter.";
+    el.setAttribute("contenteditable", "false");
+    return el;
+  }
+  ignoreEvent() {
+    return true;
+  }
+}
+
 function sceneDecorations(ranges: readonly LockedRange[]) {
   const builder = new RangeSetBuilder<Decoration>();
-  for (const range of ranges) {
-    if (range.end > range.start) builder.add(range.start, range.end, sceneMark);
+  const ordered = [...ranges].sort((a, b) => a.start - b.start || a.end - b.end);
+  for (const range of ordered) {
+    if (range.end <= range.start) continue;
+    builder.add(
+      range.start,
+      range.start,
+      Decoration.widget({
+        widget: new NestedSceneLabelWidget(range.sceneTitle ?? ""),
+        side: -1,
+        block: false,
+      }),
+    );
+    builder.add(range.start, range.end, sceneMark);
   }
   return builder.finish();
 }
 
 const nestedSceneMarks = StateField.define({
   create(state) {
-    return sceneDecorations(state.field(lockedRangesField, false) ?? []);
+    return sceneDecorations(state.field(lockedRangesField, false)?.ranges ?? []);
   },
   update(_value, tr) {
-    return sceneDecorations(tr.state.field(lockedRangesField, false) ?? []);
+    return sceneDecorations(tr.state.field(lockedRangesField, false)?.ranges ?? []);
   },
   provide: (field) => EditorView.decorations.from(field),
 });
@@ -137,7 +351,11 @@ const mdHighlight = HighlightStyle.define([
 function createSurface(view: EditorView, host: HTMLElement): EditorSurface {
   return {
     get value() {
-      return chapterWithoutScenes(view.state.doc.toString(), rangesOf(view.state));
+      return chapterTextWithLockFallback(
+        view.state.doc.toString(),
+        rangesOf(view.state),
+        unresolvedOf(view.state),
+      );
     },
     set value(next: string) {
       const current = view.state.doc.toString();
@@ -231,6 +449,9 @@ function createSurface(view: EditorView, host: HTMLElement): EditorSurface {
         userEvent: "input",
       });
     },
+    getUnresolvedNestedLocks() {
+      return unresolvedOf(view.state);
+    },
   };
 }
 
@@ -253,6 +474,7 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
     onChange,
     onSelectionChange,
     onDomKeyDown,
+    onUnresolvedLocksChange,
   },
   ref,
 ) {
@@ -267,11 +489,13 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
   const onSelectionRef = useRef(onSelectionChange);
   const onKeyDownRef = useRef(onDomKeyDown);
   const onCodexOpenRef = useRef(onCodexOpen);
+  const onUnresolvedRef = useRef(onUnresolvedLocksChange);
   const codexEntriesRef = useRef(codexEntries);
   onChangeRef.current = onChange;
   onSelectionRef.current = onSelectionChange;
   onKeyDownRef.current = onDomKeyDown;
   onCodexOpenRef.current = onCodexOpen;
+  onUnresolvedRef.current = onUnresolvedLocksChange;
   codexEntriesRef.current = codexEntries;
 
   useImperativeHandle(ref, () => {
@@ -324,6 +548,12 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
       containsElement(el) {
         return live()?.containsElement?.(el) ?? false;
       },
+      setComposedChapter(chapter, scenes) {
+        live()?.setComposedChapter?.(chapter, scenes);
+      },
+      getUnresolvedNestedLocks() {
+        return live()?.getUnresolvedNestedLocks?.() ?? [];
+      },
     };
   }, []);
 
@@ -335,15 +565,41 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
     const state = EditorState.create({
       doc: initialDoc,
       extensions: [
-        lockedRangesField.init(() => lockedRanges),
+        lockedRangesField.init(() => ({
+          ranges: sanitizeLockedRanges(lockedRanges, initialDoc.length),
+          unresolved: [],
+        })),
         nestedSceneMarks,
         EditorView.baseTheme({
           ".cm-nested-scene": {
             backgroundColor: "color-mix(in srgb, var(--color-accent) 16%, transparent)",
             borderRadius: "2px",
           },
+          ".cm-nested-scene-label": {
+            display: "inline-block",
+            margin: "0.35em 0 0.15em",
+            padding: "0.1em 0.45em",
+            borderRadius: "3px",
+            fontSize: "0.75em",
+            fontWeight: "600",
+            letterSpacing: "0.02em",
+            color: "var(--color-text-muted)",
+            backgroundColor: "color-mix(in srgb, var(--color-accent) 22%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--color-accent) 35%, transparent)",
+            userSelect: "none",
+          },
         }),
         history(),
+        // Undo/redo of nest recomposes must restore prior locks, not remap leftovers.
+        invertedEffects.of((tr) => {
+          const found: ReturnType<typeof setLockedRanges.of>[] = [];
+          for (const effect of tr.effects) {
+            if (effect.is(setLockedRanges)) {
+              found.push(setLockedRanges.of(tr.startState.field(lockedRangesField).ranges));
+            }
+          }
+          return found;
+        }),
         markdown(),
         drawSelection(),
         syntaxHighlighting(mdHighlight),
@@ -351,7 +607,9 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
         spellDecorationExtension(),
         EditorState.changeFilter.of((tr) => {
           if (!tr.docChanged || tr.annotation(replaceWholeDoc)) return true;
-          const ranges = tr.startState.field(lockedRangesField, false) ?? [];
+          const ranges = rangesOf(tr.startState);
+          // Block edits that touch locked scene bodies. Unresolved locks must not
+          // freeze chapter prose — save stays blocked in WriteEditor until rebuild.
           if (ranges.length === 0) return true;
           let allowed = true;
           tr.changes.iterChanges((from, to) => {
@@ -382,7 +640,22 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
         placeholder ? cmPlaceholder(placeholder) : [],
         EditorView.updateListener.of((update) => {
           const ranges = rangesOf(update.state);
-          if (update.docChanged) onChangeRef.current?.(chapterWithoutScenes(update.state.doc.toString(), ranges));
+          const unresolved = unresolvedOf(update.state);
+          if (update.docChanged) {
+            // Active locks strip scene ranges; unresolved bodies are stripped by
+            // content so a dropped lock cannot fold scene prose into chapter saves.
+            onChangeRef.current?.(
+              chapterTextWithLockFallback(update.state.doc.toString(), ranges, unresolved),
+            );
+          }
+          const prevUnresolved = unresolvedOf(update.startState);
+          if (
+            unresolved !== prevUnresolved &&
+            (unresolved.length !== prevUnresolved.length ||
+              unresolved.some((u, i) => u.sceneId !== prevUnresolved[i]?.sceneId || u.body !== prevUnresolved[i]?.body))
+          ) {
+            onUnresolvedRef.current?.(unresolved);
+          }
           if (update.selectionSet || update.docChanged) {
             const sel = update.state.selection.main;
             const next = {

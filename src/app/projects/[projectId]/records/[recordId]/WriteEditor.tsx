@@ -41,7 +41,11 @@ import { SelectionAssister } from "@/components/writing/SelectionAssister";
 import { SpellingLanguageSelect } from "@/components/writing/SpellingLanguageSelect";
 import type { EditorSurface } from "@/components/writing/EditorSurface";
 import { CreateReferenceFromSelection } from "@/components/writing/CreateReferenceFromSelection";
-import { MarkdownEditor, type EditorChrome } from "@/components/writing/MarkdownEditor";
+import {
+  MarkdownEditor,
+  type EditorChrome,
+  type UnresolvedNestedLock,
+} from "@/components/writing/MarkdownEditor";
 import { useReadAloud } from "@/components/writing/useReadAloud";
 import { applyTextareaEdit, scrollTextareaToSelection, selectRange } from "@/components/writing/textareaEdit";
 import { flagAt, SpellingPanel } from "@/components/writing/SpellingPanel";
@@ -49,7 +53,7 @@ import { useSpellcheck } from "@/components/writing/useSpellcheck";
 import { WordCounts } from "@/components/writing/WordCounts";
 import type { AuthorityStatus } from "@/domain/statuses";
 import { normalizeNewlines } from "@/proofread/anchors";
-import { composeChapterWithScenes } from "@/writing/nestedSceneTail";
+import { composeChapterWithScenes, stripInlinedSceneBodies } from "@/writing/nestedSceneTail";
 import type { DictionaryWord } from "@/spelling/dictionary";
 import { WriteModeSwitch } from "@/components/writing/WriteModeSwitch";
 import { WriteProtectionRow } from "@/components/writing/WriteProtectionRow";
@@ -180,11 +184,13 @@ export function WriteEditor(props: {
   // The text box reports line endings as "\n"; keep offsets in the same terms.
   const savedText = normalizeNewlines(props.body);
   const [sceneList, setSceneList] = useState(props.scenes ?? []);
+  const [unresolvedNestedLocks, setUnresolvedNestedLocks] = useState<readonly UnresolvedNestedLock[]>([]);
   const nestedScenesForEditor = props.kind === "chapter" && showNestedScenes ? sceneList : [];
   const composedChapter = useMemo(
     () => composeChapterWithScenes(savedText, nestedScenesForEditor),
     [savedText, nestedScenesForEditor],
   );
+  const hasUnresolvedNestedLocks = unresolvedNestedLocks.length > 0;
   const [text, setText] = useState(savedText);
   const [title, setTitle] = useState(props.title);
   const [fields, setFields] = useState(props.fieldsJson);
@@ -254,7 +260,7 @@ export function WriteEditor(props: {
   // Unsaved means the server has not acknowledged what is on screen.
   const dirty = text !== serverBaseline.body || title !== serverBaseline.title || fields !== serverBaseline.fields;
   const autosave = useAutosave({
-    enabled: !props.isProtected,
+    enabled: !props.isProtected && !hasUnresolvedNestedLocks,
     dirty,
     revision: knownRevision,
     title,
@@ -268,27 +274,64 @@ export function WriteEditor(props: {
   });
   const saveStatus = pending
     ? WRITE.saving
-    : autosave.status === "saving" || autosave.status === "scheduled"
-      ? WRITE.autosaving
-      : !state.ok
-        ? WRITE.notSaved
-        : autosave.status === "error"
-          ? WRITE.autosaveError
-          : dirty
-            ? props.isProtected && !unlocked
-              ? `${WRITE.unsaved} · ${WRITE.protectedReadOnly}`
-              : WRITE.unsaved
-            : autosave.status === "saved"
-              ? WRITE.autosaved
-              : WRITE.savedRevision(knownRevision);
+    : hasUnresolvedNestedLocks
+      ? WRITE.nestedLocksBlockedSave
+      : autosave.status === "saving" || autosave.status === "scheduled"
+        ? WRITE.autosaving
+        : !state.ok
+          ? WRITE.notSaved
+          : autosave.status === "error"
+            ? WRITE.autosaveError
+            : dirty
+              ? props.isProtected && !unlocked
+                ? `${WRITE.unsaved} · ${WRITE.protectedReadOnly}`
+                : WRITE.unsaved
+              : autosave.status === "saved"
+                ? WRITE.autosaved
+                : WRITE.savedRevision(knownRevision);
   const statusTone =
     pending || autosave.status === "saving" || autosave.status === "scheduled" || snapshotPending
       ? "busy"
-      : !state.ok || autosave.status === "error"
+      : !state.ok || autosave.status === "error" || hasUnresolvedNestedLocks
         ? "error"
         : dirty
           ? "dirty"
           : "saved";
+
+  const unresolvedLockWarning = (() => {
+    if (!hasUnresolvedNestedLocks) return null;
+    const titles = unresolvedNestedLocks
+      .map((u) => u.sceneTitle?.trim() || sceneList.find((s) => s.id === u.sceneId)?.title?.trim() || "")
+      .filter(Boolean);
+    if (titles.length > 0) return WRITE.nestedLocksUnresolvedNamed(titles);
+    if (unresolvedNestedLocks.some((u) => u.sceneId || u.sceneTitle)) return WRITE.nestedLocksUnresolvedUnknown;
+    return WRITE.nestedLocksUnresolved;
+  })();
+
+  const rebuildNestedSceneLocks = () => {
+    const body = bodyRef.current;
+    const liveChapter = body?.value ?? text;
+    const chapter = showNestedScenes
+      ? stripInlinedSceneBodies(liveChapter, sceneList)
+      : liveChapter;
+    if (chapter !== text) setText(chapter);
+    body?.setComposedChapter?.(chapter, showNestedScenes ? sceneList : []);
+    setUnresolvedNestedLocks([]);
+  };
+
+  // Keep the editor document aligned with the Nested scenes preference. The
+  // Markdown surface mounts once from initialDoc; without this, restoring the
+  // preference from the layout cookie can leave stale or partial nest text that
+  // looks like uneditable chapter prose. Prefer the live surface value so an
+  // in-flight keystroke is not wiped when scene props churn.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body?.setComposedChapter) return;
+    const chapter = body.value ?? text;
+    body.setComposedChapter(chapter, showNestedScenes ? sceneList : []);
+    setUnresolvedNestedLocks([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only recompose on nest toggle / scene identity
+  }, [showNestedScenes, sceneList]);
 
 
   const unsavedKey = `editor-${props.recordId}`;
@@ -466,7 +509,24 @@ export function WriteEditor(props: {
   }, [props.namedSnapshots, snapshotPending]);
 
   useEffect(() => {
-    setSceneList(props.scenes ?? []);
+    const next = props.scenes ?? [];
+    setSceneList((prev) => {
+      if (
+        prev.length === next.length &&
+        prev.every(
+          (scene, index) =>
+            scene.id === next[index]?.id &&
+            scene.title === next[index]?.title &&
+            scene.body === next[index]?.body &&
+            scene.revision === next[index]?.revision &&
+            scene.protected === next[index]?.protected &&
+            scene.fieldsJson === next[index]?.fieldsJson,
+        )
+      ) {
+        return prev;
+      }
+      return [...next];
+    });
   }, [props.scenes]);
 
   const openNotesPanel = () => {
@@ -684,7 +744,19 @@ export function WriteEditor(props: {
     <div className="write-layout">
       <div className="write-main">
         <CanvasReturnBanner back={props.canvasBack ?? null} />
-        <form ref={formRef} onSubmit={submitWithoutReset(action)} onKeyDown={onFormKey} className="write-form">
+        <form
+          ref={formRef}
+          onSubmit={(event) => {
+            if (hasUnresolvedNestedLocks) {
+              event.preventDefault();
+              setLoadNote({ tone: "error", text: WRITE.nestedLocksBlockedSave });
+              return;
+            }
+            submitWithoutReset(action)(event);
+          }}
+          onKeyDown={onFormKey}
+          className="write-form"
+        >
           <input type="hidden" name="expectedRevision" value={knownRevision} />
           <input type="hidden" name="authorityStatus" value={props.authorityStatus} />
 
@@ -716,12 +788,14 @@ export function WriteEditor(props: {
                 </p>
                 <Button
                   type="submit"
-                  disabled={pending || !editable}
+                  disabled={pending || !editable || hasUnresolvedNestedLocks}
                   aria-keyshortcuts="Control+S"
                   title={
-                    !editable
-                      ? WRITE.protectedReadOnly
-                      : `${WRITE.save} (${shortcutHint("S")})`
+                    hasUnresolvedNestedLocks
+                      ? WRITE.nestedLocksBlockedSave
+                      : !editable
+                        ? WRITE.protectedReadOnly
+                        : `${WRITE.save} (${shortcutHint("S")})`
                   }
                   size="sm"
                 >
@@ -940,6 +1014,7 @@ export function WriteEditor(props: {
                       const body = bodyRef.current;
                       const nextScenes = on ? sceneList : [];
                       if (body?.setComposedChapter) body.setComposedChapter(text, nextScenes);
+                      setUnresolvedNestedLocks([]);
                     }}
                   />
                 ) : null}
@@ -954,6 +1029,24 @@ export function WriteEditor(props: {
               onUnlocked={setUnlocked}
             />
             <RecoveryBanner pending={recovery.pending} onRestore={recovery.restore} onDiscard={recovery.discard} />
+            {unresolvedLockWarning ? (
+              <Banner tone="warn" role="status">
+                <p>{unresolvedLockWarning}</p>
+                <p className="small muted" style={{ marginTop: "0.35rem" }}>
+                  {WRITE.nestedLocksUnresolved}
+                </p>
+                <div className="row wrap" style={{ marginTop: "0.5rem", gap: "0.5rem" }}>
+                  <Button type="button" size="sm" onClick={rebuildNestedSceneLocks}>
+                    {WRITE.nestedLocksRebuild}
+                  </Button>
+                </div>
+              </Banner>
+            ) : null}
+            {props.kind === "chapter" && showNestedScenes && sceneList.length > 0 && !hasUnresolvedNestedLocks ? (
+              <Banner tone="info" role="status">
+                <p>{WRITE.nestedScenesActive(sceneList.length)}</p>
+              </Banner>
+            ) : null}
             {!state.ok ? <IssueList issues={state.issues ?? []} /> : null}
             {!state.ok && state.message ? <Banner tone="error">{state.message}</Banner> : null}
             {loadNote && (loadNote.tone !== "info" || dirty) ? (
@@ -1082,6 +1175,7 @@ export function WriteEditor(props: {
                 codexEntries={props.codexEntries}
                 onCodexOpen={openCodexInRail}
                 onChange={onBodyChange}
+                onUnresolvedLocksChange={setUnresolvedNestedLocks}
                 onSelectionChange={(next) => {
                   setSelection(next);
                   const chapter = bodyRef.current?.value ?? text;
@@ -1385,6 +1479,8 @@ export function WriteEditor(props: {
           projectId={props.projectId}
           recordId={props.recordId}
           recordTitle={props.title}
+          manuscriptKind={props.kind}
+          locksBlockingSave={hasUnresolvedNestedLocks}
           isProtected={props.isProtected}
           notes={props.notes}
           linked={props.linked}

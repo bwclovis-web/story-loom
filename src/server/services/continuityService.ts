@@ -6,6 +6,7 @@ import type {
   ContinuityCategory,
   ContinuityItem,
   ContinuityKind,
+  ContinuityPinnedEvidence,
   ContinuitySeverity,
   ContinuitySuppressReason,
 } from "@/domain/storyHealth";
@@ -14,6 +15,7 @@ export type {
   ContinuityCategory,
   ContinuityItem,
   ContinuityKind,
+  ContinuityPinnedEvidence,
   ContinuitySeverity,
   ContinuitySuppressReason,
   StoryHealthStatus,
@@ -22,6 +24,7 @@ export type {
 export { summarizeStoryHealth } from "@/domain/storyHealth";
 import { openQuestionsExcerpt } from "@/world/referenceInfobox";
 import { crossRefReport } from "@/writing/crossRefs";
+import { pinnedEvidenceHref } from "@/writing/manuscriptNav";
 import { SERIES_REFERENCE_TYPES } from "@/server/services/seriesBibleService";
 import type { Db, DbOrTx } from "../db";
 import { writeAudit } from "./auditService";
@@ -35,6 +38,26 @@ function recordHref(projectId: string, recordId: string, find?: string): string 
   const base = `/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}`;
   if (!find) return base;
   return `${base}?find=${encodeURIComponent(find.slice(0, 120))}`;
+}
+
+function pinFromSource(
+  source: {
+    id: string;
+    title: string;
+    type: string;
+    currentRevision: number;
+    trashedAt: Date | null;
+  },
+  revisionNumber: number,
+): ContinuityPinnedEvidence {
+  return {
+    sourceRecordId: source.id,
+    sourceTitle: source.title,
+    sourceType: source.type,
+    revisionNumber,
+    sourceCurrentRevision: source.trashedAt ? null : source.currentRevision,
+    unavailable: source.trashedAt !== null,
+  };
 }
 
 function categoryOf(kind: ContinuityKind): ContinuityCategory {
@@ -146,7 +169,16 @@ export async function listContinuityLedger(
         status: true,
         subjectRecordId: true,
         subject: { select: { title: true } },
-        evidence: { where: { needsRecheck: true }, select: { id: true }, take: 1 },
+        evidence: {
+          where: { needsRecheck: true },
+          select: {
+            id: true,
+            revisionNumber: true,
+            passageExcerpt: true,
+            source: { select: { id: true, title: true, type: true, currentRevision: true, trashedAt: true } },
+          },
+          take: 1,
+        },
       },
     }),
     db.storyEventEvidence.findMany({
@@ -156,6 +188,8 @@ export async function listContinuityLedger(
         id: true,
         passageExcerpt: true,
         sourceRecordId: true,
+        revisionNumber: true,
+        source: { select: { id: true, title: true, type: true, currentRevision: true, trashedAt: true } },
         event: { select: { id: true, title: true } },
       },
     }),
@@ -230,10 +264,11 @@ export async function listContinuityLedger(
     worldRecordIds.length || manuscriptIds.length
       ? await db.record.findMany({
           where: { id: { in: [...worldRecordIds, ...manuscriptIds] } },
-          select: { id: true, title: true },
+          select: { id: true, title: true, type: true, currentRevision: true, trashedAt: true },
         })
       : [];
   const titleById = new Map(titleRows.map((row) => [row.id, row.title]));
+  const recordById = new Map(titleRows.map((row) => [row.id, row]));
 
   const items: ContinuityItem[] = [];
 
@@ -266,31 +301,41 @@ export async function listContinuityLedger(
   }
   for (const fact of facts) {
     const pending = fact.status === "pending";
-    const stale = fact.evidence.length > 0;
+    const stalePin = fact.evidence[0] ?? null;
+    const stale = stalePin != null;
     const prefix = [pending ? "Pending." : "", stale ? "Evidence needs a recheck." : ""].filter(Boolean).join(" ");
     const detail = prefix ? `${prefix} ${fact.statement}` : fact.statement;
+    const pinnedEvidence = stalePin ? pinFromSource(stalePin.source, stalePin.revisionNumber) : undefined;
     items.push(
       item({
         key: `fact:${fact.id}`,
         kind: "fact",
         title: fact.subject.title,
         detail,
-        href: recordHref(projectId, fact.subjectRecordId),
+        href: pinnedEvidence
+          ? pinnedEvidenceHref(projectId, pinnedEvidence.sourceRecordId, pinnedEvidence.revisionNumber)
+          : recordHref(projectId, fact.subjectRecordId),
         recordId: fact.subjectRecordId,
+        pinnedEvidence,
+        needsRecheck: stale,
+        evidence: stalePin ? `“${stalePin.passageExcerpt}” (rev ${stalePin.revisionNumber})` : undefined,
+        applicableCanon: fact.statement,
       }),
     );
   }
   for (const evidence of storyEvidence) {
+    const pinnedEvidence = pinFromSource(evidence.source, evidence.revisionNumber);
     items.push(
       item({
         key: `story:${evidence.id}`,
         kind: "story_evidence",
         title: evidence.event.title,
         detail: evidence.passageExcerpt,
-        href: evidence.sourceRecordId
-          ? recordHref(projectId, evidence.sourceRecordId, evidence.passageExcerpt)
-          : `/projects/${encodeURIComponent(projectId)}/world/events`,
+        href: pinnedEvidenceHref(projectId, evidence.sourceRecordId, evidence.revisionNumber),
         recordId: evidence.sourceRecordId,
+        pinnedEvidence,
+        needsRecheck: true,
+        evidence: `“${evidence.passageExcerpt}” (rev ${evidence.revisionNumber})`,
       }),
     );
   }
@@ -456,23 +501,37 @@ export async function listContinuityLedger(
 
   // W7B: manuscript passage vs approved world fact (read-only load of prior review rows).
   for (const check of worldContradictions) {
-    const manuscriptTitle = titleById.get(check.manuscriptRecordId) ?? "Manuscript";
+    const manuscript = recordById.get(check.manuscriptRecordId);
+    const manuscriptTitle = manuscript?.title ?? titleById.get(check.manuscriptRecordId) ?? "Manuscript";
     const worldTitle = titleById.get(check.worldRecordId) ?? "World record";
     const recheckNote = check.needsRecheck ? " Needs recheck after a source revision." : "";
+    const pinnedEvidence: ContinuityPinnedEvidence | undefined = manuscript
+      ? {
+          sourceRecordId: manuscript.id,
+          sourceTitle: manuscript.title,
+          sourceType: manuscript.type,
+          revisionNumber: check.manuscriptRevision,
+          sourceCurrentRevision: manuscript.trashedAt ? null : manuscript.currentRevision,
+          unavailable: manuscript.trashedAt !== null,
+        }
+      : undefined;
     items.push(
       item({
         key: check.issueKey,
         kind: "world_contradiction",
         title: manuscriptTitle,
         detail: `${check.verdict === "ambiguous" ? "Possible mismatch" : "Conflict"} with ${worldTitle} (${check.fieldPath}).${recheckNote}`,
-        href: recordHref(projectId, check.manuscriptRecordId, check.passageExcerpt),
+        href: pinnedEvidenceHref(projectId, check.manuscriptRecordId, check.manuscriptRevision),
         worldHref: recordHref(projectId, check.worldRecordId),
+        worldRecordId: check.worldRecordId,
+        worldTitle,
         recordId: check.manuscriptRecordId,
         severity: check.verdict === "ambiguous" ? "info" : "warn",
         evidence: `“${check.passageExcerpt}” (rev ${check.manuscriptRevision})`,
         applicableCanon: `${check.worldFactFormatted} · ${check.fieldPath} · world rev ${check.worldRecordRevision}`,
         storyLocation: check.storyPointLabel || undefined,
         explanation: check.explanation,
+        pinnedEvidence,
         needsRecheck: check.needsRecheck,
       }),
     );

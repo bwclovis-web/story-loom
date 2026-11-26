@@ -15,15 +15,19 @@ import {
   type WritingContextMode,
 } from "@/domain/characterWritingContext";
 import { parseJsonObject } from "@/domain/json";
+import type { ApplicableStoryTime } from "@/domain/storyTimeAnchor";
 import type { OrderEdge } from "@/world/storyOrder";
 import type { Db, DbOrTx } from "../db";
 import { listCharacterProfiles } from "./characterDevelopmentService";
 import { listSeriesBookProjects } from "./projectService";
+import { resolveApplicableStoryTime } from "./storyTimeAnchorService";
 import { LIVE_RECORD } from "./trashFilters";
 
 /*
  * Point-scoped Living Character context for writing and editorial AI.
  * Selects linked / named characters only — never dumps every dossier.
+ * Story-time comes only from explicit ManuscriptStoryAnchor — never from
+ * revelation links or manuscript order.
  */
 
 export interface FocusManuscript {
@@ -35,6 +39,13 @@ export interface FocusManuscript {
   draftId: string | null;
 }
 
+export interface ManuscriptNarrativeContext {
+  point: NarrativePoint;
+  edges: OrderEdge[];
+  bookIds: string[];
+  storyTime: ApplicableStoryTime;
+}
+
 async function seriesBookIds(db: DbOrTx, projectId: string): Promise<string[]> {
   const siblings = await listSeriesBookProjects(db, projectId);
   return siblings.length ? siblings.map((book) => book.id) : [projectId];
@@ -44,7 +55,7 @@ export async function narrativePointForManuscript(
   db: DbOrTx,
   projectId: string,
   focus: FocusManuscript | null,
-): Promise<{ point: NarrativePoint; edges: OrderEdge[]; bookIds: string[] }> {
+): Promise<ManuscriptNarrativeContext> {
   const bookIds = await seriesBookIds(db, projectId);
   const edgesRows = await db.storyEventOrder.findMany({
     where: { projectId: { in: bookIds } },
@@ -52,7 +63,23 @@ export async function narrativePointForManuscript(
   });
   const edges: OrderEdge[] = edgesRows.map((row) => ({ earlierId: row.earlierEventId, laterId: row.laterEventId }));
   if (!focus) {
-    return { point: { bookProjectId: projectId, storyEventId: null, sequence: null }, edges, bookIds };
+    return {
+      point: { bookProjectId: projectId, storyEventId: null, sequence: null },
+      edges,
+      bookIds,
+      storyTime: {
+        status: "unresolved",
+        reason: "Time unresolved. Open a chapter or scene to set story-time.",
+        origin: "none",
+        inherited: false,
+        chapterIsReference: false,
+        anchor: null,
+        boundary: null,
+        storyEventId: null,
+        eventTitle: null,
+        sceneChoices: [],
+      },
+    };
   }
   const chapterId =
     focus.type === "manuscript_chapter"
@@ -61,35 +88,28 @@ export async function narrativePointForManuscript(
         ? focus.parentRecordId
         : focus.parentRecordId;
   const sceneId = focus.type === "manuscript_scene" ? focus.recordId : null;
-  let link = await db.storyEventScene.findFirst({
-    where: {
-      projectId: { in: bookIds },
-      manuscriptRecordId: focus.recordId,
-    },
-    select: { eventId: true },
-    orderBy: { id: "asc" },
+  const storyTime = await resolveApplicableStoryTime(db, projectId, {
+    recordId: focus.recordId,
+    type: focus.type,
+    parentRecordId: focus.parentRecordId,
+    title: focus.title,
   });
-  if (!link && chapterId && chapterId !== focus.recordId) {
-    link = await db.storyEventScene.findFirst({
-      where: {
-        projectId: { in: bookIds },
-        manuscriptRecordId: chapterId,
-      },
-      select: { eventId: true },
-      orderBy: { id: "asc" },
-    });
-  }
+  const resolved =
+    storyTime.status === "resolved" ||
+    storyTime.status === "inherited" ||
+    (storyTime.status === "multiple" && storyTime.storyEventId && storyTime.boundary);
   return {
     point: {
       bookProjectId: focus.projectId || projectId,
-      storyEventId: link?.eventId ?? null,
+      storyEventId: resolved ? storyTime.storyEventId : null,
       sequence: null,
       chapterRecordId: chapterId,
       sceneRecordId: sceneId,
-      boundary: "at_point",
+      boundary: resolved && storyTime.boundary ? storyTime.boundary : "at_point",
     },
     edges,
     bookIds,
+    storyTime,
   };
 }
 

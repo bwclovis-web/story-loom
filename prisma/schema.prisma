@@ -89,6 +89,7 @@ model Project {
   storyEventScenes       StoryEventScene[]
   storyEventOrders       StoryEventOrder[]
   storyEventEvidence     StoryEventEvidence[]
+  manuscriptStoryAnchors ManuscriptStoryAnchor[]
   writingGoals           WritingGoal[]
   manuscriptAnnotations  ManuscriptAnnotation[]
   compileProfile         CompileProfile?
@@ -325,6 +326,7 @@ model Record {
   storyEventLocations        StoryEventLocation[] @relation("StoryEventPlace")
   storyEventScenes           StoryEventScene[]    @relation("StoryEventScene")
   storyEventEvidenceSources  StoryEventEvidence[] @relation("StoryEventEvidenceSource")
+  manuscriptStoryAnchor      ManuscriptStoryAnchor? @relation("ManuscriptStoryAnchor")
   writingGoals               WritingGoal[]
   manuscriptAnnotations      ManuscriptAnnotation[]
 
@@ -945,6 +947,7 @@ model StoryEvent {
   evidence   StoryEventEvidence[]
   earlierThan StoryEventOrder[] @relation("EventEarlier")
   laterThan   StoryEventOrder[] @relation("EventLater")
+  manuscriptAnchors ManuscriptStoryAnchor[]
 
   @@index([projectId])
 }
@@ -963,6 +966,29 @@ model StoryEventLocation {
   @@unique([eventId, locationRecordId])
   @@index([projectId])
   @@index([locationRecordId])
+}
+
+/// Explicit story-time for a chapter or scene. Absence = unanchored.
+/// Not manuscript order, not revelation (StoryEventScene), not prose revision.
+model ManuscriptStoryAnchor {
+  id                 String      @id
+  projectId          String
+  project            Project     @relation(fields: [projectId], references: [id])
+  manuscriptRecordId String      @unique
+  manuscript         Record      @relation("ManuscriptStoryAnchor", fields: [manuscriptRecordId], references: [id])
+  /// at | before | after — relative to storyEventId
+  relation           String
+  storyEventId       String?
+  storyEvent         StoryEvent? @relation(fields: [storyEventId], references: [id])
+  /// Kept when the event becomes unavailable so provenance survives.
+  eventTitleSnapshot String      @default("")
+  /// Concurrency on this metadata row (not manuscript prose revision).
+  revision           Int         @default(0)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([projectId])
+  @@index([storyEventId])
 }
 
 /// A chapter or scene that reveals a story event. Several scenes may reveal one event.

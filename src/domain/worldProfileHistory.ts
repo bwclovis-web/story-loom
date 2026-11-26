@@ -95,7 +95,11 @@ function placeAgainstPoint(
     if (change.chapterRecordId === point.chapterRecordId && !change.sceneRecordId) return "at_or_before";
   }
   if (change.storyEventId && point.storyEventId) {
-    if (change.storyEventId === point.storyEventId) return "at_or_before";
+    if (change.storyEventId === point.storyEventId) {
+      const boundary = point.boundary ?? "at_point";
+      if (boundary === "before_event") return "after";
+      return "at_or_before";
+    }
     const relation = orderRelation(edges, change.storyEventId, point.storyEventId);
     if (relation === "before") return "at_or_before";
     if (relation === "after") return "after";

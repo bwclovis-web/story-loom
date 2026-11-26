@@ -45,6 +45,7 @@ export interface SceneAtLocation {
   isPrimary: boolean;
   draftId: string | null;
   draftLabel: string | null;
+  chapterRecordId: string | null;
   chapterTitle: string | null;
 }
 
@@ -245,6 +246,7 @@ export async function listScenesForLocation(
         isPrimary: assigned.get(row.id) === true,
         draftId: row.draftId,
         draftLabel: row.draftId ? (draftLabel.get(row.draftId) ?? null) : null,
+        chapterRecordId: row.type === "manuscript_scene" ? (parent?.id ?? null) : null,
         chapterTitle: row.type === "manuscript_scene" ? (parent?.title ?? null) : null,
       });
     }

@@ -1024,6 +1024,7 @@ export async function deleteRecordRowsInTx(tx: Tx, recordIds: readonly string[])
   await tx.sceneLocation.deleteMany({
     where: { OR: [{ manuscriptRecordId: ids }, { locationRecordId: ids }] },
   });
+  await tx.manuscriptStoryAnchor.deleteMany({ where: { manuscriptRecordId: ids } });
   await tx.storyEventEvidence.deleteMany({ where: { sourceRecordId: ids } });
   await tx.storyEventLocation.deleteMany({ where: { locationRecordId: ids } });
   await tx.storyEventScene.deleteMany({ where: { manuscriptRecordId: ids } });

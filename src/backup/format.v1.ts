@@ -196,7 +196,8 @@ export const workspaceBackupV1Schema = z
           content: z.string(),
           byteSize: z.number().int().min(0),
           recordId: id,
-          action: z.enum(["created", "replaced"]),
+          /** created/replaced for body imports; annotated for comments-only DOCX review provenance. */
+          action: z.enum(["created", "replaced", "annotated"]),
           revisionNumber: z.number().int().min(1),
           sourceId: id,
           createdAt: timestamp,
@@ -746,6 +747,27 @@ export const workspaceBackupV1Schema = z
             locationRecordId: id,
             isPrimary: z.boolean().optional(),
             createdAt: timestamp,
+          })
+          .strict(),
+      )
+      .optional(),
+    /**
+     * Explicit chapter/scene story-time anchors. Omitted in older backups → none
+     * (records stay unanchored). Not revelation links and not manuscript order.
+     */
+    manuscriptStoryAnchors: z
+      .array(
+        z
+          .object({
+            id,
+            projectId: id,
+            manuscriptRecordId: id,
+            relation: z.enum(["at", "before", "after"]),
+            storyEventId: id.nullable(),
+            eventTitleSnapshot: z.string(),
+            revision: z.number().int().min(0),
+            createdAt: timestamp,
+            updatedAt: timestamp,
           })
           .strict(),
       )
@@ -1332,6 +1354,7 @@ export const workspaceBackupV1Schema = z
         placeRelations: z.number().int().optional(),
         recordRelations: z.number().int().optional(),
         sceneLocations: z.number().int().optional(),
+        manuscriptStoryAnchors: z.number().int().optional(),
         storyEvents: z.number().int().optional(),
         storyEventLocations: z.number().int().optional(),
         storyEventScenes: z.number().int().optional(),

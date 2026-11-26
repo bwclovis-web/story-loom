@@ -63,6 +63,7 @@ export type IdPrefix =
   | "fct" // established fact
   | "fev" // fact evidence
   | "scl" // scene location assignment
+  | "sta" // manuscript story-time anchor (chapter/scene)
   | "sev" // story event
   | "evl" // story event location
   | "evs" // story event scene reveal

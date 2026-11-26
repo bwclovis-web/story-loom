@@ -41,7 +41,9 @@
     ".next-ux-verify/nav-repro/types/**/*.ts",
     ".next-ux-verify/nav-repro/dev/types/**/*.ts",
     ".next-weave-ui/types/**/*.ts",
-    ".next-weave-ui/dev/types/**/*.ts"
+    ".next-weave-ui/dev/types/**/*.ts",
+    ".next-story-time-ui/types/**/*.ts",
+    ".next-story-time-ui/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

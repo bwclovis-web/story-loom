@@ -95,7 +95,9 @@ export async function listEstablishedFactsForSubject(
     include: {
       evidence: {
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        include: { source: { select: { id: true, title: true, type: true, trashedAt: true } } },
+        include: {
+          source: { select: { id: true, title: true, type: true, currentRevision: true, trashedAt: true } },
+        },
       },
     },
   });
@@ -113,13 +115,15 @@ export async function listEstablishedFactsForSubject(
         updatedAt: f.updatedAt,
         evidence: f.evidence.flatMap((e) => {
           if (!isEvidenceKind(e.evidenceKind) || !isRecordType(e.source.type)) return [];
-          if (e.source.trashedAt) return [];
           return [
             {
               id: e.id,
               sourceRecordId: e.sourceRecordId,
               sourceTitle: e.source.title,
               sourceTypeLabel: RECORD_TYPE_LABELS[e.source.type],
+              sourceType: e.source.type,
+              sourceCurrentRevision: e.source.trashedAt ? null : e.source.currentRevision,
+              unavailable: e.source.trashedAt !== null,
               revisionNumber: e.revisionNumber,
               passageStart: e.passageStart,
               passageEnd: e.passageEnd,
@@ -319,7 +323,7 @@ export async function clearRecheckFlag(db: Db, projectId: string, evidenceId: st
   return db.$transaction(async (tx) => {
     const row = await tx.factEvidence.findFirst({
       where: { id: evidenceId, projectId },
-      include: { source: { select: { title: true, type: true } } },
+      include: { source: { select: { title: true, type: true, currentRevision: true, trashedAt: true } } },
     });
     if (!row || !isEvidenceKind(row.evidenceKind) || !isRecordType(row.source.type)) {
       throw rejected("That evidence is not in this project.");
@@ -337,6 +341,9 @@ export async function clearRecheckFlag(db: Db, projectId: string, evidenceId: st
       sourceRecordId: row.sourceRecordId,
       sourceTitle: row.source.title,
       sourceTypeLabel: RECORD_TYPE_LABELS[row.source.type],
+      sourceType: row.source.type,
+      sourceCurrentRevision: row.source.trashedAt ? null : row.source.currentRevision,
+      unavailable: row.source.trashedAt !== null,
       revisionNumber: row.revisionNumber,
       passageStart: row.passageStart,
       passageEnd: row.passageEnd,

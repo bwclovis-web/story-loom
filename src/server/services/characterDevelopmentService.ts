@@ -340,17 +340,19 @@ export async function developmentCuesForEvents(db: DbOrTx, projectId: string, ev
 }
 
 export async function developmentCuesForManuscript(db: DbOrTx, projectId: string, manuscriptRecordId: string): Promise<DevelopmentCue[]> {
-  const [characters, links, orders] = await Promise.all([
-    listCharacterProfiles(db, projectId),
-    db.storyEventScene.findMany({ where: { projectId, manuscriptRecordId }, select: { eventId: true } }),
-    db.storyEventOrder.findMany({ where: { projectId }, select: { earlierEventId: true, laterEventId: true } }),
-  ]);
-  const edges: OrderEdge[] = orders.map((order) => ({ earlierId: order.earlierEventId, laterId: order.laterEventId }));
-  const point: NarrativePoint = {
-    bookProjectId: projectId,
-    storyEventId: links[0]?.eventId ?? null,
-    sequence: null,
-  };
+  const { loadFocusManuscript, narrativePointForManuscript } = await import("./characterWritingContextService");
+  const focus = await loadFocusManuscript(db, projectId, manuscriptRecordId);
+  const characters = await listCharacterProfiles(db, projectId);
+  if (!focus) {
+    const orders = await db.storyEventOrder.findMany({
+      where: { projectId },
+      select: { earlierEventId: true, laterEventId: true },
+    });
+    const edges: OrderEdge[] = orders.map((order) => ({ earlierId: order.earlierEventId, laterId: order.laterEventId }));
+    const point: NarrativePoint = { bookProjectId: projectId, storyEventId: null, sequence: null };
+    return cuesForManuscript(characters, manuscriptRecordId, point, edges, projectId);
+  }
+  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
   return cuesForManuscript(characters, manuscriptRecordId, point, edges, projectId);
 }
 

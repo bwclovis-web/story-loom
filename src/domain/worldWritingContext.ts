@@ -260,6 +260,13 @@ export function renderWorldContextSlice(input: RenderWorldContextSliceInput): {
     lines.push(
       "Story point status: unanchored. Only clearly prior-book approved history is treated as settled; event-dated sibling-book changes stay unresolved until the scene is linked.",
     );
+  } else {
+    const boundary = point.boundary ?? "at_point";
+    if (boundary === "at_point" || boundary === "after_event") {
+      lines.push(
+        "Story-time boundary: outcomes tied to the same anchored event are included for both “at” and “after”. Intra-event order is not resolved.",
+      );
+    }
   }
 
   if (profile && profile.fieldHistory.length) {

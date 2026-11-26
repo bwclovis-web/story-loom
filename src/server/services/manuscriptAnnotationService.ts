@@ -219,6 +219,70 @@ export async function clearSynopsis(db: Db, projectId: string, recordId: string)
   });
 }
 
+export async function addMarginCommentInTx(
+  tx: Tx,
+  projectId: string,
+  recordId: string,
+  input: {
+    passageStart: number;
+    passageEnd: number;
+    expectedRevision: number;
+    body?: string;
+    actor?: string;
+  },
+): Promise<MarginCommentView> {
+  const note = (input.body ?? "").trim();
+  if (note.length > MAX_COMMENT_NOTE) throw rejected(`Comment note may be at most ${MAX_COMMENT_NOTE} characters.`, recordId);
+  const record = await requireManuscriptRecord(tx, projectId, recordId);
+  if (input.expectedRevision !== record.currentRevision) {
+    throw rejected("Save the chapter or scene before pinning a comment to this revision.", recordId);
+  }
+  const sourceBody = await bodyAtRevision(
+    tx,
+    record.id,
+    input.expectedRevision,
+    record.body,
+    record.currentRevision,
+  );
+  const { start, end, excerpt } = clampPassage(sourceBody, input.passageStart, input.passageEnd);
+  if (!excerpt.trim()) throw rejected("Choose a non-empty passage.", recordId);
+  if (excerpt.length > MAX_EXCERPT) throw rejected("Passage is too long to pin.", recordId);
+  const row = await tx.manuscriptAnnotation.create({
+    data: {
+      id: newId("man"),
+      projectId,
+      recordId,
+      kind: ANNOTATION_KIND.comment,
+      body: note,
+      revisionNumber: input.expectedRevision,
+      passageStart: start,
+      passageEnd: end,
+      passageExcerpt: excerpt,
+      contentHash: sha256(excerpt),
+      needsRecheck: false,
+    },
+  });
+  await writeAudit(tx, {
+    projectId,
+    action: "manuscript_annotation.comment_add",
+    actor: input.actor ?? UI_ACTOR,
+    summary: `Margin comment on “${record.title}” (rev ${input.expectedRevision}).`,
+    details: { recordId, annotationId: row.id, revisionNumber: input.expectedRevision, passageStart: start, passageEnd: end },
+  });
+  return {
+    id: row.id,
+    recordId: row.recordId,
+    body: row.body,
+    revisionNumber: row.revisionNumber!,
+    passageStart: start,
+    passageEnd: end,
+    passageExcerpt: excerpt,
+    needsRecheck: false,
+    resolvedAt: null,
+    createdAt: row.createdAt,
+  };
+}
+
 export async function addMarginComment(
   db: Db,
   projectId: string,
@@ -230,58 +294,7 @@ export async function addMarginComment(
     body?: string;
   },
 ): Promise<MarginCommentView> {
-  const note = (input.body ?? "").trim();
-  if (note.length > MAX_COMMENT_NOTE) throw rejected(`Comment note may be at most ${MAX_COMMENT_NOTE} characters.`, recordId);
-  return db.$transaction(async (tx) => {
-    const record = await requireManuscriptRecord(tx, projectId, recordId);
-    if (input.expectedRevision !== record.currentRevision) {
-      throw rejected("Save the chapter or scene before pinning a comment to this revision.", recordId);
-    }
-    const sourceBody = await bodyAtRevision(
-      tx,
-      record.id,
-      input.expectedRevision,
-      record.body,
-      record.currentRevision,
-    );
-    const { start, end, excerpt } = clampPassage(sourceBody, input.passageStart, input.passageEnd);
-    if (!excerpt.trim()) throw rejected("Choose a non-empty passage.", recordId);
-    if (excerpt.length > MAX_EXCERPT) throw rejected("Passage is too long to pin.", recordId);
-    const row = await tx.manuscriptAnnotation.create({
-      data: {
-        id: newId("man"),
-        projectId,
-        recordId,
-        kind: ANNOTATION_KIND.comment,
-        body: note,
-        revisionNumber: input.expectedRevision,
-        passageStart: start,
-        passageEnd: end,
-        passageExcerpt: excerpt,
-        contentHash: sha256(excerpt),
-        needsRecheck: false,
-      },
-    });
-    await writeAudit(tx, {
-      projectId,
-      action: "manuscript_annotation.comment_add",
-      actor: UI_ACTOR,
-      summary: `Margin comment on “${record.title}” (rev ${input.expectedRevision}).`,
-      details: { recordId, annotationId: row.id, revisionNumber: input.expectedRevision, passageStart: start, passageEnd: end },
-    });
-    return {
-      id: row.id,
-      recordId: row.recordId,
-      body: row.body,
-      revisionNumber: row.revisionNumber!,
-      passageStart: start,
-      passageEnd: end,
-      passageExcerpt: excerpt,
-      needsRecheck: false,
-      resolvedAt: null,
-      createdAt: row.createdAt,
-    };
-  });
+  return db.$transaction((tx) => addMarginCommentInTx(tx, projectId, recordId, input));
 }
 
 export async function resolveMarginComment(db: Db, projectId: string, annotationId: string): Promise<void> {

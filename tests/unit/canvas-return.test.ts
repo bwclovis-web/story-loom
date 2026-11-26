@@ -38,4 +38,33 @@ describe("canvas return", () => {
     expect(readBoardFilter("brd_missing")).toBe("all");
     expect(readBoardView("brd_missing")).toBe("canvas");
   });
+
+  it("round-trips Story Health finding returns with filters", () => {
+    const path = canvasReturnPath(projectId, "continuity", "story:ev1", null, null, {
+      finding: "story:ev1",
+      category: "stale",
+      severity: "warn",
+      suppressed: true,
+    });
+    expect(path).toContain("finding=story%3Aev1");
+    expect(path).toContain("category=stale");
+    expect(path).toContain("severity=warn");
+    expect(path).toContain("suppressed=1");
+    expect(parseCanvasReturn(projectId, path)).toMatchObject({
+      surface: "continuity",
+      surfaceId: "story:ev1",
+    });
+    expect(parseCanvasReturn(projectId, `${path}&next=/admin`)).toBeNull();
+  });
+
+  it("round-trips character-analysis finding returns", () => {
+    const path = canvasReturnPath(projectId, "development", "caf_1", null, null, {
+      finding: "caf_1",
+      character: "rec_char",
+    });
+    expect(parseCanvasReturn(projectId, path)).toMatchObject({
+      surface: "development",
+      surfaceId: "caf_1",
+    });
+  });
 });

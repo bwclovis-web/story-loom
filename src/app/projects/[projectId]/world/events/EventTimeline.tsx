@@ -10,9 +10,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Banner } from "@/components/ui/Banner";
 import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { Checkbox } from "@/components/ui/Atoms/Checkbox";
+import { ManuscriptRecordLinks, PinnedEvidenceLinks } from "@/components/writing/ManuscriptTargetLinks";
 import type { Issue } from "@/domain/issues";
 import type { StoryEventDetail, StoryMapChoice, StoryTimeline } from "@/server/services/storyEventService";
 import { WORLD, WRITE } from "@/ui/labels";
+import { canvasReturnPath } from "@/world/canvasReturn";
 import { mapListHandlesKey } from "@/world/mapKeyboard";
 import {
   addStoryEventEvidenceAction,
@@ -588,17 +590,19 @@ function EventRail({
         <h3>{WORLD.revealingScenes}</h3>
         <p className="small muted">{WORLD.revealingScenesNote}</p>
         <ul className="context-list">
-          {event.scenes.map((scene) => (
+          {event.scenes.map((scene) => {
+            const returnPath = canvasReturnPath(projectId, "events", event.id, null, timeline.draft);
+            return (
             <li key={scene.id}>
-              <span className="context-item-title">{scene.title}</span>
-              {scene.unavailable ? (
-                <span className="small muted">{WORLD.pinUnavailable}</span>
-              ) : (
-                <ButtonLink href={`/projects/${projectId}/records/${scene.recordId}`} variant="secondary" size="sm">
-                  {scene.type === "manuscript_scene" ? WORLD.openSceneInWrite : WORLD.openChapterInWrite}
-                  <span className="sr-only"> {scene.title}</span>
-                </ButtonLink>
-              )}
+              <ManuscriptRecordLinks
+                projectId={projectId}
+                recordId={scene.recordId}
+                title={scene.title}
+                kind={scene.type}
+                unavailable={scene.unavailable}
+                returnPath={returnPath}
+                showOpenAction
+              />
               <Button
                 type="button"
                 size="sm"
@@ -609,7 +613,8 @@ function EventRail({
                 {WORLD.removeEventScene}
               </Button>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <form
           className="stack"
@@ -701,9 +706,20 @@ function EventRail({
       <section className="stack">
         <h3>{WORLD.eventEvidence}</h3>
         <ul className="context-list">
-          {event.evidence.map((item) => (
+          {event.evidence.map((item) => {
+            const returnPath = canvasReturnPath(projectId, "events", event.id, null, timeline.draft);
+            return (
             <li key={item.id}>
-              <span className="context-item-title">{item.sourceTitle}</span>
+              <PinnedEvidenceLinks
+                projectId={projectId}
+                sourceRecordId={item.sourceRecordId}
+                sourceTitle={item.sourceTitle}
+                revisionNumber={item.revisionNumber}
+                currentRevision={item.sourceCurrentRevision}
+                kind={item.sourceType}
+                unavailable={item.unavailable}
+                returnPath={returnPath}
+              />
               <span className="small muted">
                 {item.evidenceKindLabel}
                 {item.needsRecheck ? ` · ${WORLD.evidenceStale}` : ""}
@@ -719,7 +735,8 @@ function EventRail({
                 {WORLD.removePassage}
               </Button>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <form
           className="stack"

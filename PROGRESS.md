@@ -1,5 +1,51 @@
 # Progress
 
+## Nested scenes chapter edit fix (Nov 25, 2026)
+
+- Dropped locks no longer freeze **all** typing in the chapter editor (that path blocked chapter prose as well as scenes). Scene bodies stay locked when ranges are known; save/autosave still block until rebuild if locks are unresolved.
+- Mapping misses try to re-attach locks by finding the scene body still in the document. Nest recompose prefers the live editor chapter text and ignores same-content scene prop churn so keystrokes are not wiped. Rebuild strips absorbed scene prose before re-nesting.
+
+## Nested scenes locked-inlines clarity (Nov 25, 2026)
+
+- Chapter **Nested scenes** preference now re-composes the editor when the cookie/toggle or scene list changes (mount once was leaving stale/partial locked prose that looked like uneditable chapter text at the top).
+- Info banner while nests are shown; each locked range gets a **Scene · title** label. Turn **Nested scenes** off (default) to edit the chapter alone; open a scene page to edit scene prose. Working manuscript DB untouched.
+
+### Rollback
+
+Revert WriteEditor nest sync + banner, MarkdownEditor scene label widgets/theme, labels, Help, this note.
+
+## Actionable manuscript references (Nov 25, 2026)
+
+- Scene/chapter titles in At this point, timeline revealing scenes, map marker scenes, established-fact evidence, and analysis findings are real links (plus Open scene/chapter where titles alone are ambiguous).
+- Pinned evidence opens History/Compare for the pinned revision; **Edit current scene/chapter** is separate. Trashed sources explain instead of opening another record.
+- Story-event titles open the timeline; **Edit time anchor** returns to `#story-time-set` on the manuscript. Timeline→Write keeps a validated `canvas` return path (events surface).
+- Story Health / Write continuity / character-analysis findings reuse the same `ManuscriptTargetLinks` (no second nav). Selecting a finding shows pinned evidence + Edit current + reference info, with a `canvas` return that preserves finding + filters. Metadata-only time-anchor edits do not replace pins or auto-resolve; prose bumps set Needs recheck only.
+- Working manuscript DB untouched for verification (isolated fixtures only).
+
+### Rollback
+
+Revert `manuscriptNav`, `ManuscriptTargetLinks`, canvasReturn (events/continuity/development), ContinuityLedger/Write ContinuityStrip/CharacterAnalysisWorkspace, continuityService pin fields, page resolveCanvasBack, labels, Help/PROGRESS, manuscript-nav / canvas-return / story-time-anchors tests.
+
+## Explicit story-time anchors + writing rail (Nov 25, 2026)
+
+- **Anchors:** Optional `ManuscriptStoryAnchor` on chapter/scene (`at` / `before` / `after` an event). Audited metadata with concurrency; does not rewrite prose. Scene can override chapter; chapter with conflicting scene anchors shows “Multiple story points.” Missing/unavailable events stay unresolved with title snapshot — never silent substitution.
+- **Resolver:** `narrativePointForManuscript` no longer uses first `StoryEventScene` reveal as chronology. Writing rail + assistant share the same resolver. Companion **At this point** panel: anchor origin, character/world slices, revelations labeled separately, retrieval cap transparency, explicit include. No model calls on open/anchor change.
+- **Boundaries:** `before_event` / `after_event` on `NarrativePoint`. Backup/restore for anchors (optional in older payloads → unanchored). Migration `20261125180000_manuscript_story_anchors`. Working manuscript DB untouched for verification.
+- **UI verification (isolated DB only):** Companion rail checked for resolved / unresolved / multiple / inherit vs override / reveals A+B from C / unavailable event reason / retrieval cap + Include; `at`≡`after` boundary copy in rail and assistant context; nested-lock rebuild blocks Save; screenshots under `docs/screenshots/story-time-*.png`.
+
+### Rollback
+
+Revert schema/migration/ids, storyTimeAnchorService, writingPointContextService, narrativePointForManuscript + cues, StoryTimeRail/WriteContext wiring, boundary label maps, backup format + service, Help/PROGRESS, story-time-anchors tests.
+
+## Reliability: editor ranges + DOCX review (Nov 25, 2026)
+
+- **MarkdownEditor locks:** Stale nested-scene ranges that are not fully inside the transaction start doc are dropped (not clamped onto unrelated text). `setLockedRanges` is sanitized to the post-transaction doc; history `invertedEffects` restore prior locks on undo/redo; spell marks clear on whole-doc replace instead of mapping across a length mismatch. Locked ranges carry scene id/title; discarded locks raise a persistent warning, block save/autosave, keep rebuild state from the live scene list, and never claim remaining nests are still protected. Editor locks stay distinct from record protection.
+- **DOCX review:** Match reasons shown as bookmark / title / book order; only bookmark matches preselect; uncertain (title/order) needs confirm; ambiguous titles do not auto-match; preview pins `contentHash` + `recordRevisions`; apply rejects hash/stale mismatch. Selected body replacements, comments, ImportedFile provenance (JSON metadata, not DOCX bytes), and success audit are one transaction; unanchorable/ambiguous comments reject the selection; target revisions are rechecked inside the write; retries skip position+text duplicates without suppressing distinct same-text comments. Backup format accepts `annotated` ImportedFile actions. Working manuscript DB untouched.
+
+### Rollback
+
+Revert MarkdownEditor / nestedSceneTail / EditorSurface / WriteEditor / spellDecorations / mapLockedRanges tests; docxReviewService + manuscriptAnnotationService InTx + actions + DocxReviewClient + labels + Help; backup format.v1 `annotated` action; docx-import / nestedSceneTail tests; PROGRESS.
+
 ## Contextual Edit document / profile strip (Nov 25, 2026)
 
 Reference identity strip: **Edit document** on Document (and other non-profile tabs); on Character / Living World profile tabs the same slot becomes **Edit character profile** / **Edit Living World profile** and starts that panel’s draft (does not open Markdown edit). Working manuscript DB untouched.

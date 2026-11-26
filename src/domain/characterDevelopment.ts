@@ -190,7 +190,14 @@ export const BOOK_PLAN_TEXT_KEYS = [
 ] as const;
 export type BookPlanTextKey = (typeof BOOK_PLAN_TEXT_KEYS)[number];
 
-export const NARRATIVE_BOUNDARIES = ["baseline", "book_start", "at_point", "book_end"] as const;
+export const NARRATIVE_BOUNDARIES = [
+  "baseline",
+  "book_start",
+  "at_point",
+  "before_event",
+  "after_event",
+  "book_end",
+] as const;
 export type NarrativeBoundary = (typeof NARRATIVE_BOUNDARIES)[number];
 
 export const ARCHETYPE_LIBRARY = [
@@ -1929,7 +1936,13 @@ function placeAgainstPoint(profile: CharacterDevelopment, change: StateChange, p
     if (change.chapterRecordId === point.chapterRecordId && !change.sceneRecordId) return "at_or_before";
   }
   if (change.storyEventId && point.storyEventId) {
-    if (change.storyEventId === point.storyEventId) return "at_or_before";
+    if (change.storyEventId === point.storyEventId) {
+      // before_event: the event has not happened yet. at/after: include it.
+      // Do not invent intra-event order beyond that.
+      const boundary = point.boundary ?? "at_point";
+      if (boundary === "before_event") return "after";
+      return "at_or_before";
+    }
     const relation = orderRelation(edges, change.storyEventId, point.storyEventId);
     if (relation === "before") return "at_or_before";
     if (relation === "after") return "after";
@@ -2272,7 +2285,10 @@ export function knowledgeWindowOpen(item: KnowledgeItem, point: NarrativePoint, 
   // Secrets are not automatic bible knowledge: they need a story-event or scene anchor.
   if (item.kind === "secret" && !item.fromStoryEventId && !item.sceneRecordId) return false;
   if (item.fromStoryEventId && point.storyEventId) {
-    if (item.fromStoryEventId !== point.storyEventId) {
+    if (item.fromStoryEventId === point.storyEventId) {
+      // Learning at the event itself is not available immediately before it.
+      if ((point.boundary ?? "at_point") === "before_event") return false;
+    } else {
       const relation = orderRelation(edges, item.fromStoryEventId, point.storyEventId);
       if (relation !== "before") return false;
     }
@@ -2928,6 +2944,13 @@ export function renderCharacterContextSlice(input: {
       : [];
   const knowledge = [...established, ...planned.filter((item) => !established.some((open) => open.id === item.id))];
   const lines: string[] = [`# ${input.title}`];
+  const boundary = point.boundary ?? "at_point";
+  if (point.storyEventId && (boundary === "at_point" || boundary === "after_event")) {
+    lines.push(
+      "",
+      "Story-time boundary: outcomes tied to the same anchored event are included for both “at” and “after”. Intra-event order is not resolved — do not invent during-vs-after knowledge for that event.",
+    );
+  }
 
   if (profile.seriesPlan.approval === "approved") {
     const seriesBits = SERIES_PLAN_TEXT_KEYS.flatMap((key) =>

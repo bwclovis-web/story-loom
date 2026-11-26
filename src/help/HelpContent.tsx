@@ -955,7 +955,24 @@ export function HelpContent() {
           <L>{RECORD.saveAsRevision("N")}</L>. Saving works the same way. See <See anchor="write" />. On a chapter,
           turn on <L>{WRITE.nestedScenes}</L> to show each scene’s text after the next scene break (<L>---</L>,{" "}
           <L>***</L>, or <L>* * *</L>), in book order. Nested scene text is off by default so long chapters stay
-          quicker to edit, and it is never saved into the chapter. Edit a scene on its own page.
+          quicker to edit, and it is never saved into the chapter. While it is on, those passages stay locked in
+          the chapter editor (labelled by scene title) — open the scene to edit, or turn{" "}
+          <L>{WRITE.nestedScenes}</L> off. Nested ranges are editor locks only (not record protection). If a lock
+          can no longer be placed in the document, Story Loom warns, blocks saving until you rebuild locks from the
+          live scene list, and does not silently attach the range to nearby chapter prose. Chapter prose stays
+          editable while that warning is up; only the nested scene passages are meant to stay locked.
+        </p>
+        <p>
+          <L>{WRITE.storyTimeHappens}</L> is the optional story-time anchor on a chapter or scene (at, before, or after
+          a timeline event). <L>{WRITE.storyTimeReveals}</L> is separate: linking a scene to an event only records what
+          the reader learns there. Revealed events never become the writing-context clock. When no anchor applies, the
+          companion rail shows <L>{WRITE.storyTimeUnresolved}</L> instead of guessing from manuscript order. A chapter
+          with differently anchored scenes shows <L>{WRITE.storyTimeMultiple}</L> so you can open a scene or set a
+          chapter reference point without treating that point as every passage’s time.{" "}
+          <L>{WRITE.storyTimeAtBoundaryNote}</L> Scene and chapter titles in At this point, the timeline, and evidence
+          lists are real links to Write. Pinned evidence opens the saved revision in Compare;{" "}
+          <L>{WRITE.editCurrentScene}</L> is separate so historical pins are never replaced by the live tip. Event
+          titles open the timeline; <L>{WRITE.editTimeAnchor}</L> returns to the manuscript anchor controls.
         </p>
       </Section>
 
@@ -1398,18 +1415,25 @@ export function HelpContent() {
         <Sub id="import-docx-review">
           <p>
             After an editor returns a Word file, <L>{NAV.importDocxReview}</L> compares its final text to your live
-            chapters. Export the manuscript as DOCX from Story Loom first so chapter bookmarks match. Tracked changes are
-            reflected in the chapter diff; Word comments can become margin comments after you accept the text.
+            chapters. Export the manuscript as DOCX from Story Loom first so chapter bookmarks match. Each match shows
+            whether it used a bookmark, title, or book order. Only bookmark matches are preselected; title and book-order
+            matches need an explicit tick and confirmation. Ambiguous titles are not matched automatically. Tracked
+            changes appear in the chapter diff; Word comments can become margin comments after you accept the text.
           </p>
           <ol>
-            <li>Pick the edited <code>.docx</code>. Nothing is written yet.</li>
+            <li>Pick the edited <code>.docx</code>. Nothing is written yet. The preview pins the file and each chapter revision.</li>
             <li>Review each chapter diff. Accept only the chapters you want to update.</li>
             <li>
               Choose <L>{DOCX_REVIEW.applyModeFull}</L> or <L>{DOCX_REVIEW.applyModeCommentsOnly}</L>. Comments-only imports
-              Word comments as margin comments and never replaces or unlocks chapter prose.
+              Word comments as margin comments and never replaces or unlocks chapter prose. Re-importing the same comments
+              at the same place does not duplicate them; distinct passages with the same wording still import separately.
             </li>
             <li>
-              Tick the protection confirmation when replacing protected chapters under the full mode, then apply. Earlier
+              Tick the protection confirmation when replacing protected chapters, and the uncertain-match confirmation
+              when accepting title or book-order matches, then apply. Body replacements, selected comments, import
+              provenance, and the success audit are one transaction. Comments must pin unambiguously to the resulting
+              revision or the selection is refused with an explanation. If a chapter changed after the preview, apply is
+              refused and you preview again. The original Word bytes are not kept; a small provenance record is. Earlier
               versions stay in history.
             </li>
           </ol>
@@ -2719,9 +2743,13 @@ export function HelpContent() {
             the project has story events.
           </p>
           <p>
-            Filter by category or severity (also via <code>?category=</code> / <code>?severity=</code> on the URL). Each
-            row deep-links to the chapter, scene, reference, timeline, or Weave grid, and character or world-fact items
-            show the applicable canon, story location, evidence, explanation, and suggestion.{" "}
+            Filter by category or severity (also via <code>?category=</code> / <code>?severity=</code> /{" "}
+            <code>?finding=</code> on the URL). Selecting a finding with pinned manuscript evidence opens that reviewed
+            revision in Compare; <L>{WRITE.editCurrentScene}</L> / Edit current chapter is a separate action and never
+            substitutes the live tip for a historical pin. World-fact rows keep a reference link beside the manuscript
+            pin. Leaving Write via those links keeps a return path back to the same finding and filters. Changing prose
+            sets <L>{CONTINUITY.needsRecheck}</L> — it does not mark a finding resolved. Metadata-only story-time anchor
+            edits do not replace a pin.{" "}
             <L>{CONTINUITY.markIntentional}</L>, <L>{CONTINUITY.markResolved}</L>, or <L>{CONTINUITY.markIgnored}</L> hides
             a finding (audited); <L>{CONTINUITY.restore}</L> puts it back. Character findings resolve against the open
             chapter or scene when present; they do not treat archetypes as rigid rules, and they never rewrite prose. On

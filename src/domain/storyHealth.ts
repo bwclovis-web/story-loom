@@ -27,6 +27,16 @@ export type ContinuityCategory = "bible" | "manuscript" | "timeline" | "weave" |
 export type ContinuitySeverity = "info" | "warn" | "error";
 export type ContinuitySuppressReason = "intentional" | "resolved" | "ignored";
 
+/** Pinned manuscript evidence for a finding — open Compare for the reviewed revision. */
+export interface ContinuityPinnedEvidence {
+  sourceRecordId: string;
+  sourceTitle: string;
+  sourceType: string;
+  revisionNumber: number;
+  sourceCurrentRevision: number | null;
+  unavailable: boolean;
+}
+
 export interface ContinuityItem {
   key: string;
   kind: ContinuityKind;
@@ -45,6 +55,10 @@ export interface ContinuityItem {
   suggestion?: string;
   /** Secondary link to the world record when kind is world_contradiction. */
   worldHref?: string;
+  worldRecordId?: string | null;
+  worldTitle?: string | null;
+  /** Reviewed manuscript pin; Edit current is separate in the UI. */
+  pinnedEvidence?: ContinuityPinnedEvidence;
   needsRecheck?: boolean;
 }
 

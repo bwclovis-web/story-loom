@@ -32,7 +32,18 @@ const spellField = StateField.define({
       }
     }
     if (tr.docChanged) {
-      // Offsets shift with typing; the React layer pushes fresh flags shortly.
+      // Whole-doc replaces (nest toggle, applyEdit) rebuild from React; mapping
+      // across a length mismatch throws "Position … is out of range".
+      let wholeReplace = false;
+      tr.changes.iterChanges((fromA, toA) => {
+        if (fromA === 0 && toA === tr.startState.doc.length) wholeReplace = true;
+      });
+      if (wholeReplace) return Decoration.none;
+      let safe = true;
+      value.between(0, tr.startState.doc.length, (from, to) => {
+        if (from < 0 || to > tr.changes.length) safe = false;
+      });
+      if (!safe) return Decoration.none;
       return value.map(tr.changes);
     }
     return value;

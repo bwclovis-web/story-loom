@@ -14,7 +14,7 @@ export default async function ContinuityPage({
   searchParams,
 }: {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ category?: string; severity?: string; suppressed?: string }>;
+  searchParams: Promise<{ category?: string; severity?: string; suppressed?: string; finding?: string }>;
 }) {
   const { projectId } = await params;
   const query = await searchParams;
@@ -37,7 +37,8 @@ export default async function ContinuityPage({
       />
       <HelpHint anchor="world-continuity" topic="Story Health">
         Loading this page does not change the manuscript or bible. Mark intentional or ignored only hides a finding from
-        the open list; it is audited and can be restored.
+        the open list; it is audited and can be restored. Pinned evidence opens the reviewed revision; Edit current is
+        separate. Changing prose flags Needs recheck — it does not mark a finding resolved.
       </HelpHint>
       <ContinuityLedgerClient
         projectId={projectId}
@@ -45,6 +46,7 @@ export default async function ContinuityPage({
         initialCategory={query.category}
         initialSeverity={query.severity}
         initialShowSuppressed={query.suppressed === "1"}
+        initialFinding={query.finding ?? null}
       />
     </>
   );

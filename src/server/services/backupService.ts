@@ -202,6 +202,10 @@ function sceneLocationsOf(b: WorkspaceBackupV1) {
   return b.sceneLocations ?? [];
 }
 
+function manuscriptStoryAnchorsOf(b: WorkspaceBackupV1) {
+  return b.manuscriptStoryAnchors ?? [];
+}
+
 function storyEventsOf(b: WorkspaceBackupV1) {
   return b.storyEvents ?? [];
 }
@@ -1143,6 +1147,21 @@ async function sceneLocationRows(db: DbOrTx, projectIds: string[]) {
   }
 }
 
+async function manuscriptStoryAnchorRows(db: DbOrTx, projectIds: string[]) {
+  if (!("manuscriptStoryAnchor" in db) || !(db as { manuscriptStoryAnchor?: { findMany: unknown } }).manuscriptStoryAnchor) {
+    return [];
+  }
+  try {
+    return await db.manuscriptStoryAnchor.findMany({
+      where: { projectId: { in: projectIds } },
+      orderBy: [{ projectId: "asc" }, { id: "asc" }],
+    });
+  } catch (error) {
+    if (isMissingSchemaError(error, "P2021")) return [];
+    throw error;
+  }
+}
+
 async function storyRows<T>(db: DbOrTx, key: string, load: () => Promise<T[]>): Promise<T[]> {
   if (!(key in db) || !(db as Record<string, { findMany?: unknown } | undefined>)[key]) return [];
   try {
@@ -1494,6 +1513,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
     placeRelations,
     recordRelations,
     sceneLocations,
+    manuscriptStoryAnchors,
     storyEvents,
     storyEventLocations,
     storyEventScenes,
@@ -1550,6 +1570,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
     placeRelationRows(db, projectIds),
     recordRelationRows(db, projectIds),
     sceneLocationRows(db, projectIds),
+    manuscriptStoryAnchorRows(db, projectIds),
     storyEventRows(db, projectIds),
     storyEventLocationRows(db, projectIds),
     storyEventSceneRows(db, projectIds),
@@ -1728,7 +1749,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       content: f.content,
       byteSize: f.byteSize,
       recordId: f.recordId,
-      action: f.action as "created" | "replaced",
+      action: f.action as "created" | "replaced" | "annotated",
       revisionNumber: f.revisionNumber,
       sourceId: f.sourceId,
       createdAt: iso(f.createdAt),
@@ -2237,6 +2258,21 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
             locationRecordId: s.locationRecordId,
             ...(s.isPrimary ? { isPrimary: true as const } : {}),
             createdAt: iso(s.createdAt),
+          })),
+        }
+      : {}),
+    ...(manuscriptStoryAnchors.length
+      ? {
+          manuscriptStoryAnchors: manuscriptStoryAnchors.map((a) => ({
+            id: a.id,
+            projectId: a.projectId,
+            manuscriptRecordId: a.manuscriptRecordId,
+            relation: a.relation as "at" | "before" | "after",
+            storyEventId: a.storyEventId,
+            eventTitleSnapshot: a.eventTitleSnapshot,
+            revision: a.revision,
+            createdAt: iso(a.createdAt),
+            updatedAt: iso(a.updatedAt),
           })),
         }
       : {}),
@@ -2766,6 +2802,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       ...(placeRelations.length ? { placeRelations: placeRelations.length } : {}),
       ...(recordRelations.length ? { recordRelations: recordRelations.length } : {}),
       ...(sceneLocations.length ? { sceneLocations: sceneLocations.length } : {}),
+      ...(manuscriptStoryAnchors.length ? { manuscriptStoryAnchors: manuscriptStoryAnchors.length } : {}),
       ...(storyEvents.length ? { storyEvents: storyEvents.length } : {}),
       ...(storyEventLocations.length ? { storyEventLocations: storyEventLocations.length } : {}),
       ...(storyEventScenes.length ? { storyEventScenes: storyEventScenes.length } : {}),
@@ -2865,6 +2902,7 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
     placeRelations: placeRelationsOf(b).length,
     recordRelations: recordRelationsOf(b).length,
     sceneLocations: sceneLocationsOf(b).length,
+    manuscriptStoryAnchors: manuscriptStoryAnchorsOf(b).length,
     storyEvents: storyEventsOf(b).length,
     storyEventLocations: storyEventLocationsOf(b).length,
     storyEventScenes: storyEventScenesOf(b).length,
@@ -2991,6 +3029,12 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
   checkUnique(
     sceneLocationsOf(b).map((s) => `${s.manuscriptRecordId}/${s.locationRecordId}`),
     "scene location pair",
+    issues,
+  );
+  checkUnique(manuscriptStoryAnchorsOf(b).map((a) => a.id), "manuscript story anchor", issues);
+  checkUnique(
+    manuscriptStoryAnchorsOf(b).map((a) => a.manuscriptRecordId),
+    "manuscript story anchor manuscript",
     issues,
   );
   checkUnique(storyEventsOf(b).map((event) => event.id), "story event", issues);
@@ -3442,6 +3486,19 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
     const scope = event.draftScope ?? "all";
     if (scope !== "all" && scope !== "unscoped" && (!draftIds.has(scope) || draftProject.get(scope) !== event.projectId)) {
       issues.push(integrity(`Story event ${event.id} names a draft that is not in the backup.`));
+    }
+  });
+  manuscriptStoryAnchorsOf(b).forEach((a) => {
+    needProject(a.projectId, `Manuscript story anchor ${a.id}`);
+    if (!recordIds.has(a.manuscriptRecordId) || recordProject.get(a.manuscriptRecordId) !== a.projectId) {
+      issues.push(integrity(`Manuscript story anchor ${a.id} references missing manuscript ${a.manuscriptRecordId}.`));
+    }
+    const manuscriptType = recordType.get(a.manuscriptRecordId);
+    if (manuscriptType && !isManuscriptType(manuscriptType)) {
+      issues.push(integrity(`Manuscript story anchor ${a.id} must be on a chapter or scene.`));
+    }
+    if (a.storyEventId && !storyEventIds.has(a.storyEventId)) {
+      issues.push(integrity(`Manuscript story anchor ${a.id} references missing story event ${a.storyEventId}.`));
     }
   });
   storyEventLocationsOf(b).forEach((row) => {
@@ -3993,6 +4050,12 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]
   if (sceneLocationsOf(b).length) {
     await check("scene location", db.sceneLocation.count({ where: { id: { in: sceneLocationsOf(b).map((s) => s.id) } } }));
   }
+  if (manuscriptStoryAnchorsOf(b).length) {
+    await check(
+      "manuscript story anchor",
+      db.manuscriptStoryAnchor.count({ where: { id: { in: manuscriptStoryAnchorsOf(b).map((a) => a.id) } } }),
+    );
+  }
   if (storyEventsOf(b).length) {
     await check("story event", db.storyEvent.count({ where: { id: { in: storyEventsOf(b).map((event) => event.id) } } }));
   }
@@ -4275,6 +4338,7 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
   placeRelationsOf(b).forEach((r) => assign(r.id, "plr"));
   recordRelationsOf(b).forEach((r) => assign(r.id, "rrl"));
   sceneLocationsOf(b).forEach((s) => assign(s.id, "scl"));
+  manuscriptStoryAnchorsOf(b).forEach((a) => assign(a.id, "sta"));
   storyEventsOf(b).forEach((event) => assign(event.id, "sev"));
   storyEventLocationsOf(b).forEach((row) => assign(row.id, "evl"));
   storyEventScenesOf(b).forEach((row) => assign(row.id, "evs"));
@@ -4986,6 +5050,22 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
               revision: 0,
               createdAt: new Date(event.createdAt),
               updatedAt: new Date(event.updatedAt),
+            })),
+          });
+        }
+        const storyAnchors = manuscriptStoryAnchorsOf(b);
+        if (storyAnchors.length) {
+          await tx.manuscriptStoryAnchor.createMany({
+            data: storyAnchors.map((a) => ({
+              id: m(a.id),
+              projectId: m(a.projectId),
+              manuscriptRecordId: m(a.manuscriptRecordId),
+              relation: a.relation,
+              storyEventId: a.storyEventId ? m(a.storyEventId) : null,
+              eventTitleSnapshot: a.eventTitleSnapshot,
+              revision: a.revision,
+              createdAt: new Date(a.createdAt),
+              updatedAt: new Date(a.updatedAt),
             })),
           });
         }

@@ -4,6 +4,7 @@ import {
   chapterWithoutScenes,
   composeChapterWithScenes,
   docOffsetToChapter,
+  stripInlinedSceneBodies,
 } from "@/writing/nestedSceneTail";
 
 describe("composeChapterWithScenes", () => {
@@ -31,5 +32,21 @@ describe("composeChapterWithScenes", () => {
     const composed = composeChapterWithScenes("Only the chapter.", [{ body: "After." }]);
     expect(composed.doc).toBe("Only the chapter.\n\nAfter.");
     expect(chapterWithoutScenes(composed.doc, composed.locked)).toBe("Only the chapter.");
+  });
+
+  it("keeps scene identity on locked ranges for rebuild warnings", () => {
+    const composed = composeChapterWithScenes("Open.\n---\nEnd.", [
+      { id: "scn_1", title: "Harbour", body: "First scene." },
+    ]);
+    expect(composed.locked).toEqual([
+      { start: "Open.\n---".length, end: "Open.\n---\n\nFirst scene.\n".length, sceneId: "scn_1", sceneTitle: "Harbour" },
+    ]);
+  });
+
+  it("stripInlinedSceneBodies removes absorbed scene prose without touching chapter", () => {
+    const chapter = "Open.\n---\nEnd.";
+    const scenes = [{ id: "scn_1", title: "Harbour", body: "First scene." }];
+    expect(stripInlinedSceneBodies(`${chapter}\n\nFirst scene.`, scenes)).toBe(chapter);
+    expect(stripInlinedSceneBodies(chapter, scenes)).toBe(chapter);
   });
 });

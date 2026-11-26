@@ -66,6 +66,9 @@ export interface StoryEventEvidenceView {
   id: string;
   sourceRecordId: string;
   sourceTitle: string;
+  sourceType: "manuscript_chapter" | "manuscript_scene" | string;
+  sourceCurrentRevision: number | null;
+  unavailable: boolean;
   revisionNumber: number;
   passageStart: number;
   passageEnd: number;
@@ -466,7 +469,9 @@ async function eventDetail(
     db.storyEventEvidence.findMany({
       where: { eventId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      include: { source: { select: { id: true, title: true, trashedAt: true } } },
+      include: {
+        source: { select: { id: true, title: true, type: true, currentRevision: true, trashedAt: true } },
+      },
     }),
     db.storyEventOrder.findMany({
       where: { earlierEventId: eventId },
@@ -523,13 +528,15 @@ async function eventDetail(
       ];
     }),
     evidence: evidence.flatMap((row) => {
-      if (row.source.trashedAt) return [];
       if (row.evidenceKind !== "planned" && row.evidenceKind !== "zero_draft" && row.evidenceKind !== "author_rewrite") return [];
       return [
         {
           id: row.id,
           sourceRecordId: row.source.id,
           sourceTitle: row.source.title,
+          sourceType: row.source.type,
+          sourceCurrentRevision: row.source.trashedAt ? null : row.source.currentRevision,
+          unavailable: row.source.trashedAt !== null,
           revisionNumber: row.revisionNumber,
           passageStart: row.passageStart,
           passageEnd: row.passageEnd,

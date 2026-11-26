@@ -33,8 +33,11 @@ import type { Issue } from "@/domain/issues";
 import { RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
 import type { AuthorityStatus } from "@/domain/statuses";
 import { DevelopmentCues } from "@/components/world/CharacterDevelopment";
+import { PinnedEvidenceLinks } from "@/components/writing/ManuscriptTargetLinks";
+import { StoryTimeRail } from "@/components/writing/StoryTimeRail";
 import type { DevelopmentCue } from "@/domain/characterDevelopment";
 import { ASSISTANT, CHARACTER_DEVELOPMENT, CONTINUITY, DRAFT, MANUSCRIPT_ANNOTATIONS, RECORD, SERIES, WEAVE, WRITE } from "@/ui/labels";
+import { canvasReturnPath } from "@/world/canvasReturn";
 import { seriesBookLabel, seriesRecordHref } from "@/world/seriesHome";
 import {
   clearContinuitySuppressionAction,
@@ -74,11 +77,20 @@ export interface ContinuityFindingItem {
   href: string;
   severity: string;
   worldHref?: string;
+  worldTitle?: string | null;
   needsRecheck?: boolean;
   evidence?: string;
   applicableCanon?: string;
   storyLocation?: string;
   explanation?: string;
+  pinnedEvidence?: {
+    sourceRecordId: string;
+    sourceTitle: string;
+    sourceType: string;
+    revisionNumber: number;
+    sourceCurrentRevision: number | null;
+    unavailable: boolean;
+  };
 }
 
 export interface NoteItem {
@@ -184,11 +196,16 @@ export function WriteContext({
   onTextChange,
   overlay,
   onClose,
+  manuscriptKind,
+  locksBlockingSave = false,
 }: {
   id: string;
   projectId: string;
   recordId: string;
   recordTitle: string;
+  manuscriptKind: "chapter" | "scene";
+  /** Nested-scene lock recovery still blocks save; anchor UI must not bypass it. */
+  locksBlockingSave?: boolean;
   isProtected: boolean;
   notes: NoteItem[];
   linked: LinkedItem[];
@@ -312,6 +329,14 @@ export function WriteContext({
         <Sources projectId={projectId} recordId={recordId} sources={sources} attachable={attachableSources} />
       </div>
       <div role="tabpanel" id={`${idPrefix}-panel-references`} aria-labelledby={`${idPrefix}-tab-references`} hidden={tab !== "references"} className="context-body">
+        <StoryTimeRail
+          projectId={projectId}
+          recordId={recordId}
+          recordRevision={revision}
+          kind={manuscriptKind}
+          editorDirty={editorDirty}
+          locksBlockingSave={locksBlockingSave}
+        />
         <ContinuityStrip projectId={projectId} recordId={recordId} findings={continuityFindings} />
         {characterCues.length ? <DevelopmentCues title={CHARACTER_DEVELOPMENT.cues} cues={characterCues} /> : null}
         <References
@@ -418,19 +443,36 @@ function ContinuityStrip({
       {message ? <Banner tone="ok">{message}</Banner> : null}
       {worldFindings.length ? (
         <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: "0.5rem" }}>
-          {worldFindings.slice(0, 8).map((f) => (
+          {worldFindings.slice(0, 8).map((f) => {
+            const returnPath = canvasReturnPath(projectId, "continuity", f.key, null, null, {
+              finding: f.key,
+              category: "bible",
+            });
+            return (
             <li key={f.key} className="stack" style={{ gap: "0.2rem" }}>
               <div className="row" style={{ gap: "0.35rem", flexWrap: "wrap", alignItems: "baseline" }}>
-                <Link className="small" href={f.href}>
+                <Link className="small" href={`/projects/${encodeURIComponent(projectId)}/continuity?finding=${encodeURIComponent(f.key)}`}>
                   {f.title}
                 </Link>
                 {f.worldHref ? (
                   <Link className="small" href={f.worldHref}>
-                    {CONTINUITY.worldFactLink}
+                    {f.worldTitle ? `${CONTINUITY.worldFactLink}: ${f.worldTitle}` : CONTINUITY.worldFactLink}
                   </Link>
                 ) : null}
                 {f.needsRecheck ? <span className="small muted">{CONTINUITY.needsRecheck}</span> : null}
               </div>
+              {f.pinnedEvidence ? (
+                <PinnedEvidenceLinks
+                  projectId={projectId}
+                  sourceRecordId={f.pinnedEvidence.sourceRecordId}
+                  sourceTitle={f.pinnedEvidence.sourceTitle}
+                  revisionNumber={f.pinnedEvidence.revisionNumber}
+                  currentRevision={f.pinnedEvidence.sourceCurrentRevision}
+                  kind={f.pinnedEvidence.sourceType}
+                  unavailable={f.pinnedEvidence.unavailable}
+                  returnPath={returnPath}
+                />
+              ) : null}
               {f.evidence ? <p className="small muted" style={{ margin: 0 }}>{f.evidence}</p> : null}
               {f.applicableCanon ? <p className="small muted" style={{ margin: 0 }}>{f.applicableCanon}</p> : null}
               {f.storyLocation ? <p className="small muted" style={{ margin: 0 }}>{f.storyLocation}</p> : null}
@@ -450,7 +492,8 @@ function ContinuityStrip({
                 </Button>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       ) : null}
       {otherFindings.length === 0 && worldFindings.length === 0 ? (

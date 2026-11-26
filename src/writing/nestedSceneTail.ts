@@ -6,11 +6,23 @@
  * Each scene, in book order, is placed after the next scene break in the
  * chapter (`---`, `***`, `* * *`, `#`, `⁂`). Scenes past the last break
  * follow that break. With no break, they follow the chapter.
+ *
+ * Optional `sceneId` / `sceneTitle` identify the authoritative scene record
+ * so the editor can warn and rebuild if a lock is discarded. These are
+ * client editing locks, not server-side record protection.
  */
 
 export interface LockedRange {
   start: number;
   end: number;
+  sceneId?: string;
+  sceneTitle?: string;
+}
+
+export interface NestedSceneInput {
+  body: string;
+  id?: string;
+  title?: string;
 }
 
 export interface ComposedChapter {
@@ -20,24 +32,49 @@ export interface ComposedChapter {
 
 const SCENE_BREAK = /^ {0,3}(?:([-*_])(?:[ \t]*\1){2,}|#|⁂)[ \t]*$/;
 
-function sceneBodies(scenes: readonly { body: string }[]): string[] {
+type SceneEntry = { id?: string; title?: string; body: string };
+
+function sceneEntries(scenes: readonly NestedSceneInput[]): SceneEntry[] {
   return scenes
-    .map((scene) => scene.body.replace(/^\n+/, "").replace(/\s+$/, ""))
-    .filter((body) => body.length > 0);
+    .map((scene) => ({
+      id: scene.id,
+      title: scene.title,
+      body: scene.body.replace(/^\n+/, "").replace(/\s+$/, ""),
+    }))
+    .filter((scene) => scene.body.length > 0);
 }
 
-export function composeChapterWithScenes(chapter: string, scenes: readonly { body: string }[]): ComposedChapter {
-  const bodies = sceneBodies(scenes);
+function lockFor(start: number, end: number, scene: SceneEntry): LockedRange {
+  return {
+    start,
+    end,
+    ...(scene.id ? { sceneId: scene.id } : {}),
+    ...(scene.title ? { sceneTitle: scene.title } : {}),
+  };
+}
+
+export function composeChapterWithScenes(
+  chapter: string,
+  scenes: readonly NestedSceneInput[],
+): ComposedChapter {
+  const bodies = sceneEntries(scenes);
   if (bodies.length === 0) return { doc: chapter, locked: [] };
 
   const lines = chapter.split("\n");
   const breaks = lines.flatMap((line, index) => (SCENE_BREAK.test(line) ? [index] : []));
   if (breaks.length === 0) {
-    const tail = `\n\n${bodies.join("\n\n")}`;
-    return { doc: chapter + tail, locked: [{ start: chapter.length, end: chapter.length + tail.length }] };
+    let doc = chapter;
+    const locked: LockedRange[] = [];
+    for (const scene of bodies) {
+      const chunk = `\n\n${scene.body}`;
+      const start = doc.length;
+      doc += chunk;
+      locked.push(lockFor(start, doc.length, scene));
+    }
+    return { doc, locked };
   }
 
-  const atBreak = new Map<number, string[]>();
+  const atBreak = new Map<number, SceneEntry[]>();
   breaks.forEach((lineNo, index) => {
     if (index < bodies.length) atBreak.set(lineNo, [bodies[index]!]);
   });
@@ -51,11 +88,11 @@ export function composeChapterWithScenes(chapter: string, scenes: readonly { bod
   lines.forEach((line, index) => {
     if (index > 0) doc += "\n";
     doc += line;
-    for (const body of atBreak.get(index) ?? []) {
-      const chunk = `\n\n${body}\n`;
+    for (const scene of atBreak.get(index) ?? []) {
+      const chunk = `\n\n${scene.body}\n`;
       const start = doc.length;
       doc += chunk;
-      locked.push({ start, end: doc.length });
+      locked.push(lockFor(start, doc.length, scene));
     }
   });
   return { doc, locked };
@@ -78,6 +115,28 @@ export function chapterWithoutScenes(doc: string, locked: readonly LockedRange[]
     cursor = range.end;
   }
   return out + doc.slice(cursor);
+}
+
+/**
+ * Remove inlined nested-scene bodies from chapter text (e.g. after locks were
+ * dropped and scene prose was briefly treated as chapter). Used before rebuild
+ * so compose does not duplicate scenes.
+ */
+export function stripInlinedSceneBodies(chapter: string, scenes: readonly NestedSceneInput[]): string {
+  let out = chapter;
+  for (const scene of sceneEntries(scenes)) {
+    const variants = [`\n\n${scene.body}\n`, `\n\n${scene.body}`, scene.body];
+    let removed = false;
+    for (const variant of variants) {
+      const at = out.indexOf(variant);
+      if (at < 0) continue;
+      out = out.slice(0, at) + out.slice(at + variant.length);
+      removed = true;
+      break;
+    }
+    if (!removed) continue;
+  }
+  return out;
 }
 
 /** Map an offset in the saved chapter onto the composed editor document. */

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { readAssistantJobStream } from "@/assistant/jobStream";
-import { retrievalSourceHref } from "@/assistant/sourceHref";
 import {
   ACTION_BOUNDARIES,
   CHARACTER_ANALYSIS_ACTIONS,
@@ -20,6 +19,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpPopover } from "@/components/ui/HelpPopover";
 import { Select } from "@/components/ui/Atoms/Select";
 import {
+  ManuscriptRecordLinks,
+  PinnedEvidenceLinks,
+  StoryEventNavLinks,
+} from "@/components/writing/ManuscriptTargetLinks";
+import {
   applyCharacterAnalysisAction,
   previewCharacterAnalysisAction,
   requestFurtherAnalysisAction,
@@ -27,6 +31,9 @@ import {
 } from "@/app/projects/[projectId]/character-analysis/actions";
 import { CHARACTER_ANALYSIS as LABELS } from "@/ui/labels";
 import type { CharacterAnalysisRunView } from "@/domain/characterAnalysis";
+import { canvasReturnPath } from "@/world/canvasReturn";
+import { manuscriptRecordPath } from "@/writing/manuscriptNav";
+import Link from "next/link";
 
 export interface AnalysisCatalogChoice {
   id: string;
@@ -425,8 +432,16 @@ function FindingCard({
   onDecide: (action: FindingDecisionAction) => void;
   history: Array<{ action: FindingDecisionAction; note: string; at: string }>;
 }) {
+  const returnPath = canvasReturnPath(projectId, "development", finding.id, null, null, {
+    finding: finding.id,
+    character: finding.characterRecordId,
+  });
   return (
-    <article className="stack" style={{ borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}>
+    <article
+      id={`analysis-finding-${encodeURIComponent(finding.id)}`}
+      className="stack"
+      style={{ borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}
+    >
       <p>
         <span className="badge proposed">{LABELS.canonAi}</span>{" "}
         {!finding.sourceVerified ? <span className="badge unresolved">{LABELS.unverified}</span> : null}{" "}
@@ -449,19 +464,78 @@ function FindingCard({
       ) : null}
       <ul>
         {finding.sourceRefs.map((ref, index) => {
-          const href = retrievalSourceHref(projectId, { recordId: ref.recordId });
+          const title = ref.recordTitle || ref.recordId;
+          if (ref.kind === "manuscript" && ref.revisionNumber > 0) {
+            const gone = Boolean(ref.blockedReason && /trash|unavailable|missing|not found/i.test(ref.blockedReason));
+            return (
+              <li key={`${ref.recordId}-${index}`} className="small stack" style={{ gap: "0.2rem" }}>
+                <PinnedEvidenceLinks
+                  projectId={projectId}
+                  sourceRecordId={ref.recordId}
+                  sourceTitle={title}
+                  revisionNumber={ref.revisionNumber}
+                  currentRevision={null}
+                  kind="manuscript_scene"
+                  unavailable={gone}
+                  unavailableReason={ref.blockedReason ?? LABELS.unverified}
+                  returnPath={returnPath}
+                />
+                {!ref.verified && !gone ? (
+                  <span className="muted"> — {ref.blockedReason ?? LABELS.unverified}</span>
+                ) : null}
+                {ref.excerpt ? <span className="muted">“{ref.excerpt.slice(0, 120)}”</span> : null}
+              </li>
+            );
+          }
+          const href = manuscriptRecordPath(projectId, ref.recordId);
           return (
             <li key={`${ref.recordId}-${index}`} className="small">
-              {href ? <a href={href}>{ref.recordTitle || ref.recordId}</a> : ref.recordTitle || ref.recordId}
+              <Link href={href}>{title}</Link>
               {ref.verified ? "" : ` — ${ref.blockedReason ?? LABELS.unverified}`}
               {ref.excerpt ? ` · “${ref.excerpt.slice(0, 120)}”` : ""}
             </li>
           );
         })}
       </ul>
-      <p className="small muted">
-        {finding.storyLocation.storyPositionLabel ||
-          [finding.storyLocation.bookLabel, finding.storyLocation.chapterTitle, finding.storyLocation.sceneTitle].filter(Boolean).join(" · ")}
+      <p className="small muted" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "baseline" }}>
+        {finding.storyLocation.bookLabel ? <span>{finding.storyLocation.bookLabel}</span> : null}
+        {finding.storyLocation.chapterRecordId && finding.storyLocation.chapterTitle ? (
+          <ManuscriptRecordLinks
+            projectId={projectId}
+            recordId={finding.storyLocation.chapterRecordId}
+            title={finding.storyLocation.chapterTitle}
+            kind="manuscript_chapter"
+            showOpenAction={false}
+            returnPath={returnPath}
+          />
+        ) : finding.storyLocation.chapterTitle ? (
+          <span>{finding.storyLocation.chapterTitle}</span>
+        ) : null}
+        {finding.storyLocation.sceneRecordId && finding.storyLocation.sceneTitle ? (
+          <ManuscriptRecordLinks
+            projectId={projectId}
+            recordId={finding.storyLocation.sceneRecordId}
+            title={finding.storyLocation.sceneTitle}
+            kind="manuscript_scene"
+            showOpenAction
+            returnPath={returnPath}
+          />
+        ) : finding.storyLocation.sceneTitle ? (
+          <span>{finding.storyLocation.sceneTitle}</span>
+        ) : null}
+        {finding.storyLocation.storyEventId ? (
+          <StoryEventNavLinks
+            projectId={projectId}
+            eventId={finding.storyLocation.storyEventId}
+            eventTitle={finding.storyLocation.storyPositionLabel || "Story event"}
+            manuscriptRecordId={finding.storyLocation.sceneRecordId ?? finding.storyLocation.chapterRecordId}
+            returnPath={returnPath}
+          />
+        ) : finding.storyLocation.storyPositionLabel &&
+          !finding.storyLocation.chapterTitle &&
+          !finding.storyLocation.sceneTitle ? (
+          <span>{finding.storyLocation.storyPositionLabel}</span>
+        ) : null}
       </p>
       <p className="small">{finding.reasoning}</p>
       {finding.uncertaintyNote ? <p className="small muted">{finding.uncertaintyNote}</p> : null}
