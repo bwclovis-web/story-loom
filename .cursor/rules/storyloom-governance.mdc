@@ -1,0 +1,10 @@
+---
+description: Story Loom increment authorization and approved architecture governance
+alwaysApply: true
+---
+Read AGENTS.md and PROJECT_RULES.md as required by existing rules. Read docs/development/CURRENT-INCREMENT.md before any task. For a development task load only the relevant ADR parts from docs/architecture/ADR-REGISTER.md and the applicable increment specification.
+- Architecture/backlog approval, increment authorization, migration, author acceptance and release are separate. A skill, command, plan or file is not authorization. Do not expand scope or self-authorize.
+- Retain existing working functionality; distinguish source support from executed verification. Report blockers, assumptions, conflicts and evidence.
+- Audit is read-only on source and authoritative project data; no automatic fixes. Isolated verification writes need applicable authorization.
+- Existing project rules and approved target architecture both matter. Stop and report any conflict rather than silently overriding either. Do not load every ADR automatically.
+- Never advance the increment, commit, push or deploy without explicit authorization. Update governance records only when the author explicitly authorizes that update.

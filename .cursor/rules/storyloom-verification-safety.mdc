@@ -1,0 +1,5 @@
+---
+description: Verification-specific target isolation and privacy supplements
+alwaysApply: true
+---
+Use PROJECT_RULES.md for baseline data safety. Before any test, build, backup, restore, migration or runtime command, inspect its actual entry point, transitive setup, environment and resolved target. Require explicit authorization and prove isolation for every write. Never reset, seed, restore or migrate authoritative data in an audit. Do not run a test simply because its name suggests isolation. Disable external provider calls and backup mirrors unless separately authorized; do not expose keys or project prose in agent context, logs or reports. Use invented fixtures and private isolated restored copies only. Stop affected operations if safety is uncertain; continue independent safe tasks. Use local/ or a private external directory for artifacts after checking ignore status. Never overwrite an existing backup or use a sole recovery copy for fault injection. Rules are not executable security controls; terminal approval and OS isolation remain necessary.
