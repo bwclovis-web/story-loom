@@ -1,0 +1,4 @@
+# Supporting work breakdown — not a second master backlog
+Map to existing package scopes after local verification: SL2-018 reference connectivity; 026 reference workspace; 027 Visual Loom; 028 navigation/design consistency; 029 keyboard/accessibility; 030 onboarding; 040 character development. Do not change their identifiers, priorities, status or acceptance unilaterally. FUN/DES/ENG are labels only.
+
+D0 discovery may proceed in parallel with authorised functional work. A0 preservation and functional architecture gates remain independent. D1 production screen and component specifications; D2 foundations/atoms; D3 shared shell; D4 Write vertical slice; D5 World; D6 Weave; D7 Assistant; D8 remaining themes; D9 release validation. Proposed sequence; reconcile dependencies and avoid overlapping file ownership. All six themes at commercial launch; do not make commercial redesign prerequisite to existing author-readiness milestone.
