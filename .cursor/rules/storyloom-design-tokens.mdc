@@ -1,9 +1,0 @@
----
-description: Semantic theme and component contracts
-alwaysApply: false
-globs: "src/**/*.{tsx,ts,css}"
----
-
-Read existing AGENTS.md, PROJECT_RULES.md and applicable governance first. Existing authorisation and data safety take precedence; report conflicts, do not resolve them silently. Design Bible v0.9 is a summary candidate, not authority to override ADRs. Do not advance functional increment. No source changes or execution without explicit scope.
-
-Use THEME-CONTRACT.md and IMPLEMENTATION-STANDARDS.md. Reuse existing UI; semantic CSS tokens and CVA meaningful variants. No theme forks or unapproved dependencies. Validate all six light/dark families when relevant.

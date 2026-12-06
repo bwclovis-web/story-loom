@@ -1,6 +1,0 @@
-# D0 — governance and discovery (proposed installation/discovery scope)
-Goal: prepare a reviewable redesign track without changing the functional increment. Preparation of this overlay authorised; installation and execution require separate explicit local authorisation under existing governance.
-
-D0.1 Consolidate source register, recover exact approvals; D0.2 reconcile ADRs and rules; D0.3 review/install additive agent configuration; D0.4 map design work to existing SL2 packages; D0.5 read-only frontend audit. These labels are proposed work breakdown, not replacements for functional milestones.
-
-Entry: inspect local HEAD/status, authoritative current increment and architecture, identify worktree discrepancies; no destructive commands. Exit: approved configuration, traceable source gaps, ADR amendment proposals, component/route/capability inventory, preservation risks and dependency plan, evidence and author acceptance. A source gap blocks claiming complete v1.0, not read-only discovery. No source edits, tests that mutate data, dependency installs, migrations, author data access, commits or pushes under D0 preparation. Do not advance functional milestones. Existing implementation/verification/recovery commands retain their authority.
