@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -327,3 +327,25 @@ Status: authorized by the author. Scope: typed appearance contracts only. Allowe
 ## UI-02 acceptance (2026-12-18)
 
 Status: accepted by the author after bounded review and isolated verification. Scope: typed appearance contracts only. The accepted files are `src/ui/appearanceContract.ts` and `tests/unit/appearance-contract.test.ts`. Isolated verification on baseline `37b125ed2ff08f5eaa343f33b781804a64062f34` passed the targeted appearance and theme tests and `pnpm typecheck`. This acceptance does not activate themes, change cookies, add palette CSS, certify WCAG, or begin UI-03 or UI-04. UI-01 remains accepted only as evidence sufficient for this contract work. The author's working-tree `tsc --noEmit` still exits 2 because gitignored `local/a1-wp4/**` rehearsal scripts fail typecheck; that outstanding integration issue is outside UI-02 and is not repaired by this acceptance.
+
+## A1-WP7a acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP7a only. This section completes A1-WP7a. It does not complete A1-WP7 or A1, does not authorize A1-WP7b through A1-WP7f, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the D0-O03, UI-01, and UI-02 sections above remain in place. Design-track files were not rewritten by this acceptance.
+
+The author can create an empty Series, rename a live Series, join a standalone book, and convert a standalone book. The public writer is `seriesLifecycleService`. Mapping confirmation remains the legacy mapping writer and cannot overwrite confirmed membership. `seriesOrderService` remains the position writer. New memberships start unpositioned. Join and convert preview effective series-shared reference availability and leave stored `seriesName`, `worldScope`, relation scope, and template scope unchanged. Home `projectId` stays the ownership location.
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the WP7a authorization, W7-D1/D3/D4/D8 Option A, and `local/A1-WP7-SCOPE-PLAN.md`. No schema, transfer, detach, Series Trash, assignment reconciliation, or later WP7 package. |
+| Automated checks | Targeted lifecycle, library, and Help tests passed. Review `pnpm typecheck` passed after holding gitignored `local/**/*.ts` helpers. Author verification baseline: `pnpm test` 221 files, 1193 tests passed. Isolated build `.next-wp7a` compiled successfully. Tests used disposable databases. |
+| Earlier failures | The first full suite failed because a comment named `seriesIdentityService`. The second full suite, concurrent with the isolated build, failed one assistant `createTestDb` hook timeout. Those failures were superseded by the later 221/1193 pass and are not current blocking defects. |
+| Browser smoke | Disposable database on port 2113. Empty create, rename, join with Shared Quay becoming available, convert, leftover `seriesName`, and unpositioned membership matched the package. |
+| Authoritative database | Review fingerprint: sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, integrity ok, foreign keys 0, 51 migrations, 2 Series, 3 memberships, 0 positioned memberships, 432 records, 1264 revisions. No migration ran. `WORDLY_SERIES_MEMBERSHIP_READER=on` was left unchanged. Deployment of the accepted build does not create a Series, convert a book, or activate a membership. |
+
+### Known limitations
+
+A1-WP7b through A1-WP7f remain unauthorized. There is no Series Trash, restore, delete, transfer, or detach control. Join and convert preview series-shared World references; the fuller relation and template dependency inventory remains WP7c. An empty workspace cannot write an audit row because `AuditEntry.projectId` is required and this package adds no schema. The temporary reader switch remains. A-G01 through A-G16 remain unverified. These limitations do not block A1-WP7a acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP7b through A1-WP7f, retirement of the reader switch, theme implementation, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP7a accepted (Dec 18, 2026)
+
+- The author accepted A1-WP7a, Series creation and membership management. A1 is not complete. A1-WP7b through A1-WP7f are not authorized.
+- The tracked acceptance record is `docs/development/increments/A1-WP7A-ACCEPTANCE.md`. The private implementation report remains `local/A1-WP7a-IMPLEMENTATION-REPORT.md`.
+- The author can create an empty Series, rename a live Series, join a standalone book, and convert a standalone book. New memberships start unpositioned. Mapping confirmation remains the legacy mapping writer and cannot overwrite confirmed membership. `seriesOrderService` remains the position writer.
+- Join and convert preview effective reference availability. Stored `seriesName`, `worldScope`, relation scope, and template scope stay unchanged. Home `projectId` stays the ownership location.
+- Acceptance replaces the WP6 process on port 2112 with the production build of the accepted commit. That replacement uses `prisma/dev.db` and does not create a Series, convert a book, activate a membership, or migrate the database.
+
+### Rollback
+
+Revert the WP7a source changes. Recover a disposable database only onto a new path. Do not overwrite `prisma/dev.db`.
+
 ## A1-WP6 accepted (Dec 18, 2026)
 
 - The author accepted A1-WP6, the Series workspace, library integration, and book navigation. A1 is not complete. A1-WP7 is not authorized.

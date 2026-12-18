@@ -5,11 +5,12 @@ import { SeriesBookList } from "@/components/series/SeriesBookList";
 import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { seriesJoinPath, seriesRenamePath } from "@/domain/seriesLifecycle";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
-import { HOME, NAV, SERIES_ORDER } from "@/ui/labels";
+import { HOME, NAV, SERIES_LIFECYCLE, SERIES_ORDER } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
 
@@ -31,10 +32,13 @@ export async function generateMetadata({
 
 export default async function SeriesOrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ workspaceId: string; seriesId: string }>;
+  searchParams: Promise<{ result?: string }>;
 }) {
   const { workspaceId, seriesId } = await params;
+  const { result: applied } = await searchParams;
   if (!workspaceId || !seriesId) notFound();
 
   try {
@@ -64,6 +68,7 @@ export default async function SeriesOrderPage({
           ]}
         />
         <h1>{view.seriesName}</h1>
+        {applied === "applied" ? <Banner tone="ok">{SERIES_LIFECYCLE.resultApplied}</Banner> : null}
         <p className="muted">{SERIES_ORDER.scopeLine(view.workspaceName, view.members.length)}</p>
         <HelpHint anchor="series-order" topic="series order">
           {SERIES_ORDER.lead}
@@ -73,7 +78,13 @@ export default async function SeriesOrderPage({
           <h2 id="series-order-books">{SERIES_ORDER.booksHeading}</h2>
           <SeriesBookList workspaceId={view.workspaceId} seriesId={view.seriesId} members={view.members} />
         </section>
-        <p>
+        <p className="row">
+          <ButtonLink href={seriesRenamePath(view.workspaceId, view.seriesId)} variant="secondary">
+            {SERIES_LIFECYCLE.rename}
+          </ButtonLink>
+          <ButtonLink href={seriesJoinPath(view.workspaceId, view.seriesId)} variant="secondary">
+            {SERIES_LIFECYCLE.join}
+          </ButtonLink>
           <ButtonLink href={seriesMappingPath(view.workspaceId)} variant="secondary">
             {SERIES_ORDER.mapping}
           </ButtonLink>

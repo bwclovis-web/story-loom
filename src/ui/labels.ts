@@ -1517,6 +1517,40 @@ export const SERIES_WORKSPACE = {
   seriesCrumb: (series: string) => series,
 } as const;
 
+export const SERIES_LIFECYCLE = {
+  create: "Create series",
+  createHeading: "Create series",
+  createLead: "Creates an empty series in this workspace. It does not create a manuscript or a membership.",
+  rename: "Rename series",
+  renameHeading: "Rename series",
+  renameLead: "The series id and member books stay the same. Stored series names on the books are not changed.",
+  join: "Join a standalone book",
+  joinHeading: "Join a standalone book",
+  joinLead: "Adds one standalone book to this series. The new membership starts with series position unset.",
+  joinEmpty: "This workspace has no standalone books to join.",
+  convert: "Convert to series",
+  convertHeading: "Convert to series",
+  convertLead: "Creates a new series and adds this book. The book id, drafts, references, and plans stay.",
+  nameLabel: "Series name",
+  preview: "Preview this change",
+  confirmLabel: "I confirm this series change.",
+  confirmApply: "Confirm and apply this change",
+  storedScope: "Stored World, relation, and template scopes stay as they are.",
+  availabilityHeading: "Effective reference availability",
+  availabilityNone: "No series-shared reference becomes available to another live book.",
+  availabilityItem: (record: string, home: string, viewer: string) =>
+    `${record} stays stored in ${home}. After this change, ${viewer} can open it as a series-shared reference.`,
+  positionUnset: "Series position stays unset.",
+  labelsUnchanged: "Stored series names and book designations stay as they are.",
+  resultApplied: "The series change was saved.",
+  resultStale: "The series, books, or stored scopes changed after this preview. Nothing was written. Preview the change again.",
+  resultConfirm: "Confirm this series change before it is written.",
+  resultDuplicate: "That book already belongs to a series, or that exact series name is already used. Nothing was written.",
+  resultRejected: "The series change was not saved. Nothing was written.",
+  schema: "This database does not have a complete series schema. This page will not migrate the database.",
+  breadcrumb: "Breadcrumb",
+} as const;
+
 export const SERIES_ORDER = {
   heading: "Series order",
   lead: "Series position is independent of book designation, publication order, chapter order, and story chronology. Ordering does not change membership.",

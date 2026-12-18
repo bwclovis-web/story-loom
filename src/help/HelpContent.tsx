@@ -19,6 +19,7 @@ import {
   KIND_TEMPLATE,
   REFERENCE_META,
   SERIES,
+  SERIES_LIFECYCLE,
   SERIES_MAPPING,
   SETTINGS,
   CONTINUITY,
@@ -749,6 +750,28 @@ export function HelpContent() {
             crumb back to the overview. Designation and series position appear after the page title. A designation that
             matches the book title is not repeated. A book with no membership shows the workspace name and has no series
             crumb. Membership is not the same thing as Whole series availability.
+          </p>
+        </Sub>
+
+        <Sub id="series-lifecycle">
+          <p>
+            <L>{SERIES_LIFECYCLE.create}</L> on a workspace opens
+            <code>/workspaces/…/series/new</code>. You name the series, preview the change, and confirm it. The new
+            series can start with no books. Creating it does not create a manuscript.
+          </p>
+          <p>
+            <L>{SERIES_LIFECYCLE.rename}</L> on the series overview changes the series name only. The series id and the
+            member books stay. <L>{SERIES_LIFECYCLE.join}</L> adds one standalone book from the same workspace. The new
+            membership starts with series position unset. Use Place at end later if you want a position.
+            <L>{SERIES_LIFECYCLE.convert}</L> on a standalone book creates a new series and adds that book. The book id,
+            drafts, references, and plans stay.
+          </p>
+          <p>
+            Join and convert show which series-shared references would become available to another live book. Stored
+            World, relation, and template scopes stay as they are. Stored series names and book designations stay as
+            they are. A stored series name does not join a book. A book that already belongs to a series is refused. A
+            book or series in the Trash is refused. If the preview is stale, nothing is written. Mapping confirmation
+            cannot overwrite a confirmed membership.
           </p>
         </Sub>
       </Section>

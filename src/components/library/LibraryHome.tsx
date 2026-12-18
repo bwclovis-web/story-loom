@@ -7,9 +7,10 @@ import { ManuscriptActions, WorkspaceActions } from "@/components/library/Librar
 import { helpHref } from "@/help/outline";
 import { clearCoverAction, renameProjectAction, renameWorkspaceAction, setCoverAction, trashWorkspaceAction } from "@/app/(site)/actions";
 import { trashProjectAction } from "@/app/projects/[projectId]/actions";
+import { seriesConvertPath, seriesCreatePath } from "@/domain/seriesLifecycle";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { seriesPositionLabel, visibleDesignation } from "@/domain/seriesWorkspace";
-import { HOME, SERIES_MAPPING, SERIES_WORKSPACE, SHELL, TRASH } from "@/ui/labels";
+import { HOME, SERIES_LIFECYCLE, SERIES_MAPPING, SERIES_WORKSPACE, SHELL, TRASH } from "@/ui/labels";
 import { isExampleWorkspace, pickFeaturedProject } from "@/ui/library";
 import { WritingProgressStrip } from "@/components/writing/WritingProgressStrip";
 import type { WritingProgressSnapshot } from "@/server/services/writingProgressService";
@@ -44,6 +45,7 @@ export interface LibraryWorkspace {
   series: LibrarySeriesGroup[];
   standaloneIds: string[];
   seriesUnavailable?: boolean;
+  seriesReady?: boolean;
 }
 
 export function LibraryHome({
@@ -178,6 +180,15 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
           {SERIES_MAPPING.open}
           <span className="sr-only">, {workspace.name}</span>
         </ButtonLink>
+        {workspace.seriesReady ? (
+          <>
+            {" "}
+            <ButtonLink href={seriesCreatePath(workspace.id)} variant="secondary" size="sm">
+              {SERIES_LIFECYCLE.create}
+              <span className="sr-only">, {workspace.name}</span>
+            </ButtonLink>
+          </>
+        ) : null}
       </p>
       {workspace.seriesUnavailable ? <Banner tone="warn">{SERIES_WORKSPACE.unavailable}</Banner> : null}
       {workspace.projects.length === 0 && workspace.series.length === 0 ? (
@@ -203,7 +214,11 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
                   if (!project) return null;
                   return (
                     <li key={project.id}>
-                      <ManuscriptEntry project={project} example={example} />
+                      <ManuscriptEntry
+                        project={project}
+                        example={example}
+                        convertHref={workspace.seriesReady ? seriesConvertPath(workspace.id, project.id) : null}
+                      />
                     </li>
                   );
                 })}
@@ -215,7 +230,11 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
         <ul className="manuscript-list">
           {workspace.projects.map((project) => (
             <li key={project.id}>
-              <ManuscriptEntry project={project} example={example} />
+              <ManuscriptEntry
+                project={project}
+                example={example}
+                convertHref={workspace.seriesReady ? seriesConvertPath(workspace.id, project.id) : null}
+              />
             </li>
           ))}
         </ul>
@@ -263,10 +282,12 @@ function ManuscriptEntry({
   project,
   example = false,
   showSeriesMeta = false,
+  convertHref = null,
 }: {
   project: LibraryProject;
   example?: boolean;
   showSeriesMeta?: boolean;
+  convertHref?: string | null;
 }) {
   const designation = visibleDesignation(project.title, project.bookName);
   const position = seriesPositionLabel(project.seriesPosition, {
@@ -294,6 +315,12 @@ function ManuscriptEntry({
         {HOME.open}
         <span className="sr-only"> {project.title}</span>
       </Link>
+      {convertHref ? (
+        <ButtonLink href={convertHref} variant="secondary" size="sm">
+          {SERIES_LIFECYCLE.convert}
+          <span className="sr-only"> {project.title}</span>
+        </ButtonLink>
+      ) : null}
       <ManuscriptActions
         title={project.title}
         action={trashProjectAction.bind(null, project.id)}

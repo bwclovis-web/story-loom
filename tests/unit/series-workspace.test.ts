@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 import { DesignationLine } from "@/components/series/DesignationLine";
 import { LibraryHome, type LibraryWorkspace } from "@/components/library/LibraryHome";
 import { projectContextParts, visibleDesignation } from "@/domain/seriesWorkspace";
-import { SERIES_MAPPING, SERIES_WORKSPACE } from "@/ui/labels";
+import { SERIES_LIFECYCLE, SERIES_MAPPING, SERIES_WORKSPACE } from "@/ui/labels";
 
 function workspace(partial: Partial<LibraryWorkspace> & Pick<LibraryWorkspace, "id" | "name">): LibraryWorkspace {
   return {
@@ -109,6 +109,7 @@ describe("library series groups", () => {
               },
             ],
             standaloneIds: ["prj_alone"],
+            seriesReady: true,
           }),
         ],
       }),
@@ -122,5 +123,8 @@ describe("library series groups", () => {
     expect(html).toContain(SERIES_MAPPING.positionSet(1));
     expect(html).not.toContain("Place at end");
     expect(html).not.toContain("Leftover Name");
+    expect(html).toContain(SERIES_LIFECYCLE.create);
+    expect(html).toContain("/workspaces/wsp_lib/series/new");
+    expect(html).toContain("/workspaces/wsp_lib/series/convert?projectId=prj_alone");
   });
 });

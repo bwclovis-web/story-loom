@@ -7,7 +7,8 @@ import type { Db } from "../db";
  * listSeriesBookProjects remains the sibling resolver. This module does not
  * read or write seriesName, bookName, worldScope, records,
  * or revisions. Routes, assistant tools, the MCP adapter, import, change packages,
- * and assignmentService must not call it. WP1 exposes no public membership workflow.
+ * and assignmentService must not call it. The public WP7a writer is
+ * seriesLifecycleService. Mapping confirmation remains the legacy mapping writer.
  *
  * Integrity:
  * - The service copies workspaceId from the series and refuses a project from

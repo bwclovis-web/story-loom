@@ -57,6 +57,7 @@ export const HELP_SECTIONS = [
       { id: "series-mapping-preview", title: "Series mapping preview" },
       { id: "series-order", title: "Series order" },
       { id: "series-workspace", title: "Series workspace" },
+      { id: "series-lifecycle", title: "Create, rename, join, and convert" },
     ],
   },
   {
@@ -319,6 +320,10 @@ export const HELP_ROUTES = [
   "/projects/[projectId]/upgrade",
   "/workspaces/[workspaceId]/series-mapping",
   "/workspaces/[workspaceId]/series/[seriesId]",
+  "/workspaces/[workspaceId]/series/new",
+  "/workspaces/[workspaceId]/series/[seriesId]/rename",
+  "/workspaces/[workspaceId]/series/[seriesId]/join",
+  "/workspaces/[workspaceId]/series/convert",
 ] as const;
 
 export const APP_URL = "http://127.0.0.1:2112";

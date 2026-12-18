@@ -96,11 +96,17 @@ rewritten automatically, so do not put project rules inside it.
 - `listSeriesBookProjects` is the single sibling resolver. Reviewed Series
   membership is the sibling key when `WORDLY_SERIES_MEMBERSHIP_READER` is
   exactly `on` and the database has both Series tables with their required
-  columns. `Series` and `SeriesMembership` rows are created only by the reviewed
-  mapping confirmation in `seriesMappingApplyService`: one transaction,
-  stale-preview refusal, idempotent rerun, audited as `series.membership.apply`.
-  That write does not change `seriesName`, `bookName`, records, revisions,
-  images, links, canon, or protection. Series position changes only through
+  columns. `Series` and `SeriesMembership` rows are created by the reviewed
+  mapping confirmation in `seriesMappingApplyService` or by the WP7a lifecycle
+  writer in `seriesLifecycleService`. Mapping confirmation uses one transaction,
+  stale-preview refusal, idempotent rerun, and audit `series.membership.apply`.
+  The lifecycle writer creates an empty Series, renames a live Series, joins a
+  standalone book, or converts a standalone book. Those writes use one
+  transaction, explicit confirmation, and stale-preview refusal. New memberships
+  start unpositioned. Neither writer infers membership from `seriesName`.
+  Neither write changes `seriesName`, `bookName`, `worldScope`, records, revisions,
+  images, links, canon, or protection. Mapping confirmation cannot overwrite a
+  confirmed membership. Series position changes only through
   `seriesOrderService`: Place at end, Move earlier, Move later, or explicit
   correction of an invalid legacy position. A valid position is an integer of
   1 or greater. Null means unpositioned. Zero and negative stored values stay

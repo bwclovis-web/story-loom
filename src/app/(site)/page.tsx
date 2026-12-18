@@ -72,6 +72,7 @@ export default async function HomePage() {
         })) ?? [],
       standaloneIds: grouped?.standaloneIds ?? workspace.projects.map((project) => project.id),
       seriesUnavailable: seriesRead.status === "unavailable",
+      seriesReady: seriesRead.status === "ready",
     });
   }
 
