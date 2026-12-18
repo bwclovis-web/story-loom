@@ -15,7 +15,7 @@ Related packages keep their own work:
 | SL2-026 | Reference workspace reconciliation. The workspace hosts the SL2-018 controls (ADR-112). |
 | SL2-028 | Navigation and design-system consistency. Connectivity controls use the shared system (ADR-119). |
 | SL2-029 | Keyboard interaction and accessibility verification, including the A2 picker and its related controls (ADR-119). |
-| SL2-037 | Structured relationship entities. Comprehensive semantic relationships stay B1. |
+| SL2-037 | Structured relationship entities. Participant-aware relationship arcs and other comprehensive semantic relationships stay B1. A2 simple links do not include those arcs. |
 | SL2-002 | Weave. A4 integrates the shared picker into Weave (ADR-005, ADR-113). |
 | SL2-003, SL2-004, SL2-010 | A3 history-aware context and knowledge boundaries (ADR-051, ADR-096). |
 | SL2-039 | A5 dependency-aware reference refactoring (ADR-030). |
@@ -110,9 +110,11 @@ The picker, previews, search, and backlinks list a reference only when it is ava
 | A4 | Shared reference picker inside Weave | SL2-002. Weave does not grow its own picker. |
 | A5 | Dependency-aware reference refactoring | SL2-039. Extract, split, merge, move, and replace keep survivor ids, preview dependencies, and preserve explicit links. |
 | A6 | Reference previews and pins in the writing companion | ADR-111 writing desk and persistent link pins. A6 uses the A2 preview and picker. |
-| B1 | Comprehensive semantic relationships | SL2-037. Typed relationship meanings beyond the current simple rows. |
+| B1 | Comprehensive semantic relationships, including participant-aware relationship arcs | SL2-037. Typed relationship meanings, shared participants, and directional perspectives beyond the current simple rows. The profile editor is SL2-040. A2 simple links stay in the SL2-018 minimum slice. |
 | B2 | Advanced embedded reference views and previews | SL2-018 advanced slice. ADR-052 read-through embedded values, without a second copy of the source record. |
 | C1 | Optional relationship graph visualization | Existing relationship graph. Optional. Milestone A does not require it. The edge families already distinguish `link` and `mention`. |
+
+Participant-aware relationship arcs are B1 work on SL2-037, specified in [../../development/MASTER-BACKLOG.md](../../development/MASTER-BACKLOG.md). A2 continues to use simple `RecordLink`, `RecordRelation`, and `PlaceRelation` links. A2 does not add shared multi-participant arcs, directional perspectives, or collective dynamics. This boundary does not change the backlog version or authorize implementation.
 
 ## Acceptance
 

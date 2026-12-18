@@ -30,8 +30,10 @@ Approved 2026-12-05. Documentation-only prioritization and UX refinement. Archit
 | A4 | Shared reference picker inside Weave | SL2-002 uses the SL2-018 picker (ADR-005, ADR-113) |
 | A5 | Dependency-aware reference refactoring | SL2-039 (ADR-030) |
 | A6 | Reference previews and pins in the writing companion | Existing writing workspace (ADR-111) |
-| B1 | Comprehensive semantic relationships | SL2-037 (ADR-052 typed links) |
+| B1 | Comprehensive semantic relationships, including participant-aware relationship arcs | SL2-037 owns the shared relationship, participants, directional perspectives, and collective dynamics (ADR-026, ADR-052). SL2-040 hosts the profile editor. SL2-006 supplies stable character identity. SL2-003, SL2-004, SL2-010, and SL2-012 supply authority, history, knowledge, and planned-versus-written comparison |
 | B2 | Advanced embedded reference views and previews | SL2-018 advanced slice (ADR-052 read-through embedded values) |
 | C1 | Optional relationship graph visualization | Existing relationship graph (`src/world/relationshipGraph.ts`, `src/server/services/relationshipGraphService.ts`). Optional for Milestone A. Architecture v1.0 requires no graph database. Which of SL2-020 and SL2-023–SL2-027 presents that graph remains unresolved |
 
 A2 simple links reuse current `RecordLink`, `RecordRelation`, and `PlaceRelation` behavior. SL2-037's comprehensive semantic model stays in B1. Current relationship endpoints do not cover every reference-to-reference link; that boundary is recorded in the UX specification.
+
+Participant-aware relationship arcs stay on SL2-037 at B1. An arc created from a character profile includes that profile's character and remains one shared relationship, reachable from each participant. The approved wording is in [MASTER-BACKLOG.md](MASTER-BACKLOG.md). This clarification does not change the backlog version, expand A1 or A2, or authorize implementation.
