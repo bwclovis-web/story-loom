@@ -21,6 +21,7 @@ import {
   SERIES,
   SERIES_LIFECYCLE,
   SERIES_TRASH,
+  SERIES_DETACH,
   SERIES_MAPPING,
   SETTINGS,
   CONTINUITY,
@@ -794,6 +795,23 @@ export function HelpContent() {
             is emptied. Permanent deletion of a book that still belongs to a series is refused and names that series.
             Permanent deletion of a workspace is refused while any series remains in it and names those series. This
             package does not detach a book.
+          </p>
+        </Sub>
+
+        <Sub id="series-detach">
+          <p>
+            <L>{SERIES_DETACH.heading}</L> on the series overview opens a read-only preview for one live member. The
+            preview lists blocking dependencies, items that will need a later author decision, dependencies that remain
+            valid, and informational consequences. Each row names the record or definition, the home book, the viewing
+            book when they differ, the stored scope, current availability, and availability after membership would end.
+          </p>
+          <p>
+            Same-book manuscript links, scene locations, Weave world references, facts, and reading pins stay valid.
+            Cross-book pins, cards, map images, and series-scoped relations that cite another member are blocking,
+            because a later detach would make a version 2 portable backup unrestorable while those rows remain.
+            Series-shared references that siblings can open today need a later author decision. Leave-shared cannot keep
+            sibling availability after membership ends. Move-to-book is unavailable. This preview does not detach, copy,
+            unshare, delete, or relocate anything.
           </p>
         </Sub>
       </Section>

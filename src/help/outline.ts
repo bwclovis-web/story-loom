@@ -59,6 +59,7 @@ export const HELP_SECTIONS = [
       { id: "series-workspace", title: "Series workspace" },
       { id: "series-lifecycle", title: "Create, rename, join, and convert" },
       { id: "series-trash", title: "Series Trash and restoration" },
+      { id: "series-detach", title: "Preview leaving a series" },
     ],
   },
   {
@@ -326,6 +327,7 @@ export const HELP_ROUTES = [
   "/workspaces/[workspaceId]/series/[seriesId]/join",
   "/workspaces/[workspaceId]/series/convert",
   "/workspaces/[workspaceId]/series/[seriesId]/trash",
+  "/workspaces/[workspaceId]/series/[seriesId]/leave/[projectId]",
   "/trash/series/[seriesId]",
 ] as const
 

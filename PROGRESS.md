@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP7c accepted (Dec 18, 2026)
+
+- The author accepted A1-WP7c, the read-only Series detachment dependency preview. A1 is not complete. A1-WP7d through A1-WP7f are not authorized.
+- The tracked acceptance record is `docs/development/increments/A1-WP7C-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A1-WP7C-AUTHORIZATION.md`. The private implementation report remains `local/A1-WP7c-IMPLEMENTATION-REPORT.md`.
+- The series overview opens a nested preview for one live member. The preview classifies blocking dependents, later author decisions, remaining-valid rows, and informational consequences. It writes nothing.
+- Move-to-book stays unavailable. Leave-shared cannot keep sibling availability after membership ends.
+- Acceptance replaces the WP7b process on port 2112 with the verified WP7c production build. That replacement uses `prisma/dev.db` and does not detach a book or migrate the database.
+
+### Rollback
+
+Revert the WP7c commit. Do not overwrite `prisma/dev.db`. Restore the previous process on port 2112 only from its existing build.
+
 ## A1-WP7b accepted (Dec 18, 2026)
 
 - The author accepted A1-WP7b, Series Trash, restoration, and protected deletion. A1 is not complete. A1-WP7c through A1-WP7f are not authorized.

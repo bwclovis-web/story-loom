@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -401,3 +401,24 @@ The Help route check remains failing on the accepted functional baseline. The ac
 ### Remaining authorization
 
 None for UI-04, palette implementation, theme activation, public Storybook publication, or certification of A-G01 through A-G16.
+
+## A1-WP7c acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP7c only. This section completes A1-WP7c. It does not complete A1-WP7 or A1, does not authorize A1-WP7d through A1-WP7f, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the UI-03 section above remain in place. UI-03 Storybook files were not changed by this acceptance.
+
+The authorization record stays [increments/A1-WP7C-AUTHORIZATION.md](increments/A1-WP7C-AUTHORIZATION.md). The acceptance record is [increments/A1-WP7C-ACCEPTANCE.md](increments/A1-WP7C-ACCEPTANCE.md).
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the WP7c authorization, W7-D7 Option A, and `local/A1-WP7c-SCOPE-PLAN.md`. Read-only preview only. No detach, membership write, ownership transfer, copy, unshare, delete, schema change, or later package. |
+| Verification baseline | Targeted tests: 13 passed. Full regression: 224 files, 1207 tests, exit 0. Isolated typecheck and production build passed. Build id `pz08OT-xCXOCYyWX0CRLc`. Browser verification used a disposable database on port 2113. |
+| Authoritative database | Read-only fingerprint sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, unchanged. No migration. |
+| Design workstream | UI-03 remains accepted on its own record. This acceptance appends after that section and does not rewrite it. |
+
+### Known limitations
+
+A1-WP7d through A1-WP7f remain unauthorized. Move-to-book stays unavailable. Leave-shared does not keep sibling availability after membership ends. The preview does not apply a resolution. The empty-Series audit limitation remains. The temporary reader switch remains. A-G01 through A-G16 remain unverified. The full regression ran before a display-only direction label correction; the 13 targeted tests were re-run after that correction and passed. These limitations do not block A1-WP7c acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP7d through A1-WP7f, retirement of the reader switch, UI-04, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

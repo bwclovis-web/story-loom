@@ -1588,6 +1588,70 @@ export const SERIES_TRASH = {
   breadcrumb: "Breadcrumb",
 } as const;
 
+export const SERIES_DETACH = {
+  preview: (title: string) => `Preview leaving this series: ${title}`,
+  heading: "Preview leaving this series",
+  lead: "This preview names what leaving the series would affect. It writes nothing.",
+  writesNothing: "Membership, ownership, stored scopes, pins, cards, relations, and manuscript content stay as they are.",
+  bookLine: (book: string, series: string, position: number | null) =>
+    `${book} is a member of ${series}${position == null ? ", with series position unset" : `, series position ${position}`}.`,
+  scopeLine: "Stored scope and effective availability are listed separately. Availability is not ownership.",
+  availabilityHeading: "Current and hypothetical availability",
+  availabilityNone: "No series-shared reference changes availability for a live book.",
+  availabilityItem: (record: string, viewer: string, current: boolean, hypothetical: boolean) =>
+    `${record}: ${viewer} can ${current ? "open" : "not open"} it now, and ${hypothetical ? "could still open" : "could no longer open"} it after membership ends.`,
+  blockingHeading: "Blocking dependencies",
+  blockingNone: "No cross-book pin, card, map image, or series-scoped relation would make a version 2 backup unrestorable.",
+  decisionHeading: "Needs a later author decision",
+  decisionNone: "No series-shared reference would lose sibling availability.",
+  validHeading: "Remains valid",
+  validNone: "No remaining-valid dependency was listed.",
+  infoHeading: "Informational consequences",
+  infoNone: "No informational consequence was listed.",
+  choicesHeading: "Later resolution choices",
+  choicesLead:
+    "This preview does not collect or apply a choice. A later package may refuse, unshare, copy with a new identity and provenance, or remove a blocking dependent after review.",
+  choiceLabel: (id: string, available: boolean) => {
+    const names: Record<string, string> = {
+      refuse: "Refuse",
+      unshare: "Unshare",
+      copy: "Copy with a new identity",
+      remove: "Remove a blocking dependent",
+      move_to_book: "Move to book",
+      leave_shared: "Leave shared",
+    };
+    return `${names[id] ?? id}${available ? "" : " (unavailable)"}`;
+  },
+  itemTitle: (recordTitle: string | null, kind: string, dependentId: string | null) =>
+    `${recordTitle ?? kind}${dependentId ? ` · ${dependentId}` : ""}`,
+  itemMeta: (input: {
+    homeTitle: string | null;
+    viewingTitle: string | null;
+    storedScope: string | null;
+    currentAvailable: boolean | null;
+    hypotheticalAvailable: boolean | null;
+    direction: string;
+    trashed: boolean;
+  }) =>
+    [
+      input.homeTitle ? `Home ${input.homeTitle}` : null,
+      input.viewingTitle ? `Viewed from ${input.viewingTitle}` : null,
+      input.storedScope ? `Stored scope ${input.storedScope}` : "Stored scope unset",
+      input.currentAvailable == null ? null : `Currently ${input.currentAvailable ? "available" : "unavailable"}`,
+      input.hypotheticalAvailable == null
+        ? null
+        : `After membership ends ${input.hypotheticalAvailable ? "available" : "unavailable"}`,
+      input.direction === "none" ? null : input.direction,
+      input.trashed ? "Includes a trashed record" : null,
+    ]
+      .filter(Boolean)
+      .join(". ") + ".",
+  back: "Return to series overview",
+  rejected: "This leave preview is not available. Nothing was written.",
+  schema: "This database does not have a complete series schema. This page will not migrate the database.",
+  breadcrumb: "Breadcrumb",
+} as const;
+
 export const SERIES_ORDER = {
   heading: "Series order",
   lead: "Series position is independent of book designation, publication order, chapter order, and story chronology. Ordering does not change membership.",

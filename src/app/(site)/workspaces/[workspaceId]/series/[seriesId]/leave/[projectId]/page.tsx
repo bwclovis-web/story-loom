@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SeriesDetachPreview } from "@/components/series/SeriesDetachPreview";
+import { Banner } from "@/components/ui/Banner";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { seriesOrderPath } from "@/domain/seriesOrder";
+import { getDb } from "@/server/db";
+import { NotFoundError } from "@/server/services/errors";
+import { previewDetachFromSeries } from "@/server/services/seriesDetachPreviewService";
+import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
+import { HOME, NAV, SERIES_DETACH, SERIES_ORDER } from "@/ui/labels";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${SERIES_DETACH.heading} · ${NAV.brand}` };
+}
+
+export default async function LeaveSeriesPreviewPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; seriesId: string; projectId: string }>;
+}) {
+  const { workspaceId, seriesId, projectId } = await params;
+  if (!workspaceId || !seriesId || !projectId) notFound();
+
+  try {
+    const workspace = await readSeriesWorkspace(getDb(), workspaceId, seriesId);
+    if (workspace.status === "schema") {
+      return (
+        <>
+          <Breadcrumbs
+            label={SERIES_DETACH.breadcrumb}
+            items={[{ href: "/", label: HOME.heading }, { label: SERIES_DETACH.heading, current: true }]}
+          />
+          <h1>{SERIES_DETACH.heading}</h1>
+          <Banner tone="warn">{workspace.message || SERIES_ORDER.schema}</Banner>
+        </>
+      );
+    }
+
+    const preview = await previewDetachFromSeries(getDb(), { workspaceId, seriesId, projectId });
+
+    return (
+      <>
+        <Breadcrumbs
+          label={SERIES_DETACH.breadcrumb}
+          items={[
+            { href: "/", label: HOME.heading },
+            { label: workspace.view.workspaceName },
+            { href: seriesOrderPath(workspaceId, seriesId), label: workspace.view.seriesName },
+            { label: SERIES_DETACH.heading, current: true },
+          ]}
+        />
+        <h1>{SERIES_DETACH.heading}</h1>
+        {preview.status === "schema" ? <Banner tone="warn">{preview.message || SERIES_DETACH.schema}</Banner> : null}
+        {preview.status === "rejected" ? (
+          <Banner tone="warn">{preview.issues[0]?.message ?? SERIES_DETACH.rejected}</Banner>
+        ) : null}
+        {preview.status === "ready" ? <SeriesDetachPreview preview={preview.preview} /> : null}
+      </>
+    );
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+}

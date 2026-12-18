@@ -7,11 +7,12 @@ import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { seriesJoinPath, seriesRenamePath } from "@/domain/seriesLifecycle";
 import { seriesTrashPath } from "@/domain/seriesTrash";
+import { seriesDetachPath } from "@/domain/seriesDetachPreview";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
-import { HOME, NAV, SERIES_LIFECYCLE, SERIES_ORDER, SERIES_TRASH } from "@/ui/labels";
+import { HOME, NAV, SERIES_DETACH, SERIES_LIFECYCLE, SERIES_ORDER, SERIES_TRASH } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,22 @@ export default async function SeriesOrderPage({
           <h2 id="series-order-books">{SERIES_ORDER.booksHeading}</h2>
           <SeriesBookList workspaceId={view.workspaceId} seriesId={view.seriesId} members={view.members} />
         </section>
+        {view.members.length > 0 ? (
+          <section aria-labelledby="series-detach-previews">
+            <h2 id="series-detach-previews">{SERIES_DETACH.heading}</h2>
+            <p className="row">
+              {view.members.map((member) => (
+                <ButtonLink
+                  key={member.projectId}
+                  href={seriesDetachPath(view.workspaceId, view.seriesId, member.projectId)}
+                  variant="secondary"
+                >
+                  {SERIES_DETACH.preview(member.title)}
+                </ButtonLink>
+              ))}
+            </p>
+          </section>
+        ) : null}
         <p className="row">
           <ButtonLink href={seriesRenamePath(view.workspaceId, view.seriesId)} variant="secondary">
             {SERIES_LIFECYCLE.rename}
