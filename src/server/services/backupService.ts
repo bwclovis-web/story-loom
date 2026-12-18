@@ -3348,20 +3348,32 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
   const recordProject = new Map(b.records.map((r) => [r.id, r.projectId]));
   const recordWorldScope = new Map(b.records.map((r) => [r.id, r.worldScope ?? null]));
   const projectSeries = new Map(b.projects.map((p) => [p.id, p.seriesName?.trim() || null]));
+  const membershipSeries = new Map(membershipsOf(b).map((membership) => [membership.projectId, membership.seriesId]));
   const groupIds = new Set(manuscriptGroupsOf(b).map((g) => g.id));
   const groupProject = new Map(manuscriptGroupsOf(b).map((g) => [g.id, g.projectId]));
   const draftIds = new Set(manuscriptDraftsOf(b).map((d) => d.id));
   const draftProject = new Map(manuscriptDraftsOf(b).map((d) => [d.id, d.projectId]));
   const revisionKeys = new Set(b.revisions.map((r) => `${r.recordId}/${r.revisionNumber}`));
 
-  /** Same project, or series-shared sibling endpoints in the same named series. */
+  /**
+   * Same project, or a series-scoped reference whose home shares a series
+   * with the owning project. Version 2 uses membership in the file. Version
+   * 1 keeps the trimmed seriesName comparison. A matching label is not
+   * membership.
+   */
   const seriesCompatible = (owningProjectId: string, recordId: string): boolean => {
     if (!recordIds.has(recordId)) return false;
     const home = recordProject.get(recordId);
     if (home === owningProjectId) return true;
+    if (recordWorldScope.get(recordId) !== "series") return false;
+    if (b.formatVersion === 2) {
+      const series = membershipSeries.get(owningProjectId);
+      const homeSeries = home ? membershipSeries.get(home) : null;
+      return Boolean(series && homeSeries && series === homeSeries);
+    }
     const series = projectSeries.get(owningProjectId);
     const homeSeries = home ? projectSeries.get(home) : null;
-    return Boolean(series && homeSeries && series === homeSeries && recordWorldScope.get(recordId) === "series");
+    return Boolean(series && homeSeries && series === homeSeries);
   };
 
   for (const p of b.projects) {

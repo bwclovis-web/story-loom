@@ -6,7 +6,7 @@ import {
   type LegacyMappingProjectInput,
   type LegacySeriesMappingPreview,
 } from "@/domain/seriesMappingPreview";
-import type { Db, Tx } from "../db";
+import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 
@@ -47,7 +47,7 @@ export type ApplySeriesMappingResult =
     }
   | { status: "rejected"; issues: Issue[] };
 
-export async function seriesSchemaStatus(db: Db): Promise<SeriesSchemaStatus> {
+export async function seriesSchemaStatus(db: DbOrTx): Promise<SeriesSchemaStatus> {
   const rows = await db.$queryRawUnsafe<Array<{ name: string }>>(
     `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('Series', 'SeriesMembership')`,
   );
@@ -259,7 +259,7 @@ function toMappingInput(project: {
   };
 }
 
-async function tableHasColumn(db: Db, table: "Series" | "SeriesMembership", column: string): Promise<boolean> {
+async function tableHasColumn(db: DbOrTx, table: "Series" | "SeriesMembership", column: string): Promise<boolean> {
   const rows = await db.$queryRawUnsafe<Array<{ name: string }>>(`PRAGMA table_info("${table}")`);
   return rows.some((row) => String(row.name) === column);
 }

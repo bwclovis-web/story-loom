@@ -4,8 +4,8 @@ import type { Db } from "../db";
 /**
  * Internal writer for Series and SeriesMembership.
  *
- * Live sibling resolution stays on Project.seriesName through listSeriesBookProjects.
- * This module does not read or write seriesName, bookName, worldScope, records,
+ * listSeriesBookProjects remains the sibling resolver. This module does not
+ * read or write seriesName, bookName, worldScope, records,
  * or revisions. Routes, assistant tools, the MCP adapter, import, change packages,
  * and assignmentService must not call it. WP1 exposes no public membership workflow.
  *

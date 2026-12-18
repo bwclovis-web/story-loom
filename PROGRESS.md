@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP4 Phase A accepted (Dec 18, 2026)
+
+- `listSeriesBookProjects` can resolve siblings from confirmed Series membership when `WORDLY_SERIES_MEMBERSHIP_READER` is exactly `on`. The default is off. Any other value, including unset, `true`, and `ON`, keeps exact `seriesName` matching. Confirmed membership rows do not change sharing while the gate is off.
+- A database without the Series tables still uses the stored series name when the gate is on. A partial Series schema refuses the sibling read and is not migrated. A ready schema uses live membership only. An unconfirmed label, a standalone project, a trashed project, and a series in the Trash do not add siblings.
+- The gate is temporary. Remove it only after the author accepts the reader transition, the working database has both Series tables, reviewed membership covers every group that should keep sharing, and portable recovery of that membership has been checked. The no-tables path stays until a later authorization retires unmigrated databases. Do not make a missing membership fall back to the label.
+- The series mapping page no longer calls the whole workflow read-only. After confirmation, the lead says membership was saved and that sibling sharing still follows the stored series name.
+- The working manuscript database was not migrated, membership was not activated there, and the gate was not turned on for that app. `PROJECT_RULES.md` is unchanged. A1-WP4 Phase A is accepted. A1-WP4 is not complete. Cutover, A1-WP5, and A1-WP6 are not authorized.
+
+### Rollback
+
+Revert this note and the Phase A reader, backup consistency, Help, and mapping-lead changes. Reverting the code does not change the manuscript database. Unset `WORDLY_SERIES_MEMBERSHIP_READER` if a disposable process set it. Discard disposable verification files under `local/a1-wp4/`.
+
 ## A1-WP3 accepted (Dec 17, 2026)
 
 - The series mapping page can confirm a preview when the database already has the Series tables. Confirmation creates one series per exact stored name and a membership for each proposed live project. Series position stays unset. Standalone projects and projects in the Trash are not given membership. Similar names stay separate.

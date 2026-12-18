@@ -4,7 +4,10 @@ import type { ProjectSummary } from "@/ui/navigation";
 import { countWords } from "@/writing/wordCount";
 import type { Db, DbOrTx } from "../db";
 import { writeAudit } from "./auditService";
-import { NotFoundError } from "./errors";
+import { errorIssue } from "@/domain/issues";
+import { MutationRejectedError, NotFoundError } from "./errors";
+import { membershipReaderEnabled } from "./seriesReaderMode";
+import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { LIVE_PROJECT } from "./trashFilters";
 
 export async function createWorkspace(db: Db, input: { name: string; id?: string }) {
@@ -136,14 +139,41 @@ export async function getProject(db: DbOrTx, projectId: string) {
   return project;
 }
 
-/** Sibling books in the same series (same workspace + seriesName). Empty when series is unset. */
+/**
+ * Sibling books for one live project.
+ *
+ * WORDLY_SERIES_MEMBERSHIP_READER defaults off. Off keeps the exact
+ * seriesName match, including when SeriesMembership rows already exist.
+ * On uses membership only when both Series tables are ready. A database
+ * without those tables still uses seriesName. A partial Series schema
+ * refuses the read and does not migrate. See seriesReaderMode.ts.
+ */
 export async function listSeriesBookProjects(
   db: DbOrTx,
   projectId: string,
 ): Promise<Array<{ id: string; title: string; bookName: string | null }>> {
   const project = await findProject(db, projectId);
-  if (!project?.seriesName) return [];
-  const rows = await db.project.findMany({
+  if (!project) return [];
+  if (!membershipReaderEnabled()) return listSeriesBooksByLabel(db, project);
+  const schema = await seriesSchemaStatus(db);
+  if (schema.status === "absent") return listSeriesBooksByLabel(db, project);
+  if (schema.status === "partial") {
+    throw new MutationRejectedError([
+      errorIssue(
+        "SERIES_SCHEMA_REQUIRED",
+        "Series schema is partial. Sibling resolution will not use the stored series name and will not migrate the database.",
+      ),
+    ]);
+  }
+  return listSeriesBooksByMembership(db, project);
+}
+
+function listSeriesBooksByLabel(
+  db: DbOrTx,
+  project: { id: string; workspaceId: string; seriesName: string | null },
+) {
+  if (!project.seriesName) return Promise.resolve([]);
+  return db.project.findMany({
     where: {
       workspaceId: project.workspaceId,
       seriesName: project.seriesName,
@@ -152,7 +182,38 @@ export async function listSeriesBookProjects(
     select: { id: true, title: true, bookName: true },
     orderBy: [{ bookName: "asc" }, { title: "asc" }, { id: "asc" }],
   });
-  return rows;
+}
+
+async function listSeriesBooksByMembership(
+  db: DbOrTx,
+  project: { id: string; workspaceId: string },
+) {
+  const membership = await db.seriesMembership.findUnique({
+    where: { projectId: project.id },
+    select: {
+      seriesId: true,
+      workspaceId: true,
+      series: { select: { workspaceId: true, trashedAt: true } },
+    },
+  });
+  if (!membership) return [];
+  if (membership.workspaceId !== project.workspaceId) return [];
+  if (membership.series.workspaceId !== project.workspaceId) return [];
+  if (membership.series.trashedAt) return [];
+  return db.project.findMany({
+    where: {
+      workspaceId: project.workspaceId,
+      trashedAt: null,
+      seriesMembership: {
+        is: {
+          seriesId: membership.seriesId,
+          workspaceId: project.workspaceId,
+        },
+      },
+    },
+    select: { id: true, title: true, bookName: true },
+    orderBy: [{ bookName: "asc" }, { title: "asc" }, { id: "asc" }],
+  });
 }
 
 export async function findProject(db: DbOrTx, projectId: string) {

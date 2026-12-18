@@ -30,17 +30,18 @@ export function SeriesMappingPreview({
   result?: string | null;
 }) {
   const memberCount = preview.proposedGroups.reduce((sum, group) => sum + group.proposedMembers.length, 0);
+  const membershipSaved = confirmed.length > 0;
   return (
     <div className="series-mapping">
       <p className="muted">{SERIES_MAPPING.workspaceLine(workspaceName)}</p>
       {workspaceTrashed ? <Banner tone="warn">{SERIES_MAPPING.workspaceInTrash}</Banner> : null}
       <ResultBanner result={result} />
       {schemaReady ? (
-        <Banner tone="info">{confirmed.length > 0 ? SERIES_MAPPING.confirmedHeading : SERIES_MAPPING.readyToConfirm}</Banner>
+        <Banner tone="info">{membershipSaved ? SERIES_MAPPING.confirmedStatus : SERIES_MAPPING.readyToConfirm}</Banner>
       ) : (
         <Banner tone="warn">{SERIES_MAPPING.applyUnavailable}</Banner>
       )}
-      <p>{SERIES_MAPPING.lead}</p>
+      <p>{membershipSaved ? SERIES_MAPPING.leadConfirmed : SERIES_MAPPING.lead}</p>
       <HelpHint anchor="series-mapping-preview" topic="the series mapping preview">
         Similar names stay separate. Confirming a mapping creates series membership and does not change the stored series name.
       </HelpHint>

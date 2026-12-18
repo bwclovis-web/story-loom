@@ -107,7 +107,7 @@ model Project {
   smartCollections         SmartCollection[]
   assistantPromptPresets   AssistantPromptPreset[]
   /// Absent means the project has no first-class series membership.
-  /// Live siblings still resolve through seriesName.
+  /// Sibling resolution uses seriesName unless WORDLY_SERIES_MEMBERSHIP_READER is exactly "on".
   seriesMembership         SeriesMembership?
 
   @@unique([id, workspaceId])
@@ -115,8 +115,9 @@ model Project {
 }
 
 /// First-class series identity. Membership is optional and is not inferred
-/// from Project.seriesName. Live sibling resolution stays on seriesName
-/// until a later authorization switches readers.
+/// from Project.seriesName. With the membership reader off, or when these
+/// tables are absent, siblings still resolve through seriesName. With the
+/// reader on and this schema ready, siblings resolve through membership only.
 model Series {
   id          String    @id
   workspaceId String

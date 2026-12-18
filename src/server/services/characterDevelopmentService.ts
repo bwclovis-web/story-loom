@@ -43,6 +43,7 @@ import type { Db, DbOrTx } from "../db";
 import { AssistantError, type AssistantRuntime } from "./assistantService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { listSeriesBookProjects } from "./projectService";
+import { membershipReaderEnabled } from "./seriesReaderMode";
 import { getRecord, updateRecord } from "./recordService";
 import { getSeriesSharedRecord, listSeriesSharedRecords } from "./seriesBibleService";
 import { LIVE_RECORD } from "./trashFilters";
@@ -230,7 +231,7 @@ export async function loadSeriesDevelopment(db: DbOrTx, projectId: string): Prom
     books,
     rows: seriesMatrix(characters, books.map((book) => book.id)),
     characters,
-    standalone: !project.seriesName,
+    standalone: membershipReaderEnabled() ? siblings.length === 0 : !project.seriesName,
   };
 }
 

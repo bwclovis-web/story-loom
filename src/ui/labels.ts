@@ -1504,6 +1504,8 @@ export const SERIES = {
 export const SERIES_MAPPING = {
   heading: "Series mapping preview",
   lead: "These groups are proposals from the series names already stored on projects in this workspace. Nothing has been created or changed.",
+  leadConfirmed:
+    "Membership is confirmed for the series below. Stored series names and book designations were not changed. Sibling sharing still follows the stored series name.",
   notApplied: "Preview only. No series, membership, or project data was written.",
   open: "Review series mapping",
   upgradeLead: "Review this workspace's stored series names. Confirming membership does not change those names, and sharing still follows them.",
@@ -1550,6 +1552,8 @@ export const SERIES_MAPPING = {
   confirmLabel: "I confirm this mapping.",
   confirmApply: "Confirm and apply this mapping",
   confirmedHeading: "Confirmed series",
+  confirmedStatus:
+    "Confirmed membership is saved below. Sibling sharing still follows the stored series name.",
   confirmedEmpty: "No series memberships have been confirmed in this workspace.",
   seriesId: (id: string) => `Series id ${id}`,
   positionUnset: "Series position is not set.",

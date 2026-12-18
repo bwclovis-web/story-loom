@@ -681,9 +681,10 @@ export function HelpContent() {
 
         <Sub id="series-mapping-preview">
           <p>
-            <L>{SERIES_MAPPING.open}</L> on a workspace, or the same control on <L>{NAV.upgradeProject}</L>, opens a
-            read-only preview at <code>/workspaces/&lt;workspace&gt;/series-mapping</code>. It groups the series names
-            already stored on that workspace&apos;s projects.
+            <L>{SERIES_MAPPING.open}</L> on a workspace, or the same control on <L>{NAV.upgradeProject}</L>, opens the
+            series mapping page at <code>/workspaces/&lt;workspace&gt;/series-mapping</code>. It groups the series names
+            already stored on that workspace&apos;s projects. The grouping is a preview of those stored names. It does
+            not change the names, the book designations, or the project ids.
           </p>
           <ul>
             <li>Projects with the same series name in that workspace are one proposed series.</li>

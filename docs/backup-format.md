@@ -100,6 +100,8 @@ Version 2 adds:
 
 `app.migrations` is still the list of migration folders known to the writing app. A listed series migration does not mean the source database has the tables, and restore does not apply it.
 
+A version 2 file accepts a series-scoped reference that lives in one project and points at a record in another when both projects have a membership in the same series in that file. The stored series name is not that check. A version 1 file still accepts that reference when the stored series names match after trim. Neither version turns a series name into membership on restore.
+
 The SQLite snapshot remains the complete copy of persisted data. Version 2 does not add `WeaveBuildRun` or proofread suggestion text. The sync bundle is a separate format and is unchanged.
 
 ## Restore modes

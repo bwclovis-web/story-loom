@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. A1 is not complete. A1-WP4 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -185,3 +185,29 @@ The Help section's first sentence still calls the page a read-only preview. The 
 ### Remaining authorization
 
 None for A1-WP4, for `pnpm db:deploy` against `prisma/dev.db`, or for membership activation on that file. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP4 Phase A acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP4 Phase A only. This section does not complete A1-WP4 or A1, does not turn `WORDLY_SERIES_MEMBERSHIP_READER` on for the authoritative application, does not authorize migration or membership activation on `prisma/dev.db`, does not amend `PROJECT_RULES.md`, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 sections above are unchanged.
+
+`WORDLY_SERIES_MEMBERSHIP_READER` defaults off. Only the exact value `on` enables membership-based sibling resolution. While the gate is off, `listSeriesBookProjects` keeps exact `seriesName` matching, including when `SeriesMembership` rows exist. When the gate is on, a database without either Series table keeps that label reader, a partial Series schema fails with `SERIES_SCHEMA_REQUIRED` and is not migrated, and a ready schema uses confirmed live membership only. An unconfirmed label does not establish membership. `listSeriesBookProjects` remains the single sibling resolver. The `prisma/schema.prisma` change is comments only.
+
+| Check | Evidence |
+|---|---|
+| Gate semantics | `src/server/services/seriesReaderMode.ts`. `tests/unit/seriesReaderMode.test.ts` accepts only `on` and rejects unset, empty, `ON`, `On`, `true`, `1`, `yes`, `enabled`, and values with surrounding spaces. |
+| Gate off | `tests/acceptance/series-membership-reader.test.ts` keeps exact label siblings when membership rows exist, excludes a case variant, and leaves a standalone project empty. Assistant series scope follows the label. Chapter scope stays on the viewing project. An unlocked manuscript update is refused. |
+| Gate on | The same file covers a legacy schema, a partial schema, confirmed membership ordered by `bookName` rather than `seriesPosition`, an unconfirmed label, a standalone project, a trashed project, a trashed series, and cross-workspace isolation. Series-shared reference reads follow the member set. The reads do not change record, revision, audit, or project counts. |
+| Single resolver | Production sibling callers still use `listSeriesBookProjects`. Character development and the relationships page consult the gate only so the off path keeps the previous label check. `listSeriesWeaveBeats` stays workspace-wide. |
+| WP3 wording | Help describes the grouping as a preview and confirmation as a separate write. After confirmation, the mapping lead and info banner say membership was saved and that sharing still follows the stored series name. |
+| Version 2 restore | A version 2 backup of members whose labels differ restores, and gate-on siblings are those members. A version 2 file with matching labels, a series-scoped relation, and no memberships can be created. Restore returns `BACKUP_INTEGRITY` and writes nothing. Version 1 still uses the trimmed label check. |
+| Browser smoke | Disposable `local/a1-wp4/browser/storyloom.db` on `127.0.0.1:2113`, not `prisma/dev.db`. The confirmed lead, confirmed status banner, and Help preview-versus-confirmation sentences were present. The disposable file has 1 series, 2 memberships, and 0 non-null positions. Integrity `ok`, foreign keys 0. |
+| Automated checks | This review re-ran `pnpm typecheck` (exit 0, start 2026-12-18T12:42:19Z) and `pnpm test` with `DATABASE_URL`, `WORDLY_LIBRARY_DIR`, and `WORDLY_SERIES_MEMBERSHIP_READER` unset and provider keys empty. Exit 0: 214 files passed, 1159 tests passed, start 07:42:52, duration 179.40s. The summary reported no skipped tests. `pnpm build` with `WORDLY_DIST_DIR=.next-wp4` exit 0, start 2026-12-18T12:42:50Z, Next.js 16.4.6. Tests use temporary databases. |
+| Authoritative database | Not migrated and not a confirmation target. Review fingerprint at 2026-12-18T12:46:01.122Z: sha256 `3eec13163a9255beb53b7ba37b1a15bd35fef65f4758afa3a9bff66dcdaae3bd`, 305045504 bytes, `integrity_check` ok, foreign keys 0, 50 finished migrations, last `20261125180000_manuscript_story_anchors`, no Series tables. The same hash was recorded before and after implementation verification. Inventory comparison against `local/a1-wp4/authoritative-before.json` reported no stored differences. `.env` does not set the reader variable. |
+
+### Known limitation
+
+While the gate is off, live sharing still follows the stored series name. After any Series row exists, a portable backup is version 2, and restore accepts a series-scoped cross-project reference only when both projects share a membership in that file. A label-matched relation without membership can therefore be written to a version 2 file that restore refuses. The authoritative database has no Series tables, so its current portable backups stay version 1. The SQLite snapshot remains the complete copy. This does not block Phase A. Cutover must confirm membership and check version 2 restore before the authoritative reader is turned on.
+
+### Remaining authorization
+
+None for the A1-WP4 cutover, for `pnpm db:deploy` against `prisma/dev.db`, for membership activation on that file, for turning the reader on in the live environment, or for A1-WP5 and A1-WP6. The SQLite snapshot remains the complete persisted-data copy.
