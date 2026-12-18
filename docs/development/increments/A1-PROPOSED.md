@@ -1,2 +1,5 @@
-# A1 — Proposed scope, not authorized
+# A1 — Proposed scope
+
+A1-WP1 was accepted on 2026-12-17 under a separate authorization. The rest of this proposal is not authorized. This file does not authorize WP2 through WP8, an authoritative migration, or completion of A1.
+
 After A0 acceptance and separate A1 authorization: ADR-001–012, 109, 125–128. Stable first-class Series, optional membership, independent book order/designation, basic Series workspace, single authoritative reference ownership/availability, identity-preserving transfer, dependency-aware detachment/conversion/lifecycle, author-reviewed legacy mapping, backup/restore compatibility. Keep existing Project IDs, drafts, content, revision history and references. Validate standalone, conventional series, shared refs, transfer, detach-blocking, legacy restore and protected project copy. Physical schema, exact acceptance and migration design depend on A0 evidence. Exclude full series Weave (A4), histories (A3), glossary (A5), broad redesign. No code work authorized by this file.

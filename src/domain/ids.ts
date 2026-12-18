@@ -3,6 +3,7 @@ import { ulid } from "ulid";
 export type IdPrefix =
   | "wsp"
   | "prj"
+  | "ser" // series identity; membership uses the project id
   | "rec"
   | "rev"
   | "pkg"

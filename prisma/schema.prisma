@@ -20,6 +20,7 @@ model Workspace {
   projects               Project[]
   assistantConversations AssistantConversation[]
   dictionaryEntries      DictionaryEntry[]
+  series                 Series[]
 }
 
 model Project {
@@ -105,7 +106,50 @@ model Project {
   worldContradictionChecks WorldContradictionCheck[]
   smartCollections         SmartCollection[]
   assistantPromptPresets   AssistantPromptPreset[]
+  /// Absent means the project has no first-class series membership.
+  /// Live siblings still resolve through seriesName.
+  seriesMembership         SeriesMembership?
 
+  @@unique([id, workspaceId])
+  @@index([workspaceId])
+}
+
+/// First-class series identity. Membership is optional and is not inferred
+/// from Project.seriesName. Live sibling resolution stays on seriesName
+/// until a later authorization switches readers.
+model Series {
+  id          String    @id
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  name        String
+  createdAt   DateTime  @default(now())
+  /// Reserved for a later lifecycle package. WP1 does not trash a series.
+  trashedAt   DateTime?
+  memberships SeriesMembership[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId])
+}
+
+/// One membership per project. workspaceId is stored so both parents are
+/// foreign-keyed on (id, workspaceId); a project and a series in different
+/// workspaces cannot be paired. Deletes are RESTRICT, so removing a series
+/// or a membership cannot cascade into a project, record, or revision.
+/// Duplicate non-null seriesPosition values in one series are refused.
+/// Several null positions are allowed. A later reorder must update the
+/// affected rows in one statement so the unique index stays atomic.
+model SeriesMembership {
+  projectId      String  @id
+  seriesId       String
+  workspaceId    String
+  seriesPosition Int?
+  createdAt      DateTime @default(now())
+  project        Project @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Restrict, onUpdate: Cascade)
+  series         Series  @relation(fields: [seriesId, workspaceId], references: [id, workspaceId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([projectId, workspaceId])
+  @@unique([seriesId, seriesPosition])
+  @@index([seriesId])
   @@index([workspaceId])
 }
 

@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP1 accepted (Dec 17, 2026)
+
+- Additive Series and SeriesMembership foundations. `seriesName` remains the live sibling key. No backfill and no authoritative migration.
+- Typecheck, the full suite (208 files, 1127 tests), and the production build passed.
+- The working manuscript database was not migrated. During the implementation window it received two author UI field updates, so it was not byte-for-byte unchanged. Prose hashes on that record stayed the same.
+- Portable backups still omit Series rows. Authoritative membership activation waits until portable Series backup and restoration are demonstrated.
+- A1 is not complete. A-G01 through A-G16 stay unverified. A1-WP2 awaits a separate authorization.
+
+### Rollback
+
+Revert this note, the A1-WP1 section of the acceptance register, the current-increment status, and the roadmap sentence that records WP1 acceptance. Reverting the commit also removes the schema and migration. It does not change the manuscript database.
+
 ## A0 accepted (Dec 17, 2026)
 
 - The author accepted the verified A0 baseline, including the documented limitations.

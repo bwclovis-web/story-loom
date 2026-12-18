@@ -1,8 +1,14 @@
 # Current increment
 
-Architecture v1.0 / backlog v3.1. A0 is complete and accepted on 2026-12-17. A1 is not authorized. The next development state awaits separate A1 scope approval and authorization. The v3.1 amendment (2026-12-05) stays a documentation-only prioritization. It does not authorize A1, schema changes, or data migration.
+Architecture v1.0 / backlog v3.1. A0 is complete and accepted on 2026-12-17. A1 is not complete. The v3.1 amendment (2026-12-05) stays a documentation-only prioritization. It does not authorize the rest of A1, further schema changes, or an authoritative data migration.
 
-Author acceptance covers the verified development baseline and the limitations in the acceptance register. A-G01 through A-G16 remain unverified. This acceptance does not authorize A1 implementation, schema changes, data migration, or further remediation.
+A1-WP1, additive Series identity, was implemented, verified, and accepted by the author on 2026-12-17. The authorization is [increments/A1-WP1-AUTHORIZATION.md](increments/A1-WP1-AUTHORIZATION.md). Acceptance evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). That acceptance does not authorize A1-WP2 through A1-WP8, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
+
+The next work package is A1-WP2. It awaits a separate authorization.
+
+Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. Format v1 does not carry `Series` or `SeriesMembership`. Until that recovery is verified, membership activation stays off `prisma/dev.db`.
+
+A0 acceptance remains the verified baseline in [increments/A0.md](increments/A0.md) and the acceptance register. A-G01 through A-G16 remain unverified.
 
 A0.5 controlled baseline closure was authorized and completed on 2026-12-17. Its scope was the three deterministic test expectations from A0.4, createTestDb hook reliability, documentation of portable exclusions, and the Zero-draft chapter expectation of 39. It excluded authoritative database writes, migrations, manuscript or worldbuilding edits, backup-scope expansion, provider calls, commits, and A1.
 

@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree. A1 is not authorized. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1 was accepted by the author on 2026-12-17. A1 is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -54,3 +54,36 @@ For later increments, add evidence the same way: ADR, package, commit, source pa
 On 2026-12-05 the author authorized a documentation-only amendment to Master Development Backlog v3.1. A-G11 now includes the A2 reference-connectivity minimum in AUTHOR-READINESS.md and ../architecture/ux/REFERENCE-CONNECTIVITY.md. That amendment changed no gate status. A-G11 stayed Unverified. A0-G08 stayed Partial because the requirement text was reconciled and runtime evidence was still outstanding. This entry does not authorize A1, implementation, schema change, or data migration. The 2026-12-17 dispositions above are the current A0 register.
 
 Definition of done: traceable requirements; relevant tests pass; compatibility and restore verified; permissions enforced; usable workflow; applicable accessibility; accurate failure states; help/PROGRESS updates for behavior changes; no blocking regressions; author acceptance. Corruption, lost identity/relationships, unrecoverable migration, unauthorized canon/prose, leakage and wrong-draft export block affected release.
+
+## A1-WP1 acceptance (2026-12-17)
+
+Status: accepted by the author on 2026-12-17. Reviewer: author. Scope: A1-WP1 only. This section does not complete A1 and does not certify A-G01 through A-G16. The A0 evidence above is unchanged.
+
+The package adds `Series` and `SeriesMembership`, one additive migration, and an internal create path used by tests. A series belongs to one workspace. A project has zero or one membership. `seriesPosition` is nullable, and a duplicate non-null position is refused. Foreign keys are `ON DELETE RESTRICT`. `listSeriesBookProjects` still uses `seriesName`. The migration SQL contains no backfill. Format v1 still omits Series rows.
+
+| Check | Evidence |
+|---|---|
+| Schema and integrity | `prisma/schema.prisma`, `prisma/migrations/20261218030000_series_identity/migration.sql`, `src/server/services/seriesIdentityService.ts`. Targeted tests cover empty series, one membership, cross-workspace refusal (`P2003`), duplicate position refusal (`P2002`), and restricted deletes. |
+| No reader switch | `projectService.ts` is not in the package diff. The targeted test still resolves siblings from equal `seriesName` and creates no membership from `applyAssignments`. |
+| Disposable rehearsal | `prisma migrate deploy` against `local/a1-wp1/disposable-rehearsal.db` only. `integrity_check` ok. Foreign-key violations 0. `Series` 0 rows. `SeriesMembership` 0 rows. Table-count differences against the frozen copy: those two empty tables and `_prisma_migrations` 50 to 51. Inventory comparison reported no differences in stored records, revisions, links, images, book order, packages, or imports. |
+| Automated checks | Targeted file exit 0, 6 tests. `pnpm typecheck` exit 0. `pnpm test` exit 0: 208 files passed, 1127 tests passed, 183.62s, start 2026-12-17 21:20:19. `pnpm build` exit 0, finished 21:24:32. The summary reported no skipped tests. |
+| Authoritative database | `prisma/dev.db` still has 50 finished migrations and no `Series` or `SeriesMembership` table. It was not byte-for-byte unchanged during the implementation window. |
+
+### Author activity and isolated operations
+
+The first read of the live database in the implementation session reported 1243 revisions, matching the A0 register and the preservation snapshot `backups/2026-12-18T00-52-41-722Z`. By the end of verification the same file had 1245 revisions. Its sha256 changed from `04ebe1ec7d49e1bf3f0ddd2ac67910ee221da4fc2aa0e036127dd0a2acf216be` to `379172f4c370507c30d1449d1c89ebf82db2645e67b3f8c2810c5275a6422e1d`. A read-only review on 2026-12-17 after that window still found 1245 revisions, 50 migrations, and no Series tables.
+
+The two new revisions are on one existing record:
+
+| Revision | Created | Source kind | Actor | Package | Body hash vs previous | Fields hash vs previous | Audit |
+|---|---|---|---|---|---|---|---|
+| 8 | 2026-12-18T02:11:27.290Z | `ui` | `author` | none | equal | changed | `record.update` by `author` |
+| 9 | 2026-12-18T02:18:27.828Z | `ui` | `author` | none | equal | changed | `record.update` by `author` |
+
+Those rows use the ordinary author save path. The WP1 service does not write records, revisions, sources, or audits. The disposable rehearsal copy was frozen at 1244 revisions and stayed at 1244 after its migration, so revision 9 exists only on the live file. `prisma migrate deploy` logged `disposable-rehearsal.db` and did not add the migration to `prisma/dev.db`. From the inventory taken immediately before typecheck through the inventory taken after the build, stored content did not change again.
+
+Isolated implementation operations were the schema and migration files, Prisma client generation, the read-only online snapshot into `local/a1-wp1/`, migration of that disposable file, temporary test databases, typecheck, and the production build.
+
+### Mandatory dependency
+
+Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. Format v1 restore does not create `Series` or `SeriesMembership` rows. A v1 round trip of a workspace that has a membership drops those rows. The SQLite snapshot remains the only full copy. WP3 against `prisma/dev.db` stays unauthorized until that recovery exists.

@@ -73,6 +73,10 @@ A restore checks the whole file first and writes nothing if any check fails:
 - the backup was not written by a newer schema than this app;
 - when preserving IDs, none of them already exist in the target database.
 
+## Series identity
+
+Format v1 does not include `Series` or `SeriesMembership`. A backup written by this version omits those rows, and restoring a v1 file does not create them. `seriesName` remains the legacy label stored on the project. Portable recovery of series membership needs a later format version. Until that version exists, a SQLite snapshot is the only full copy of those tables. Authoritative membership activation has to wait until that recovery has been verified, or the activation has to stay off the live database until the recovery exists.
+
 ## Restore modes
 
 | Mode | Where | IDs | Use |
