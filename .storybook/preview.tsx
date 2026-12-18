@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import { AppearancePreview } from "./appearanceDecorator";
 import "../src/app/globals.css";
+import "./palettes.css";
 import {
   ATMOSPHERES,
   DENSITIES,

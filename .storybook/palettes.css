@@ -1,0 +1,111 @@
+/*
+ * Storybook-only palettes for UI-04.
+ * Imported by .storybook/preview.tsx. Not imported by the Next.js app.
+ *
+ * Values are the approved core roles from
+ * local/design-handoff/Narravell-Production-Design-2026-12-18/tokens/color-tokens.json.
+ * Unapproved live roles stay inherited from src/app/globals.css.
+ * Other families have no rules here and keep the current live tokens.
+ */
+
+:root[data-theme="light"] [data-preview-family="authors-study"] {
+  --color-workspace: #f5ebdd;
+  --color-surface: #fffaf2;
+  --color-surface-sunken: #e7d7bf;
+  --color-text: #33251c;
+  --color-text-muted: #695340;
+  --color-accent: #79512e;
+  --color-on-accent: #ffffff;
+  --color-input-border: #887156;
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="dark"] [data-preview-family="authors-study"] {
+  --color-workspace: #211a14;
+  --color-surface: #2e241c;
+  --color-surface-sunken: #17120e;
+  --color-text: #f2e4ce;
+  --color-text-muted: #c4b49b;
+  --color-accent: #d4af72;
+  --color-on-accent: #211a14;
+  --color-input-border: #887359;
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="system"] [data-preview-family="authors-study"] {
+  --color-workspace: light-dark(#f5ebdd, #211a14);
+  --color-surface: light-dark(#fffaf2, #2e241c);
+  --color-surface-sunken: light-dark(#e7d7bf, #17120e);
+  --color-text: light-dark(#33251c, #f2e4ce);
+  --color-text-muted: light-dark(#695340, #c4b49b);
+  --color-accent: light-dark(#79512e, #d4af72);
+  --color-on-accent: light-dark(#ffffff, #211a14);
+  --color-input-border: light-dark(#887156, #887359);
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="light"] [data-preview-family="literary-atelier"] {
+  --color-workspace: #f4f2e8;
+  --color-surface: #fbfaf3;
+  --color-surface-sunken: #e4e8dc;
+  --color-text: #25372a;
+  --color-text-muted: #58664f;
+  --color-accent: #496a43;
+  --color-on-accent: #ffffff;
+  --color-input-border: #71806c;
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="dark"] [data-preview-family="literary-atelier"] {
+  --color-workspace: #232c25;
+  --color-surface: #2e3b30;
+  --color-surface-sunken: #19231d;
+  --color-text: #edf1e6;
+  --color-text-muted: #b9c6b4;
+  --color-accent: #b6c99f;
+  --color-on-accent: #233024;
+  --color-input-border: #758a71;
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="system"] [data-preview-family="literary-atelier"] {
+  --color-workspace: light-dark(#f4f2e8, #232c25);
+  --color-surface: light-dark(#fbfaf3, #2e3b30);
+  --color-surface-sunken: light-dark(#e4e8dc, #19231d);
+  --color-text: light-dark(#25372a, #edf1e6);
+  --color-text-muted: light-dark(#58664f, #b9c6b4);
+  --color-accent: light-dark(#496a43, #b6c99f);
+  --color-on-accent: light-dark(#ffffff, #233024);
+  --color-input-border: light-dark(#71806c, #758a71);
+  --color-focus: var(--color-accent);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}

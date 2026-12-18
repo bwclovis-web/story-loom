@@ -422,3 +422,30 @@ A1-WP7d through A1-WP7f remain unauthorized. Move-to-book stays unavailable. Lea
 ### Remaining authorization
 
 None for A1-WP7d through A1-WP7f, retirement of the reader switch, UI-04, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## UI-04 authorization (2026-12-18)
+
+Status: authorized by the author. Scope: four Storybook-only production palettes. The author approved `local/UI-04-SCOPE-PLAN.md` and expressly authorized this record. UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. This authorization does not accept UI-04, does not begin UI-05 or UI-08, does not activate live themes, does not change cookies, does not edit `src/app/globals.css`, and does not certify WCAG or A-G01 through A-G16.
+
+Approved appearances: Author's Study light and dark, and Literary Atelier light and dark. Source: `local/design-handoff/Narravell-Production-Design-2026-12-18/tokens/color-tokens.json`. The other eight approved appearances stay with UI-08. Density and atmosphere remain outstanding. Existing unapproved colour roles stay provisional. A1-WP7d remains a separate functional package and is not modified by this authorization.
+
+## UI-04 limited acceptance (2026-12-18)
+
+Status: accepted by the author after bounded review and isolated verification against `e297d9c9140e004ed1ae25a51af768921a259584`. Scope: four Storybook-only core palettes. The acceptance record is [increments/UI-04-ACCEPTANCE.md](increments/UI-04-ACCEPTANCE.md). UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. This limited acceptance does not complete the UI-04 roadmap row, does not implement density or atmosphere, does not begin UI-05 or UI-08, does not activate live themes, does not change cookies, does not edit `src/app/globals.css`, does not certify complete theme integration, does not certify WCAG, and does not certify A-G01 through A-G16. Earlier A1, D0-O03, UI-01, UI-02, UI-03, and UI-04 authorization sections remain in place.
+
+The four approved palettes come from `tokens/color-tokens.json`. Unset family keeps the current live tokens. Existing unapproved colour roles stay provisional. `storybook-static/` is gitignored and unpublished.
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the UI-04 authorization, `local/UI-04-SCOPE-PLAN.md`, and `local/UI-04-IMPLEMENTATION-REPORT.md`. No live globals, layout, cookie, Help, or functional-increment change. |
+| Isolated verification | Worktree `C:\repos\WordlyEditor-ui04-verify` at `e297d9c` with only the UI-04 files applied. No `prisma/dev.db`. Provider keys blank. Typecheck exit 0. Appearance and theme tests: 2 files, 7 tests passed. `pnpm build-storybook` exit 0. |
+| Browser | Storybook on `127.0.0.1:6006` rendered the four appearances with the approved core values. Unset family kept the live workspace `rgb(246, 243, 236)`. Screenshots are in `local/ui-04-screenshots/`. |
+| Authoritative database | Not opened. No migration ran. |
+
+### Known limitations
+
+Rendered field borders still use the live `--color-border`. Primary button hover is not theme-aware. Information banners still use the live accent-soft background. Success banners still use `--add-bg`. Keyboard focus and remaining interaction states are not fully validated. Density and atmosphere remain outstanding UI-04 requirements. These limitations do not block this limited acceptance. They do not authorize a colour correction, live theme activation, UI-05, or UI-08.
+
+### Remaining authorization
+
+None for UI-05, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. Density and atmosphere remain outstanding UI-04 requirements on the design roadmap.

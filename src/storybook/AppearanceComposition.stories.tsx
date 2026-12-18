@@ -1,25 +1,45 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Atoms/Button";
+import { TextField } from "@/components/ui/TextField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PillLabel } from "@/components/ui/Pill";
 import {
   SAMPLE_ACTION,
   SAMPLE_BANNER_BODY,
+  SAMPLE_BANNER_TITLE,
   SAMPLE_EMPTY,
+  SAMPLE_FIELD_LABEL,
   SAMPLE_PILL,
 } from "@/storybook/fixtures";
 
-function AppearanceComposition() {
+export function AppearanceComposition() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex max-w-xl flex-col gap-3">
       <PillLabel>{SAMPLE_PILL}</PillLabel>
-      <Banner title="Sample composition">{SAMPLE_BANNER_BODY}</Banner>
-      <Button>{SAMPLE_ACTION}</Button>
+      <Banner tone="ok" title={SAMPLE_BANNER_TITLE}>
+        {SAMPLE_BANNER_BODY}
+      </Banner>
+      <Banner tone="warn" title={SAMPLE_BANNER_TITLE}>
+        {SAMPLE_BANNER_BODY}
+      </Banner>
+      <Banner tone="error" title={SAMPLE_BANNER_TITLE}>
+        {SAMPLE_BANNER_BODY}
+      </Banner>
+      <Banner tone="info" title={SAMPLE_BANNER_TITLE}>
+        {SAMPLE_BANNER_BODY}
+      </Banner>
+      <div className="flex flex-wrap gap-2">
+        <Button>{SAMPLE_ACTION}</Button>
+        <Button variant="secondary">{SAMPLE_ACTION}</Button>
+        <Button variant="danger">{SAMPLE_ACTION}</Button>
+        <Button disabled>{SAMPLE_ACTION}</Button>
+      </div>
+      <TextField label={SAMPLE_FIELD_LABEL} defaultValue="Sample value" />
       <EmptyState>{SAMPLE_EMPTY}</EmptyState>
       <p className="muted small">
-        Family, density, and atmosphere toolbars change preview host state only. Unset keeps the
-        current live appearance. Signature is a known family name and is not the default.
+        Status colours stay on the shared pairs. Hover, border, and info still use the current live
+        roles. Density and atmosphere do not change these colours.
       </p>
     </div>
   );
@@ -28,6 +48,7 @@ function AppearanceComposition() {
 const meta = {
   title: "Appearance/Composition",
   component: AppearanceComposition,
+  excludeStories: ["AppearanceComposition"],
   tags: ["autodocs"],
 } satisfies Meta<typeof AppearanceComposition>;
 
@@ -35,3 +56,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const MorningStudy: Story = {
+  globals: { appearance: "light", family: "authors-study" },
+};
+
+export const EveningStudy: Story = {
+  globals: { appearance: "dark", family: "authors-study" },
+};
+
+export const DaylightAtelier: Story = {
+  globals: { appearance: "light", family: "literary-atelier" },
+};
+
+export const TwilightAtelier: Story = {
+  globals: { appearance: "dark", family: "literary-atelier" },
+};

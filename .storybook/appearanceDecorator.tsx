@@ -49,8 +49,9 @@ export function AppearancePreview({
     >
       <p className="muted small" style={{ marginTop: 0 }}>
         Preview only. Appearance {theme}. Family {contract.family}. Density {contract.density}.
-        Atmosphere {contract.atmosphere}. Family and atmosphere do not change colours before UI-04.
-        Live cookies are not read or written.
+        Atmosphere {contract.atmosphere}. Author&apos;s Study and Literary Atelier recolour this
+        canvas. Other families keep the current live colours. Density and atmosphere do not change
+        colours. Live cookies are not read or written.
       </p>
       {children}
     </div>
