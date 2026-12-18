@@ -58,6 +58,7 @@ export const HELP_SECTIONS = [
       { id: "series-order", title: "Series order" },
       { id: "series-workspace", title: "Series workspace" },
       { id: "series-lifecycle", title: "Create, rename, join, and convert" },
+      { id: "series-trash", title: "Series Trash and restoration" },
     ],
   },
   {
@@ -324,7 +325,9 @@ export const HELP_ROUTES = [
   "/workspaces/[workspaceId]/series/[seriesId]/rename",
   "/workspaces/[workspaceId]/series/[seriesId]/join",
   "/workspaces/[workspaceId]/series/convert",
-] as const;
+  "/workspaces/[workspaceId]/series/[seriesId]/trash",
+  "/trash/series/[seriesId]",
+] as const
 
 export const APP_URL = "http://127.0.0.1:2112";
 

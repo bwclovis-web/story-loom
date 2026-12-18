@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -349,3 +349,25 @@ A1-WP7b through A1-WP7f remain unauthorized. There is no Series Trash, restore, 
 ### Remaining authorization
 
 None for A1-WP7b through A1-WP7f, retirement of the reader switch, theme implementation, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP7b acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP7b only. This section completes A1-WP7b. It does not complete A1-WP7 or A1, does not authorize A1-WP7c through A1-WP7f, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the design-track sections remain in place. UI-03 Storybook files were not committed by this acceptance.
+
+The author can trash a live Series, restore it, and permanently delete a trashed Series that has no membership rows. Trash and restore change `Series.trashedAt` only. Member books, stored scopes, memberships, and series positions stay. Permanent deletion of a member project is refused while membership remains. Permanent deletion of a workspace is refused while any Series row remains. Those refusals name the blocking dependency and do not cascade.
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the WP7b authorization, W7-D2/D5 Option A, and `local/A1-WP7b-SCOPE-PLAN.md`. No schema, detach, ownership transfer, or later WP7 package. |
+| Automated checks | Author verification baseline: `pnpm test` 222 files, 1198 tests passed. Targeted Trash, lifecycle, and Help tests passed. Tests used disposable databases. |
+| Isolated build | `.next-wp7b` BUILD_ID `LxDi4zLuu0iPzU05Nci6M` contains the Series Trash and restore routes. Reviewed WP7b source predates that build. Storybook sources were held aside and are not in the application graph. |
+| Browser smoke | Disposable database on port 2113. Trash, restore, sharing loss and return, nonempty deletion refusal, and empty-series permanent deletion matched the package. |
+| Authoritative database | Review fingerprint: sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes. No migration ran. `WORDLY_SERIES_MEMBERSHIP_READER=on` stays unchanged. Deployment does not trash or delete a Series. |
+
+### Known limitations
+
+A1-WP7c through A1-WP7f remain unauthorized. A workspace that still contains a Series cannot be permanently deleted until those Series rows are gone. A Series that still has memberships cannot be emptied here. The fuller dependency inventory remains WP7c. The temporary reader switch remains. A-G01 through A-G16 remain unverified. These limitations do not block A1-WP7b acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP7c through A1-WP7f, retirement of the reader switch, theme implementation, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

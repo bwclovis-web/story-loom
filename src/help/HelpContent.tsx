@@ -20,6 +20,7 @@ import {
   REFERENCE_META,
   SERIES,
   SERIES_LIFECYCLE,
+  SERIES_TRASH,
   SERIES_MAPPING,
   SETTINGS,
   CONTINUITY,
@@ -772,6 +773,27 @@ export function HelpContent() {
             they are. A stored series name does not join a book. A book that already belongs to a series is refused. A
             book or series in the Trash is refused. If the preview is stale, nothing is written. Mapping confirmation
             cannot overwrite a confirmed membership.
+          </p>
+        </Sub>
+
+        <Sub id="series-trash">
+          <p>
+            <L>{SERIES_TRASH.moveToTrash}</L> on the series overview opens a preview. The preview lists member books that
+            stay and series-shared references that stop being available to other live books. Confirming sets the series
+            Trash state only. Memberships, series positions, stored series names, and stored scopes stay. Member books
+            stay open. A trashed series is omitted from the library and supplies no siblings.
+          </p>
+          <p>
+            The Trash page lists trashed series. <L>{TRASH.restore}</L> opens a restore preview. Restore needs a live
+            workspace and refuses an exact name already used by another series in that workspace. Restore returns the
+            same series id and memberships. It does not restore member books that are themselves in the Trash.
+          </p>
+          <p>
+            <L>{TRASH.deletePermanently}</L> is available only for a trashed series with no memberships, including
+            memberships of trashed books. A full backup is written first. Member books are never deleted because a series
+            is emptied. Permanent deletion of a book that still belongs to a series is refused and names that series.
+            Permanent deletion of a workspace is refused while any series remains in it and names those series. This
+            package does not detach a book.
           </p>
         </Sub>
       </Section>
@@ -4591,13 +4613,14 @@ export function HelpContent() {
         <Sub id="trash-page">
           <p>
             Open <L>{SHELL.settings}</L> at the bottom of the left navigation, then choose <L>{SHELL.trash}</L>. The page lists
-            workspaces, projects, and documents, chapters and scenes in the Trash, with when each was moved.
+            workspaces, series, projects, and documents, chapters and scenes in the Trash, with when each was moved.
           </p>
           <ul>
             <li>
               <L>{TRASH.restore}</L> puts it back where it was, unchanged. A scene whose chapter is also in the Trash
               cannot come back on its own: restore the chapter first. The same goes for a project in a workspace in the
-              Trash.
+              Trash. Restoring a series opens a preview first. Restore the workspace first if that workspace is also in
+              the Trash.
             </li>
             <li>
               <L>{TRASH.downloadBackup}</L> beside a workspace downloads a backup file of it, as on the{" "}
@@ -4620,7 +4643,10 @@ export function HelpContent() {
           </p>
           <p>
             A document cannot be deleted permanently while another record is marked superseded by it. The page says which
-            record; change that record&apos;s status first.
+            record; change that record&apos;s status first. A series can be deleted permanently only when it is in the
+            Trash and has no memberships. A book that still belongs to a series cannot be deleted permanently. A
+            workspace that still contains a series cannot be deleted permanently. The page names the blocking series or
+            membership.
           </p>
         </Sub>
       </Section>

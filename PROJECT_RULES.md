@@ -103,7 +103,15 @@ rewritten automatically, so do not put project rules inside it.
   The lifecycle writer creates an empty Series, renames a live Series, joins a
   standalone book, or converts a standalone book. Those writes use one
   transaction, explicit confirmation, and stale-preview refusal. New memberships
-  start unpositioned. Neither writer infers membership from `seriesName`.
+  start unpositioned. Series Trash and restoration change `Series.trashedAt`
+  only, through `seriesTrashService`, with preview, confirmation, and
+  stale-preview refusal. Permanent deletion of a Series stays in `trashService`
+  and is allowed only for a trashed Series with no membership rows, including
+  memberships of trashed books. Permanent deletion of a project is refused
+  while a membership remains. Permanent deletion of a workspace is refused
+  while any Series row remains. Those refusals name the blocking dependency.
+  Memberships are not removed silently and deletion does not cascade into
+  member books. Neither writer infers membership from `seriesName`.
   Neither write changes `seriesName`, `bookName`, `worldScope`, records, revisions,
   images, links, canon, or protection. Mapping confirmation cannot overwrite a
   confirmed membership. Series position changes only through

@@ -5,10 +5,13 @@ import { Banner } from "@/components/ui/Banner";
 import { RECORD_TYPE_LABELS } from "@/domain/recordTypes";
 import { getDb } from "@/server/db";
 import { listTrash, describeDeleteCounts } from "@/server/services/trashService";
-import { NAV, SHELL, TRASH } from "@/ui/labels";
+import { seriesRestorePath } from "@/domain/seriesTrash";
+import { ButtonLink } from "@/components/ui/Atoms/Button";
+import { NAV, SERIES_TRASH, SHELL, TRASH } from "@/ui/labels";
 import {
   deleteProjectAction,
   deleteRecordsAction,
+  deleteSeriesAction,
   deleteWorkspaceAction,
   emptyTrashAction,
   restoreProjectAction,
@@ -24,7 +27,12 @@ const count = (value: string | undefined) => (value && /^\d+$/.test(value) ? Num
 function DeletedBanner({ query }: { query: Record<string, string | undefined> }) {
   const backup = query.backup && /^[\w.-]+$/.test(query.backup) ? query.backup : null;
   if (!backup) return null;
-  const counts = { workspaces: count(query.workspaces), projects: count(query.projects), records: count(query.records) };
+  const counts = {
+    workspaces: count(query.workspaces),
+    projects: count(query.projects),
+    series: count(query.series),
+    records: count(query.records),
+  };
   return (
     <Banner tone="ok">
       Deleted permanently: {describeDeleteCounts(counts)}. A full backup was written first, to{" "}
@@ -45,7 +53,7 @@ function BackupNote() {
 export default async function TrashPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const query = await searchParams;
   const trash = await listTrash(getDb());
-  const isEmpty = !trash.workspaces.length && !trash.projects.length && !trash.records.length;
+  const isEmpty = !trash.workspaces.length && !trash.projects.length && !trash.series.length && !trash.records.length;
 
   return (
     <>
@@ -88,6 +96,46 @@ export default async function TrashPage({ searchParams }: { searchParams: Promis
                     details={<BackupNote />}
                     small
                   />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {trash.series.length ? (
+        <section className="panel" aria-labelledby="trash-series">
+          <h2 id="trash-series" style={{ marginTop: 0 }}>
+            {TRASH.seriesHeading}
+          </h2>
+          <ul className="trash-list">
+            {trash.series.map((series) => (
+              <li key={series.id}>
+                <div className="trash-item">
+                  <strong>{series.name}</strong>
+                  <p className="small muted">
+                    In {series.workspaceName}. Moved {series.trashedAt.toLocaleString()}.
+                  </p>
+                  {series.membershipCount > 0 ? (
+                    <p className="small">{SERIES_TRASH.deleteBlocked(series.members)}</p>
+                  ) : (
+                    <p className="small">{SERIES_TRASH.deleteEmpty}</p>
+                  )}
+                </div>
+                <div className="trash-actions">
+                  <ButtonLink href={seriesRestorePath(series.id)} variant="secondary" size="sm">
+                    {TRASH.restore}
+                  </ButtonLink>
+                  {series.membershipCount === 0 ? (
+                    <ConfirmAction
+                      action={deleteSeriesAction.bind(null, series.id)}
+                      label={TRASH.deletePermanently}
+                      confirmLabel={TRASH.confirmDelete(series.name)}
+                      pendingLabel={TRASH.deleting}
+                      details={<BackupNote />}
+                      small
+                    />
+                  ) : null}
                 </div>
               </li>
             ))}

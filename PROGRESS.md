@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP7b accepted (Dec 18, 2026)
+
+- The author accepted A1-WP7b, Series Trash, restoration, and protected deletion. A1 is not complete. A1-WP7c through A1-WP7f are not authorized.
+- The tracked acceptance record is `docs/development/increments/A1-WP7B-ACCEPTANCE.md`. The private implementation report remains `local/A1-WP7b-IMPLEMENTATION-REPORT.md`.
+- The author can move a live Series to the Trash, restore it, and permanently delete a trashed Series that has no membership rows. Member books stay. Stored scopes, memberships, and series positions stay.
+- Trash and restore preview effective series-shared World availability. Permanent deletion of a member project is refused while membership remains. Permanent deletion of a workspace is refused while any Series row remains. The refusal names the blocking dependency.
+- Acceptance replaces the WP7a process on port 2112 with the verified WP7b production build. That replacement uses `prisma/dev.db` and does not trash a Series, delete a Series, or migrate the database.
+
+### Rollback
+
+Revert the WP7b source changes. Recover a disposable database only onto a new path. Do not overwrite `prisma/dev.db`.
+
 ## A1-WP7a accepted (Dec 18, 2026)
 
 - The author accepted A1-WP7a, Series creation and membership management. A1 is not complete. A1-WP7b through A1-WP7f are not authorized.

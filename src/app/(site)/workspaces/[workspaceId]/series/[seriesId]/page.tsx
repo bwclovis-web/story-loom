@@ -6,11 +6,12 @@ import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { seriesJoinPath, seriesRenamePath } from "@/domain/seriesLifecycle";
+import { seriesTrashPath } from "@/domain/seriesTrash";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
-import { HOME, NAV, SERIES_LIFECYCLE, SERIES_ORDER } from "@/ui/labels";
+import { HOME, NAV, SERIES_LIFECYCLE, SERIES_ORDER, SERIES_TRASH } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,9 @@ export default async function SeriesOrderPage({
           </ButtonLink>
           <ButtonLink href={seriesMappingPath(view.workspaceId)} variant="secondary">
             {SERIES_ORDER.mapping}
+          </ButtonLink>
+          <ButtonLink href={seriesTrashPath(view.workspaceId, view.seriesId)} variant="secondary">
+            {SERIES_TRASH.moveToTrash}
           </ButtonLink>
         </p>
       </>

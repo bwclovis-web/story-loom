@@ -46,10 +46,11 @@ async function deletePermanently(target: DeleteTarget): Promise<ConfirmResult> {
   const outcome = await deleteFromTrash(getDb(), target, { databaseFile: databaseFilePath(), actor: ACTOR });
   if (!outcome.ok) return { ok: false, issues: outcome.issues.length ? outcome.issues : [errorIssue("DELETE_BLOCKED", "Nothing was deleted.")] };
   revalidatePath("/", "layout");
-  const { workspaces, projects, records } = outcome.deleted;
+  const { workspaces, projects, series, records } = outcome.deleted;
   const query = new URLSearchParams({
     workspaces: String(workspaces),
     projects: String(projects),
+    series: String(series),
     records: String(records),
     backup: path.basename(outcome.backupDir),
   });
@@ -66,6 +67,10 @@ export async function deleteProjectAction(projectId: string): Promise<ConfirmRes
 
 export async function deleteWorkspaceAction(workspaceId: string): Promise<ConfirmResult> {
   return deletePermanently({ kind: "workspace", workspaceId });
+}
+
+export async function deleteSeriesAction(seriesId: string): Promise<ConfirmResult> {
+  return deletePermanently({ kind: "series", seriesId });
 }
 
 export async function emptyTrashAction(): Promise<ConfirmResult> {

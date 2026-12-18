@@ -242,7 +242,7 @@ describe("deleting permanently", () => {
     const outcome = await deleteFromTrash(t.db, { kind: "records", projectId: IDS.project, batchId: dossier.batchId }, options());
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
-    expect(outcome.deleted).toEqual({ workspaces: 0, projects: 0, records: 1 });
+    expect(outcome.deleted).toEqual({ workspaces: 0, projects: 0, series: 0, records: 1 });
     expect(path.basename(outcome.backupDir)).toMatch(/before-permanent-delete$/);
     const files = readdirSync(outcome.backupDir).sort();
     expect(files).toEqual(["test.db", `${IDS.workspace}.wordly-backup.json`]);
@@ -301,7 +301,7 @@ describe("deleting permanently", () => {
 
     await trashProject(t.db, { projectId: "prj_test_second", actor: ACTOR });
     const project = await deleteFromTrash(t.db, { kind: "project", projectId: "prj_test_second" }, options());
-    expect(project.ok && project.deleted).toEqual({ workspaces: 0, projects: 1, records: 1 });
+    expect(project.ok && project.deleted).toEqual({ workspaces: 0, projects: 1, series: 0, records: 1 });
     expect(await t.db.project.count({ where: { id: "prj_test_second" } })).toBe(0);
     expect(await t.db.dictionaryEntry.count()).toBe(0);
 
@@ -313,7 +313,7 @@ describe("deleting permanently", () => {
     );
     await trashWorkspace(t.db, { workspaceId: IDS.workspace, actor: ACTOR });
     const all = await deleteFromTrash(t.db, { kind: "all" }, options());
-    expect(all.ok && all.deleted).toEqual({ workspaces: 1, projects: 1, records: 7 });
+    expect(all.ok && all.deleted).toEqual({ workspaces: 1, projects: 1, series: 0, records: 7 });
     expect(await t.db.workspace.findMany({ select: { id: true } })).toEqual([{ id: "wsp_test_other" }]);
     expect(await t.db.source.count({ where: { projectId: IDS.project } })).toBe(0);
     expect(await t.db.auditEntry.count({ where: { projectId: IDS.project } })).toBe(0);

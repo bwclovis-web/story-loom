@@ -5,6 +5,7 @@ import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { deleteRecordRowsInTx, deleteTrashedRecordsInTx, planTrashedRecordDeletion } from "./mutationService";
+import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { LIVE_PROJECT } from "./trashFilters";
 
 /*
@@ -97,6 +98,15 @@ export interface TrashedRecordGroup {
 export interface TrashListing {
   workspaces: Array<{ id: string; name: string; trashedAt: Date; projectCount: number }>;
   projects: Array<{ id: string; title: string; workspaceName: string; trashedAt: Date; recordCount: number }>;
+  series: Array<{
+    id: string;
+    name: string;
+    workspaceId: string;
+    workspaceName: string;
+    trashedAt: Date;
+    membershipCount: number;
+    members: Array<{ projectId: string; title: string; trashed: boolean }>;
+  }>;
   records: TrashedRecordGroup[];
 }
 
@@ -110,7 +120,8 @@ export function countTrashedWorkspaces(db: DbOrTx): Promise<number> {
  * with the project only.
  */
 export async function listTrash(db: DbOrTx): Promise<TrashListing> {
-  const [workspaces, projects, records] = await Promise.all([
+  const schema = await seriesSchemaStatus(db);
+  const [workspaces, projects, records, seriesRows] = await Promise.all([
     db.workspace.findMany({
       where: { trashedAt: { not: null } },
       orderBy: { trashedAt: "desc" },
@@ -134,6 +145,23 @@ export async function listTrash(db: DbOrTx): Promise<TrashListing> {
         project: { select: { id: true, title: true, workspace: { select: { name: true } } } },
       },
     }),
+    schema.status === "ready"
+      ? db.series.findMany({
+          where: { trashedAt: { not: null }, workspace: { trashedAt: null } },
+          orderBy: { trashedAt: "desc" },
+          select: {
+            id: true,
+            name: true,
+            workspaceId: true,
+            trashedAt: true,
+            workspace: { select: { name: true } },
+            memberships: {
+              select: { projectId: true, project: { select: { title: true, trashedAt: true } } },
+              orderBy: { projectId: "asc" },
+            },
+          },
+        })
+      : Promise.resolve([]),
   ]);
 
   const batches = new Map<string, typeof records>();
@@ -171,6 +199,19 @@ export async function listTrash(db: DbOrTx): Promise<TrashListing> {
       trashedAt: p.trashedAt!,
       recordCount: p._count.records,
     })),
+    series: seriesRows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      workspaceId: row.workspaceId,
+      workspaceName: row.workspace.name,
+      trashedAt: row.trashedAt!,
+      membershipCount: row.memberships.length,
+      members: row.memberships.map((member) => ({
+        projectId: member.projectId,
+        title: member.project.title,
+        trashed: Boolean(member.project.trashedAt),
+      })),
+    })),
     records: groups,
   };
 }
@@ -179,24 +220,82 @@ export type DeleteTarget =
   | { kind: "records"; projectId: string; batchId: string }
   | { kind: "project"; projectId: string }
   | { kind: "workspace"; workspaceId: string }
+  | { kind: "series"; seriesId: string }
   | { kind: "all" };
 
 interface DeletionPlan {
   workspaceIds: string[];
   projectIds: string[];
+  seriesIds: string[];
   /** Trash batches per project that stays. */
   recordBatches: Map<string, string[]>;
   issues: Issue[];
 }
 
 async function planDeletion(db: DbOrTx, target: DeleteTarget): Promise<DeletionPlan> {
-  const plan: DeletionPlan = { workspaceIds: [], projectIds: [], recordBatches: new Map(), issues: [] };
+  const plan: DeletionPlan = { workspaceIds: [], projectIds: [], seriesIds: [], recordBatches: new Map(), issues: [] };
+  const schema = await seriesSchemaStatus(db);
+  const seriesReady = schema.status === "ready";
+
+  if (seriesReady && (target.kind === "series" || target.kind === "all")) {
+    const rows = await db.series.findMany({
+      where: {
+        trashedAt: { not: null },
+        ...(target.kind === "series" ? { id: target.seriesId } : {}),
+        ...(target.kind === "all" ? {} : { workspace: { trashedAt: null } }),
+      },
+      select: {
+        id: true,
+        name: true,
+        workspace: { select: { name: true, trashedAt: true } },
+        memberships: {
+          select: { projectId: true, project: { select: { title: true, trashedAt: true } } },
+          orderBy: { projectId: "asc" },
+        },
+      },
+    });
+    if (target.kind === "series" && rows.length === 0) {
+      const existing = await db.series.findUnique({
+        where: { id: target.seriesId },
+        select: { trashedAt: true, workspace: { select: { trashedAt: true, name: true } } },
+      });
+      if (existing?.workspace.trashedAt) {
+        plan.issues.push(
+          errorIssue(
+            "IN_TRASH",
+            `Workspace "${existing.workspace.name}" is also in the Trash. Restore it first. Nothing was deleted.`,
+          ),
+        );
+      }
+    }
+    for (const series of rows) {
+      if (series.workspace.trashedAt && target.kind === "series") {
+        plan.issues.push(
+          errorIssue(
+            "IN_TRASH",
+            `Workspace "${series.workspace.name}" is also in the Trash. Restore it first. Nothing was deleted.`,
+          ),
+        );
+        continue;
+      }
+      if (series.memberships.length > 0) {
+        plan.issues.push(seriesMembershipDeleteIssue(series.name, series.memberships));
+        continue;
+      }
+      plan.seriesIds.push(series.id);
+    }
+  }
   if (target.kind === "workspace" || target.kind === "all") {
     const rows = await db.workspace.findMany({
       where: { trashedAt: { not: null }, ...(target.kind === "workspace" ? { id: target.workspaceId } : {}) },
-      select: { id: true },
+      select: { id: true, name: true },
     });
     plan.workspaceIds = rows.map((w) => w.id);
+    if (seriesReady) {
+      for (const workspace of rows) {
+        plan.issues.push(...(await workspaceSeriesDeleteIssues(db, workspace.id, workspace.name, plan.seriesIds)));
+      }
+    }
   }
   if (target.kind === "project" || target.kind === "all") {
     const rows = await db.project.findMany({
@@ -205,9 +304,14 @@ async function planDeletion(db: DbOrTx, target: DeleteTarget): Promise<DeletionP
         workspace: { trashedAt: null },
         ...(target.kind === "project" ? { id: target.projectId } : {}),
       },
-      select: { id: true },
+      select: { id: true, title: true },
     });
     plan.projectIds = rows.map((p) => p.id);
+    if (seriesReady) {
+      for (const project of rows) {
+        plan.issues.push(...(await projectMembershipDeleteIssues(db, project.id, project.title)));
+      }
+    }
   }
   if (target.kind === "records" || target.kind === "all") {
     const rows = await db.record.findMany({
@@ -227,7 +331,70 @@ async function planDeletion(db: DbOrTx, target: DeleteTarget): Promise<DeletionP
   return plan;
 }
 
-const isEmpty = (plan: DeletionPlan) => !plan.workspaceIds.length && !plan.projectIds.length && !plan.recordBatches.size;
+async function projectMembershipDeleteIssues(db: DbOrTx, projectId: string, title: string): Promise<Issue[]> {
+  const membership = await db.seriesMembership.findUnique({
+    where: { projectId },
+    select: { series: { select: { name: true, trashedAt: true } } },
+  });
+  if (!membership) return [];
+  const seriesState = membership.series.trashedAt ? "in the Trash" : "still live";
+  return [
+    errorIssue(
+      "DELETE_BLOCKED",
+      `"${title}" still belongs to series "${membership.series.name}", which is ${seriesState}. Permanent deletion does not remove that membership. Restore the book, or wait for a later authorized detach. Nothing was deleted.`,
+    ),
+  ];
+}
+
+async function workspaceSeriesDeleteIssues(
+  db: DbOrTx,
+  workspaceId: string,
+  name: string,
+  seriesIdsBeingDeleted: string[],
+): Promise<Issue[]> {
+  const series = await db.series.findMany({
+    where: { workspaceId, ...(seriesIdsBeingDeleted.length ? { id: { notIn: seriesIdsBeingDeleted } } : {}) },
+    select: {
+      name: true,
+      trashedAt: true,
+      _count: { select: { memberships: true } },
+    },
+    orderBy: { name: "asc" },
+  });
+  if (series.length === 0) return [];
+  const listed = series
+    .map((row) => {
+      const state = row.trashedAt ? "in the Trash" : "live";
+      const members =
+        row._count.memberships === 0
+          ? "no memberships"
+          : `${row._count.memberships} membership${row._count.memberships === 1 ? "" : "s"}`;
+      return `"${row.name}" (${state}, ${members})`;
+    })
+    .join("; ");
+  return [
+    errorIssue(
+      "DELETE_BLOCKED",
+      `Workspace "${name}" still contains series: ${listed}. Permanent deletion does not remove series or memberships. Delete an empty trashed series first. A series that still has memberships cannot be emptied here. Nothing was deleted.`,
+    ),
+  ];
+}
+
+function seriesMembershipDeleteIssue(
+  seriesName: string,
+  memberships: Array<{ projectId: string; project: { title: string; trashedAt: Date | null } }>,
+): Issue {
+  const listed = memberships
+    .map((member) => `"${member.project.title}"${member.project.trashedAt ? " (in the Trash)" : ""}`)
+    .join(", ");
+  return errorIssue(
+    "DELETE_BLOCKED",
+    `Series "${seriesName}" still has memberships: ${listed}. Permanent deletion is allowed only when no membership remains, including memberships of trashed books. Member books are not deleted. Nothing was deleted.`,
+  );
+}
+
+const isEmpty = (plan: DeletionPlan) =>
+  !plan.workspaceIds.length && !plan.projectIds.length && !plan.seriesIds.length && !plan.recordBatches.size;
 
 /** Everything stored for a project, then the project. */
 async function deleteProjectRowsInTx(tx: Tx, projectId: string) {
@@ -348,6 +515,7 @@ async function deleteWorkspaceRowsInTx(tx: Tx, workspaceId: string) {
 export interface DeleteCounts {
   workspaces: number;
   projects: number;
+  series: number;
   records: number;
 }
 
@@ -381,7 +549,7 @@ export async function deleteFromTrash(db: Db, target: DeleteTarget, options: Del
       async (tx) => {
         const plan = await planDeletion(tx, target);
         if (plan.issues.length) throw new MutationRejectedError(plan.issues);
-        const counts: DeleteCounts = { workspaces: 0, projects: 0, records: 0 };
+        const counts: DeleteCounts = { workspaces: 0, projects: 0, series: 0, records: 0 };
         for (const [projectId, batchIds] of plan.recordBatches) {
           counts.records += (await deleteTrashedRecordsInTx(tx, { projectId, batchIds, actor: options.actor })).length;
         }
@@ -389,6 +557,10 @@ export async function deleteFromTrash(db: Db, target: DeleteTarget, options: Del
           counts.records += await tx.record.count({ where: { projectId } });
           await deleteProjectRowsInTx(tx, projectId);
           counts.projects += 1;
+        }
+        for (const seriesId of plan.seriesIds) {
+          await tx.series.delete({ where: { id: seriesId } });
+          counts.series += 1;
         }
         for (const workspaceId of plan.workspaceIds) {
           counts.records += await tx.record.count({ where: { project: { workspaceId } } });
@@ -412,6 +584,7 @@ export function describeDeleteCounts(c: DeleteCounts): string {
   const parts = [
     c.workspaces ? plural(c.workspaces, "workspace", "workspaces") : "",
     c.projects ? plural(c.projects, "project", "projects") : "",
+    c.series ? plural(c.series, "series", "series") : "",
     plural(c.records, "record", "records"),
   ];
   return parts.filter(Boolean).join(", ");

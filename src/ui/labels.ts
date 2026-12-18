@@ -1551,6 +1551,43 @@ export const SERIES_LIFECYCLE = {
   breadcrumb: "Breadcrumb",
 } as const;
 
+export const SERIES_TRASH = {
+  moveToTrash: "Move series to Trash",
+  trashHeading: "Move series to Trash",
+  trashLead: "The series is hidden from the library. Member books stay. Memberships and stored scopes stay.",
+  restoreHeading: "Restore series",
+  restoreLead: "The same series id and memberships return. Member books that are in the Trash stay in the Trash.",
+  membersHeading: "Member books that stay",
+  membersNone: "This series has no memberships.",
+  memberItem: (title: string, trashed: boolean, position: number | null) =>
+    `${title}${trashed ? " is in the Trash" : " stays"}${position == null ? "" : `, series position ${position}`}.`,
+  membersStay: "Member books, manuscripts, records, and revisions stay. This does not detach a book.",
+  storedScope: "Stored World, relation, and template scopes stay as they are.",
+  sharingRule:
+    "Pins, cards, and series-scoped relations follow the same sibling rule. They are not rewritten. A trashed series supplies no siblings.",
+  availabilityHeading: "Effective reference availability",
+  availabilityNoneTrash: "No series-shared reference stops being available to another live book.",
+  availabilityNoneRestore: "No series-shared reference becomes available to another live book.",
+  availabilityLost: (record: string, home: string, viewer: string) =>
+    `${record} stays stored in ${home}. After this change, ${viewer} can no longer open it as a series-shared reference.`,
+  availabilityGained: (record: string, home: string, viewer: string) =>
+    `${record} stays stored in ${home}. After this change, ${viewer} can open it as a series-shared reference.`,
+  confirmLabel: "I confirm this series change.",
+  confirmTrash: "Confirm and move this series to the Trash",
+  confirmRestore: "Confirm and restore this series",
+  deleteEmpty: "This series has no memberships. It can be deleted permanently after a full backup.",
+  deleteBlocked: (members: Array<{ title: string; trashed: boolean }>) =>
+    `Permanent deletion is refused while memberships remain: ${members
+      .map((member) => `${member.title}${member.trashed ? " (in the Trash)" : ""}`)
+      .join(", ")}. Member books are not deleted.`,
+  resultStale: "The series, books, or stored scopes changed after this preview. Nothing was written. Preview the change again.",
+  resultConfirm: "Confirm this series change before it is written.",
+  resultDuplicate: "Another series in this workspace already uses that exact name. Nothing was written.",
+  resultRejected: "The series change was not saved. Nothing was written.",
+  schema: "This database does not have a complete series schema. This page will not migrate the database.",
+  breadcrumb: "Breadcrumb",
+} as const;
+
 export const SERIES_ORDER = {
   heading: "Series order",
   lead: "Series position is independent of book designation, publication order, chapter order, and story chronology. Ordering does not change membership.",
@@ -3822,6 +3859,7 @@ export const TRASH = {
   confirmEmpty: "Yes, delete everything in the Trash permanently",
   empty: "The Trash is empty.",
   workspacesHeading: "Workspaces",
+  seriesHeading: "Series",
   projectsHeading: "Projects",
   recordsHeading: "Documents, chapters and scenes",
   downloadBackup: "Download backup",
