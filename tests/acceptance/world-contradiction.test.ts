@@ -13,7 +13,7 @@ import {
   listWorldContradictionChecks,
 } from "@/server/services/worldContradictionService";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const WSP = "wsp_w7b";
 const BOOK1 = "prj_w7b_book1";
@@ -262,6 +262,7 @@ async function seed() {
     });
     const event = await t.db.storyEvent.findFirstOrThrow({ where: { id: eventId } });
     await linkStoryEventScene(t.db, BOOK2, eventId, id, event.revision);
+    await anchorManuscriptAt(t.db, BOOK2, id, eventId);
     return id;
   };
 

@@ -1,6 +1,9 @@
 # Current increment
-Architecture v1.0 / backlog v3.1. A0.1 read-only GitHub reconciliation completed at b30818c8c5c2800fd31ff877be16a75081086a91; A0 remains open. A0.2 local verification proposed, not yet explicitly authorized for execution. The v3.1 amendment (2026-12-05) is a documentation-only prioritization and reference-connectivity UX refinement. It does not authorize A0.2 execution, A1, implementation, schema changes, or data migration. Installation of this kit is configuration/documentation only; not authorization for tests, backups, migrations, code changes, provider calls or A1.
 
-Authorized: read-only source inspection and report preparation. Local read-only inventory, test/build, backup and isolated restore require explicit applicable local authorization and proven target isolation. No authoritative writes, no automatic repairs, no source changes during audit, no commits/push/deploy absent explicit request. A0-G10 requires author acceptance. A1 remains unauthorized.
+Architecture v1.0 / backlog v3.1. A0 is complete and accepted on 2026-12-17. A1 is not authorized. The next development state awaits separate A1 scope approval and authorization. The v3.1 amendment (2026-12-05) stays a documentation-only prioritization. It does not authorize A1, schema changes, or data migration.
 
-Read increments/A0.md. Record new authorization only on explicit author instruction (scope, environment, operations, exclusions, date). Do not self-authorize or treat command invocation alone as permission. Report current state and stop at the gate.
+Author acceptance covers the verified development baseline and the limitations in the acceptance register. A-G01 through A-G16 remain unverified. This acceptance does not authorize A1 implementation, schema changes, data migration, or further remediation.
+
+A0.5 controlled baseline closure was authorized and completed on 2026-12-17. Its scope was the three deterministic test expectations from A0.4, createTestDb hook reliability, documentation of portable exclusions, and the Zero-draft chapter expectation of 39. It excluded authoritative database writes, migrations, manuscript or worldbuilding edits, backup-scope expansion, provider calls, commits, and A1.
+
+Read increments/A0.md and ACCEPTANCE-REGISTER.md. Record new authorization only on explicit author instruction. Do not self-authorize A1 or treat command invocation alone as permission.

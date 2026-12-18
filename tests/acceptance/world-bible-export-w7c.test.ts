@@ -19,7 +19,7 @@ import {
 } from "@/server/services/worldBibleExport";
 import { buildReferencesPdf } from "@/server/services/pdfExportService";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const FUTURE = "FUTURE_PHRASE_W7C";
 const SERIES = "Saltmarsh Annals";
@@ -265,6 +265,7 @@ describe("W7C world bible taxonomy + point-scoped exports", () => {
     {
       const event = await t.db.storyEvent.findFirstOrThrow({ where: { id: open.id } });
       await linkStoryEventScene(t.db, BOOK1, open.id, "rec_w7c_scene_open", event.revision);
+      await anchorManuscriptAt(t.db, BOOK1, "rec_w7c_scene_open", open.id);
     }
     sceneBefore = "rec_w7c_scene_open";
 
@@ -279,6 +280,7 @@ describe("W7C world bible taxonomy + point-scoped exports", () => {
     {
       const event = await t.db.storyEvent.findFirstOrThrow({ where: { id: close.id } });
       await linkStoryEventScene(t.db, BOOK2, close.id, "rec_w7c_scene_after", event.revision);
+      await anchorManuscriptAt(t.db, BOOK2, "rec_w7c_scene_after", close.id);
     }
     sceneAfter = "rec_w7c_scene_after";
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STORED_SEGMENT_PROGRESS_LABEL_MAX } from "@/domain/characterAnalysis";
 import { RECORD_TYPES } from "@/domain/recordTypes";
 import { AUTHORITY_STATUSES, REVIEW_ORIGINS, SOURCE_KINDS } from "@/domain/statuses";
 import { IMAGE_MIME_TYPES, IMAGE_NAME_PATTERN, MAX_ALT_CHARS, MAX_CAPTION_CHARS, MAX_IMAGE_BYTES } from "@/images/imageFormat";
@@ -1108,7 +1109,7 @@ export const workspaceBackupV1Schema = z
           .strict(),
       )
       .optional(),
-    /** Assistant conversations (optional); older backups omit → none. Proofread runs stay SQLite-only. */
+    /** Assistant conversations (optional); older backups omit → none. */
     assistantConversations: z
       .array(
         z
@@ -1298,7 +1299,7 @@ export const workspaceBackupV1Schema = z
             errorMessage: z.string().max(4000).nullable().optional(),
             totalSegments: z.number().int().min(0),
             completedSegments: z.number().int().min(0),
-            currentSegmentLabel: z.string().max(500).optional(),
+            currentSegmentLabel: z.string().max(STORED_SEGMENT_PROGRESS_LABEL_MAX).optional(),
             segmentsJson: z.string().max(200_000),
             segmentResultsJson: z.string().max(1_000_000),
             findingsJson: z.string().max(1_000_000),
@@ -1313,6 +1314,43 @@ export const workspaceBackupV1Schema = z
             outputTokens: z.number().int().nullable().optional(),
             totalTokens: z.number().int().nullable().optional(),
             usageEstimated: z.boolean().optional(),
+            createdAt: timestamp,
+            completedAt: timestamp.nullable().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    /**
+     * Proofreading, selection-assist, and beat-draft request records.
+     * Suggestion text is not stored. Omitted when the workspace has none;
+     * older backups that omit this key restore with no proofread runs.
+     */
+    proofreadRuns: z
+      .array(
+        z
+          .object({
+            id,
+            projectId: id,
+            recordId: id,
+            revisionNumber: z.number().int().min(1),
+            mode: z.enum(["proofread", "selection_assist", "beat_draft"]),
+            scope: z.enum(["document", "selection"]),
+            rangeStart: z.number().int().min(0),
+            rangeEnd: z.number().int().min(0),
+            contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+            status: z.enum(["running", "complete", "incomplete", "cancelled", "failed"]),
+            errorCode: z.string().max(80).nullable().optional(),
+            errorMessage: z.string().nullable().optional(),
+            model: z.string().max(120).nullable().optional(),
+            providerResponseId: z.string().nullable().optional(),
+            inputTokens: z.number().int().nullable().optional(),
+            outputTokens: z.number().int().nullable().optional(),
+            totalTokens: z.number().int().nullable().optional(),
+            usageEstimated: z.boolean().optional(),
+            requestChars: z.number().int().min(0),
+            dictionaryTermCount: z.number().int().min(0),
+            suggestionCount: z.number().int().min(0),
+            rejectedCount: z.number().int().min(0),
             createdAt: timestamp,
             completedAt: timestamp.nullable().optional(),
           })
@@ -1362,6 +1400,7 @@ export const workspaceBackupV1Schema = z
         storyEventEvidence: z.number().int().optional(),
         chapterAnalyses: z.number().int().optional(),
         characterAnalyses: z.number().int().optional(),
+        proofreadRuns: z.number().int().optional(),
         weaveGrids: z.number().int().optional(),
         weaveThreads: z.number().int().optional(),
         weaveBeats: z.number().int().optional(),

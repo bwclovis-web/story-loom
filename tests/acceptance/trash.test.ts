@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { snapshotHash } from "@/domain/records";
 import { writeFullBackup } from "@/server/backupFiles";
 import { createDb } from "@/server/db";
 import { createWorkspaceBackup, restoreWorkspaceBackup, validateWorkspaceBackup } from "@/server/services/backupService";
@@ -359,6 +360,15 @@ describe("the Trash in backups", () => {
       for (const name of readdirSync(migrations).filter((n) => !n.endsWith("_trash")).sort()) {
         if (existsSync(path.join(migrations, name, "migration.sql"))) sqlite.exec(readFileSync(path.join(migrations, name, "migration.sql"), "utf8"));
       }
+      // 'x' was a synthetic placeholder, not a hash from a historical backup.
+      // Portable revision hashes are sha256. Validation itself is unchanged.
+      const legacyHash = snapshotHash({
+        title: "Old note",
+        body: "Body",
+        fields: {},
+        authorityStatus: "draft",
+        supersededByRecordId: null,
+      });
       sqlite.exec(`
         INSERT INTO Workspace (id, name) VALUES ('wsp_old', 'Old workspace');
         INSERT INTO Project (id, workspaceId, title) VALUES ('prj_old', 'wsp_old', 'Old book');
@@ -366,7 +376,7 @@ describe("the Trash in backups", () => {
         INSERT INTO Record (id, projectId, type, title, body, authorityStatus, currentRevision, updatedAt)
           VALUES ('rec_old', 'prj_old', 'worldbuilding', 'Old note', 'Body', 'draft', 1, CURRENT_TIMESTAMP);
         INSERT INTO Revision (id, recordId, revisionNumber, title, body, fields, authorityStatus, contentHash, sourceId)
-          VALUES ('rev_old', 'rec_old', 1, 'Old note', 'Body', '{}', 'draft', 'x', 'src_old');
+          VALUES ('rev_old', 'rec_old', 1, 'Old note', 'Body', '{}', 'draft', '${legacyHash}', 'src_old');
       `);
       sqlite.close();
       const db = createDb(`file:${file.replace(/\\/g, "/")}`);

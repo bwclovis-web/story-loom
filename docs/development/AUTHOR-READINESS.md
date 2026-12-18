@@ -1,10 +1,10 @@
 # Milestone A author readiness
-Approved; no gate certified by this kit. Nine capability slices: recovery; ownership; character identity; context/knowledge; planning; terminology/references; editorial evidence; protected rewrite; essential UX.
+Approved; no gate certified by this kit. Nine capability slices: recovery; ownership; character identity; context/knowledge; planning; terminology/references; editorial evidence; protected rewrite; essential UX. A0 author acceptance on 2026-12-17 does not certify any gate in this table. All sixteen remain Unverified.
 
 | Gate | Passing condition | Status |
 |---|---|---|
 | A-G01 | Existing backup restores into separate environment | Unverified |
-| A-G02 | All 38 zero-draft chapters preserved with text/structure verified (report actual discrepancies) | Unverified |
+| A-G02 | All 39 zero-draft chapters preserved with text/structure verified (report actual discrepancies) | Unverified |
 | A-G03 | Series/book identities without manuscript duplication | Unverified |
 | A-G04 | Essential shared references available under correct ownership | Unverified |
 | A-G05 | Primary and Other independently resolve with approved inheritance | Unverified |

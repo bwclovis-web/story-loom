@@ -18,7 +18,8 @@ import { BACKUPS_DIR, flagValue, hasFlag, main, positionalArgs, printDifferences
 
 const USAGE = `Usage:
   pnpm db:inventory [--database <file>] [--out <file.json>] [--label name]
-  pnpm db:inventory --compare <before.json> <after.json> [--ignore-not-in-backups]`;
+  pnpm db:inventory --compare <before.json> <after.json> [--ignore-not-in-backups]
+  --ignore-not-in-backups skips the obsolete notInWorkspaceBackups key in older inventory files.`;
 
 function readInventory(file: string): DatabaseInventory {
   return JSON.parse(readFileSync(path.resolve(file), "utf8")) as DatabaseInventory;

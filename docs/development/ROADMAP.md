@@ -1,7 +1,7 @@
 # Approved roadmap
 A0 baseline verification and preservation; A1 series workspace and ownership; A2 character and reference foundations; A3 minimum narrative context and knowledge; A4 series and Book One planning; A5 editorial and reference preparation; A6 author manuscript acceptance. Milestone A is independently achievable. B1 complete narrative domain extensions (relationships, capabilities, detailed history/knowledge/profile); B2 complete author workflow integration (dashboards, glossary, progressive analysis, advanced embedded reference views); C1 performance, visualization, accessibility verification, publishing, packaging, automation, PWA investigation and bounded agents. v3.1 places the SL2-018 minimum reference-connectivity slice in A2 and keeps advanced embedded reference views in B2.
 
-Dependencies: preservation -> ownership and stable IDs -> character/reference authority -> history/chronology/context -> knowledge, planning and evidence -> terminology/editorial workflow -> protected rewrite. Basic slices may precede comprehensive extensions. No dates or estimates approved. Reconcile each increment against HEAD; do not rebuild verified features. A0 acceptance does not authorize A1.
+Dependencies: preservation -> ownership and stable IDs -> character/reference authority -> history/chronology/context -> knowledge, planning and evidence -> terminology/editorial workflow -> protected rewrite. Basic slices may precede comprehensive extensions. No dates or estimates approved. Reconcile each increment against HEAD; do not rebuild verified features. A0 was accepted on 2026-12-17. That acceptance does not authorize A1. The next development state awaits separate A1 scope approval and authorization.
 
 | Architecture part | Main SL2 packages | Delivery |
 |---|---|---|
@@ -21,7 +21,7 @@ Domain-level mapping only; individual ADR-to-test evidence is an A0 deliverable.
 
 ## Reference connectivity (backlog v3.1)
 
-Approved 2026-12-05. Documentation-only prioritization and UX refinement. Architecture v1.0 stays locked. Specification: [../architecture/ux/REFERENCE-CONNECTIVITY.md](../architecture/ux/REFERENCE-CONNECTIVITY.md). A0 remains the current increment. This section does not authorize A0.2 execution, A1, or implementation.
+Approved 2026-12-05. Documentation-only prioritization and UX refinement. Architecture v1.0 stays locked. Specification: [../architecture/ux/REFERENCE-CONNECTIVITY.md](../architecture/ux/REFERENCE-CONNECTIVITY.md). A0 was accepted on 2026-12-17. This section does not authorize A1 or implementation.
 
 | When | Author capability | Owning package |
 |---|---|---|

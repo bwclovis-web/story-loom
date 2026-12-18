@@ -1,5 +1,40 @@
 # Progress
 
+## A0 accepted (Dec 17, 2026)
+
+- The author accepted the verified A0 baseline, including the documented limitations.
+- Typecheck, the full suite (207 files, 1121 tests), and the production build passed. MCP startup was verified on an isolated test database. The working manuscript database was not modified. The primary Zero draft still has 39 nonempty chapters.
+- Full recovery remains the SQLite snapshot. Portable backups omit Weave build runs, including one unapplied Weave proposal. Proofread suggestion text is not stored.
+- Author-readiness gates A-G01 through A-G16 stay unverified. A1 is not authorized. The next step is a separate A1 scope approval.
+
+### Rollback
+
+Revert this note and the acceptance status in the acceptance register, current increment, roadmap, and A0 increment. That reopens the documentation of acceptance. It does not change the verified baseline or the manuscript database.
+
+## A0.5 baseline closure (Dec 17, 2026)
+
+- Frozen legacy inventories still record assistant and proofread counts under `notInWorkspaceBackups`. The comparison now reads those numbers as the current `counts` fields. The frozen files were not regenerated.
+- The pre-Trash backup fixture used the synthetic revision hash `x`. It now stores the sha256 of that fixture snapshot. Backup validation is unchanged.
+- Test databases copy a migrated template instead of re-applying every migration in each hook.
+- The accepted primary Zero-draft count in the author-readiness gate and the A0 increment is 39. The gate stays unverified.
+- Working manuscript database was not modified.
+
+### Rollback
+
+Revert the legacy inventory comparison, the pre-Trash fixture hash, the test-database template, the chapter-count sentences, the current-increment note, and this note.
+
+## A0.3b baseline remediation (Dec 17, 2026)
+
+- Story-time fixtures now set an explicit `at` anchor beside the existing revelation link. Revelation links still do not set chronology.
+- New character-analysis progress labels are capped at 500 characters. `segmentsJson` keeps the full label. Portable backups accept a stored label up to 4000 characters and refuse a longer one instead of rewriting it.
+- Portable format v1 now includes proofread runs when any exist. Older v1 files that omit the key still restore. A backup is validated before it is treated as restorable. Preserve-mode id checks run in chunks so a large revision list fits SQLite's parameter limit.
+- MCP startup failures keep the error name, code, and message. Secret-like environment values are redacted.
+- Working manuscript database was not modified.
+
+### Rollback
+
+Revert the backup format and service, inventory counts, verify message, MCP startup logger, character-analysis progress cap, fixture anchors, Help, and this note. Existing v1 backups that omit `proofreadRuns` remain readable.
+
 ## Nested scenes chapter edit fix (Nov 25, 2026)
 
 - Dropped locks no longer freeze **all** typing in the chapter editor (that path blocked chapter prose as well as scenes). Scene bodies stay locked when ranges are known; save/autosave still block until rebuild if locks are unresolved.

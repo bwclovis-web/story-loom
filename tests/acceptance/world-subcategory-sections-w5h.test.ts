@@ -16,7 +16,7 @@ import { saveWorldProfileOverlay } from "@/server/services/worldProfileUpgradeSe
 import { buildWorldBibleExportModel } from "@/server/services/worldBibleModel";
 import { renderWorldBibleProfileMarkdown } from "@/server/services/worldBibleProfileRender";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const WSP = "wsp_w5h";
 const BOOK = "prj_w5h_book";
@@ -204,7 +204,9 @@ describe("W5D objects documents section", () => {
     const deliveryRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: delivery.id } });
     const inspectionRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: inspection.id } });
     await linkStoryEventScene(t.db, BOOK, delivery.id, SCENE_EARLY, deliveryRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_EARLY, delivery.id);
     await linkStoryEventScene(t.db, BOOK, inspection.id, SCENE_LATER, inspectionRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_LATER, inspection.id);
 
     await createRecord(t.db, BOOK, {
       recordId: RECEIPT,

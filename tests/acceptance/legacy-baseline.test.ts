@@ -23,8 +23,37 @@ const text = (name: string) => readFileSync(path.join(DIR, name), "utf8");
 const json = <T>(name: string) => JSON.parse(text(name)) as T;
 const target = { projectId: L.project };
 
+const LEGACY_INVENTORY_COUNT_KEYS = [
+  "assistantConversations",
+  "assistantMessages",
+  "assistantContextItems",
+  "assistantProposals",
+  "proofreadRuns",
+] as const;
+
+/**
+ * Current inventories keep these counts on `counts` because portable backups
+ * include the rows. Frozen inventories still store the same numbers under
+ * `notInWorkspaceBackups`. The numbers stay the expectation.
+ */
+function withCurrentInventoryCounts(frozen: DatabaseInventory): DatabaseInventory {
+  const next = structuredClone(frozen);
+  for (const workspace of next.workspaces) {
+    for (const project of workspace.projects) {
+      const legacy = (project as { notInWorkspaceBackups?: Partial<Record<(typeof LEGACY_INVENTORY_COUNT_KEYS)[number], number>> })
+        .notInWorkspaceBackups;
+      if (!legacy) continue;
+      for (const key of LEGACY_INVENTORY_COUNT_KEYS) {
+        if (legacy[key] !== undefined) project.counts[key] = legacy[key];
+      }
+      delete (project as { notInWorkspaceBackups?: unknown }).notInWorkspaceBackups;
+    }
+  }
+  return next;
+}
+
 function differences(expected: unknown, actual: DatabaseInventory) {
-  return compareInventories(expected as DatabaseInventory, actual, INVENTORY_META_PATHS);
+  return compareInventories(withCurrentInventoryCounts(expected as DatabaseInventory), actual, INVENTORY_META_PATHS);
 }
 
 /**

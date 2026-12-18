@@ -21,6 +21,7 @@ import {
   parseCharacterAnalysisOutput,
   parseJsonArray,
   parseJsonObject,
+  boundSegmentProgressLabel,
   segmentManuscriptUnits,
   verifyAndEnrichFindings,
   type AnalysisSegment,
@@ -784,10 +785,11 @@ export async function runCharacterAnalysis(
     for (let i = prep.resumeFromSegment; i < segments.length; i++) {
       if (signal.aborted) throw new ProviderError("cancelled", "The request was cancelled.");
       const segment = segments[i]!;
-      onProgress?.({ type: "segment_started", runId: prep.runId, segmentIndex: i, label: segment.label });
+      const progressLabel = boundSegmentProgressLabel(segment.label);
+      onProgress?.({ type: "segment_started", runId: prep.runId, segmentIndex: i, label: progressLabel });
       await db.characterAnalysisRun.update({
         where: { id: prep.runId },
-        data: { currentSegmentLabel: segment.label, completedSegments: i },
+        data: { currentSegmentLabel: progressLabel, completedSegments: i },
       });
 
       const request = buildSegmentRequest(prep, segment);

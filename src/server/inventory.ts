@@ -67,9 +67,6 @@ export interface ProjectInventory {
     images: number;
     /** Excludes `workspace.restore` entries, which a restore adds. */
     auditEntries: number;
-  };
-  /** Stored only in the SQLite file; workspace backups do not carry these. */
-  notInWorkspaceBackups: {
     assistantConversations: number;
     assistantMessages: number;
     assistantContextItems: number;
@@ -398,8 +395,6 @@ function projectInventory(reader: Reader, project: Row): ProjectInventory {
       links: links.length,
       images: images.length,
       auditEntries: audit.filter((a) => a.action !== "workspace.restore").length,
-    },
-    notInWorkspaceBackups: {
       assistantConversations: conversationIds.length,
       assistantMessages: messageIds.length,
       assistantContextItems: contextItems,
@@ -463,7 +458,10 @@ export function inventoryDatabase(file: string): DatabaseInventory {
 
 /** Top-level fields that describe the run rather than the data. */
 export const INVENTORY_META_PATHS = ["createdAt", "databaseFile", "tables", "migrations"];
-/** Add to the ignore list when one side was rebuilt from workspace backups. */
+/**
+ * Inventories written before these rows were counted in `counts` stored them
+ * under `notInWorkspaceBackups`. Current workspace backups include them.
+ */
 export const NOT_IN_WORKSPACE_BACKUPS = "*.notInWorkspaceBackups";
 
 export interface InventoryDifference {

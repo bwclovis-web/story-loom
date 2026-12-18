@@ -23,7 +23,7 @@ import {
   withCharacterDevelopment,
   type CharacterDevelopment,
 } from "@/domain/characterDevelopment";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const runtime = {
   configured: true,
@@ -424,6 +424,7 @@ describe("Living Character Profiles — 5-book series end-to-end", () => {
     const chB1 = await getRecord(t.db, bookIds[0]!, chB1Id);
     const evB1Row = await t.db.storyEvent.findUniqueOrThrow({ where: { id: evB1.id } });
     await linkStoryEventScene(t.db, bookIds[0]!, evB1.id, chB1Id, evB1Row.revision);
+    await anchorManuscriptAt(t.db, bookIds[0]!, chB1Id, evB1.id);
     await addReadingPin(t.db, bookIds[0]!, PROJECT_PIN_SCOPE, elenaId);
 
     const b2Prose = "Elena Kestrel counted the salt barrels along the pier before dawn.";
@@ -437,6 +438,7 @@ describe("Living Character Profiles — 5-book series end-to-end", () => {
     });
     const evB2Row = await t.db.storyEvent.findUniqueOrThrow({ where: { id: evB2.id } });
     await linkStoryEventScene(t.db, bookIds[1]!, evB2.id, chB2Id, evB2Row.revision);
+    await anchorManuscriptAt(t.db, bookIds[1]!, chB2Id, evB2.id);
 
     const b4FlashbackProse = "Years earlier, Elena Kestrel gripped the wet rope with uncalloused hands.";
     const chB4FlashbackId = "rec_b4_flashback";
@@ -449,6 +451,7 @@ describe("Living Character Profiles — 5-book series end-to-end", () => {
     });
     const evB4FlashRow2 = await t.db.storyEvent.findUniqueOrThrow({ where: { id: evB4Flashback.id } });
     await linkStoryEventScene(t.db, bookIds[3]!, evB4Flashback.id, chB4FlashbackId, evB4FlashRow2.revision);
+    await anchorManuscriptAt(t.db, bookIds[3]!, chB4FlashbackId, evB4Flashback.id);
 
     const b4PresentProse = "At the bronze vault, Elena Kestrel traced the High Salt inscription.";
     const chB4PresentId = "rec_b4_present";
@@ -461,6 +464,7 @@ describe("Living Character Profiles — 5-book series end-to-end", () => {
     });
     const evB4Row = await t.db.storyEvent.findUniqueOrThrow({ where: { id: evB4.id } });
     await linkStoryEventScene(t.db, bookIds[3]!, evB4.id, chB4PresentId, evB4Row.revision);
+    await anchorManuscriptAt(t.db, bookIds[3]!, chB4PresentId, evB4.id);
 
     // 1. Verify 5-book series matrix
     const overview = await loadSeriesDevelopment(t.db, bookIds[0]!);

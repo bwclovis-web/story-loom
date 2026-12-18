@@ -25,7 +25,7 @@ import { prepareSelectionAssist, runSelectionAssist } from "@/server/services/se
 import { createStoryEvent, linkStoryEventScene } from "@/server/services/storyEventService";
 import { addWeaveBeat, createWeaveGrid } from "@/server/services/weaveService";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const REOPEN_PHRASE = "REOPEN_PHRASE_DISTINCTIVE_W7A";
 const STATION = "rec_station_w7a";
@@ -260,6 +260,7 @@ async function seedFixture() {
     });
     const event = await t.db.storyEvent.findFirstOrThrow({ where: { id: eventId } });
     await linkStoryEventScene(t.db, BOOK2, eventId, id, event.revision);
+    await anchorManuscriptAt(t.db, BOOK2, id, eventId);
     return id;
   };
 

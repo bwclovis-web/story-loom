@@ -39,7 +39,8 @@ A complete copy of one workspace, produced by **Backup & restore** in the app,
 | `assistantMessages` | Messages in those threads (role, mode, content, status, usage, included message ids, timestamps). Optional |
 | `assistantContextItems` | Record/passage/section snapshots sent with a message. Optional |
 | `assistantProposals` | Prepared change proposals tied to assistant messages. Optional |
-| `projectAssistantSettings` | Per-project prefs (`autoIncludeRecent`, `recentContextBudgetChars`). Optional: omit → defaults. Proofread runs are not in the backup file |
+| `projectAssistantSettings` | Per-project prefs (`autoIncludeRecent`, `recentContextBudgetChars`). Optional: omit → defaults |
+| `proofreadRuns` | Proofreading, selection-assist, and beat-draft request records: ids, record, revision, mode, scope, range, content hash, status, usage, and suggestion counts. Suggestion text is not stored. Optional: older backups omit it and restore with no proofread runs. A stored character-analysis progress label may exceed 500 characters; the portable file accepts one up to 4000 characters and refuses a longer label instead of shortening it |
 | `counts`, `checksum` | Row counts (optional arrays as above), and a sha256 over the stable serialization of every other field |
 | `app.migrations` | Schema migrations known to the app that wrote the file |
 

@@ -46,7 +46,7 @@ export function knownMigrations(): string[] {
   }
 }
 
-function backupChecksum(backup: Omit<WorkspaceBackupV1, "checksum">): string {
+export function backupChecksum(backup: Omit<WorkspaceBackupV1, "checksum">): string {
   return sha256(stableStringify(backup));
 }
 
@@ -226,6 +226,10 @@ function chapterAnalysesOf(b: WorkspaceBackupV1) {
 }
 function characterAnalysesOf(b: WorkspaceBackupV1) {
   return b.characterAnalyses ?? [];
+}
+
+function proofreadRunsOf(b: WorkspaceBackupV1) {
+  return b.proofreadRuns ?? [];
 }
 
 function establishedFactsOf(b: WorkspaceBackupV1) {
@@ -1289,6 +1293,15 @@ async function characterAnalysisRows(db: DbOrTx, projectIds: string[]) {
   });
 }
 
+async function proofreadRunRows(db: DbOrTx, projectIds: string[]) {
+  return storyRows(db, "proofreadRun", () =>
+    db.proofreadRun.findMany({
+      where: { projectId: { in: projectIds } },
+      orderBy: [{ projectId: "asc" }, { id: "asc" }],
+    }),
+  );
+}
+
 async function establishedFactRows(db: DbOrTx, projectIds: string[]) {
   if (!("establishedFact" in db) || !(db as { establishedFact?: { findMany: unknown } }).establishedFact) return [];
   try {
@@ -1537,6 +1550,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
     projectAssistantSettings,
     chapterAnalyses,
     characterAnalyses,
+    proofreadRuns,
     worldKindTemplates,
     worldCategoryDefinitions,
     continuitySuppressions,
@@ -1594,6 +1608,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
     projectAssistantSettingsRows(db, projectIds),
     chapterAnalysisRows(db, projectIds),
     characterAnalysisRows(db, projectIds),
+    proofreadRunRows(db, projectIds),
     worldKindTemplateRows(db, projectIds),
     worldCategoryDefinitionRows(db, projectIds),
     continuitySuppressionRows(db, projectIds),
@@ -2422,6 +2437,36 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
           })),
         }
       : {}),
+    ...(proofreadRuns.length
+      ? {
+          proofreadRuns: proofreadRuns.map((row) => ({
+            id: row.id,
+            projectId: row.projectId,
+            recordId: row.recordId,
+            revisionNumber: row.revisionNumber,
+            mode: row.mode as "proofread" | "selection_assist" | "beat_draft",
+            scope: row.scope as "document" | "selection",
+            rangeStart: row.rangeStart,
+            rangeEnd: row.rangeEnd,
+            contentHash: row.contentHash,
+            status: row.status as "running" | "complete" | "incomplete" | "cancelled" | "failed",
+            ...(row.errorCode ? { errorCode: row.errorCode } : {}),
+            ...(row.errorMessage ? { errorMessage: row.errorMessage } : {}),
+            ...(row.model ? { model: row.model } : {}),
+            ...(row.providerResponseId ? { providerResponseId: row.providerResponseId } : {}),
+            ...(row.inputTokens != null ? { inputTokens: row.inputTokens } : {}),
+            ...(row.outputTokens != null ? { outputTokens: row.outputTokens } : {}),
+            ...(row.totalTokens != null ? { totalTokens: row.totalTokens } : {}),
+            ...(row.usageEstimated ? { usageEstimated: true as const } : {}),
+            requestChars: row.requestChars,
+            dictionaryTermCount: row.dictionaryTermCount,
+            suggestionCount: row.suggestionCount,
+            rejectedCount: row.rejectedCount,
+            createdAt: iso(row.createdAt),
+            ...(row.completedAt ? { completedAt: iso(row.completedAt) } : {}),
+          })),
+        }
+      : {}),
     ...(weaveGrids.length
       ? {
           weaveGrids: weaveGrids.map((g) => {
@@ -2810,6 +2855,7 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       ...(storyEventEvidence.length ? { storyEventEvidence: storyEventEvidence.length } : {}),
       ...(chapterAnalyses.length ? { chapterAnalyses: chapterAnalyses.length } : {}),
       ...(characterAnalyses.length ? { characterAnalyses: characterAnalyses.length } : {}),
+      ...(proofreadRuns.length ? { proofreadRuns: proofreadRuns.length } : {}),
       ...(weaveGrids.length ? { weaveGrids: weaveGrids.length } : {}),
       ...(weaveThreads.length ? { weaveThreads: weaveThreads.length } : {}),
       ...(weaveBeats.length ? { weaveBeats: weaveBeats.length } : {}),
@@ -2831,7 +2877,16 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       ...(projectAssistantSettings.length ? { projectAssistantSettings: projectAssistantSettings.length } : {}),
     },
   };
-  return { ...body, checksum: backupChecksum(body) };
+  const backup = { ...body, checksum: backupChecksum(body) };
+  const parsed = workspaceBackupV1Schema.safeParse(backup);
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .slice(0, 8)
+      .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`)
+      .join("; ");
+    throw new Error(`Workspace backup is not restorable. ${detail}`);
+  }
+  return backup;
 }
 
 export interface BackupSummary {
@@ -2910,6 +2965,7 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
     storyEventEvidence: storyEventEvidenceOf(b).length,
     chapterAnalyses: chapterAnalysesOf(b).length,
     characterAnalyses: characterAnalysesOf(b).length,
+    proofreadRuns: proofreadRunsOf(b).length,
     weaveGrids: weaveGridsOf(b).length,
     weaveThreads: weaveThreadsOf(b).length,
     weaveBeats: weaveBeatsOf(b).length,
@@ -3059,6 +3115,7 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
   checkUnique(storyEventEvidenceOf(b).map((row) => row.id), "story event evidence", issues);
   checkUnique(chapterAnalysesOf(b).map((row) => row.id), "chapter analysis", issues);
   checkUnique(characterAnalysesOf(b).map((row) => row.id), "character analysis", issues);
+  checkUnique(proofreadRunsOf(b).map((row) => row.id), "proofread run", issues);
   checkUnique(weaveGridsOf(b).map((x) => x.id), "weave grid", issues);
   checkUnique(weaveThreadsOf(b).map((x) => x.id), "weave thread", issues);
   checkUnique(weaveBeatsOf(b).map((x) => x.id), "weave beat", issues);
@@ -3609,6 +3666,18 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
       }
     }
   });
+  proofreadRunsOf(b).forEach((row) => {
+    needProject(row.projectId, `Proofread run ${row.id}`);
+    if (!recordIds.has(row.recordId) || recordProject.get(row.recordId) !== row.projectId) {
+      issues.push(integrity(`Proofread run ${row.id} references missing record ${row.recordId}.`));
+    }
+    if (!revisionKeys.has(`${row.recordId}/${row.revisionNumber}`)) {
+      issues.push(integrity(`Proofread run ${row.id} cites a missing revision.`));
+    }
+    if (row.rangeEnd < row.rangeStart) {
+      issues.push(integrity(`Proofread run ${row.id} has a range that ends before it starts.`));
+    }
+  });
   const weaveGridIds = new Set(weaveGridsOf(b).map((x) => x.id));
   const weaveGridProject = new Map(weaveGridsOf(b).map((x) => [x.id, x.projectId]));
   weaveGridsOf(b).forEach((g) => needProject(g.projectId, `Weave grid ${g.id}`));
@@ -3927,6 +3996,16 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
   return issues;
 }
 
+const COLLISION_ID_CHUNK = 500;
+
+async function countIdsInChunks(ids: string[], countIds: (chunk: string[]) => Promise<number>): Promise<number> {
+  let total = 0;
+  for (let index = 0; index < ids.length; index += COLLISION_ID_CHUNK) {
+    total += await countIds(ids.slice(index, index + COLLISION_ID_CHUNK));
+  }
+  return total;
+}
+
 async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]> {
   const issues: Issue[] = [];
   const check = async (label: string, count: Promise<number>) => {
@@ -3941,11 +4020,26 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]
     }
   };
   await check("workspace", db.workspace.count({ where: { id: b.workspace.id } }));
-  await check("project", db.project.count({ where: { id: { in: b.projects.map((p) => p.id) } } }));
-  await check("record", db.record.count({ where: { id: { in: b.records.map((r) => r.id) } } }));
-  await check("revision", db.revision.count({ where: { id: { in: b.revisions.map((r) => r.id) } } }));
-  await check("source", db.source.count({ where: { id: { in: b.sources.map((s) => s.id) } } }));
-  await check("audit entry", db.auditEntry.count({ where: { id: { in: b.auditEntries.map((a) => a.id) } } }));
+  await check(
+    "project",
+    countIdsInChunks(b.projects.map((p) => p.id), (ids) => db.project.count({ where: { id: { in: ids } } })),
+  );
+  await check(
+    "record",
+    countIdsInChunks(b.records.map((r) => r.id), (ids) => db.record.count({ where: { id: { in: ids } } })),
+  );
+  await check(
+    "revision",
+    countIdsInChunks(b.revisions.map((r) => r.id), (ids) => db.revision.count({ where: { id: { in: ids } } })),
+  );
+  await check(
+    "source",
+    countIdsInChunks(b.sources.map((s) => s.id), (ids) => db.source.count({ where: { id: { in: ids } } })),
+  );
+  await check(
+    "audit entry",
+    countIdsInChunks(b.auditEntries.map((a) => a.id), (ids) => db.auditEntry.count({ where: { id: { in: ids } } })),
+  );
   await check("review item", db.reviewItem.count({ where: { id: { in: b.reviewItems.map((r) => r.id) } } }));
   await check("imported file", db.importedFile.count({ where: { id: { in: b.importedFiles.map((f) => f.id) } } }));
   await check("dictionary entry", db.dictionaryEntry.count({ where: { id: { in: dictionaryEntriesOf(b).map((d) => d.id) } } }));
@@ -4088,6 +4182,9 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]
       "character analysis",
       db.characterAnalysisRun.count({ where: { id: { in: characterAnalysesOf(b).map((row) => row.id) } } }),
     );
+  }
+  if (proofreadRunsOf(b).length) {
+    await check("proofread run", db.proofreadRun.count({ where: { id: { in: proofreadRunsOf(b).map((row) => row.id) } } }));
   }
   if (weaveGridsOf(b).length) {
     await check("weave grid", db.weaveGrid.count({ where: { id: { in: weaveGridsOf(b).map((x) => x.id) } } }));
@@ -4346,6 +4443,7 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
   storyEventEvidenceOf(b).forEach((row) => assign(row.id, "eve"));
   chapterAnalysesOf(b).forEach((row) => assign(row.id, "car"));
   characterAnalysesOf(b).forEach((row) => assign(row.id, "carc"));
+  proofreadRunsOf(b).forEach((row) => assign(row.id, "prf"));
   weaveGridsOf(b).forEach((x) => assign(x.id, "wvg"));
   weaveThreadsOf(b).forEach((x) => assign(x.id, "wth"));
   weavePlanningRowsOf(b).forEach((x) => assign(x.id, "wpr"));
@@ -5194,6 +5292,38 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
               outputTokens: row.outputTokens ?? null,
               totalTokens: row.totalTokens ?? null,
               usageEstimated: row.usageEstimated ?? false,
+              createdAt: new Date(row.createdAt),
+              completedAt: row.completedAt ? new Date(row.completedAt) : null,
+            })),
+          });
+        }
+        const proofreads = proofreadRunsOf(b);
+        if (proofreads.length) {
+          await tx.proofreadRun.createMany({
+            data: proofreads.map((row) => ({
+              id: m(row.id),
+              workspaceId,
+              projectId: m(row.projectId),
+              recordId: m(row.recordId),
+              revisionNumber: row.revisionNumber,
+              mode: row.mode,
+              scope: row.scope,
+              rangeStart: row.rangeStart,
+              rangeEnd: row.rangeEnd,
+              contentHash: row.contentHash,
+              status: row.status,
+              errorCode: row.errorCode ?? null,
+              errorMessage: row.errorMessage ?? null,
+              model: row.model ?? null,
+              providerResponseId: row.providerResponseId ?? null,
+              inputTokens: row.inputTokens ?? null,
+              outputTokens: row.outputTokens ?? null,
+              totalTokens: row.totalTokens ?? null,
+              usageEstimated: row.usageEstimated ?? false,
+              requestChars: row.requestChars,
+              dictionaryTermCount: row.dictionaryTermCount,
+              suggestionCount: row.suggestionCount,
+              rejectedCount: row.rejectedCount,
               createdAt: new Date(row.createdAt),
               completedAt: row.completedAt ? new Date(row.completedAt) : null,
             })),

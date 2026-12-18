@@ -1,12 +1,13 @@
 import Database from "better-sqlite3";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ChangePackageV1Input } from "@/changePackage/schema.v1";
 import { createDb, type Db } from "@/server/db";
 import { createProject, createWorkspace } from "@/server/services/projectService";
 import { createRecord } from "@/server/services/recordService";
+import { setAnchor } from "@/server/services/storyTimeAnchorService";
 
 const MIGRATIONS_DIR = path.resolve(__dirname, "..", "prisma", "migrations");
 
@@ -56,6 +57,29 @@ function applyMigrations(sqlite: Database.Database, migrations: MigrationDir[]) 
   }
 }
 
+const migrationTemplates = new Map<string, string>();
+
+/**
+ * One migrated file per worker and migration cutoff. Each test copies it.
+ * Re-applying every migration inside parallel hooks blocked the full suite
+ * long enough to trip the 10s hook timeout.
+ */
+function migratedTemplate(migrations: MigrationDir[]): string {
+  const key = migrations.map((migration) => `${migration.name}:${migration.checksum}`).join("\n");
+  const cached = migrationTemplates.get(key);
+  if (cached && existsSync(cached)) return cached;
+  const dir = mkdtempSync(path.join(tmpdir(), "wordly-test-template-"));
+  const file = path.join(dir, "template.db");
+  const sqlite = new Database(file);
+  try {
+    applyMigrations(sqlite, migrations);
+  } finally {
+    sqlite.close();
+  }
+  migrationTemplates.set(key, file);
+  return file;
+}
+
 export interface TestDb {
   db: Db;
   /** Absolute path of the isolated SQLite file. */
@@ -83,9 +107,7 @@ export async function createTestDbThrough(throughInclusive?: string): Promise<Te
   }
   const dir = mkdtempSync(path.join(tmpdir(), "wordly-test-"));
   const file = path.join(dir, "test.db");
-  const sqlite = new Database(file);
-  applyMigrations(sqlite, migrations);
-  sqlite.close();
+  copyFileSync(migratedTemplate(migrations), file);
   const db = createDb(`file:${file.replace(/\\/g, "/")}`);
   return {
     db,
@@ -175,6 +197,28 @@ export function makePackage(overrides: Partial<ChangePackageV1Input> = {}): Chan
     ],
     ...overrides,
   };
+}
+
+/**
+ * Revelation links do not set story time. Tests that need a scene or chapter
+ * to occur at an event keep the reveal and add this explicit anchor.
+ */
+export async function anchorManuscriptAt(
+  db: Db,
+  projectId: string,
+  manuscriptRecordId: string,
+  storyEventId: string,
+): Promise<void> {
+  const row = await db.record.findFirstOrThrow({
+    where: { id: manuscriptRecordId, projectId },
+    select: { currentRevision: true },
+  });
+  await setAnchor(db, projectId, manuscriptRecordId, {
+    relation: "at",
+    storyEventId,
+    expectedAnchorRevision: null,
+    expectedRecordRevision: row.currentRevision,
+  });
 }
 
 /** Everything that a failed import must leave untouched. */

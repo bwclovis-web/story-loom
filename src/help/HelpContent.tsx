@@ -4545,7 +4545,9 @@ export function HelpContent() {
           <p>
             It holds everything in that workspace: projects, records, every saved version and where it came from, canon
             status, protection, applied change packages, the audit log, open review items, the original imported files,
-            images attached to documents, and the project and workspace dictionaries. Each file covers one workspace.
+            images attached to documents, the project and workspace dictionaries, assistant conversations,
+            messages, context items, proposals, and proofreading runs. Each file covers one workspace. Older backups
+            that omit one of those sections restore without those rows.
             Anything in the Trash is included and is still in the Trash after a restore; a restored workspace itself
             always starts outside the Trash. A workspace in the Trash is not listed here; download its backup from the{" "}
             <L>{SHELL.trash}</L> page.
@@ -4789,7 +4791,9 @@ export function HelpContent() {
           </li>
           <li>
             The assistant changes records only through a change proposal you apply, and only reference records it was
-            given. Assistant conversations and proposals are not included in workspace backups; applied changes are.
+            given. Assistant conversations, messages, context items, proposals, and proofreading runs are included in
+            workspace backups when present. Older backups that omit them restore without those rows. Applied changes
+            are saved as record revisions either way.
           </li>
           <li>
             Field and text disagreements are found only for simple values (numbers and short text) in records a

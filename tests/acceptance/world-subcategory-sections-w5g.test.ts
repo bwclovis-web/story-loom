@@ -16,7 +16,7 @@ import { saveWorldProfileOverlay } from "@/server/services/worldProfileUpgradeSe
 import { buildWorldBibleExportModel } from "@/server/services/worldBibleModel";
 import { renderWorldBibleProfileMarkdown } from "@/server/services/worldBibleProfileRender";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const WSP = "wsp_w5g";
 const BOOK = "prj_w5g_book";
@@ -199,7 +199,9 @@ describe("W5D magic workings section", () => {
     const earlyRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: early.id } });
     const laterRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: later.id } });
     await linkStoryEventScene(t.db, BOOK, early.id, SCENE_EARLY, earlyRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_EARLY, early.id);
     await linkStoryEventScene(t.db, BOOK, later.id, SCENE_LATER, laterRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_LATER, later.id);
 
     await createRecord(t.db, BOOK, {
       recordId: WARD,

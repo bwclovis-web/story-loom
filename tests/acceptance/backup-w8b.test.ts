@@ -29,7 +29,7 @@ import {
   reviewManuscriptContradictions,
 } from "@/server/services/worldContradictionService";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, createTestDbThrough, listMigrationDirs, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, createTestDbThrough, listMigrationDirs, type TestDb } from "../helpers";
 
 const WSP = "wsp_w8b";
 const BOOK1 = "prj_w8b_book1";
@@ -270,6 +270,7 @@ async function seedSaltmarshHead(t: TestDb) {
     });
     const event = await t.db.storyEvent.findFirstOrThrow({ where: { id: eventId } });
     await linkStoryEventScene(t.db, BOOK2, eventId, id, event.revision);
+    await anchorManuscriptAt(t.db, BOOK2, id, eventId);
   };
 
   await mkScene(SCENE_AFTER, "After close", "She entered Saltmarsh Station through the east door.", after.id);

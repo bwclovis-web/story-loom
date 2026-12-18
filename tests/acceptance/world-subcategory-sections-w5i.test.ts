@@ -16,7 +16,7 @@ import { saveWorldProfileOverlay } from "@/server/services/worldProfileUpgradeSe
 import { buildWorldBibleExportModel } from "@/server/services/worldBibleModel";
 import { renderWorldBibleProfileMarkdown } from "@/server/services/worldBibleProfileRender";
 import { withRecordTaxonomy } from "@/world/taxonomy";
-import { createTestDb, type TestDb } from "../helpers";
+import { anchorManuscriptAt, createTestDb, type TestDb } from "../helpers";
 
 const WSP = "wsp_w5i";
 const BOOK = "prj_w5i_book";
@@ -254,7 +254,9 @@ describe("W5D technology route and service section", () => {
     const localRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: local.id } });
     const expressRow = await t.db.storyEvent.findFirstOrThrow({ where: { id: express.id } });
     await linkStoryEventScene(t.db, BOOK, local.id, SCENE_EARLY, localRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_EARLY, local.id);
     await linkStoryEventScene(t.db, BOOK, express.id, SCENE_LATER, expressRow.revision);
+    await anchorManuscriptAt(t.db, BOOK, SCENE_LATER, express.id);
 
     await createRecord(t.db, BOOK, {
       recordId: TRAIN,

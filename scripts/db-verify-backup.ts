@@ -7,7 +7,6 @@ import {
   INVENTORY_META_PATHS,
   inventoryDatabase,
   inventoryTotals,
-  NOT_IN_WORKSPACE_BACKUPS,
 } from "../src/server/inventory";
 import { restoreWorkspaceBackup } from "../src/server/services/backupService";
 import { main, positionalArgs, printDifferences, runPrisma } from "./lib/dbTools";
@@ -69,12 +68,12 @@ main(async () => {
     console.log("WARNING: the snapshot itself has revisions or records that fail their integrity checks.");
   }
 
-  const differences = compareInventories(snapshot, restored, [...INVENTORY_META_PATHS, NOT_IN_WORKSPACE_BACKUPS]);
+  const differences = compareInventories(snapshot, restored, INVENTORY_META_PATHS);
   if (differences.length) {
     console.log(`Restore differs from the snapshot in ${differences.length} place(s):`);
     printDifferences(differences);
     process.exit(1);
   }
-  console.log("Restore matches the snapshot: records, text hashes, revisions, links, images, book order, packages and imports.");
-  console.log("Assistant conversations, proposals and proofreading runs are kept only in the SQLite snapshot, not in workspace backups.");
+  console.log("Restore matches the snapshot: records, text hashes, revisions, links, images, book order, packages, imports, assistant rows, and proofreading runs.");
+  console.log("Workspace backup files include assistant conversations, messages, context items, proposals, character analyses, and proofreading runs when those rows exist. Older files that omit a section restore without those rows. The SQLite snapshot remains the full database copy.");
 });

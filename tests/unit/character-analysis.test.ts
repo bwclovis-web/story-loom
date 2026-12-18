@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateCharacterFindings,
+  boundSegmentProgressLabel,
+  NEW_SEGMENT_PROGRESS_LABEL_MAX,
   parseCharacterAnalysisOutput,
   segmentManuscriptUnits,
+  STORED_SEGMENT_PROGRESS_LABEL_MAX,
   verifyAndEnrichFindings,
   applyFindingDecision,
   emptyDecision,
@@ -161,6 +164,23 @@ describe("character analysis domain", () => {
     expect(segments[0]?.passages[0]?.start).toBe(0);
     const last = segments[segments.length - 1]!;
     expect(last.passages[0]?.end).toBe(long.length);
+  });
+
+  it("bounds a new progress label and leaves the full segment label intact", () => {
+    const units = Array.from({ length: 12 }, (_, index) => ({
+      recordId: `rec_${index}`,
+      label: `Chapter ${index + 1}: ${"Saltmarsh station".repeat(4)}`,
+      body: "A short scene.",
+      projectId: "prj_1",
+    }));
+    const segments = segmentManuscriptUnits(units, 10_000);
+    const full = segments[0]?.label ?? "";
+    expect(full.length).toBeGreaterThan(NEW_SEGMENT_PROGRESS_LABEL_MAX);
+    expect(full.length).toBeLessThanOrEqual(STORED_SEGMENT_PROGRESS_LABEL_MAX);
+    const bounded = boundSegmentProgressLabel(full);
+    expect(bounded.length).toBe(NEW_SEGMENT_PROGRESS_LABEL_MAX);
+    expect(segments[0]?.label).toBe(full);
+    expect(boundSegmentProgressLabel("short")).toBe("short");
   });
 
   it("records approval history when decisions change", () => {

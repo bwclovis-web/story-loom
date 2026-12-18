@@ -640,6 +640,23 @@ export function characterAnalysisInstructions(actions: readonly CharacterAnalysi
   return lines.join("\n");
 }
 
+/** Newly written progress text. Full segment labels stay in `segmentsJson`. */
+export const NEW_SEGMENT_PROGRESS_LABEL_MAX = 500;
+
+/**
+ * Portable backups keep older progress labels that were stored without this cap.
+ * Observed stored labels are 1378 characters. Longer values fail backup validation
+ * instead of being truncated.
+ */
+export const STORED_SEGMENT_PROGRESS_LABEL_MAX = 4000;
+
+/** Bound only a newly generated progress label. Does not rewrite a stored value. */
+export function boundSegmentProgressLabel(label: string): string {
+  if (label.length <= NEW_SEGMENT_PROGRESS_LABEL_MAX) return label;
+  const mark = "…";
+  return `${label.slice(0, NEW_SEGMENT_PROGRESS_LABEL_MAX - mark.length)}${mark}`;
+}
+
 /** Partition manuscript units into segments that fit the remaining char budget. */
 export function segmentManuscriptUnits(
   units: readonly {
