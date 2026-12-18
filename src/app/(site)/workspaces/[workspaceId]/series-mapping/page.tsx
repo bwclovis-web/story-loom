@@ -4,18 +4,29 @@ import { SeriesMappingPreview } from "@/components/library/SeriesMappingPreview"
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
+import { readConfirmedSeries, seriesSchemaStatus } from "@/server/services/seriesMappingApplyService";
 import { readLegacySeriesMappingPreview } from "@/server/services/seriesMappingPreviewService";
 import { HOME, NAV, SERIES_MAPPING } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `${SERIES_MAPPING.heading} · ${NAV.brand}` };
 
-export default async function SeriesMappingPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default async function SeriesMappingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ workspaceId: string }>;
+  searchParams: Promise<{ result?: string }>;
+}) {
   const { workspaceId } = await params;
+  const { result } = await searchParams;
   if (!workspaceId) notFound();
 
   try {
-    const preview = await readLegacySeriesMappingPreview(getDb(), workspaceId);
+    const db = getDb();
+    const preview = await readLegacySeriesMappingPreview(db, workspaceId);
+    const schema = await seriesSchemaStatus(db);
+    const confirmed = schema.status === "ready" ? await readConfirmedSeries(db, workspaceId) : [];
     return (
       <>
         <Breadcrumbs
@@ -31,6 +42,9 @@ export default async function SeriesMappingPage({ params }: { params: Promise<{ 
           preview={preview}
           workspaceName={preview.workspaceName}
           workspaceTrashed={preview.workspaceTrashedAt != null}
+          schemaReady={schema.status === "ready"}
+          confirmed={confirmed}
+          result={result ?? null}
         />
       </>
     );

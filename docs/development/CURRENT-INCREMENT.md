@@ -8,9 +8,9 @@ A1-WP2, the read-only legacy series mapping preview, was implemented, reviewed, 
 
 A1-WP8a, the early portable Series recovery slice, was implemented, reviewed, and accepted by the author on 2026-12-17. The acceptance record is [increments/A1-WP8A-ACCEPTANCE.md](increments/A1-WP8A-ACCEPTANCE.md). Evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). That acceptance does not complete A1-WP8 or A1, does not authorize A1-WP3, does not activate Series membership, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
 
-Portable Series backup and restoration are demonstrated for disposable membership activation. Format version 2 carries `Series` and `SeriesMembership`. Format version 1 remains readable and does not create membership. Authoritative membership activation and migration of `prisma/dev.db` remain unauthorized.
+A1-WP3, reviewed transactional membership activation, was implemented, verified, and accepted by the author on 2026-12-17. The acceptance record is [increments/A1-WP3-ACCEPTANCE.md](increments/A1-WP3-ACCEPTANCE.md). Evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). That acceptance does not complete A1, does not authorize A1-WP4, does not migrate the authoritative database, does not activate membership on that database, and does not certify A-G01 through A-G16.
 
-The next membership package is A1-WP3. It awaits a separate authorization.
+Portable Series backup and restoration are demonstrated for disposable membership activation. Format version 2 carries `Series` and `SeriesMembership`. Format version 1 remains readable and does not create membership. Confirmation on a database without the Series tables is refused and does not migrate it. Authoritative membership activation and migration of `prisma/dev.db` remain unauthorized.
 
 A0 acceptance remains the verified baseline in [increments/A0.md](increments/A0.md) and the acceptance register. A-G01 through A-G16 remain unverified.
 

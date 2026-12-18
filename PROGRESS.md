@@ -1,5 +1,18 @@
 # Progress
 
+## A1-WP3 accepted (Dec 17, 2026)
+
+- The series mapping page can confirm a preview when the database already has the Series tables. Confirmation creates one series per exact stored name and a membership for each proposed live project. Series position stays unset. Standalone projects and projects in the Trash are not given membership. Similar names stay separate.
+- Stored series names, book designations, project ids, and sibling sharing stay as they are. `listSeriesBookProjects` still uses `seriesName`.
+- A changed project set or assignment revision refuses the confirmation and writes nothing. Confirming the same mapping again writes nothing. A database without the series tables still shows the preview. Confirmation there is refused and does not migrate the database.
+- Typecheck and the full suite (212 files, 1148 tests) passed in the acceptance review. The production build recorded in the implementation report was not rebuilt during that review.
+- The working manuscript database was not migrated and was not given membership. During the implementation window it received author image adds, so it was not byte-for-byte unchanged.
+- A1 is not complete. A-G01 through A-G16 stay unverified. Authoritative membership activation remains a separate authorization. A1-WP4 is not authorized.
+
+### Rollback
+
+Revert this note, the A1-WP3 acceptance records, the mapping apply service, the mapping page confirmation, and the Help paragraph. Reverting the code does not change the manuscript database. Discard any disposable rehearsal file.
+
 ## A1-WP8a accepted (Dec 17, 2026)
 
 - Portable workspace backups can carry Series and SeriesMembership. A workspace with series rows, including an empty or trashed series, downloads format version 2. A database without the series tables, and a migrated workspace with no series rows, still download format version 1. Restoring version 1 does not create membership and does not treat a series name as membership. Restoring version 2 into a database without both series tables is refused and does not migrate that database.

@@ -168,7 +168,8 @@ describe("legacy series mapping preview", () => {
     });
     const html = renderToStaticMarkup(createElement(SeriesMappingPreview, { preview, workspaceName: "North Press" }));
 
-    expect(html).toContain(SERIES_MAPPING.notApplied);
+    expect(html).toContain(SERIES_MAPPING.applyUnavailable);
+    expect(html).not.toContain("<form");
     expect(html).toContain("Proposed series");
     expect(html).toContain("Standalone projects");
     expect(html).toContain("Ambiguous names");
@@ -181,8 +182,27 @@ describe("legacy series mapping preview", () => {
     expect(html).toContain("Project id prj_live");
     expect(html).toContain("disabled");
     expect(html).toContain(SERIES_MAPPING.applyUnavailable);
-    expect(html).not.toContain("<form");
     expect(html).not.toMatch(/seriesPosition":[1-9]/);
+  });
+
+  it("asks for an explicit confirmation when the series tables are already present", () => {
+    const preview = buildLegacySeriesMappingPreview({
+      workspaceId: "wsp_north",
+      projects: [
+        project({ id: "prj_live", title: "Live Gate", seriesName: "Harbor", bookName: "Gate", assignmentRevision: 5 }),
+        project({ id: "prj_alone", title: "Alone", seriesName: null }),
+      ],
+    });
+    const html = renderToStaticMarkup(
+      createElement(SeriesMappingPreview, { preview, workspaceName: "North Press", schemaReady: true }),
+    );
+    expect(html).toContain("<form");
+    expect(html).toContain(SERIES_MAPPING.confirmLabel);
+    expect(html).toContain(SERIES_MAPPING.confirmApply);
+    expect(html).toContain(preview.previewToken);
+    expect(html).toContain("1 series and 1 membership");
+    expect(html).toContain("Series position stays unset");
+    expect(html).not.toContain("migrate the database");
   });
 
   it("does not give the preview service a write path", () => {

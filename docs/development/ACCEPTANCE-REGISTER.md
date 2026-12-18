@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, and A1-WP8a were accepted by the author on 2026-12-17. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -148,3 +148,40 @@ The previously established prerequisite is satisfied for disposable membership a
 ### Known limitation
 
 When a workspace has no Series rows, inventory omits the `series` key even if the Series tables exist. An empty list would have differed from the frozen legacy inventories, which have no such key, and those fixture files must not be regenerated. A workspace that has Series rows still includes the key, so a lost series id or a changed position remains a difference. The approved plan's inventory paragraph asked for an empty list when the tables exist. The numbered acceptance criteria are still met: populated series identity compares, and the frozen version 1 fixtures still restore.
+
+## A1-WP3 acceptance (2026-12-17)
+
+Status: accepted by the author on 2026-12-17. Reviewer: author. Scope: A1-WP3 only. This section does not complete A1, does not authorize A1-WP4, does not authorize migration or membership activation on `prisma/dev.db`, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1, A1-WP2, and A1-WP8a sections above are unchanged.
+
+Confirmation is a separate action from the preview. The page shows the mapping, requires the checkbox "I confirm this mapping.", and submits "Confirm and apply this mapping." The server action refuses a post that does not carry that confirmation. Apply then runs in one transaction. It creates one Series row per exact stored name and a membership only for each proposed live project, with `seriesPosition` null. Standalone projects and trashed projects get no membership. A second confirmation of the same preview returns `already_applied` and does not add series, memberships, or audits. A changed project set or assignment revision returns `STALE_PREVIEW` and leaves no new rows. A project that already belongs to another series returns `DUPLICATE_TARGET` and rolls back. A database without both Series tables, or with a partial Series schema, returns `SERIES_SCHEMA_REQUIRED` and is not migrated. `listSeriesBookProjects` is not in the package diff and still resolves siblings from `seriesName`.
+
+| Check | Evidence |
+|---|---|
+| Explicit confirmation | `SeriesMappingPreview` renders a required checkbox and submit button only when the Series schema is ready and a group is proposed. `applySeriesMappingFormAction` redirects without writing when `confirm` is not `yes`. |
+| Transaction and refusal | `applyConfirmedSeriesMapping` writes inside `db.$transaction`. The acceptance test rejects a stale assignment revision and a changed project title with zero series rows, and rejects a pre-existing other-series membership without replacing it. |
+| Idempotent repeat | The same preview token applied twice is `already_applied`, with unchanged series, membership, and `series.membership.apply` counts. |
+| Preservation | The apply path does not update projects, records, revisions, or images. The acceptance test keeps record fingerprints, revision counts, project ids, stored `seriesName`, stored `bookName`, and `assignmentRevision`. Series positions on the new memberships are null. |
+| Unmigrated database | A disposable database stopped at `20261125180000_manuscript_story_anchors` returns `SERIES_SCHEMA_REQUIRED`. A partial `Series` table returns the same code and does not create `SeriesMembership`. |
+| Readers | `listSeriesBookProjects` still returns exact `seriesName` siblings. The case-variant project is not treated as a sibling of the other spelling. |
+| Version 2 recovery | The acceptance test backs up the applied invented workspace as format version 2, restores it into a new migrated database, and compares equal series identities. That restore reported `PRAGMA integrity_check` `ok` and `PRAGMA foreign_key_check` 0. |
+| Disposable rehearsal | `local/a1-wp3/rehearsal-source.db` is an online snapshot with 50 migrations and no Series tables. `local/a1-wp3/rehearsal.db` is the migrated copy: 51 migrations, last `20261218030000_series_identity`, integrity `ok`, foreign keys 0, 2 series, 3 memberships, 0 non-null positions, 3 membership audits. Record, revision, and image identity hashes match the unmigrated snapshot: 432 records, 1264 revisions, 88 images. |
+| Browser smoke | Disposable `local/a1-wp3/browser.db` on `127.0.0.1:2113`, not `prisma/dev.db`. The production server logged Ready in 309ms. After confirmation the file has the reported series ids, 3 memberships, null positions, preserved invented names and designations, no membership for the standalone or trashed project, and 3 membership audits. Integrity `ok`, foreign keys 0. |
+| Disposable server stop | The 2113 process was stopped with `taskkill` after that check. The terminal then shows exit code 1 and no startup error. That code is the killed process. It is not a failed start. The author's server on port 2112 was left running. |
+| Automated checks | This review re-ran `pnpm typecheck` (exit 0) and `pnpm test` with `DATABASE_URL` and `WORDLY_LIBRARY_DIR` unset and provider keys empty. Exit 0: 212 files passed, 1148 tests passed, 0 skipped reported, start 2026-12-17 23:24:50, duration 202.04s. Tests use temporary databases. The production build was not rebuilt during this review because port 2112 was serving `.next`. The implementation report records `pnpm build` exit 0 on Next.js 16.4.6, and the disposable server started from that build. |
+| Authoritative database | Not migrated and not a confirmation target. Still 50 finished migrations, last `20261125180000_manuscript_story_anchors`, no Series tables, and no `series.membership.apply` audit. It was not byte-for-byte unchanged. |
+
+### Author activity during the implementation window
+
+Inventories `local/a1-wp3/authoritative-before.json` (2026-12-18T04:03:17.317Z) and `local/a1-wp3/authoritative-after.json` (2026-12-18T04:15:48.503Z) differ in nine stored-content paths, all on one existing project: the image count, seven image rows, and the audit count. Images moved from 86 to 93. Workspaces stayed 2. Projects stayed 4. Records stayed 432. Revisions stayed 1264. Protected records stayed 269. Links stayed 7. Change packages stayed 79. Imported files stayed 77. Dictionary entries stayed 72. Invalid revision hashes stayed 0.
+
+A read-only lookup for that window found 7 new images and 6 audits, all by actor `author`: 4 `record.image.add` and 2 `record.image.set_primary`. There was no `series.membership.apply` audit. The reported file hashes for that window were `78e7b220b21aa8866739a4923e96c0ac7ee05159130e91bf70567fce75071ec3` (283,611,136 bytes) and `1a28b1dde0565289ea95f1baa5857ac99dabf31d34fca675d551f70b0cd324a1` (300,359,680 bytes). This review did not recompute those two hashes from retained file copies. The image growth is ordinary author image activity. It is not a migration and it is not membership activation.
+
+A later read-only check, while the app on port 2112 was still running, found 94 images, the same record and revision counts, the same 50 migrations, and still no Series tables. Audits newer than the after-inventory are author image adds and primary-image changes. That later state is ordinary author activity after the reported window.
+
+### Known residuals
+
+The Help section's first sentence still calls the page a read-only preview. The following paragraphs describe confirmation. After a successful confirmation, the page lead still says nothing has been created or changed, and the info line repeats the "Confirmed series" heading. The result banner states whether membership was created or was already applied. `seriesName` remains the live sibling key. A1-WP4 is not authorized.
+
+### Remaining authorization
+
+None for A1-WP4, for `pnpm db:deploy` against `prisma/dev.db`, or for membership activation on that file. The SQLite snapshot remains the complete persisted-data copy.

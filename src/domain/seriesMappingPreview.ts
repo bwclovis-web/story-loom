@@ -75,6 +75,21 @@ export function seriesMappingPath(workspaceId: string): string {
   return `/workspaces/${encodeURIComponent(workspaceId)}/series-mapping`;
 }
 
+/** Same instant formatting the preview token uses for trash timestamps. */
+export function mappingTimestamp(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  if (typeof value === "number") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+  if (typeof value === "string" && value.trim()) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toISOString();
+  }
+  return null;
+}
+
 export function isBlankSeriesName(value: string | null | undefined): boolean {
   return value == null || value.trim().length === 0;
 }

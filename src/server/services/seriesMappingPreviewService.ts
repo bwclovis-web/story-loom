@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import {
   buildLegacySeriesMappingPreview,
+  mappingTimestamp,
   type LegacyMappingProjectInput,
   type LegacySeriesMappingPreview,
 } from "@/domain/seriesMappingPreview";
@@ -58,7 +59,7 @@ export async function readLegacySeriesMappingPreview(db: Db, workspaceId: string
   return {
     ...preview,
     workspaceName: workspace.name,
-    workspaceTrashedAt: isoTimestamp(workspace.trashedAt),
+    workspaceTrashedAt: mappingTimestamp(workspace.trashedAt),
   };
 }
 
@@ -72,7 +73,7 @@ function toInput(row: ProjectRow): LegacyMappingProjectInput {
     seriesName: row.seriesName,
     bookName: row.bookName,
     assignmentRevision,
-    trashedAt: isoTimestamp(row.trashedAt),
+    trashedAt: mappingTimestamp(row.trashedAt),
   };
 }
 
@@ -89,16 +90,3 @@ function integerOf(value: unknown): number | null {
   return null;
 }
 
-function isoTimestamp(value: unknown): string | null {
-  if (value == null) return null;
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString();
-  if (typeof value === "number") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date.toISOString();
-  }
-  if (typeof value === "string" && value.trim()) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toISOString();
-  }
-  return null;
-}

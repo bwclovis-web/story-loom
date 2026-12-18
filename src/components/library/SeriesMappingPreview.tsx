@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Atoms/Button";
+import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpHint } from "@/components/HelpHint";
 import type {
@@ -9,25 +10,39 @@ import type {
   MappingGroupView,
   MappingMemberView,
 } from "@/domain/seriesMappingPreview";
+import type { ConfirmedSeriesView } from "@/server/services/seriesMappingApplyService";
+import { applySeriesMappingFormAction } from "@/app/(site)/workspaces/[workspaceId]/series-mapping/actions";
 import { SERIES_MAPPING } from "@/ui/labels";
 
 export function SeriesMappingPreview({
   preview,
   workspaceName,
   workspaceTrashed = false,
+  schemaReady = false,
+  confirmed = [],
+  result = null,
 }: {
   preview: LegacySeriesMappingPreview;
   workspaceName: string;
   workspaceTrashed?: boolean;
+  schemaReady?: boolean;
+  confirmed?: ConfirmedSeriesView[];
+  result?: string | null;
 }) {
+  const memberCount = preview.proposedGroups.reduce((sum, group) => sum + group.proposedMembers.length, 0);
   return (
     <div className="series-mapping">
       <p className="muted">{SERIES_MAPPING.workspaceLine(workspaceName)}</p>
       {workspaceTrashed ? <Banner tone="warn">{SERIES_MAPPING.workspaceInTrash}</Banner> : null}
-      <Banner tone="info">{SERIES_MAPPING.notApplied}</Banner>
+      <ResultBanner result={result} />
+      {schemaReady ? (
+        <Banner tone="info">{confirmed.length > 0 ? SERIES_MAPPING.confirmedHeading : SERIES_MAPPING.readyToConfirm}</Banner>
+      ) : (
+        <Banner tone="warn">{SERIES_MAPPING.applyUnavailable}</Banner>
+      )}
       <p>{SERIES_MAPPING.lead}</p>
       <HelpHint anchor="series-mapping-preview" topic="the series mapping preview">
-        Similar names stay separate until you review them. Apply is not available on this page.
+        Similar names stay separate. Confirming a mapping creates series membership and does not change the stored series name.
       </HelpHint>
 
       <section className="panel" aria-labelledby="proposed-series">
@@ -87,15 +102,81 @@ export function SeriesMappingPreview({
 
       <InactiveSection preview={preview} />
 
-      <div className="series-mapping-apply">
-        <Button type="button" variant="secondary" disabled aria-describedby="series-mapping-apply-note">
-          {SERIES_MAPPING.applyDisabled}
-        </Button>
-        <p id="series-mapping-apply-note" className="small muted">
-          {SERIES_MAPPING.applyUnavailable}
-        </p>
-      </div>
+      <ConfirmedSection confirmed={confirmed} />
+
+      {schemaReady && preview.proposedGroups.length > 0 ? (
+        <form action={applySeriesMappingFormAction} className="series-mapping-apply">
+          <p id="series-mapping-impact">
+            {SERIES_MAPPING.impact(
+              preview.proposedGroups.length,
+              memberCount,
+              preview.standalone.length,
+              preview.ambiguities.length,
+            )}
+          </p>
+          <input type="hidden" name="workspaceId" value={preview.workspaceId} />
+          <input type="hidden" name="previewToken" value={preview.previewToken} />
+          <Checkbox name="confirm" value="yes" required label={SERIES_MAPPING.confirmLabel} />
+          <Button type="submit" aria-describedby="series-mapping-impact">
+            {SERIES_MAPPING.confirmApply}
+          </Button>
+        </form>
+      ) : (
+        <div className="series-mapping-apply">
+          <Button type="button" variant="secondary" disabled aria-describedby="series-mapping-apply-note">
+            {SERIES_MAPPING.applyDisabled}
+          </Button>
+          <p id="series-mapping-apply-note" className="small muted">
+            {schemaReady ? SERIES_MAPPING.proposedEmpty : SERIES_MAPPING.applyUnavailable}
+          </p>
+        </div>
+      )}
     </div>
+  );
+}
+
+function ResultBanner({ result }: { result: string | null }) {
+  if (!result) return null;
+  if (result === "applied") return <Banner tone="ok">{SERIES_MAPPING.resultApplied}</Banner>;
+  if (result === "already") return <Banner tone="info">{SERIES_MAPPING.resultAlready}</Banner>;
+  if (result === "STALE_PREVIEW") return <Banner tone="warn">{SERIES_MAPPING.resultStale}</Banner>;
+  if (result === "SERIES_SCHEMA_REQUIRED") return <Banner tone="error">{SERIES_MAPPING.resultSchema}</Banner>;
+  if (result === "DUPLICATE_TARGET") return <Banner tone="error">{SERIES_MAPPING.resultDuplicate}</Banner>;
+  if (result === "SCOPE_VIOLATION") return <Banner tone="error">{SERIES_MAPPING.resultScope}</Banner>;
+  return <Banner tone="error">{SERIES_MAPPING.resultRejected}</Banner>;
+}
+
+function ConfirmedSection({ confirmed }: { confirmed: ConfirmedSeriesView[] }) {
+  if (confirmed.length === 0) return null;
+  return (
+    <section className="panel" aria-labelledby="confirmed-series">
+      <h2 id="confirmed-series">{SERIES_MAPPING.confirmedHeading}</h2>
+      <ul className="series-mapping-groups">
+        {confirmed.map((series) => (
+          <li key={series.id}>
+            <h3 className="series-mapping-name">{series.name}</h3>
+            <p className="small">{SERIES_MAPPING.seriesId(series.id)}</p>
+            {series.memberships.length === 0 ? (
+              <p className="small">{SERIES_MAPPING.proposedEmpty}</p>
+            ) : (
+              <ul>
+                {series.memberships.map((membership) => (
+                  <li key={membership.projectId}>
+                    <span className="small">{SERIES_MAPPING.projectId(membership.projectId)}</span>
+                    {" "}
+                    <span className="small">
+                      {membership.seriesPosition == null
+                        ? SERIES_MAPPING.positionUnset
+                        : SERIES_MAPPING.positionSet(membership.seriesPosition)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

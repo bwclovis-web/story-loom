@@ -694,9 +694,16 @@ export function HelpContent() {
             <li>Projects in the Trash stay visible and are not proposed as members.</li>
           </ul>
           <p>
-            The page states that nothing was written. <L>{SERIES_MAPPING.applyDisabled}</L> is disabled, so this preview
-            cannot create a series or a membership, and it does not change series names, book order, or which books
-            share references. Sharing still follows the stored series name.
+            When the database already has the series tables, you can confirm that preview. Confirmation creates one
+            series for each exact stored name and a membership for each proposed project. It leaves series position
+            unset. Standalone projects and projects in the Trash are not given a membership. Similar names stay
+            separate. The stored series name and the book designation are not changed, and sharing still follows the
+            stored series name.
+          </p>
+          <p>
+            If the projects or their assignment revisions change after the preview, confirmation is refused and nothing
+            is written. Confirming the same mapping again writes nothing. A database without the series tables can
+            still show the preview. Confirmation there is refused, and the page does not migrate the database.
           </p>
         </Sub>
       </Section>
