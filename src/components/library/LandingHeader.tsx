@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { cn } from "@/ui/cn";
 import { BookCover } from "./BookCover";
 
@@ -11,6 +12,8 @@ export function LandingHeader({
   projectId,
   title,
   eyebrow,
+  eyebrowHref = null,
+  contextLine = null,
   coverSrc,
   coverTitle,
   description,
@@ -21,6 +24,10 @@ export function LandingHeader({
   projectId: string;
   title: ReactNode;
   eyebrow: string;
+  /** Series overview href for a member. Null keeps the eyebrow as text. */
+  eyebrowHref?: string | null;
+  /** Designation and series position after the page title. */
+  contextLine?: ReactNode;
   coverSrc: string | null;
   /** Book name on the drawn cover. Defaults to `title` when that is the book. */
   coverTitle?: string;
@@ -40,8 +47,17 @@ export function LandingHeader({
         coverSrc={coverSrc}
       />
       <div className="outline-heading">
-        <p className="outline-eyebrow">{eyebrow}</p>
+        <p className="outline-eyebrow">
+          {eyebrowHref ? (
+            <Link href={eyebrowHref} className="outline-eyebrow-link">
+              {eyebrow}
+            </Link>
+          ) : (
+            eyebrow
+          )}
+        </p>
         <h1 className="capitalize">{title}</h1>
+        {contextLine ? <div className="landing-context">{contextLine}</div> : null}
         {description ? <p className="landing-lead">{description}</p> : null}
         {gettingStarted != null ? <div className="landing-getting-started">{gettingStarted}</div> : null}
       </div>

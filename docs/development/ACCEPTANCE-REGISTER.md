@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -288,3 +288,26 @@ The minimum host does not implement the WP6 overview. Disabled ends follow the e
 ### Remaining authorization
 
 None for A1-WP6, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP6 acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP6 only. This section completes A1-WP6. It does not complete A1, does not authorize A1-WP7, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence and the earlier A1 sections above remain in place as historical records.
+
+The library lists confirmed live series, including a live empty series. Standalone books stay openable. Member rows show compact designation and series position. The overview at `/workspaces/[workspaceId]/series/[seriesId]` reuses `seriesOrderService` and adds covers, counts, and links to each book's Write, Weave, World, and Assistant routes. Designation and series position appear after the page title. A series crumb is added only where a member page already has breadcrumbs. The series eyebrow links to the overview.
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the WP6 scope plan, the four presentation decisions, and `docs/development/increments/A1-SERIES-WORKSPACE-DESIGN.md`. No schema, writer, or PDS change. |
+| Automated checks | Targeted tests: 6 files, 31 passed. `pnpm typecheck` passed against the committed include rules. `pnpm test`: 219 files, 1185 tests passed. Isolated build `.next-wp6` passed. Tests used disposable databases. |
+| Keyboard | Trusted Tab on the disposable server moved focus in document order. Focused links and buttons showed a 3px solid focus outline. Enter opened the series overview and World. Enter on Place at end wrote only the disposable database. Disabled end controls stay visible and are skipped by Tab, which is native button behavior. The earlier failed Tab check used untrusted DOM key events and is not a product defect. |
+| Browser smoke | Disposable database on port 2113. Library groups, empty series, standalone access, designation, invalid legacy text, and workspace isolation matched the decisions. |
+| Authoritative database | sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, 2 Series, 3 memberships, all positions null, 432 records, 1264 revisions. No migration ran. `WORDLY_SERIES_MEMBERSHIP_READER=on` was left unchanged. |
+| Premature server | Before this acceptance, port 2112 was already serving the unaccepted WP6 working tree. At review it was `next dev -H 127.0.0.1 -p 2112`, loading `.env`, compiling the working tree with Turbopack. It was not the isolated production build `.next-wp6`. That early exposure is recorded here and was not authorized by the implementation plan. Acceptance replaces it with the production build of this commit. It does not rewrite `prisma/dev.db`. |
+
+### Known limitations
+
+A1-WP7 lifecycle controls are not present. The temporary reader switch remains. Disabled ordering controls are omitted from the tab sequence. A-G01 through A-G16 remain unverified. These limitations do not block A1-WP6 acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP7, retirement of the reader switch, theme implementation, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

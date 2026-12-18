@@ -29,7 +29,8 @@ import { searchManuscript, type ManuscriptHit } from "@/server/services/searchSe
 import { listChapterWritingGoals } from "@/server/services/writingGoalService";
 import { buildWritingProgress } from "@/server/services/writingProgressService";
 import { CONTINUITY, MANUSCRIPT_REPLACE, MANUSCRIPT_SEARCH, NAV, SHELL, SMART_COLLECTIONS, STYLE_CHECK, WRITE, WRITING_GOALS } from "@/ui/labels";
-import { manuscriptEyebrow } from "@/ui/library";
+import { DesignationLine } from "@/components/series/DesignationLine";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { buildManuscriptTree } from "@/ui/manuscriptTree";
 import type { RecordNavEntry } from "@/ui/navigation";
 import { readManuscriptMeta } from "@/writing/manuscriptStructure";
@@ -139,6 +140,7 @@ export default async function WritePage({
   const authorDraft = activeDraft?.kind === "author_manuscript" ? activeDraft : null;
   const showStart = !drafts.some((draft) => draft.kind === "author_manuscript");
   const coverHash = coverHashes.get(projectId) ?? null;
+  const seriesContext = await readProjectSeriesContext(db, project);
   const empty = outline.chapters.length === 0 && outline.unplaced.length === 0 && outline.looseNotes.length === 0;
 
   return (
@@ -147,7 +149,16 @@ export default async function WritePage({
     <ManuscriptOutline
       projectId={projectId}
       title={project.title}
-      eyebrow={manuscriptEyebrow(project.seriesName, project.workspace.name)}
+      eyebrow={seriesContext.eyebrow}
+      eyebrowHref={seriesContext.seriesHref}
+      contextLine={
+        <DesignationLine
+          title={project.title}
+          bookName={project.bookName}
+          seriesPosition={seriesContext.seriesPosition}
+          member={seriesContext.member}
+        />
+      }
       coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
       description={WRITE.landingLead}
       afterLead={

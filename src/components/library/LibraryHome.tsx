@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { BookCover } from "@/components/library/BookCover";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
+import { Banner } from "@/components/ui/Banner";
 import { NewManuscriptButton, NewWorkspaceButton } from "@/components/library/LibraryDialogs";
 import { ManuscriptActions, WorkspaceActions } from "@/components/library/LibraryMenus";
 import { helpHref } from "@/help/outline";
 import { clearCoverAction, renameProjectAction, renameWorkspaceAction, setCoverAction, trashWorkspaceAction } from "@/app/(site)/actions";
 import { trashProjectAction } from "@/app/projects/[projectId]/actions";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
-import { HOME, SERIES_MAPPING, SHELL, TRASH } from "@/ui/labels";
-import { isExampleWorkspace, manuscriptEyebrow, pickFeaturedProject } from "@/ui/library";
+import { seriesPositionLabel, visibleDesignation } from "@/domain/seriesWorkspace";
+import { HOME, SERIES_MAPPING, SERIES_WORKSPACE, SHELL, TRASH } from "@/ui/labels";
+import { isExampleWorkspace, pickFeaturedProject } from "@/ui/library";
 import { WritingProgressStrip } from "@/components/writing/WritingProgressStrip";
 import type { WritingProgressSnapshot } from "@/server/services/writingProgressService";
 import { formatWordCount } from "@/writing/wordCount";
@@ -17,6 +19,10 @@ export interface LibraryProject {
   id: string;
   title: string;
   seriesName: string | null;
+  bookName: string | null;
+  seriesPosition: number | null;
+  member: boolean;
+  eyebrow: string;
   /** Null when the count could not be read. Zero is a real count. */
   chapterCount: number | null;
   manuscriptWords: number | null;
@@ -24,10 +30,20 @@ export interface LibraryProject {
   coverHash: string | null;
 }
 
+export interface LibrarySeriesGroup {
+  id: string;
+  name: string;
+  href: string;
+  memberIds: string[];
+}
+
 export interface LibraryWorkspace {
   id: string;
   name: string;
   projects: LibraryProject[];
+  series: LibrarySeriesGroup[];
+  standaloneIds: string[];
+  seriesUnavailable?: boolean;
 }
 
 export function LibraryHome({
@@ -64,11 +80,7 @@ export function LibraryHome({
       ) : (
         <>
           {featured ? (
-            <FeaturedManuscript
-              project={featured}
-              eyebrow={manuscriptEyebrow(featured.seriesName, featured.workspaceName)}
-              progress={featuredProgress}
-            />
+            <FeaturedManuscript project={featured} eyebrow={featured.eyebrow} progress={featuredProgress} />
           ) : null}
 
           <hr className="library-rule" />
@@ -148,6 +160,8 @@ function FeaturedManuscript({
 }
 
 function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWorkspace; example?: boolean }) {
+  const projects = new Map(workspace.projects.map((project) => [project.id, project]));
+  const grouped = workspace.series.length > 0;
   return (
     <section className="library-workspace" aria-labelledby={`workspace-${workspace.id}`}>
       <div className="library-workspace-head">
@@ -165,34 +179,111 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
           <span className="sr-only">, {workspace.name}</span>
         </ButtonLink>
       </p>
-      {workspace.projects.length === 0 ? <p className="library-empty">{HOME.noManuscripts}</p> : null}
-      <ul className="manuscript-list">
-        {workspace.projects.map((project) => (
-          <li key={project.id}>
-            <ManuscriptEntry project={project} workspaceName={workspace.name} example={example} />
-          </li>
-        ))}
-      </ul>
+      {workspace.seriesUnavailable ? <Banner tone="warn">{SERIES_WORKSPACE.unavailable}</Banner> : null}
+      {workspace.projects.length === 0 && workspace.series.length === 0 ? (
+        <p className="library-empty">{HOME.noManuscripts}</p>
+      ) : null}
+      {grouped ? (
+        <>
+          {workspace.series.map((series) => (
+            <SeriesGroup
+              key={series.id}
+              series={series}
+              workspaceName={workspace.name}
+              projects={projects}
+              example={example}
+            />
+          ))}
+          {workspace.standaloneIds.length > 0 ? (
+            <div className="mt-3">
+              <h4 className="m-0 text-sm font-semibold text-[var(--color-text)]">{SERIES_WORKSPACE.standalone}</h4>
+              <ul className="manuscript-list">
+                {workspace.standaloneIds.map((id) => {
+                  const project = projects.get(id);
+                  if (!project) return null;
+                  return (
+                    <li key={project.id}>
+                      <ManuscriptEntry project={project} example={example} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <ul className="manuscript-list">
+          {workspace.projects.map((project) => (
+            <li key={project.id}>
+              <ManuscriptEntry project={project} example={example} />
+            </li>
+          ))}
+        </ul>
+      )}
       <NewManuscriptButton workspaceId={workspace.id} />
     </section>
   );
 }
 
+function SeriesGroup({
+  series,
+  workspaceName,
+  projects,
+  example,
+}: {
+  series: LibrarySeriesGroup;
+  workspaceName: string;
+  projects: Map<string, LibraryProject>;
+  example: boolean;
+}) {
+  return (
+    <div className="mt-3">
+      <h4 className="m-0 text-sm font-semibold text-[var(--color-text)]">
+        <Link href={series.href} aria-label={SERIES_WORKSPACE.seriesLink(series.name, workspaceName)}>
+          {series.name}
+        </Link>
+      </h4>
+      {series.memberIds.length === 0 ? <p className="library-empty">{SERIES_WORKSPACE.empty}</p> : null}
+      <ul className="manuscript-list">
+        {series.memberIds.map((id) => {
+          const project = projects.get(id);
+          if (!project) return null;
+          return (
+            <li key={project.id}>
+              <ManuscriptEntry project={project} example={example} showSeriesMeta />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function ManuscriptEntry({
   project,
-  workspaceName,
   example = false,
+  showSeriesMeta = false,
 }: {
   project: LibraryProject;
-  workspaceName: string;
   example?: boolean;
+  showSeriesMeta?: boolean;
 }) {
-  const eyebrow = manuscriptEyebrow(project.seriesName, workspaceName);
+  const designation = visibleDesignation(project.title, project.bookName);
+  const position = seriesPositionLabel(project.seriesPosition, {
+    positionSet: SERIES_MAPPING.positionSet,
+    positionUnset: SERIES_MAPPING.positionUnset,
+    positionInvalid: SERIES_MAPPING.positionInvalid,
+  });
   return (
     <div className="manuscript-row">
-      <BookCover projectId={project.id} title={project.title} eyebrow={eyebrow} size="mini" coverSrc={coverSrc(project)} />
+      <BookCover projectId={project.id} title={project.title} eyebrow={project.eyebrow} size="mini" coverSrc={coverSrc(project)} />
       <div className="manuscript-copy">
         <p className="manuscript-title">{project.title}</p>
+        {showSeriesMeta ? (
+          <p className="manuscript-meta">
+            {[designation ? `${SERIES_MAPPING.designation}: ${designation}` : null, position].filter(Boolean).join(" · ")}
+          </p>
+        ) : null}
         {example ? (
           <p className="manuscript-meta">{HOME.exampleManuscript}</p>
         ) : (

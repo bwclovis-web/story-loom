@@ -40,7 +40,8 @@ import { NotFoundError } from "@/server/services/errors";
 import { GROUP_PAGES, SERIES, SHELL, SMART_COLLECTIONS, WORLD } from "@/ui/labels";
 import { worldHubQueryFromCollectionFilter } from "@/world/worldHubCollections";
 import { seriesBookLabel, seriesRecordHref } from "@/world/seriesHome";
-import { manuscriptEyebrow } from "@/ui/library";
+import { DesignationLine } from "@/components/series/DesignationLine";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { isWorldKindKey } from "@/world/referenceTemplates";
 import {
   WORLDBUILDING_KIND_OTHER,
@@ -247,7 +248,8 @@ export default async function WorldPage({
   );
 
   const coverHash = coverHashes.get(projectId) ?? null;
-  const eyebrow = manuscriptEyebrow(project.seriesName, project.workspace.name);
+  const seriesContext = await readProjectSeriesContext(db, project);
+  const eyebrow = seriesContext.eyebrow;
   const byId = new Map(worldRecords.map(({ record }) => [record.id, record]));
   const startsMidText = (hit: SearchHit): boolean => {
     const record = byId.get(hit.id);
@@ -441,6 +443,15 @@ export default async function WorldPage({
         title={showHub ? SHELL.world : query.q ? WORLD.resultsFor(query.q) : listTitle}
         coverTitle={project.title}
         eyebrow={eyebrow}
+        eyebrowHref={seriesContext.seriesHref}
+        contextLine={
+          <DesignationLine
+            title={project.title}
+            bookName={project.bookName}
+            seriesPosition={seriesContext.seriesPosition}
+            member={seriesContext.member}
+          />
+        }
         coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
         description={showHub ? WORLD.hubLead : GROUP_PAGES.world}
         gettingStarted={showHub ? <ProjectOnboarding projectId={projectId} quiet marked /> : undefined}
@@ -450,6 +461,9 @@ export default async function WorldPage({
             <Breadcrumbs
               label={WORLD.breadcrumb}
               items={[
+                ...(seriesContext.seriesHref && seriesContext.seriesName
+                  ? [{ href: seriesContext.seriesHref, label: seriesContext.seriesName }]
+                  : []),
                 { href: worldHref(projectId), label: SHELL.world },
                 { label: crumb, current: true },
               ]}

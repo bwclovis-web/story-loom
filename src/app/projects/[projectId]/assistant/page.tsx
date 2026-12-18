@@ -26,7 +26,8 @@ import { resolvePinScope } from "@/server/services/readingPinService";
 import { listPromptPresets } from "@/server/services/promptPresetService";
 import { ASSISTANT } from "@/ui/labels";
 import { PromptPresetsPanel } from "./PromptPresetsPanel";
-import { manuscriptEyebrow } from "@/ui/library";
+import { DesignationLine } from "@/components/series/DesignationLine";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { AssistantWorkspace } from "./AssistantWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,7 @@ export default async function AssistantPage({
   ]);
   const chatPresets = promptPresets.filter((p) => p.surface === "chat");
   if (!project) notFound();
+  const seriesContext = await readProjectSeriesContext(db, project);
   const coverHash = coverHashes.get(projectId) ?? null;
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const writeDraftCookie = await readWriteDraftCookie();
@@ -99,7 +101,16 @@ export default async function AssistantPage({
       <LandingHeader
         projectId={projectId}
         title={project.title}
-        eyebrow={manuscriptEyebrow(project.seriesName, project.workspace.name)}
+        eyebrow={seriesContext.eyebrow}
+        eyebrowHref={seriesContext.seriesHref}
+        contextLine={
+          <DesignationLine
+            title={project.title}
+            bookName={project.bookName}
+            seriesPosition={seriesContext.seriesPosition}
+            member={seriesContext.member}
+          />
+        }
         coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
         description={ASSISTANT.landingLead}
         gettingStarted={<ProjectOnboarding projectId={projectId} quiet marked />}

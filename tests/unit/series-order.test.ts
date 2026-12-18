@@ -94,7 +94,10 @@ describe("series book list", () => {
     expect(html).toContain("Correct this book");
     expect(html).toContain("series position");
     expect(html).toContain(SERIES_ORDER.designation);
-    expect(html).not.toContain("Write");
+    expect(html).toContain("/projects/prj_two/write");
+    expect(html).toContain("/projects/prj_two/plan");
+    expect(html).toContain("/projects/prj_two/world");
+    expect(html).toContain("/projects/prj_two/assistant");
     expect(html).not.toContain("publication");
   });
 });

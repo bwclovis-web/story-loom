@@ -137,7 +137,14 @@ export interface ReferenceViewProps {
   /** This reference is shared with other books in the series. Editing stays here. */
   seriesShared?: boolean;
   /** Shared project header. The record title replaces the book title; the cover stays. */
-  header: { eyebrow: string; coverTitle: string; coverSrc: string | null };
+  header: {
+    eyebrow: string;
+    eyebrowHref?: string | null;
+    contextLine?: ReactNode;
+    seriesCrumb?: { href: string; label: string } | null;
+    coverTitle: string;
+    coverSrc: string | null;
+  };
   editor: {
     spellingLanguage: SpellingLanguage;
     spellChecker: SpellChecker;
@@ -150,10 +157,21 @@ export interface ReferenceViewProps {
 
 const when = (d: Date) => d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-function Breadcrumbs({ projectId, record, parent }: { projectId: string; record: RecordView; parent: ReferenceViewProps["parent"] }) {
+function Breadcrumbs({
+  projectId,
+  record,
+  parent,
+  seriesCrumb,
+}: {
+  projectId: string;
+  record: RecordView;
+  parent: ReferenceViewProps["parent"];
+  seriesCrumb?: { href: string; label: string } | null;
+}) {
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const group = groupOfType(record.type);
   const crumbs: { href: string; label: string }[] = [];
+  if (seriesCrumb) crumbs.push(seriesCrumb);
   if (group === "world") {
     crumbs.push({ href: worldHref(projectId), label: SHELL.world });
     if (isWorldType(record.type)) {
@@ -424,13 +442,22 @@ export function ReferenceView(props: ReferenceViewProps) {
         title={record.title}
         coverTitle={props.header.coverTitle}
         eyebrow={props.header.eyebrow}
+        eyebrowHref={props.header.eyebrowHref}
+        contextLine={props.header.contextLine}
         coverSrc={props.header.coverSrc}
         description={
           worldKindDisplay
             ? `${RECORD_TYPE_LABELS[record.type]} · ${worldKindDisplay}`
             : RECORD_TYPE_LABELS[record.type]
         }
-        breadcrumbs={<Breadcrumbs projectId={projectId} record={record} parent={props.parent} />}
+        breadcrumbs={
+          <Breadcrumbs
+            projectId={projectId}
+            record={record}
+            parent={props.parent}
+            seriesCrumb={props.header.seriesCrumb}
+          />
+        }
         gettingStarted={<ProjectOnboarding projectId={projectId} quiet marked />}
       />
 

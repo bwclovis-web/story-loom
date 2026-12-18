@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
-import { readSeriesOrder } from "@/server/services/seriesOrderService";
+import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
 import { HOME, NAV, SERIES_ORDER } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { workspaceId, seriesId } = await params;
   try {
-    const result = await readSeriesOrder(getDb(), workspaceId, seriesId);
+    const result = await readSeriesWorkspace(getDb(), workspaceId, seriesId);
     const title = result.status === "ready" ? result.view.seriesName : SERIES_ORDER.heading;
     return { title: `${title} · ${NAV.brand}` };
   } catch (error) {
@@ -38,7 +38,7 @@ export default async function SeriesOrderPage({
   if (!workspaceId || !seriesId) notFound();
 
   try {
-    const result = await readSeriesOrder(getDb(), workspaceId, seriesId);
+    const result = await readSeriesWorkspace(getDb(), workspaceId, seriesId);
     if (result.status === "schema") {
       return (
         <>

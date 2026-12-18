@@ -108,8 +108,12 @@ rewritten automatically, so do not put project rules inside it.
   refused. Move earlier and Move later exchange two valid positions in one
   transaction by parking one row at null, then writing the exchanged values.
   A stale or conflicting order write is refused and writes nothing. The audit
-  action is `series.membership.move`. Ordering does not change membership,
-  `bookName`, chapter order, or story chronology. Backup restore may copy
+  action is `series.membership.move`.   Ordering does not change membership,
+  `bookName`, chapter order, or story chronology. The library lists confirmed
+  live series, including a live series with no live books, and keeps standalone
+  books openable without membership. The series overview at
+  `/workspaces/[workspaceId]/series/[seriesId]` lists live members and links to
+  each book's existing Write, Weave, World, and Assistant routes. Backup restore may copy
   stored Series rows verbatim and does not invent membership from `seriesName`.
   The temporary reader switch stays in place until a later authorization
   retires it.

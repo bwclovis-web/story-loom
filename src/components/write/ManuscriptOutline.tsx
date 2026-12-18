@@ -49,6 +49,8 @@ export function ManuscriptOutline({
   projectId,
   title,
   eyebrow,
+  eyebrowHref = null,
+  contextLine = null,
   coverSrc,
   description,
   afterLead,
@@ -69,6 +71,8 @@ export function ManuscriptOutline({
   projectId: string;
   title: string;
   eyebrow: string;
+  eyebrowHref?: string | null;
+  contextLine?: ReactNode;
   coverSrc: string | null;
   description: string;
   afterLead?: ReactNode;
@@ -144,6 +148,8 @@ export function ManuscriptOutline({
         projectId={projectId}
         title={title}
         eyebrow={eyebrow}
+        eyebrowHref={eyebrowHref}
+        contextLine={contextLine}
         coverSrc={coverSrc}
         description={description}
         gettingStarted={gettingStarted}

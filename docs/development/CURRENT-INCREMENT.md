@@ -20,6 +20,8 @@ A bounded Series workspace design specification for A1-WP5 and A1-WP6 was approv
 
 A1-WP5, atomic series book ordering, was implemented, verified, and accepted by the author on 2026-12-18. The acceptance record is [increments/A1-WP5-ACCEPTANCE.md](increments/A1-WP5-ACCEPTANCE.md). Evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). The minimum host is `/workspaces/[workspaceId]/series/[seriesId]`. Move earlier and Move later exchange two valid positions in one transaction. That acceptance does not complete A1, does not authorize A1-WP6, does not retire the temporary reader switch, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
 
+A1-WP6, the Series workspace, library integration, and book navigation, was implemented, verified, and accepted by the author on 2026-12-18. The acceptance record is [increments/A1-WP6-ACCEPTANCE.md](increments/A1-WP6-ACCEPTANCE.md). Evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). The library lists confirmed live series, including a live series with no books, and the existing overview links each member to Write, Weave, World, and Assistant. That acceptance does not complete A1, does not authorize A1-WP7, does not retire the temporary reader switch, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
+
 Portable Series backup and restoration carry `Series` and `SeriesMembership` in format version 2. Format version 1 remains readable and does not create membership. Confirmation on a database without the Series tables is refused and does not migrate it.
 
 A0 acceptance remains the verified baseline in [increments/A0.md](increments/A0.md) and the acceptance register. A-G01 through A-G16 remain unverified.

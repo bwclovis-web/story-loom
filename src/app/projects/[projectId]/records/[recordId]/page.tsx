@@ -61,6 +61,8 @@ import { getSynopsis, listMarginComments } from "@/server/services/manuscriptAnn
 import { developmentCuesForManuscript } from "@/server/services/characterDevelopmentService";
 import { listContinuityLedger } from "@/server/services/continuityService";
 import { listWeaveBeatsForManuscript } from "@/server/services/weaveService";
+import { DesignationLine } from "@/components/series/DesignationLine";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { manuscriptEyebrow } from "@/ui/library";
 import { RECORD, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
 import { buildManuscriptTree, manuscriptIdsInBookOrder } from "@/ui/manuscriptTree";
@@ -489,6 +491,7 @@ export default async function RecordPage({
   const codexEntries = await listCodexEntries(db, projectId);
   const coverHash = (await listProjectCoverHashes(db, [projectId])).get(projectId) ?? null;
   const recordBase = `/projects/${encodeURIComponent(projectId)}`;
+  const seriesContext = project ? await readProjectSeriesContext(db, project) : null;
 
   return (
     <ReferenceView
@@ -496,7 +499,20 @@ export default async function RecordPage({
       codexEntries={codexEntries}
       projectId={projectId}
       header={{
-        eyebrow: manuscriptEyebrow(project?.seriesName, project?.workspace.name ?? ""),
+        eyebrow: seriesContext?.eyebrow ?? manuscriptEyebrow(project?.seriesName, project?.workspace.name ?? ""),
+        eyebrowHref: seriesContext?.seriesHref ?? null,
+        contextLine: project ? (
+          <DesignationLine
+            title={project.title}
+            bookName={project.bookName}
+            seriesPosition={seriesContext?.seriesPosition ?? null}
+            member={seriesContext?.member ?? false}
+          />
+        ) : null,
+        seriesCrumb:
+          seriesContext?.seriesHref && seriesContext.seriesName
+            ? { href: seriesContext.seriesHref, label: seriesContext.seriesName }
+            : null,
         coverTitle: project?.title ?? record.title,
         coverSrc: coverHash ? `${recordBase}/cover?v=${coverHash}` : null,
       }}

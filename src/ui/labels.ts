@@ -1501,6 +1501,22 @@ export const SERIES = {
   sharedFrom: (book: string) => `Shared from ${book}`,
 } as const;
 
+export const SERIES_WORKSPACE = {
+  standalone: "Standalone",
+  empty: "This series has no live books.",
+  unavailable: "Series selection is unavailable. Manuscripts that could be read are still listed.",
+  seriesLink: (series: string, workspace: string) => `${series}, ${workspace}`,
+  write: "Write",
+  weave: "Weave",
+  world: "World",
+  assistant: "Assistant",
+  openWrite: (title: string) => `Write ${title}`,
+  openWeave: (title: string) => `Weave for ${title}`,
+  openWorld: (title: string) => `World for ${title}`,
+  openAssistant: (title: string) => `Assistant for ${title}`,
+  seriesCrumb: (series: string) => series,
+} as const;
+
 export const SERIES_ORDER = {
   heading: "Series order",
   lead: "Series position is independent of book designation, publication order, chapter order, and story chronology. Ordering does not change membership.",

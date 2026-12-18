@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { DesignationLine } from "@/components/series/DesignationLine";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import { getDb } from "@/server/db";
 import { listProjectCoverHashes } from "@/server/services/coverService";
 import { findProject } from "@/server/services/projectService";
-import { manuscriptEyebrow } from "@/ui/library";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { WORLD } from "@/ui/labels";
 import { LandingHeader } from "./LandingHeader";
 
@@ -30,19 +31,35 @@ export async function ProjectPageHeader({
   const db = getDb();
   const project = await findProject(db, projectId);
   if (!project) notFound();
-  const coverHash = (await listProjectCoverHashes(db, [projectId])).get(projectId) ?? null;
+  const [coverHash, context] = await Promise.all([
+    listProjectCoverHashes(db, [projectId]).then((hashes) => hashes.get(projectId) ?? null),
+    readProjectSeriesContext(db, project),
+  ]);
   const base = `/projects/${encodeURIComponent(projectId)}`;
+  const trail =
+    crumbs?.length && context.seriesHref && context.seriesName
+      ? [{ href: context.seriesHref, label: context.seriesName }, ...crumbs]
+      : crumbs;
   return (
     <LandingHeader
       projectId={projectId}
       title={title}
       coverTitle={project.title}
-      eyebrow={manuscriptEyebrow(project.seriesName, project.workspace.name)}
+      eyebrow={context.eyebrow}
+      eyebrowHref={context.seriesHref}
+      contextLine={
+        <DesignationLine
+          title={project.title}
+          bookName={project.bookName}
+          seriesPosition={context.seriesPosition}
+          member={context.member}
+        />
+      }
       coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
       description={description}
       gettingStarted={gettingStarted}
       actions={actions}
-      breadcrumbs={crumbs?.length ? <Breadcrumbs label={WORLD.breadcrumb} items={crumbs} /> : null}
+      breadcrumbs={trail?.length ? <Breadcrumbs label={WORLD.breadcrumb} items={trail} /> : null}
     />
   );
 }

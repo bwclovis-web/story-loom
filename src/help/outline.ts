@@ -56,6 +56,7 @@ export const HELP_SECTIONS = [
       { id: "upgrade-project", title: "Upgrade this project" },
       { id: "series-mapping-preview", title: "Series mapping preview" },
       { id: "series-order", title: "Series order" },
+      { id: "series-workspace", title: "Series workspace" },
     ],
   },
   {

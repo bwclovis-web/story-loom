@@ -34,6 +34,8 @@ export function WeaveLibrary({
   projectId,
   title,
   eyebrow,
+  eyebrowHref = null,
+  contextLine = null,
   coverSrc,
   grids,
   references,
@@ -43,6 +45,8 @@ export function WeaveLibrary({
   projectId: string;
   title: string;
   eyebrow: string;
+  eyebrowHref?: string | null;
+  contextLine?: ReactNode;
   coverSrc: string | null;
   grids: WeaveLibraryGrid[];
   references: PlanningReferenceGroup[];
@@ -82,6 +86,8 @@ export function WeaveLibrary({
         projectId={projectId}
         title={title}
         eyebrow={eyebrow}
+        eyebrowHref={eyebrowHref}
+        contextLine={contextLine}
         coverSrc={coverSrc}
         description={WEAVE.libraryLead}
         gettingStarted={<ProjectOnboarding projectId={projectId} quiet marked />}

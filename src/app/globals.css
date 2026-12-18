@@ -5692,6 +5692,16 @@ dialog.library-dialog .row { justify-content: flex-end; }
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
+.outline-eyebrow-link {
+  color: inherit;
+  text-decoration: none;
+}
+.outline-eyebrow-link:hover { text-decoration: underline; }
+.outline-eyebrow-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.landing-context { margin: 0.35rem 0 0; }
 .outline-heading h1 {
   margin: 0.28rem 0 0;
   font-family: var(--font-document);

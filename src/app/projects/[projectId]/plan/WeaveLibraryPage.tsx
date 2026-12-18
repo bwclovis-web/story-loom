@@ -7,7 +7,8 @@ import { countOpenReviewItems } from "@/server/services/reviewService";
 import { listWeaveGrids } from "@/server/services/weaveService";
 import { getSpellingLanguage } from "@/server/spelling";
 import { listProjectCoverHashes } from "@/server/services/coverService";
-import { manuscriptEyebrow } from "@/ui/library";
+import { DesignationLine } from "@/components/series/DesignationLine";
+import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { RECORD_GROUPS } from "@/ui/navigation";
 import { WeaveLibrary } from "./WeaveLibrary";
 
@@ -22,6 +23,7 @@ export async function WeaveLibraryPage({ projectId }: { projectId: string }) {
     listProjectCoverHashes(db, [projectId]),
   ]);
   if (!project) notFound();
+  const seriesContext = await readProjectSeriesContext(db, project);
   const coverHash = coverHashes.get(projectId) ?? null;
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const references = RECORD_GROUPS.plan.map((type) => ({
@@ -33,7 +35,16 @@ export async function WeaveLibraryPage({ projectId }: { projectId: string }) {
     <WeaveLibrary
       projectId={projectId}
       title={project.title}
-      eyebrow={manuscriptEyebrow(project.seriesName, project.workspace.name)}
+      eyebrow={seriesContext.eyebrow}
+      eyebrowHref={seriesContext.seriesHref}
+      contextLine={
+        <DesignationLine
+          title={project.title}
+          bookName={project.bookName}
+          seriesPosition={seriesContext.seriesPosition}
+          member={seriesContext.member}
+        />
+      }
       coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
       grids={grids.map((grid) => ({
         id: grid.id,

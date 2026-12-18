@@ -1,5 +1,19 @@
 # Progress
 
+## A1-WP6 accepted (Dec 18, 2026)
+
+- The author accepted A1-WP6, the Series workspace, library integration, and book navigation. A1 is not complete. A1-WP7 is not authorized.
+- The tracked acceptance record is `docs/development/increments/A1-WP6-ACCEPTANCE.md`. The private implementation report remains `local/A1-WP6-IMPLEMENTATION-REPORT.md`.
+- Before acceptance, port 2112 was already serving the unaccepted working tree through `next dev`. That early exposure is recorded in the acceptance register. It did not change `prisma/dev.db` or the reader setting.
+- The library lists confirmed live series, including a live series with no live books. Standalone books stay openable. Member rows show compact designation and series position. Ordering controls stay on the overview.
+- The existing overview at `/workspaces/[workspaceId]/series/[seriesId]` now shows covers, counts, and links to each book's Write, Weave, World, and Assistant routes. WP5 ordering controls and `seriesOrderService` are reused.
+- A member project page shows the series name. Designation and series position appear after the page title. A series crumb is added only where that page already has breadcrumbs. A book with no membership shows the workspace name.
+- `prisma/dev.db` was not written. No migration was added. The temporary reader switch remains.
+
+### Rollback
+
+Revert the WP6 source changes. Stored series positions and memberships remain in the database. Recover a database only onto a new path from a verified snapshot. Do not overwrite `prisma/dev.db` automatically.
+
 ## A1-WP5 accepted (Dec 18, 2026)
 
 - The author accepted A1-WP5, atomic series book ordering. A1 is not complete. A1-WP6 is not authorized.

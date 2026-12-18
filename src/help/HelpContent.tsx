@@ -729,6 +729,28 @@ export function HelpContent() {
             same mapping again is refused.
           </p>
         </Sub>
+
+        <Sub id="series-workspace">
+          <p>
+            When a workspace has a confirmed series, the library lists that series by name. The series name opens
+            <code>/workspaces/…/series/…</code>. Live member books appear under the series. Those rows show compact
+            designation and series position, and they do not repeat a designation that matches the book title. Books with
+            no membership stay in the workspace list. A Standalone heading appears only when that workspace also has a
+            confirmed series. A stored series name with no membership does not create a series group.
+          </p>
+          <p>
+            A live series with no live books still appears in the library and opens the overview. The overview shows
+            that the series has no live books. Opening it does not create a manuscript or a membership.
+          </p>
+          <p>
+            The overview lists each live member with its book designation, series position, and links to that
+            book&apos;s Write, Weave, World, and Assistant pages. Series order controls stay on the overview. A member
+            project page shows the series name as the eyebrow and, where that page already has breadcrumbs, a series
+            crumb back to the overview. Designation and series position appear after the page title. A designation that
+            matches the book title is not repeated. A book with no membership shows the workspace name and has no series
+            crumb. Membership is not the same thing as Whole series availability.
+          </p>
+        </Sub>
       </Section>
 
       <Section id="importing">
