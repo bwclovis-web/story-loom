@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { BookCover } from "@/components/library/BookCover";
+import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { NewManuscriptButton, NewWorkspaceButton } from "@/components/library/LibraryDialogs";
 import { ManuscriptActions, WorkspaceActions } from "@/components/library/LibraryMenus";
 import { helpHref } from "@/help/outline";
 import { clearCoverAction, renameProjectAction, renameWorkspaceAction, setCoverAction, trashWorkspaceAction } from "@/app/(site)/actions";
 import { trashProjectAction } from "@/app/projects/[projectId]/actions";
-import { HOME, SHELL, TRASH } from "@/ui/labels";
+import { seriesMappingPath } from "@/domain/seriesMappingPreview";
+import { HOME, SERIES_MAPPING, SHELL, TRASH } from "@/ui/labels";
 import { isExampleWorkspace, manuscriptEyebrow, pickFeaturedProject } from "@/ui/library";
 import { WritingProgressStrip } from "@/components/writing/WritingProgressStrip";
 import type { WritingProgressSnapshot } from "@/server/services/writingProgressService";
@@ -157,6 +159,12 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
           rename={renameWorkspaceAction.bind(null, workspace.id)}
         />
       </div>
+      <p className="library-mapping-link">
+        <ButtonLink href={seriesMappingPath(workspace.id)} variant="secondary" size="sm">
+          {SERIES_MAPPING.open}
+          <span className="sr-only">, {workspace.name}</span>
+        </ButtonLink>
+      </p>
       {workspace.projects.length === 0 ? <p className="library-empty">{HOME.noManuscripts}</p> : null}
       <ul className="manuscript-list">
         {workspace.projects.map((project) => (

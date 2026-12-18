@@ -19,6 +19,7 @@ import {
   KIND_TEMPLATE,
   REFERENCE_META,
   SERIES,
+  SERIES_MAPPING,
   SETTINGS,
   CONTINUITY,
   FILE,
@@ -675,6 +676,27 @@ export function HelpContent() {
           <p>
             Upgrading does not change how change packages apply: stale revisions, protection and idempotency still
             refuse or accept packages the same way. See <See anchor="change-package-import" />.
+          </p>
+        </Sub>
+
+        <Sub id="series-mapping-preview">
+          <p>
+            <L>{SERIES_MAPPING.open}</L> on a workspace, or the same control on <L>{NAV.upgradeProject}</L>, opens a
+            read-only preview at <code>/workspaces/&lt;workspace&gt;/series-mapping</code>. It groups the series names
+            already stored on that workspace&apos;s projects.
+          </p>
+          <ul>
+            <li>Projects with the same series name in that workspace are one proposed series.</li>
+            <li>A blank or whitespace-only series name stays a standalone project.</li>
+            <li>Names that differ by case or spaces stay separate and are listed as ambiguous. They are not merged.</li>
+            <li>The same series name in another workspace is a different proposal.</li>
+            <li>The book name stays the book designation. It is not turned into a series position.</li>
+            <li>Projects in the Trash stay visible and are not proposed as members.</li>
+          </ul>
+          <p>
+            The page states that nothing was written. <L>{SERIES_MAPPING.applyDisabled}</L> is disabled, so this preview
+            cannot create a series or a membership, and it does not change series names, book order, or which books
+            share references. Sharing still follows the stored series name.
           </p>
         </Sub>
       </Section>

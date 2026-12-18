@@ -52,7 +52,10 @@ export const HELP_SECTIONS = [
   {
     id: "workspaces",
     title: "Workspaces and projects",
-    children: [{ id: "upgrade-project", title: "Upgrade this project" }],
+    children: [
+      { id: "upgrade-project", title: "Upgrade this project" },
+      { id: "series-mapping-preview", title: "Series mapping preview" },
+    ],
   },
   {
     id: "importing",
@@ -312,6 +315,7 @@ export const HELP_ROUTES = [
   "/projects/[projectId]/search",
   "/projects/[projectId]/cross-references",
   "/projects/[projectId]/upgrade",
+  "/workspaces/[workspaceId]/series-mapping",
 ] as const;
 
 export const APP_URL = "http://127.0.0.1:2112";

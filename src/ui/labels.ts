@@ -1501,6 +1501,50 @@ export const SERIES = {
   sharedFrom: (book: string) => `Shared from ${book}`,
 } as const;
 
+export const SERIES_MAPPING = {
+  heading: "Series mapping preview",
+  lead: "These groups are proposals from the series names already stored on projects in this workspace. Nothing has been created or changed.",
+  notApplied: "Preview only. No series, membership, or project data was written.",
+  open: "Review series mapping",
+  upgradeLead: "Review how this workspace's existing series names would group, before any series is created.",
+  library: "Your writing",
+  workspaceLine: (name: string) => `Workspace: ${name}`,
+  workspaceInTrash: "This workspace is in the Trash. The preview is still read-only.",
+  proposedHeading: "Proposed series",
+  proposedEmpty: "No proposed series.",
+  proposedCount: (count: number) => (count === 1 ? "1 proposed project" : `${count} proposed projects`),
+  inactiveInGroup: (count: number) =>
+    count === 1
+      ? "1 project in the Trash uses this exact name and is not proposed."
+      : `${count} projects in the Trash use this exact name and are not proposed.`,
+  standaloneHeading: "Standalone projects",
+  standaloneEmpty: "No standalone projects.",
+  standaloneNote: "A blank or whitespace-only series name stays standalone.",
+  ambiguousHeading: "Ambiguous names",
+  ambiguousEmpty: "No case or whitespace conflicts.",
+  ambiguousNote: "These names are similar, but they stay separate. Nothing is merged.",
+  caseConflict: "These names differ by case. They stay separate.",
+  whitespaceConflict: "These names differ by whitespace. They stay separate.",
+  bothConflict: "These names differ by case and whitespace. They stay separate.",
+  inactiveHeading: "Inactive projects",
+  inactiveEmpty: "No trashed projects in this workspace.",
+  inactiveGroupHeading: "Trashed series names",
+  inactiveStandaloneHeading: "Trashed standalone projects",
+  inactiveMember: "In Trash. Not proposed as a member.",
+  designation: "Book designation",
+  designationUnset: "No book designation",
+  storedName: "Stored series name",
+  storedNameUnset: "No stored series name",
+  legacyOrder: "Listed in legacy display order. Series position is not set.",
+  revision: (revision: number) => `Assignment revision ${revision}`,
+  projectId: (id: string) => `Project id ${id}`,
+  openProject: "Open project",
+  viewInTrash: "View in Trash",
+  applyDisabled: "Apply mapping",
+  applyUnavailable: "Apply is not available. This preview does not create series or memberships.",
+  breadcrumb: "Breadcrumb",
+} as const;
+
 export const REFERENCE_META = {
   legend: "Reference details",
   name: "Name",

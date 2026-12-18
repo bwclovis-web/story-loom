@@ -4,7 +4,9 @@ Architecture v1.0 / backlog v3.1. A0 is complete and accepted on 2026-12-17. A1 
 
 A1-WP1, additive Series identity, was implemented, verified, and accepted by the author on 2026-12-17. The authorization is [increments/A1-WP1-AUTHORIZATION.md](increments/A1-WP1-AUTHORIZATION.md). Acceptance evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). That acceptance does not authorize A1-WP2 through A1-WP8, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
 
-The next work package is A1-WP2. It awaits a separate authorization.
+A1-WP2, the read-only legacy series mapping preview, was implemented, reviewed, and accepted by the author on 2026-12-17. The acceptance record is [increments/A1-WP2-ACCEPTANCE.md](increments/A1-WP2-ACCEPTANCE.md). Evidence is in [ACCEPTANCE-REGISTER.md](ACCEPTANCE-REGISTER.md). That acceptance does not authorize A1-WP3 through A1-WP8, does not activate Series membership, does not migrate the authoritative database, and does not certify A-G01 through A-G16.
+
+The next work package is A1-WP3. It awaits a separate authorization.
 
 Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. Format v1 does not carry `Series` or `SeriesMembership`. Until that recovery is verified, membership activation stays off `prisma/dev.db`.
 

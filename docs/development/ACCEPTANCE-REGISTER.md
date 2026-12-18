@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1 was accepted by the author on 2026-12-17. A1 is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1 and A1-WP2 were accepted by the author on 2026-12-17. A1 is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -87,3 +87,29 @@ Isolated implementation operations were the schema and migration files, Prisma c
 ### Mandatory dependency
 
 Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. Format v1 restore does not create `Series` or `SeriesMembership` rows. A v1 round trip of a workspace that has a membership drops those rows. The SQLite snapshot remains the only full copy. WP3 against `prisma/dev.db` stays unauthorized until that recovery exists.
+
+## A1-WP2 acceptance (2026-12-17)
+
+Status: accepted by the author on 2026-12-17. Reviewer: author. Scope: A1-WP2 only. This section does not complete A1, does not authorize A1-WP3 through A1-WP8, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1 section above are unchanged.
+
+The package adds a read-only preview of legacy `Project.seriesName` values. Grouping uses the exact stored string inside one workspace. Blank names stay standalone. Case and whitespace variants stay separate and are flagged. Trashed projects are listed and are not proposed as members. `bookName` is preserved. `seriesPosition` stays null. Apply mapping is disabled. `listSeriesBookProjects` is not in the package diff and still resolves siblings from `seriesName`. The preview SQL reads `Workspace` and `Project` only.
+
+| Check | Evidence |
+|---|---|
+| Read-only preview | `src/domain/seriesMappingPreview.ts`, `src/server/services/seriesMappingPreviewService.ts`, `src/components/library/SeriesMappingPreview.tsx`, `src/app/(site)/workspaces/[workspaceId]/series-mapping/page.tsx`. The service selects legacy columns. The rendered control is a disabled button and the markup has no form. |
+| Legacy schema | Targeted acceptance test on a disposable database stopped at `20261125180000_manuscript_story_anchors`: no `Series` or `SeriesMembership` table, preview produced, row counts unchanged. A fully migrated disposable database stayed at zero Series and SeriesMembership rows. |
+| Browser smoke | Disposable `local/a1-wp2/browser.db`, not `prisma/dev.db`. Desktop and narrow screenshots show the preview-only banner, separate case variants, a standalone project, a trashed project that is not proposed, stored designations, and unset series position. A later read-only check of that file still had the five seeded projects, the seeded names and assignment revisions, zero content revisions, 50 finished migrations through the pre-Series cutoff, and no Series tables. |
+| Automated checks | Recorded implementation result, not re-executed in this review. Targeted run exit 0, 3 files, 14 tests. `pnpm typecheck` exit 0. `pnpm test` exit 0: 210 files passed, 1137 tests passed, 175.09s, start 2026-12-17 21:53:38. `pnpm build` exit 0, Next.js 16.4.6. The summary reported no skipped tests. Those totals are the accepted WP1 suite plus the two new test files (10 tests). |
+| Authoritative database | Not migrated. Both inventories and a later read-only check show 50 finished migrations, last `20261125180000_manuscript_story_anchors`, and no `Series` or `SeriesMembership` table. The file was not byte-for-byte unchanged. |
+
+### Author activity during the implementation window
+
+Inventories `local/a1-wp2/authoritative-before.json` (2026-12-18T02:44:28.855Z) and `local/a1-wp2/authoritative-after.json` (2026-12-18T03:01:54.540Z) differ in 57 stored-content paths, all in one existing project. Totals moved from 426 records and 1247 revisions to 430 records and 1262 revisions. Workspaces stayed 2. Projects stayed 4. Links stayed 7. Images stayed 78. Protected records stayed 269. Change packages stayed 79. Imported files stayed 77. Book order stayed 48 chapters and 146 scenes. No record was removed. Invalid revision hashes stayed 0.
+
+The delta is 4 new `character_dossier` records and 11 updated `character_dossier` records, totaling 15 new revisions. Every new revision in the inventories has source kind `ui`, no package, and a valid content hash. A read-only lookup of those revision keys found source kind `ui`, actor `author`, and no package. The matching audits are 4 `record.create` and 11 `record.update`, each by `author` with no package. Some of the updated rows changed title or body hashes. Authority, protection, and position on those updated rows did not change. The preview service does not write records, revisions, sources, or audits.
+
+The reported file hashes for that window were `c9e22fabcbf9ac8538b609281465aacdebbdd7fbce8a71883cfd4c77114e72a4` before the package and `afd3cec9b10ebd4085a9d9f6f3e7ead8973aac73baf376349727bca628a305a8` after verification. This review did not recompute those two hashes from retained file copies. A read-only check after the after-inventory, while the app on port 2112 was still running, found 432 records, 1264 revisions, the same 50 migrations, and no Series tables. The two revisions newer than the after-inventory are also `character_dossier` creates with source kind `ui`, actor `author`, and no package. Their audits are `record.create` by `author`. That later state is ordinary author activity after the reported window. It is not a migration.
+
+### Mandatory dependency
+
+Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. WP2 does not add that format and does not activate membership. The SQLite snapshot remains the only full copy.

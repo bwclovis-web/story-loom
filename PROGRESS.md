@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP2 accepted (Dec 17, 2026)
+
+- Read-only series mapping preview. Candidates come from the series names already stored on projects. Blank names stay standalone. Case and whitespace differences stay separate and are flagged. Trashed projects stay visible and are not proposed as members. Book designations stay as stored. Series position stays unset. Apply is disabled.
+- `seriesName` is still the live sibling key. The preview does not create Series rows and does not require those tables.
+- Typecheck, the full suite (210 files, 1137 tests), and the production build passed. Desktop and narrow checks used a disposable database.
+- The working manuscript database was not migrated. During the implementation window it received author UI dossier creates and updates, so it was not byte-for-byte unchanged. This package has no record writer.
+- A1 is not complete. A-G01 through A-G16 stay unverified. A1-WP3 awaits a separate authorization. Authoritative membership activation still waits until portable Series recovery is demonstrated.
+
+### Rollback
+
+Revert this note, the A1-WP2 section of the acceptance register, the current-increment status, and the roadmap sentence that records WP2 acceptance. Reverting the commit removes the preview. It does not change the manuscript database.
+
 ## A1-WP1 accepted (Dec 17, 2026)
 
 - Additive Series and SeriesMembership foundations. `seriesName` remains the live sibling key. No backfill and no authoritative migration.
