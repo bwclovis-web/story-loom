@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP7d accepted (Dec 18, 2026)
+
+- The author accepted the bounded A1-WP7d membership-only Series detachment. A1 is not complete. A1-WP7e and A1-WP7f are not authorized. Copy, unshare, ownership transfer, and dependent removal remain outstanding. The original broader WP7d scope is not complete.
+- The tracked acceptance record is `docs/development/increments/A1-WP7D-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A1-WP7D-AUTHORIZATION.md`. The private implementation report remains `local/A1-WP7d-IMPLEMENTATION-REPORT.md`.
+- Confirmed detach removes only the selected membership. Blocking, unknown, stale, and unrestorable conditions refuse the operation. Manuscripts, records, revisions, ownership, stored scopes, designations, and other members' positions stay. The detached book remains openable as a standalone book.
+- The early SL2-018 picker sequencing amendment stays recorded. That amendment does not authorize A2 implementation.
+- Acceptance replaces the WP7c process on port 2112 with the verified WP7d production build. That replacement uses `prisma/dev.db` and does not detach a book or migrate the database.
+
+### Rollback
+
+Revert the WP7d commit. Do not overwrite `prisma/dev.db`. Restore the previous process on port 2112 only from its existing build.
+
 ## A1-WP7c accepted (Dec 18, 2026)
 
 - The author accepted A1-WP7c, the read-only Series detachment dependency preview. A1 is not complete. A1-WP7d through A1-WP7f are not authorized.

@@ -1,5 +1,6 @@
 import { Banner } from "@/components/ui/Banner";
-import { ButtonLink } from "@/components/ui/Atoms/Button";
+import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
+import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpHint } from "@/components/HelpHint";
 import { seriesOrderPath } from "@/domain/seriesOrder";
@@ -28,9 +29,19 @@ const SECTIONS: Array<{ className: SeriesDetachClass; headingId: string; heading
   },
 ];
 
-export function SeriesDetachPreview({ preview }: { preview: SeriesDetachPreviewModel }) {
+export function SeriesDetachPreview({
+  preview,
+  action,
+  result = null,
+}: {
+  preview: SeriesDetachPreviewModel;
+  action?: (formData: FormData) => Promise<void>;
+  result?: string | null;
+}) {
+  const blocking = preview.items.some((item) => item.class === "blocking");
   return (
     <div className="series-detach">
+      <ResultBanner result={result} />
       <HelpHint anchor="series-detach" topic="leaving a series">
         {SERIES_DETACH.lead}
       </HelpHint>
@@ -87,6 +98,18 @@ export function SeriesDetachPreview({ preview }: { preview: SeriesDetachPreviewM
           ))}
         </ul>
       </section>
+      {blocking ? <Banner tone="warn">{SERIES_DETACH.blocked}</Banner> : null}
+      {!blocking && action ? (
+        <form action={action}>
+          <input type="hidden" name="workspaceId" value={preview.workspaceId} />
+          <input type="hidden" name="seriesId" value={preview.seriesId} />
+          <input type="hidden" name="projectId" value={preview.leavingProjectId} />
+          <input type="hidden" name="previewToken" value={preview.previewToken} />
+          <p>{SERIES_DETACH.confirmLead}</p>
+          <Checkbox name="confirm" value="yes" required label={SERIES_DETACH.confirmLabel} />
+          <Button type="submit">{SERIES_DETACH.confirmApply}</Button>
+        </form>
+      ) : null}
       <p className="row">
         <ButtonLink href={seriesOrderPath(preview.workspaceId, preview.seriesId)} variant="secondary">
           {SERIES_DETACH.back}
@@ -94,6 +117,14 @@ export function SeriesDetachPreview({ preview }: { preview: SeriesDetachPreviewM
       </p>
     </div>
   );
+}
+
+function ResultBanner({ result }: { result: string | null }) {
+  if (!result) return null;
+  if (result === "confirm" || result === "APPROVAL_MISSING") return <Banner tone="warn">{SERIES_DETACH.resultConfirm}</Banner>;
+  if (result === "STALE_PREVIEW") return <Banner tone="warn">{SERIES_DETACH.resultStale}</Banner>;
+  if (result === "DELETE_BLOCKED") return <Banner tone="warn">{SERIES_DETACH.resultBlocked}</Banner>;
+  return <Banner tone="warn">{SERIES_DETACH.resultRejected}</Banner>;
 }
 
 function DetachItem({ item }: { item: SeriesDetachItem }) {

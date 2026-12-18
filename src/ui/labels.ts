@@ -1591,8 +1591,8 @@ export const SERIES_TRASH = {
 export const SERIES_DETACH = {
   preview: (title: string) => `Preview leaving this series: ${title}`,
   heading: "Preview leaving this series",
-  lead: "This preview names what leaving the series would affect. It writes nothing.",
-  writesNothing: "Membership, ownership, stored scopes, pins, cards, relations, and manuscript content stay as they are.",
+  lead: "This preview names what leaving the series would affect. Opening it writes nothing.",
+  writesNothing: "Until you confirm, membership, ownership, stored scopes, pins, cards, relations, and manuscript content stay as they are.",
   bookLine: (book: string, series: string, position: number | null) =>
     `${book} is a member of ${series}${position == null ? ", with series position unset" : `, series position ${position}`}.`,
   scopeLine: "Stored scope and effective availability are listed separately. Availability is not ownership.",
@@ -1602,7 +1602,7 @@ export const SERIES_DETACH = {
     `${record}: ${viewer} can ${current ? "open" : "not open"} it now, and ${hypothetical ? "could still open" : "could no longer open"} it after membership ends.`,
   blockingHeading: "Blocking dependencies",
   blockingNone: "No cross-book pin, card, map image, or series-scoped relation would make a version 2 backup unrestorable.",
-  decisionHeading: "Needs a later author decision",
+  decisionHeading: "Availability changes",
   decisionNone: "No series-shared reference would lose sibling availability.",
   validHeading: "Remains valid",
   validNone: "No remaining-valid dependency was listed.",
@@ -1610,7 +1610,7 @@ export const SERIES_DETACH = {
   infoNone: "No informational consequence was listed.",
   choicesHeading: "Later resolution choices",
   choicesLead:
-    "This preview does not collect or apply a choice. A later package may refuse, unshare, copy with a new identity and provenance, or remove a blocking dependent after review.",
+    "Detach does not collect or apply a resolution choice. A later package may refuse, unshare, copy with a new identity and provenance, or remove a blocking dependent after review.",
   choiceLabel: (id: string, available: boolean) => {
     const names: Record<string, string> = {
       refuse: "Refuse",
@@ -1650,6 +1650,16 @@ export const SERIES_DETACH = {
   rejected: "This leave preview is not available. Nothing was written.",
   schema: "This database does not have a complete series schema. This page will not migrate the database.",
   breadcrumb: "Breadcrumb",
+  blocked: "Detach is refused while a blocking dependency remains. Clear that dependency with the existing pin, card, map, or relation control, then preview again. Nothing was written.",
+  confirmLabel: "Remove only this book's series membership",
+  confirmApply: "Leave this series",
+  confirmLead:
+    "Confirming removes only this membership. Project identity, manuscript, revisions, record ownership, stored scopes, and other books' positions stay. Availability changes listed above will take effect. Former siblings will no longer open series-shared records that this membership made available.",
+  resultDetached: "The confirmed book left this series. It remains openable as a standalone book. Only membership was removed.",
+  resultConfirm: "Confirm the detach before membership is removed. Nothing was written.",
+  resultStale: "The series, books, stored scopes, dependents, or availability consequences changed after this preview. Nothing was written.",
+  resultBlocked: "Detach is refused while a blocking dependency remains. Nothing was written.",
+  resultRejected: "This detach was refused. Nothing was written.",
 } as const;
 
 export const SERIES_ORDER = {

@@ -9,6 +9,7 @@ import { NotFoundError } from "@/server/services/errors";
 import { previewDetachFromSeries } from "@/server/services/seriesDetachPreviewService";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
 import { HOME, NAV, SERIES_DETACH, SERIES_ORDER } from "@/ui/labels";
+import { applySeriesDetachFormAction } from "../detach-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LeaveSeriesPreviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ workspaceId: string; seriesId: string; projectId: string }>;
+  searchParams: Promise<{ result?: string }>;
 }) {
   const { workspaceId, seriesId, projectId } = await params;
+  const { result } = await searchParams;
   if (!workspaceId || !seriesId || !projectId) notFound();
 
   try {
@@ -57,7 +61,9 @@ export default async function LeaveSeriesPreviewPage({
         {preview.status === "rejected" ? (
           <Banner tone="warn">{preview.issues[0]?.message ?? SERIES_DETACH.rejected}</Banner>
         ) : null}
-        {preview.status === "ready" ? <SeriesDetachPreview preview={preview.preview} /> : null}
+        {preview.status === "ready" ? (
+          <SeriesDetachPreview preview={preview.preview} action={applySeriesDetachFormAction} result={result ?? null} />
+        ) : null}
       </>
     );
   } catch (error) {

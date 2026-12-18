@@ -800,18 +800,27 @@ export function HelpContent() {
 
         <Sub id="series-detach">
           <p>
-            <L>{SERIES_DETACH.heading}</L> on the series overview opens a read-only preview for one live member. The
-            preview lists blocking dependencies, items that will need a later author decision, dependencies that remain
-            valid, and informational consequences. Each row names the record or definition, the home book, the viewing
-            book when they differ, the stored scope, current availability, and availability after membership would end.
+            <L>{SERIES_DETACH.heading}</L> on the series overview opens a preview for one live member. Opening the
+            preview writes nothing. The preview lists blocking dependencies, availability changes, dependencies that
+            remain valid, and informational consequences. Each row names the record or definition, the home book, the
+            viewing book when they differ, the stored scope, current availability, and availability after membership
+            would end.
           </p>
           <p>
             Same-book manuscript links, scene locations, Weave world references, facts, and reading pins stay valid.
             Cross-book pins, cards, map images, and series-scoped relations that cite another member are blocking,
-            because a later detach would make a version 2 portable backup unrestorable while those rows remain.
-            Series-shared references that siblings can open today need a later author decision. Leave-shared cannot keep
-            sibling availability after membership ends. Move-to-book is unavailable. This preview does not detach, copy,
-            unshare, delete, or relocate anything.
+            because detach would make a version 2 portable backup unrestorable while those rows remain. Detach is
+            refused while a blocking dependency remains. Series-shared references that siblings can open today are
+            availability changes. Those changes are shown and must be confirmed. They do not by themselves refuse
+            detach. Leave-shared cannot keep sibling availability after membership ends. Move-to-book is unavailable.
+          </p>
+          <p>
+            If no blocking dependency remains, confirm <L>{SERIES_DETACH.confirmLabel}</L> and choose{" "}
+            <L>{SERIES_DETACH.confirmApply}</L>. That removes only the confirmed membership. The book keeps its project
+            identity, manuscript, revisions, record ownership, stored scopes, and leftover series name. Other books keep
+            their stored positions. The detached book remains openable as a standalone book. A stale confirmation, a
+            changed availability consequence, or a backup that would become unrestorable writes nothing. Detach does not
+            copy, unshare, delete, or relocate anything.
           </p>
         </Sub>
       </Section>

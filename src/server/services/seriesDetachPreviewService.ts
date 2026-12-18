@@ -12,7 +12,7 @@ import {
   type SeriesDetachPreview,
 } from "@/domain/seriesDetachPreview";
 import { isWorldType } from "@/ui/world";
-import type { Db, DbOrTx } from "../db";
+import type { DbOrTx } from "../db";
 import { NotFoundError } from "./errors";
 import { resolveAvailableImage } from "./imageService";
 import { listSeriesBookProjects } from "./projectService";
@@ -57,7 +57,7 @@ interface ImageRow {
 }
 
 export async function previewDetachFromSeries(
-  db: Db,
+  db: DbOrTx,
   input: { workspaceId: string; seriesId: string; projectId: string },
 ): Promise<SeriesDetachPreviewResult> {
   const schema = await seriesSchemaStatus(db);

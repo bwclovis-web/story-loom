@@ -59,7 +59,7 @@ export const HELP_SECTIONS = [
       { id: "series-workspace", title: "Series workspace" },
       { id: "series-lifecycle", title: "Create, rename, join, and convert" },
       { id: "series-trash", title: "Series Trash and restoration" },
-      { id: "series-detach", title: "Preview leaving a series" },
+      { id: "series-detach", title: "Leave a series" },
     ],
   },
   {

@@ -449,3 +449,24 @@ Rendered field borders still use the live `--color-border`. Primary button hover
 ### Remaining authorization
 
 None for UI-05, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. Density and atmosphere remain outstanding UI-04 requirements on the design roadmap.
+
+## A1-WP7d acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: bounded membership-only Series detachment. This section completes that bounded package. It does not complete the original broader WP7d scope, A1-WP7, or A1. Copy, unshare, ownership transfer, and dependent removal remain outstanding. It does not authorize A1-WP7e or A1-WP7f, does not authorize A2 implementation, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the UI-04 sections above remain in place. UI-04 Storybook files were not changed by this acceptance. The early SL2-018 sequencing amendment stays in force.
+
+The authorization record stays [increments/A1-WP7D-AUTHORIZATION.md](increments/A1-WP7D-AUTHORIZATION.md). The acceptance record is [increments/A1-WP7D-ACCEPTANCE.md](increments/A1-WP7D-ACCEPTANCE.md).
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the WP7d authorization, the bounded scope plan, and `local/A1-WP7d-IMPLEMENTATION-REPORT.md`. Membership-only apply. No copy, unshare, ownership transfer, dependent removal, or schema change. |
+| Verification baseline | Targeted tests: 21 passed. Full regression: 225 files, 1215 tests, exit 0, run twice. Isolated typecheck and production build passed. Build id `L8NSKTN2FODCYz0vVHJs7`. Browser verification used a disposable database on port 2113. |
+| Authoritative database | Read-only fingerprint sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, unchanged through implementation. No migration. Acceptance deploy reads the database and does not detach a book. |
+| Design workstream | UI-04 remains on its own record. This acceptance appends after that section and does not rewrite it. |
+
+### Known limitations
+
+Copy, unshare, ownership transfer, and dependent removal remain outstanding. A1-WP7e and A1-WP7f remain unauthorized. Move-to-book stays unavailable. Leave-shared does not keep sibling availability after membership ends. The empty-Series audit limitation remains for a workspace with no project rows; this package audits the leaving project. The temporary reader switch remains. A2 implementation remains unauthorized. A-G01 through A-G16 remain unverified. These limitations do not block the bounded membership-only acceptance. They do not complete A1 or the original broader WP7d scope.
+
+### Remaining authorization
+
+None for A1-WP7e, A1-WP7f, copy, unshare, ownership transfer, dependent removal, A2 implementation, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
