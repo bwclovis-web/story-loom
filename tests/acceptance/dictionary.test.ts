@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AssistantProvider, ProviderEvent, ProviderRequest, StructuredResult } from "@/assistant/provider";
 import { sha256, stableStringify } from "@/domain/json";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
-import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, restoreWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import {
   addDictionaryEntries,
   addDictionaryEntry,
@@ -220,7 +219,8 @@ describe("dictionary in backup and restore", () => {
   it("restores older backups made before the dictionary existed, and rejects bad entries", async () => {
     await withEntries();
     const backup = await createWorkspaceBackup(t.db, IDS.workspace);
-    const resign = (b: Omit<WorkspaceBackupV1, "checksum">): WorkspaceBackupV1 => ({ ...b, checksum: sha256(stableStringify(b)) });
+    const resign = (b: Omit<WorkspaceBackup, "checksum">): WorkspaceBackup =>
+      ({ ...b, checksum: sha256(stableStringify(b)) }) as WorkspaceBackup;
     const { checksum: _c, dictionaryEntries: _d, ...older } = backup;
     const { dictionaryEntries: _n, ...olderCounts } = older.counts;
 

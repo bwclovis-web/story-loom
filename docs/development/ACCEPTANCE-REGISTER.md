@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1 and A1-WP2 were accepted by the author on 2026-12-17. A1 is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, and A1-WP8a were accepted by the author on 2026-12-17. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -113,3 +113,38 @@ The reported file hashes for that window were `c9e22fabcbf9ac8538b609281465aacde
 ### Mandatory dependency
 
 Authoritative Series membership activation cannot occur until portable Series backup and restoration are demonstrated. WP2 does not add that format and does not activate membership. The SQLite snapshot remains the only full copy.
+
+## A1-WP8a acceptance (2026-12-17)
+
+Status: accepted by the author on 2026-12-17. Reviewer: author. Scope: the early portable Series recovery slice of A1-WP8 and SL2-007 only. This section does not complete A1, does not complete the rest of A1-WP8, does not authorize A1-WP3, does not activate Series membership, does not migrate the authoritative database, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1 and A1-WP2 sections above are unchanged.
+
+`wordly.workspace-backup` version 2 carries `Series` and `SeriesMembership` when the workspace being backed up has one or more Series rows, including an empty series and a series in the Trash. Version 1 remains the file when both Series tables are absent and when both tables exist but that workspace has no Series rows. Version 1 files stay readable and do not create membership. `seriesName` stays a label. A version 2 restore into a database that lacks either Series table, or that has a partial Series schema, is rejected before any write and does not create the tables. The SQLite snapshot remains the complete persisted-data copy. `WeaveBuildRun` and proofread suggestion text stay out of the portable file. The sync bundle is unchanged.
+
+| Check | Evidence |
+|---|---|
+| Version 1 compatibility | Disposable database stopped at `20261125180000_manuscript_story_anchors` writes version 1 with no series keys and restores into both a legacy target and a migrated target without creating membership. The frozen `tests/fixtures/legacy` version 1 file restores into a migrated disposable database with zero Series and SeriesMembership rows. Those fixture bytes were not regenerated. |
+| Version 2 contents | A migrated disposable workspace with Series rows writes version 2. Both `series` and `seriesMemberships` are present. An empty trashed series, a series name with surrounding spaces, null positions, position 0, position 2, a trashed member project, a standalone project, and a label-only project round-trip. Preserve mode keeps series ids. Remap issues new `ser_` ids and keeps position. |
+| Consistent series snapshot | Workspace, projects, the Series schema probe, series rows, and memberships are read in one transaction. The exported memberships come from that snapshot. The rest of the portable payload still uses the existing follow-on reads. |
+| Partial schema | Backup creation throws, and does not emit version 1, when only one Series table exists and when a required column is missing. Version 2 restore onto a partial or absent schema returns `SERIES_SCHEMA_REQUIRED` and does not write. |
+| Invalid memberships | Duplicate membership, a membership workspace id from another workspace, a repeated non-null position, and a dangling series id return `BACKUP_INTEGRITY` with unchanged target counts. Format version 3 returns `UNSUPPORTED_FORMAT_VERSION`. A version 1 body labeled version 2 returns `SCHEMA_INVALID`. |
+| No partial write | Those refusals happen before the restore transaction. A `beforeCommit` throw rolls back to zero workspaces, series, and memberships. |
+| No automatic migration | Version 2 restore does not call `prisma migrate` or `CREATE TABLE`. A legacy target still has no Series table after the refusal. |
+| Integrity | The version 2 preserve restore reported `PRAGMA integrity_check` `ok` and `PRAGMA foreign_key_check` 0. Inventory comparison of that workspace, including series identity, had no differences. |
+| Automated checks | Recorded implementation result, not re-executed in this review. `pnpm typecheck` exit 0. `pnpm test` exit 0: 211 files, 1144 tests, 0 skipped, start 22:45:18, duration 177.59s. `pnpm build` exit 0, Next.js 16.4.6. `DATABASE_URL` was unset and provider keys were empty. Tests create disposable databases under the OS temp directory. |
+| Authoritative database | Not migrated and not used as a backup or restore target. Before implementation: sha256 `59db589890dfeaad6ff047a2120856598325f4b35982444f34845dacbcf0668e`, 271,659,008 bytes, 50 finished migrations, last `20261125180000_manuscript_story_anchors`, no Series tables. After the suite and build: sha256 `5fdc4fc1a41142f4c014f9a8f3a4b7333a514625d47f1d5d8e7fd470336c0601`, 278,523,904 bytes, the same 50 migrations, and still no Series tables. The file was not byte-for-byte unchanged. |
+
+### Author activity during the implementation window
+
+Inventories `local/a1-wp8a/authoritative-before.json` (2026-12-18T03:36:14.710Z) and `local/a1-wp8a/authoritative-after.json` differ in five stored-content paths, all in one existing project. Image totals moved from 81 to 84. That project's image count moved from 80 to 83, and its audit count moved from 1790 to 1796. Workspaces stayed 2. Projects stayed 4. Records stayed 432. Revisions stayed 1264. Protected records stayed 269. Change packages stayed 79. Imported files stayed 77. Dictionary entries stayed 72. Links stayed 7. Book order stayed 48 chapters and 146 scenes.
+
+A read-only lookup, excluding summaries and details, found exactly six audits in that window, all by actor `author`: three `record.image.add` and three `record.image.set_primary`, paired about two seconds apart at 03:37:30Z, 03:45:10Z, and 03:49:51Z. The three new images are PNG files of 2,286,865, 2,186,398, and 2,380,749 bytes. Their sizes account for the file growth of 6,864,896 bytes. `imageService` writes those two actions with actor `author` for an image added from the app. The test suite uses its own temporary databases and was run with `DATABASE_URL` unset. This package does not add an image writer.
+
+After the verification fingerprint at 2026-12-18T03:50:04.457Z, the same read found one more `record.image.add` and one more `record.image.set_primary` by `author` at 03:53:44Z, for a PNG of 2,831,765 bytes. A review-time read of `prisma/dev.db` found sha256 `fcd2b694205e51b141207adecea1f311f7df969a0460ffeb4a5f6272777aafb5` and 281,358,336 bytes, still 50 finished migrations, last `20261125180000_manuscript_story_anchors`, and no Series tables. The app on port 2112 was running, so a later author save can change the file again. That later state is ordinary author activity. It is not a migration and it is not a restore.
+
+### Portable recovery prerequisite
+
+The previously established prerequisite is satisfied for disposable membership activation: a workspace that has Series rows can be backed up as version 2 and restored onto a new database that already has both Series tables, and a version 1 file still restores without inventing membership. This does not authorize A1-WP3, authoritative membership activation, or migration of `prisma/dev.db`.
+
+### Known limitation
+
+When a workspace has no Series rows, inventory omits the `series` key even if the Series tables exist. An empty list would have differed from the frozen legacy inventories, which have no such key, and those fixture files must not be regenerated. A workspace that has Series rows still includes the key, so a lost series id or a changed position remains a difference. The approved plan's inventory paragraph asked for an empty list when the tables exist. The numbered acceptance criteria are still met: populated series identity compares, and the frozen version 1 fixtures still restore.

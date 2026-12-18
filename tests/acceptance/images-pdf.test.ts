@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, stableStringify } from "@/domain/json";
-import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, restoreWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import { MutationRejectedError, NotFoundError } from "@/server/services/errors";
 import {
   addRecordImages,
@@ -176,7 +175,7 @@ describe("images in workspace backups", () => {
     const { checksum: _c, ...body } = backup;
     const other = Buffer.from(makePng(4, 4, [0, 0, 0])).toString("base64");
     const altered = { ...body, recordImages: body.recordImages!.map((img) => ({ ...img, dataBase64: other })) };
-    const signed: WorkspaceBackupV1 = { ...altered, checksum: sha256(stableStringify(altered)) };
+    const signed = { ...altered, checksum: sha256(stableStringify(altered)) } as WorkspaceBackup;
     const outcome = await restoreWorkspaceBackup(target.db, signed, { idStrategy: "preserve" });
     expect(outcome.ok).toBe(false);
     if (!outcome.ok) expect(outcome.issues.map((i) => i.code)).toContain("BACKUP_INTEGRITY");

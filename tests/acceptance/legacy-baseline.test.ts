@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, sha256Bytes, stableStringify } from "@/domain/json";
 import { compareInventories, INVENTORY_META_PATHS, inventoryDatabase, type DatabaseInventory } from "@/server/inventory";
-import { createWorkspaceBackup, restoreWorkspaceBackup, validateWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, restoreWorkspaceBackup, validateWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import { applyChangePackage } from "@/server/services/changePackageService";
 import { getRecord, getRevision, updateRecord } from "@/server/services/recordService";
 import { createTestDb, type TestDb } from "../helpers";
@@ -61,7 +61,7 @@ function differences(expected: unknown, actual: DatabaseInventory) {
  * and app.migrations (the writing app always lists every migration it knows,
  * which grows when the schema gains optional fields).
  */
-function comparable(b: WorkspaceBackupV1) {
+function comparable(b: WorkspaceBackup) {
   const { createdAt: _c, checksum: _s, counts: _n, ...rest } = b;
   return {
     ...rest,
@@ -215,7 +215,7 @@ describe("legacy fixture: unsafe packages are refused", () => {
     expect(codes(await applyChangePackage(t.db, text(L.files.unsupportedVersion), target))).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     const fixture = json<WorkspaceBackupV1>(L.files.fullBackup);
-    const future = await validateWorkspaceBackup(t.db, { ...fixture, formatVersion: 2 }, { idStrategy: "remap" });
+    const future = await validateWorkspaceBackup(t.db, { ...fixture, formatVersion: 3 }, { idStrategy: "remap" });
     expect(future.issues.map((i) => i.code)).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     const { checksum: _c, ...body } = fixture;

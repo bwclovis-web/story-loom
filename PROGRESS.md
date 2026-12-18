@@ -1,5 +1,18 @@
 # Progress
 
+## A1-WP8a accepted (Dec 17, 2026)
+
+- Portable workspace backups can carry Series and SeriesMembership. A workspace with series rows, including an empty or trashed series, downloads format version 2. A database without the series tables, and a migrated workspace with no series rows, still download format version 1. Restoring version 1 does not create membership and does not treat a series name as membership. Restoring version 2 into a database without both series tables is refused and does not migrate that database.
+- `seriesName` is still the live sibling key. This slice does not activate membership or migrate the working manuscript database. The portable recovery prerequisite for disposable membership activation is satisfied. Authoritative activation remains a separate authorization.
+- The SQLite snapshot is still the full database copy. Weave build runs, proofread suggestion text, and sync bundles are unchanged. The rest of A1-WP8 is not complete.
+- Typecheck, the full suite (211 files, 1144 tests), and the production build passed. Recovery checks used disposable databases.
+- The working manuscript database was not migrated and was not a restore target. During the implementation window it received author image adds, so it was not byte-for-byte unchanged.
+- A1 is not complete. A-G01 through A-G16 stay unverified. A1-WP3 awaits a separate authorization.
+
+### Rollback
+
+Revert this note, the backup format module, the backup service, inventory series identity, Help, and the backup page sentence. Existing version 1 backup files remain readable. Reverting the code does not change the manuscript database.
+
 ## A1-WP2 accepted (Dec 17, 2026)
 
 - Read-only series mapping preview. Candidates come from the series names already stored on projects. Blank names stay standalone. Case and whitespace differences stay separate and are flagged. Trashed projects stay visible and are not proposed as members. Book designations stay as stored. Series position stays unset. Apply is disabled.

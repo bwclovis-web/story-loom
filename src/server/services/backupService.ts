@@ -7,6 +7,12 @@ import {
   type BackupCounts,
   type WorkspaceBackupV1,
 } from "@/backup/format.v1";
+import {
+  workspaceBackupV2Schema,
+  type SeriesBackup,
+  type SeriesMembershipBackup,
+  type WorkspaceBackupV2,
+} from "@/backup/format.v2";
 import { newId, type IdPrefix } from "@/domain/ids";
 import { errorIssue, hasErrors, type Issue } from "@/domain/issues";
 import { parseJsonObject, sha256, sha256Bytes, stableStringify } from "@/domain/json";
@@ -31,6 +37,8 @@ import { NotFoundError } from "./errors";
  * does not go through mutationService: it creates rows exactly as they were.
  */
 
+export type WorkspaceBackup = WorkspaceBackupV1 | WorkspaceBackupV2;
+
 export type IdStrategy = "preserve" | "remap";
 
 const MIGRATIONS_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "prisma", "migrations");
@@ -46,217 +54,217 @@ export function knownMigrations(): string[] {
   }
 }
 
-export function backupChecksum(backup: Omit<WorkspaceBackupV1, "checksum">): string {
+export function backupChecksum(backup: object): string {
   return sha256(stableStringify(backup));
 }
 
-function dictionaryEntriesOf(b: WorkspaceBackupV1) {
+function dictionaryEntriesOf(b: WorkspaceBackup) {
   return b.dictionaryEntries ?? [];
 }
 
-function recordLinksOf(b: WorkspaceBackupV1) {
+function recordLinksOf(b: WorkspaceBackup) {
   return b.recordLinks ?? [];
 }
 
-function recordImagesOf(b: WorkspaceBackupV1) {
+function recordImagesOf(b: WorkspaceBackup) {
   return b.recordImages ?? [];
 }
 
-function projectCoversOf(b: WorkspaceBackupV1) {
+function projectCoversOf(b: WorkspaceBackup) {
   return b.projectCovers ?? [];
 }
 
-function manuscriptGroupsOf(b: WorkspaceBackupV1) {
+function manuscriptGroupsOf(b: WorkspaceBackup) {
   return b.manuscriptGroups ?? [];
 }
 
-function manuscriptDraftsOf(b: WorkspaceBackupV1) {
+function manuscriptDraftsOf(b: WorkspaceBackup) {
   return b.manuscriptDrafts ?? [];
 }
 
-function rewriteSourceLinksOf(b: WorkspaceBackupV1) {
+function rewriteSourceLinksOf(b: WorkspaceBackup) {
   return b.rewriteSourceLinks ?? [];
 }
 
-function readingPinsOf(b: WorkspaceBackupV1) {
+function readingPinsOf(b: WorkspaceBackup) {
   return b.readingPins ?? [];
 }
 
-function writingGoalsOf(b: WorkspaceBackupV1) {
+function writingGoalsOf(b: WorkspaceBackup) {
   return b.writingGoals ?? [];
 }
 
-function smartCollectionsOf(b: WorkspaceBackupV1) {
+function smartCollectionsOf(b: WorkspaceBackup) {
   return b.smartCollections ?? [];
 }
 
-function assistantPromptPresetsOf(b: WorkspaceBackupV1) {
+function assistantPromptPresetsOf(b: WorkspaceBackup) {
   return b.assistantPromptPresets ?? [];
 }
 
-function worldCalendarsOf(b: WorkspaceBackupV1) {
+function worldCalendarsOf(b: WorkspaceBackup) {
   return b.worldCalendars ?? [];
 }
 
-function manuscriptAnnotationsOf(b: WorkspaceBackupV1) {
+function manuscriptAnnotationsOf(b: WorkspaceBackup) {
   return b.manuscriptAnnotations ?? [];
 }
 
-function compileProfilesOf(b: WorkspaceBackupV1) {
+function compileProfilesOf(b: WorkspaceBackup) {
   return b.compileProfiles ?? [];
 }
 
-function worldKindTemplatesOf(b: WorkspaceBackupV1) {
+function worldKindTemplatesOf(b: WorkspaceBackup) {
   return b.worldKindTemplates ?? [];
 }
 
-function worldCategoryDefinitionsOf(b: WorkspaceBackupV1) {
+function worldCategoryDefinitionsOf(b: WorkspaceBackup) {
   return b.worldCategoryDefinitions ?? [];
 }
 
-function continuitySuppressionsOf(b: WorkspaceBackupV1) {
+function continuitySuppressionsOf(b: WorkspaceBackup) {
   return b.continuitySuppressions ?? [];
 }
 
-function worldContradictionChecksOf(b: WorkspaceBackupV1) {
+function worldContradictionChecksOf(b: WorkspaceBackup) {
   return b.worldContradictionChecks ?? [];
 }
 
-function boardsOf(b: WorkspaceBackupV1) {
+function boardsOf(b: WorkspaceBackup) {
   return b.boards ?? [];
 }
 
-function boardCardsOf(b: WorkspaceBackupV1) {
+function boardCardsOf(b: WorkspaceBackup) {
   return b.boardCards ?? [];
 }
 
-function worldMapsOf(b: WorkspaceBackupV1) {
+function worldMapsOf(b: WorkspaceBackup) {
   return b.worldMaps ?? [];
 }
 
-function worldMapPinsOf(b: WorkspaceBackupV1) {
+function worldMapPinsOf(b: WorkspaceBackup) {
   return b.worldMapPins ?? [];
 }
 
-function worldMapLayersOf(b: WorkspaceBackupV1) {
+function worldMapLayersOf(b: WorkspaceBackup) {
   return b.worldMapLayers ?? [];
 }
 
-function placeRelationsOf(b: WorkspaceBackupV1) {
+function placeRelationsOf(b: WorkspaceBackup) {
   return b.placeRelations ?? [];
 }
 
-function recordRelationsOf(b: WorkspaceBackupV1) {
+function recordRelationsOf(b: WorkspaceBackup) {
   return b.recordRelations ?? [];
 }
 
-function weaveGridsOf(b: WorkspaceBackupV1) {
+function weaveGridsOf(b: WorkspaceBackup) {
   return b.weaveGrids ?? [];
 }
 
-function weaveThreadsOf(b: WorkspaceBackupV1) {
+function weaveThreadsOf(b: WorkspaceBackup) {
   return b.weaveThreads ?? [];
 }
 
-function weaveBeatsOf(b: WorkspaceBackupV1) {
+function weaveBeatsOf(b: WorkspaceBackup) {
   return b.weaveBeats ?? [];
 }
 
-function weaveBeatWorldRefsOf(b: WorkspaceBackupV1) {
+function weaveBeatWorldRefsOf(b: WorkspaceBackup) {
   return b.weaveBeatWorldRefs ?? [];
 }
 
-function weaveBeatManuscriptLinksOf(b: WorkspaceBackupV1) {
+function weaveBeatManuscriptLinksOf(b: WorkspaceBackup) {
   return b.weaveBeatManuscriptLinks ?? [];
 }
 
-function weaveStructuresOf(b: WorkspaceBackupV1) {
+function weaveStructuresOf(b: WorkspaceBackup) {
   return b.weaveStructures ?? [];
 }
 
-function weaveStructureStagesOf(b: WorkspaceBackupV1) {
+function weaveStructureStagesOf(b: WorkspaceBackup) {
   return b.weaveStructureStages ?? [];
 }
 
-function weaveStageIdeasOf(b: WorkspaceBackupV1) {
+function weaveStageIdeasOf(b: WorkspaceBackup) {
   return b.weaveStageIdeas ?? [];
 }
 
-function weavePlanningRowsOf(b: WorkspaceBackupV1) {
+function weavePlanningRowsOf(b: WorkspaceBackup) {
   return b.weavePlanningRows ?? [];
 }
 
-function weaveSetupPayoffsOf(b: WorkspaceBackupV1) {
+function weaveSetupPayoffsOf(b: WorkspaceBackup) {
   return b.weaveSetupPayoffs ?? [];
 }
 
-function weaveTemplatesOf(b: WorkspaceBackupV1) {
+function weaveTemplatesOf(b: WorkspaceBackup) {
   return b.weaveTemplates ?? [];
 }
 
-function weaveTemplateBeatsOf(b: WorkspaceBackupV1) {
+function weaveTemplateBeatsOf(b: WorkspaceBackup) {
   return b.weaveTemplateBeats ?? [];
 }
 
-function sceneLocationsOf(b: WorkspaceBackupV1) {
+function sceneLocationsOf(b: WorkspaceBackup) {
   return b.sceneLocations ?? [];
 }
 
-function manuscriptStoryAnchorsOf(b: WorkspaceBackupV1) {
+function manuscriptStoryAnchorsOf(b: WorkspaceBackup) {
   return b.manuscriptStoryAnchors ?? [];
 }
 
-function storyEventsOf(b: WorkspaceBackupV1) {
+function storyEventsOf(b: WorkspaceBackup) {
   return b.storyEvents ?? [];
 }
-function storyEventLocationsOf(b: WorkspaceBackupV1) {
+function storyEventLocationsOf(b: WorkspaceBackup) {
   return b.storyEventLocations ?? [];
 }
-function storyEventScenesOf(b: WorkspaceBackupV1) {
+function storyEventScenesOf(b: WorkspaceBackup) {
   return b.storyEventScenes ?? [];
 }
-function storyEventOrdersOf(b: WorkspaceBackupV1) {
+function storyEventOrdersOf(b: WorkspaceBackup) {
   return b.storyEventOrders ?? [];
 }
-function storyEventEvidenceOf(b: WorkspaceBackupV1) {
+function storyEventEvidenceOf(b: WorkspaceBackup) {
   return b.storyEventEvidence ?? [];
 }
-function chapterAnalysesOf(b: WorkspaceBackupV1) {
+function chapterAnalysesOf(b: WorkspaceBackup) {
   return b.chapterAnalyses ?? [];
 }
-function characterAnalysesOf(b: WorkspaceBackupV1) {
+function characterAnalysesOf(b: WorkspaceBackup) {
   return b.characterAnalyses ?? [];
 }
 
-function proofreadRunsOf(b: WorkspaceBackupV1) {
+function proofreadRunsOf(b: WorkspaceBackup) {
   return b.proofreadRuns ?? [];
 }
 
-function establishedFactsOf(b: WorkspaceBackupV1) {
+function establishedFactsOf(b: WorkspaceBackup) {
   return b.establishedFacts ?? [];
 }
 
-function factEvidenceOf(b: WorkspaceBackupV1) {
+function factEvidenceOf(b: WorkspaceBackup) {
   return b.factEvidence ?? [];
 }
 
-function assistantConversationsOf(b: WorkspaceBackupV1) {
+function assistantConversationsOf(b: WorkspaceBackup) {
   return b.assistantConversations ?? [];
 }
 
-function assistantMessagesOf(b: WorkspaceBackupV1) {
+function assistantMessagesOf(b: WorkspaceBackup) {
   return b.assistantMessages ?? [];
 }
 
-function assistantContextItemsOf(b: WorkspaceBackupV1) {
+function assistantContextItemsOf(b: WorkspaceBackup) {
   return b.assistantContextItems ?? [];
 }
 
-function assistantProposalsOf(b: WorkspaceBackupV1) {
+function assistantProposalsOf(b: WorkspaceBackup) {
   return b.assistantProposals ?? [];
 }
 
-function projectAssistantSettingsOf(b: WorkspaceBackupV1) {
+function projectAssistantSettingsOf(b: WorkspaceBackup) {
   return b.projectAssistantSettings ?? [];
 }
 
@@ -1490,10 +1498,161 @@ const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
 const trashFields = (row: { trashedAt: Date | null }) => (row.trashedAt ? { trashedAt: iso(row.trashedAt) } : {});
 const dateOrNull = (s: string | undefined) => (s ? new Date(s) : null);
 
-export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Promise<WorkspaceBackupV1> {
-  const workspace = await workspaceRow(db, workspaceId);
-  if (!workspace) throw new NotFoundError(`Workspace ${workspaceId} not found`);
-  const projects = await projectRows(db, workspaceId);
+const SERIES_COLUMNS = ["id", "workspaceId", "name", "createdAt", "trashedAt"] as const;
+const MEMBERSHIP_COLUMNS = ["projectId", "seriesId", "workspaceId", "seriesPosition", "createdAt"] as const;
+
+type SeriesProbe =
+  | { status: "absent" }
+  | { status: "partial"; message: string }
+  | { status: "ready" };
+
+type SeriesSnapshot =
+  | { status: "absent" }
+  | { status: "partial"; message: string }
+  | {
+      status: "ready";
+      series: Array<{ id: string; workspaceId: string; name: string; createdAt: Date; trashedAt: Date | null }>;
+      memberships: Array<{
+        projectId: string;
+        seriesId: string;
+        workspaceId: string;
+        seriesPosition: number | null;
+        createdAt: Date;
+      }>;
+    };
+
+function seriesOf(b: WorkspaceBackup): SeriesBackup[] {
+  return b.formatVersion === 2 ? b.series : [];
+}
+
+function membershipsOf(b: WorkspaceBackup): SeriesMembershipBackup[] {
+  return b.formatVersion === 2 ? b.seriesMemberships : [];
+}
+
+async function readConsistent<T>(db: DbOrTx, read: (tx: DbOrTx) => Promise<T>): Promise<T> {
+  if ("$transaction" in db && typeof db.$transaction === "function") {
+    return db.$transaction((tx) => read(tx));
+  }
+  return read(db);
+}
+
+async function tableColumns(db: DbOrTx, table: "Series" | "SeriesMembership"): Promise<Set<string>> {
+  const rows = await db.$queryRawUnsafe<Array<{ name: string }>>(`PRAGMA table_info("${table}")`);
+  return new Set(rows.map((row) => String(row.name)));
+}
+
+/** Distinguishes no Series tables, both tables, and a half-applied schema. */
+async function probeSeriesSchema(db: DbOrTx): Promise<SeriesProbe> {
+  const rows = await db.$queryRawUnsafe<Array<{ name: string }>>(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('Series', 'SeriesMembership')`,
+  );
+  const present = new Set(rows.map((row) => String(row.name)));
+  const hasSeries = present.has("Series");
+  const hasMembership = present.has("SeriesMembership");
+  if (!hasSeries && !hasMembership) return { status: "absent" };
+  if (!hasSeries || !hasMembership) {
+    return {
+      status: "partial",
+      message: `Series schema is partial (Series=${hasSeries ? "present" : "absent"}, SeriesMembership=${hasMembership ? "present" : "absent"}).`,
+    };
+  }
+  const missing: string[] = [];
+  const seriesColumns = await tableColumns(db, "Series");
+  const membershipColumns = await tableColumns(db, "SeriesMembership");
+  for (const column of SERIES_COLUMNS) if (!seriesColumns.has(column)) missing.push(`Series.${column}`);
+  for (const column of MEMBERSHIP_COLUMNS) if (!membershipColumns.has(column)) missing.push(`SeriesMembership.${column}`);
+  if (missing.length > 0) {
+    return { status: "partial", message: `Series schema is partial (missing ${missing.join(", ")}).` };
+  }
+  return { status: "ready" };
+}
+
+function seriesSchemaRequiredMessage(probe: Exclude<SeriesProbe, { status: "ready" }>): string {
+  if (probe.status === "absent") {
+    return "This backup is format version 2 and needs both Series and SeriesMembership tables. This database has neither. Restore will not create them. Use a database that already has the series tables, or the SQLite snapshot for a full copy.";
+  }
+  return `${probe.message} Restore will not migrate this database.`;
+}
+
+/**
+ * Table probe and series rows come from one transaction so version selection
+ * and the exported memberships describe the same snapshot.
+ */
+async function readSeriesSnapshot(tx: DbOrTx, workspaceId: string): Promise<SeriesSnapshot> {
+  const probe = await probeSeriesSchema(tx);
+  if (probe.status !== "ready") return probe;
+  try {
+    const series = await tx.series.findMany({ where: { workspaceId }, orderBy: { id: "asc" } });
+    const memberships = await tx.seriesMembership.findMany({
+      where: { workspaceId },
+      orderBy: { projectId: "asc" },
+    });
+    const seriesIds = new Set(series.map((row) => row.id));
+    if (memberships.some((row) => !seriesIds.has(row.seriesId) || row.workspaceId !== workspaceId)) {
+      throw new Error("Workspace backup is not restorable. Series membership data does not match the series snapshot.");
+    }
+    return { status: "ready", series, memberships };
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Workspace backup is not restorable.")) throw error;
+    throw new Error(`Workspace backup is not restorable. Series data could not be read. ${(error as Error).message}`);
+  }
+}
+
+function toSeriesBackup(
+  rows: Extract<SeriesSnapshot, { status: "ready" }>["series"],
+): SeriesBackup[] {
+  return rows.map((row) => ({
+    id: row.id,
+    workspaceId: row.workspaceId,
+    name: row.name,
+    createdAt: iso(row.createdAt),
+    ...trashFields(row),
+  }));
+}
+
+function toMembershipBackup(
+  rows: Extract<SeriesSnapshot, { status: "ready" }>["memberships"],
+): SeriesMembershipBackup[] {
+  return rows.map((row) => ({
+    projectId: row.projectId,
+    seriesId: row.seriesId,
+    workspaceId: row.workspaceId,
+    seriesPosition: row.seriesPosition,
+    createdAt: iso(row.createdAt),
+  }));
+}
+
+function schemaFailure(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; code: string }>): string {
+  return issues
+    .slice(0, 8)
+    .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`)
+    .join("; ");
+}
+
+export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Promise<WorkspaceBackup> {
+  const head = await readConsistent(db, async (tx) => {
+    const workspace = await workspaceRow(tx, workspaceId);
+    const projects = workspace ? await projectRows(tx, workspaceId) : [];
+    const series = await readSeriesSnapshot(tx, workspaceId);
+    return { workspace, projects, series };
+  });
+  if (!head.workspace) throw new NotFoundError(`Workspace ${workspaceId} not found`);
+  if (head.series.status === "partial") {
+    throw new Error(`Workspace backup is not restorable. ${head.series.message}`);
+  }
+  const workspace = head.workspace;
+  const projects = head.projects;
+  if (head.series.status === "ready") {
+    const projectIdsInSnapshot = new Set(projects.map((project) => project.id));
+    if (head.series.memberships.some((row) => !projectIdsInSnapshot.has(row.projectId))) {
+      throw new Error(
+        "Workspace backup is not restorable. A series membership names a project that is not in this workspace snapshot.",
+      );
+    }
+    if (head.series.series.length === 0 && head.series.memberships.length > 0) {
+      throw new Error("Workspace backup is not restorable. Series memberships exist without a series in this workspace.");
+    }
+  }
   const projectIds = projects.map((p) => p.id);
   const inProjects = { projectId: { in: projectIds } };
 
@@ -2877,16 +3036,34 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       ...(projectAssistantSettings.length ? { projectAssistantSettings: projectAssistantSettings.length } : {}),
     },
   };
+  if (head.series.status === "ready" && head.series.series.length > 0) {
+    const series = toSeriesBackup(head.series.series);
+    const seriesMemberships = toMembershipBackup(head.series.memberships);
+    const v2 = {
+      ...body,
+      formatVersion: 2 as const,
+      series,
+      seriesMemberships,
+      counts: {
+        ...body.counts,
+        series: series.length,
+        seriesMemberships: seriesMemberships.length,
+      },
+    };
+    const withChecksum = { ...v2, checksum: backupChecksum(v2) };
+    const parsed = workspaceBackupV2Schema.safeParse(withChecksum);
+    if (!parsed.success || parsed.data.series.length !== series.length) {
+      const detail = parsed.success ? "series rows were dropped" : schemaFailure(parsed.error.issues);
+      throw new Error(`Workspace backup is not restorable. ${detail}`);
+    }
+    return parsed.data;
+  }
   const backup = { ...body, checksum: backupChecksum(body) };
   const parsed = workspaceBackupV1Schema.safeParse(backup);
   if (!parsed.success) {
-    const detail = parsed.error.issues
-      .slice(0, 8)
-      .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`)
-      .join("; ");
-    throw new Error(`Workspace backup is not restorable. ${detail}`);
+    throw new Error(`Workspace backup is not restorable. ${schemaFailure(parsed.error.issues)}`);
   }
-  return backup;
+  return parsed.data;
 }
 
 export interface BackupSummary {
@@ -2900,7 +3077,7 @@ export interface BackupSummary {
 export interface BackupValidation {
   ok: boolean;
   issues: Issue[];
-  backup: WorkspaceBackupV1 | null;
+  backup: WorkspaceBackup | null;
   summary: BackupSummary | null;
 }
 
@@ -2917,7 +3094,7 @@ function checkUnique(values: string[], label: string, issues: Issue[]) {
 }
 
 /** Structural and referential checks that need no database. */
-function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
+function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
   const issues: Issue[] = [];
   const { checksum, ...rest } = b;
   if (backupChecksum(rest) !== checksum) {
@@ -2989,6 +3166,19 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
   for (const key of Object.keys(actualCounts) as (keyof BackupCounts)[]) {
     if (actualCounts[key] !== (b.counts[key] ?? 0)) {
       issues.push(errorIssue("BACKUP_COUNT_MISMATCH", `counts.${key} is ${b.counts[key]} but the backup contains ${actualCounts[key]}.`));
+    }
+  }
+  if (b.formatVersion === 2) {
+    if (b.counts.series !== b.series.length) {
+      issues.push(errorIssue("BACKUP_COUNT_MISMATCH", `counts.series is ${b.counts.series} but the backup contains ${b.series.length}.`));
+    }
+    if (b.counts.seriesMemberships !== b.seriesMemberships.length) {
+      issues.push(
+        errorIssue(
+          "BACKUP_COUNT_MISMATCH",
+          `counts.seriesMemberships is ${b.counts.seriesMemberships} but the backup contains ${b.seriesMemberships.length}.`,
+        ),
+      );
     }
   }
 
@@ -3993,7 +4183,46 @@ function checkInternalConsistency(b: WorkspaceBackupV1): Issue[] {
       issues.push(integrity(`Audit entry ${a.id} has unreadable details JSON.`));
     }
   }
+  appendSeriesIntegrity(b, issues);
   return issues;
+}
+
+function appendSeriesIntegrity(b: WorkspaceBackup, issues: Issue[]) {
+  if (b.formatVersion !== 2) return;
+  const seriesIds = new Set<string>();
+  for (const series of b.series) {
+    if (seriesIds.has(series.id)) issues.push(integrity(`Series ${series.id} is duplicated.`));
+    seriesIds.add(series.id);
+    if (series.workspaceId !== b.workspace.id) {
+      issues.push(integrity(`Series ${series.id} belongs to another workspace.`));
+    }
+  }
+  const projectIds = new Set(b.projects.map((project) => project.id));
+  const seenProjects = new Set<string>();
+  const positions = new Map<string, Set<number>>();
+  for (const membership of b.seriesMemberships) {
+    if (seenProjects.has(membership.projectId)) {
+      issues.push(integrity(`Project ${membership.projectId} has more than one series membership.`));
+    }
+    seenProjects.add(membership.projectId);
+    if (membership.workspaceId !== b.workspace.id) {
+      issues.push(integrity(`Series membership for ${membership.projectId} belongs to another workspace.`));
+    }
+    if (!seriesIds.has(membership.seriesId)) {
+      issues.push(integrity(`Series membership for ${membership.projectId} references missing series ${membership.seriesId}.`));
+    }
+    if (!projectIds.has(membership.projectId)) {
+      issues.push(integrity(`Series membership references missing project ${membership.projectId}.`));
+    }
+    if (membership.seriesPosition !== null) {
+      const used = positions.get(membership.seriesId) ?? new Set<number>();
+      if (used.has(membership.seriesPosition)) {
+        issues.push(integrity(`Series ${membership.seriesId} repeats position ${membership.seriesPosition}.`));
+      }
+      used.add(membership.seriesPosition);
+      positions.set(membership.seriesId, used);
+    }
+  }
 }
 
 const COLLISION_ID_CHUNK = 500;
@@ -4006,7 +4235,7 @@ async function countIdsInChunks(ids: string[], countIds: (chunk: string[]) => Pr
   return total;
 }
 
-async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]> {
+async function findCollisions(db: DbOrTx, b: WorkspaceBackup): Promise<Issue[]> {
   const issues: Issue[] = [];
   const check = async (label: string, count: Promise<number>) => {
     const n = await count;
@@ -4019,6 +4248,18 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]
       );
     }
   };
+  if (b.formatVersion === 2 && b.series.length > 0) {
+    const probe = await probeSeriesSchema(db);
+    if (probe.status === "ready") {
+      await check(
+        "series",
+        countIdsInChunks(
+          b.series.map((series) => series.id),
+          (ids) => db.series.count({ where: { id: { in: ids } } }),
+        ),
+      );
+    }
+  }
   await check("workspace", db.workspace.count({ where: { id: b.workspace.id } }));
   await check(
     "project",
@@ -4288,7 +4529,7 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackupV1): Promise<Issue[]
   return issues;
 }
 
-function summarize(b: WorkspaceBackupV1): BackupSummary {
+function summarize(b: WorkspaceBackup): BackupSummary {
   return {
     workspaceId: b.workspace.id,
     workspaceName: b.workspace.name,
@@ -4322,7 +4563,7 @@ export async function validateWorkspaceBackup(
   if (!obj || typeof obj !== "object" || obj.format !== BACKUP_FORMAT) {
     return { ok: false, issues: [errorIssue("UNSUPPORTED_FORMAT", `"format" must be "${BACKUP_FORMAT}".`)], backup: null, summary: null };
   }
-  if (obj.formatVersion !== BACKUP_FORMAT_VERSION) {
+  if (obj.formatVersion !== 1 && obj.formatVersion !== 2) {
     return {
       ok: false,
       issues: [errorIssue("UNSUPPORTED_FORMAT_VERSION", `Backup formatVersion ${JSON.stringify(obj.formatVersion)} is not supported.`)],
@@ -4330,7 +4571,7 @@ export async function validateWorkspaceBackup(
       summary: null,
     };
   }
-  const parsed = workspaceBackupV1Schema.safeParse(raw);
+  const parsed = obj.formatVersion === 1 ? workspaceBackupV1Schema.safeParse(raw) : workspaceBackupV2Schema.safeParse(raw);
   if (!parsed.success) {
     return {
       ok: false,
@@ -4341,6 +4582,12 @@ export async function validateWorkspaceBackup(
   }
   const backup = parsed.data;
   const issues = checkInternalConsistency(backup);
+  if (backup.formatVersion === 2) {
+    const probe = await probeSeriesSchema(db);
+    if (probe.status !== "ready") {
+      issues.push(errorIssue("SERIES_SCHEMA_REQUIRED", seriesSchemaRequiredMessage(probe)));
+    }
+  }
   if (options.idStrategy === "preserve") issues.push(...(await findCollisions(db, backup)));
   return { ok: !hasErrors(issues), issues, backup, summary: summarize(backup) };
 }
@@ -4404,6 +4651,7 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
 
   const workspaceId = assign(b.workspace.id, "wsp");
   b.projects.forEach((p) => assign(p.id, "prj"));
+  seriesOf(b).forEach((series) => assign(series.id, "ser"));
   b.records.forEach((r) => assign(r.id, "rec"));
   b.revisions.forEach((r) => assign(r.id, "rev"));
   b.sources.forEach((s) => assign(s.id, "src"));
@@ -4500,6 +4748,30 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
             defaultExportDraftId: null,
           })),
         });
+        const seriesRows = seriesOf(b);
+        if (seriesRows.length) {
+          await tx.series.createMany({
+            data: seriesRows.map((series) => ({
+              id: m(series.id),
+              workspaceId,
+              name: series.name,
+              createdAt: new Date(series.createdAt),
+              trashedAt: dateOrNull(series.trashedAt),
+            })),
+          });
+        }
+        const membershipRows = membershipsOf(b);
+        if (membershipRows.length) {
+          await tx.seriesMembership.createMany({
+            data: membershipRows.map((membership) => ({
+              projectId: m(membership.projectId),
+              seriesId: m(membership.seriesId),
+              workspaceId,
+              seriesPosition: membership.seriesPosition,
+              createdAt: new Date(membership.createdAt),
+            })),
+          });
+        }
         for (const cover of projectCoversOf(b)) {
           await tx.projectCover.create({
             data: {

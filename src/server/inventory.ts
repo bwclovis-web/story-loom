@@ -119,6 +119,20 @@ export interface ProjectInventory {
   }>;
 }
 
+export interface SeriesMembershipInventory {
+  projectId: string;
+  seriesPosition: number | null;
+  createdAt: string;
+}
+
+export interface SeriesInventory {
+  id: string;
+  nameSha256: string;
+  trashed: boolean;
+  createdAt: string;
+  memberships: SeriesMembershipInventory[];
+}
+
 export interface WorkspaceInventory {
   id: string;
   nameSha256: string;
@@ -126,6 +140,11 @@ export interface WorkspaceInventory {
   createdAt: string;
   dictionary: { entries: number; entriesSha256: string };
   projects: ProjectInventory[];
+  /**
+   * Present when this workspace has Series rows. Omitted when it has none,
+   * including when the tables are absent, so older inventories still compare.
+   */
+  series?: SeriesInventory[];
 }
 
 export interface DatabaseInventory {
@@ -411,6 +430,37 @@ function projectInventory(reader: Reader, project: Row): ProjectInventory {
   };
 }
 
+/**
+ * Series identity for recovery comparison. Names are hashed.
+ * Returns undefined when the table is absent. An empty list is omitted by
+ * the caller so older inventories, which have no series key, still compare.
+ */
+function seriesInventory(reader: Reader, workspaceId: string): SeriesInventory[] | undefined {
+  if (!reader.has("Series")) return undefined;
+  const memberships = reader.has("SeriesMembership")
+    ? reader.rows(
+        "SeriesMembership",
+        ["projectId", "seriesId", "seriesPosition", "createdAt"],
+        "WHERE workspaceId = ? ORDER BY projectId",
+        [workspaceId],
+      )
+    : [];
+  const bySeries = groupBy(memberships, (row) => String(row.seriesId));
+  return reader
+    .rows("Series", ["id", "name", "trashedAt", "createdAt"], "WHERE workspaceId = ? ORDER BY id", [workspaceId])
+    .map((series) => ({
+      id: String(series.id),
+      nameSha256: sha256(String(series.name)),
+      trashed: series.trashedAt !== null && series.trashedAt !== undefined,
+      createdAt: iso(series.createdAt),
+      memberships: (bySeries.get(String(series.id)) ?? []).map((membership) => ({
+        projectId: String(membership.projectId),
+        seriesPosition: num(membership.seriesPosition),
+        createdAt: iso(membership.createdAt),
+      })),
+    }));
+}
+
 /** Inventory of the SQLite file at `file`. Opens it read-only; never writes. */
 export function inventoryDatabase(file: string): DatabaseInventory {
   const sqlite = new Database(file, { readonly: true, fileMustExist: true });
@@ -428,8 +478,10 @@ export function inventoryDatabase(file: string): DatabaseInventory {
           .rows("DictionaryEntry", ["projectId", "word", "caseSensitive", "note", "origin"], "WHERE workspaceId = ?", [w.id])
           .map((d) => stableStringify({ projectId: d.projectId ?? null, word: d.word, caseSensitive: Boolean(d.caseSensitive), note: d.note, origin: d.origin }))
           .sort();
+        const workspaceId = String(w.id);
+        const series = seriesInventory(reader, workspaceId);
         return {
-          id: String(w.id),
+          id: workspaceId,
           nameSha256: sha256(String(w.name)),
           trashed: w.trashedAt !== null && w.trashedAt !== undefined,
           createdAt: iso(w.createdAt),
@@ -437,6 +489,7 @@ export function inventoryDatabase(file: string): DatabaseInventory {
           projects: reader
             .rows("Project", ["id", "title", "trashedAt", "createdAt"], "WHERE workspaceId = ? ORDER BY id", [w.id])
             .map((p) => projectInventory(reader, p)),
+          ...(series && series.length > 0 ? { series } : {}),
         };
       });
 
@@ -473,7 +526,9 @@ export interface InventoryDifference {
 function keyOf(item: unknown): string | null {
   if (!item || typeof item !== "object") return null;
   const o = item as Record<string, unknown>;
-  for (const k of ["id", "n", "packageId"]) if (o[k] !== undefined && o[k] !== null) return `${k}=${String(o[k])}`;
+  for (const k of ["id", "n", "packageId", "projectId"]) {
+    if (o[k] !== undefined && o[k] !== null) return `${k}=${String(o[k])}`;
+  }
   return null;
 }
 

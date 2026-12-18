@@ -25,6 +25,7 @@ export default async function BackupPage() {
           imported source file and image in the workspace, including anything in the Trash. Keep it outside the
           repository. Workspaces in the Trash are listed on the Trash page instead.
         </p>
+        <p className="small muted">{BACKUP.seriesPortableNote}</p>
         <HelpHint anchor="full-backup" topic="full backups">
           A backup holds everything in the workspace and can be restored. A context export cannot. A backup kept on this
           computer will not survive losing the computer, so keep a copy somewhere else you control.

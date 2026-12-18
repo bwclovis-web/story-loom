@@ -4552,7 +4552,7 @@ export function HelpContent() {
 
       <Section id="backup">
         <Sub id="full-backup">
-          <p>A backup is a complete copy of a workspace that you can restore later.</p>
+          <p>A workspace backup is a restorable copy of one workspace.</p>
           <ol>
             <li>
               Open <L>{SHELL.settings}</L> at the bottom of the left navigation, then choose <L>{SHELL.backups}</L>.
@@ -4574,6 +4574,7 @@ export function HelpContent() {
             always starts outside the Trash. A workspace in the Trash is not listed here; download its backup from the{" "}
             <L>{SHELL.trash}</L> page.
           </p>
+          <p>{BACKUP.seriesPortableNote}</p>
           <details>
             <summary>Backing up every workspace at once</summary>
             <p>

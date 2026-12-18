@@ -4,7 +4,7 @@ import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import type { ChangePackageV1Input } from "@/changePackage/schema.v1";
 import { sha256, stableStringify } from "@/domain/json";
 import { inventoryDatabase } from "@/server/inventory";
-import { createWorkspaceBackup, knownMigrations, restoreWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, knownMigrations, restoreWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import { applyChangePackage } from "@/server/services/changePackageService";
 import { applyChapterImport } from "@/server/services/chapterImportService";
 import { addDictionaryEntry } from "@/server/services/dictionaryService";
@@ -230,7 +230,7 @@ async function buildEarly(): Promise<WorkspaceBackupV1> {
 }
 
 /** Inventory of a backup restored with its original IDs into a fresh database, without run metadata. */
-async function expectedInventory(backup: WorkspaceBackupV1) {
+async function expectedInventory(backup: WorkspaceBackup) {
   const t = await createTestDb();
   const outcome = await restoreWorkspaceBackup(t.db, JSON.stringify(backup), { idStrategy: "preserve" });
   if (!outcome.ok) throw new Error(`fixture does not restore: ${JSON.stringify(outcome.issues)}`);

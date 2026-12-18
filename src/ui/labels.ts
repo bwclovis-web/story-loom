@@ -3730,6 +3730,8 @@ export const TRASH = {
 export const BACKUP = {
   heading: "Backup & restore",
   downloadHeading: "Download a workspace backup",
+  seriesPortableNote:
+    "A workspace with series rows downloads format version 2 and includes each series and its memberships, including an empty series and a series in the Trash. A version 1 file does not include those rows. Restoring a version 1 file keeps the series name on the project and does not create membership. A version 2 file restores only into a database that already has the series tables. Restore does not create those tables. pnpm db:backup remains the full database copy.",
   restoreHeading: "Restore a backup as a new workspace",
   mirrorHeading: "Also copy full backups to a folder",
   mirrorLead:

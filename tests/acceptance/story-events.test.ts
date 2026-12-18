@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, stableStringify } from "@/domain/json";
-import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, restoreWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import { startAuthorRewrite } from "@/server/services/draftService";
 import { MutationRejectedError } from "@/server/services/errors";
 import { addRecordImages } from "@/server/services/imageService";
@@ -315,7 +314,7 @@ async function expectStoryCopy(db: TestDb["db"], options: { remapDraft: boolean;
   expect(evidence.contentHash).toHaveLength(64);
 }
 
-function withoutStoryEvents(backup: WorkspaceBackupV1): WorkspaceBackupV1 {
+function withoutStoryEvents(backup: WorkspaceBackup): WorkspaceBackup {
   const {
     checksum: _checksum,
     storyEvents: _events,
@@ -335,5 +334,5 @@ function withoutStoryEvents(backup: WorkspaceBackupV1): WorkspaceBackupV1 {
     ...countRest
   } = counts;
   const body = { ...rest, counts: countRest };
-  return { ...body, checksum: sha256(stableStringify(body)) };
+  return { ...body, checksum: sha256(stableStringify(body)) } as WorkspaceBackup;
 }

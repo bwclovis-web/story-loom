@@ -1,11 +1,10 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, stableStringify } from "@/domain/json";
 import { memoryGrantSource, type LocalGrant } from "@/mcp/grant";
 import { createWordlyMcpServer } from "@/mcp/server";
-import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
+import { createWorkspaceBackup, restoreWorkspaceBackup, type WorkspaceBackup } from "@/server/services/backupService";
 import { applyChangePackage } from "@/server/services/changePackageService";
 import { exportContextBundle } from "@/server/services/contextExportService";
 import { MutationRejectedError } from "@/server/services/errors";
@@ -240,7 +239,8 @@ describe("reference links", () => {
 });
 
 describe("backup and restore", () => {
-  const resign = (b: Omit<WorkspaceBackupV1, "checksum">): WorkspaceBackupV1 => ({ ...b, checksum: sha256(stableStringify(b)) });
+  const resign = (b: Omit<WorkspaceBackup, "checksum">): WorkspaceBackup =>
+    ({ ...b, checksum: sha256(stableStringify(b)) }) as WorkspaceBackup;
 
   async function withEverything() {
     await seedScenes();

@@ -216,10 +216,16 @@ describe("series identity foundation", () => {
       const series = await createSeries(t.db, { workspaceId: workspace.id, name: "Lantern Archives" });
       await createSeriesMembership(t.db, { seriesId: series.id, projectId: project.id, seriesPosition: 1 });
       const portable = await createWorkspaceBackup(t.db, workspace.id);
+      expect(portable.formatVersion).toBe(2);
       const roundTrip = await restoreWorkspaceBackup(copy.db, portable, { idStrategy: "preserve" });
       expect(roundTrip.ok).toBe(true);
-      expect(await copy.db.series.count()).toBe(0);
-      expect(await copy.db.seriesMembership.count()).toBe(0);
+      expect(await copy.db.series.count()).toBe(1);
+      expect(await copy.db.seriesMembership.count()).toBe(1);
+      const restoredSeries = await copy.db.series.findUniqueOrThrow({ where: { id: series.id } });
+      expect(restoredSeries.name).toBe("Lantern Archives");
+      const restoredMembership = await copy.db.seriesMembership.findUniqueOrThrow({ where: { projectId: project.id } });
+      expect(restoredMembership.seriesId).toBe(series.id);
+      expect(restoredMembership.seriesPosition).toBe(1);
       const restoredProject = await copy.db.project.findUniqueOrThrow({ where: { id: project.id } });
       expect(restoredProject.id).toBe(project.id);
       expect(restoredProject.seriesName).toBeNull();

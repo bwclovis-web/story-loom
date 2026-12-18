@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, stableStringify } from "@/domain/json";
 import {
   applyAssignments,
@@ -8,6 +7,7 @@ import {
 import {
   createWorkspaceBackup,
   restoreWorkspaceBackup,
+  type WorkspaceBackup,
 } from "@/server/services/backupService";
 import { getRecord } from "@/server/services/recordService";
 import { CHAPTER_PROSE, createTestDb, IDS, seedProject, type TestDb } from "../helpers";
@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { L } from "../fixtures/legacy/ids";
 
-function comparable(b: WorkspaceBackupV1) {
+function comparable(b: WorkspaceBackup) {
   const { createdAt: _c, checksum: _s, counts: _n, ...rest } = b;
   return { ...rest, auditEntries: rest.auditEntries.filter((a) => a.action !== "workspace.restore") };
 }

@@ -1,4 +1,4 @@
-# Workspace backup format (`wordly.workspace-backup`, v1)
+# Workspace backup format (`wordly.workspace-backup`, v1 and v2)
 
 A complete copy of one workspace, produced by **Backup & restore** in the app,
 `GET /backup/<workspaceId>`, or `pnpm db:backup`. Schema:
@@ -71,11 +71,36 @@ A restore checks the whole file first and writes nothing if any check fails:
   that record, and its decoded data matches its size, its hash and the format it claims;
 - a record with a `trashBatchId` also has `trashedAt`;
 - the backup was not written by a newer schema than this app;
-- when preserving IDs, none of them already exist in the target database.
+- when preserving IDs, none of them already exist in the target database;
+- for format version 2, series and membership ids are unique, every membership stays in the backup workspace, references resolve, and a non-null series position is not repeated in one series;
+- for format version 2, the target database already has both `Series` and `SeriesMembership`. A missing or partial schema is rejected before any write, and the restore does not create the tables.
 
 ## Series identity
 
-Format v1 does not include `Series` or `SeriesMembership`. A backup written by this version omits those rows, and restoring a v1 file does not create them. `seriesName` remains the legacy label stored on the project. Portable recovery of series membership needs a later format version. Until that version exists, a SQLite snapshot is the only full copy of those tables. Authoritative membership activation has to wait until that recovery has been verified, or the activation has to stay off the live database until the recovery exists.
+Format version 1 does not include `series` or `seriesMemberships`. Restoring a v1 file does not create `Series` or `SeriesMembership` rows, and it does not turn `seriesName` into membership. `seriesName` remains the legacy label stored on the project.
+
+The writer chooses the version from one read of the database:
+
+| Database | File |
+| --- | --- |
+| `Series` and `SeriesMembership` are both absent | Version 1. The Series delegates are not queried |
+| Both tables exist and this workspace has no `Series` rows | Version 1. There are no series rows to carry |
+| Both tables exist and this workspace has one or more `Series` rows, including a series with no members and a series in the Trash | Version 2. Both arrays are present. `seriesMemberships` may be empty |
+| Only one of the two tables exists, or a required column is missing | Backup creation fails. The writer does not fall back to version 1 |
+
+Version 2 adds:
+
+| Field | What it preserves |
+| --- | --- |
+| `series` | `id`, `workspaceId`, `name`, `createdAt`, and `trashedAt` when the series is in the Trash. `name` is stored and restored verbatim |
+| `seriesMemberships` | `projectId` (the membership's only identity), `seriesId`, `workspaceId`, `seriesPosition` (`null` when unset), `createdAt`. There is no separate membership id |
+| `counts.series`, `counts.seriesMemberships` | Required on version 2 and absent on version 1 |
+
+`workspaceId` on every series and membership must be the backup workspace. A project has one membership. A repeated non-null `seriesPosition` in one series is rejected. Several null positions are allowed. A version 2 restore writes series rows only when the target already has both tables. It does not run a migration and it does not create the tables. A version 2 file restored into a database without those tables is rejected before any write.
+
+`app.migrations` is still the list of migration folders known to the writing app. A listed series migration does not mean the source database has the tables, and restore does not apply it.
+
+The SQLite snapshot remains the complete copy of persisted data. Version 2 does not add `WeaveBuildRun` or proofread suggestion text. The sync bundle is a separate format and is unchanged.
 
 ## Restore modes
 

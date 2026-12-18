@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { WorkspaceBackupV1 } from "@/backup/format.v1";
 import { sha256, stableStringify } from "@/domain/json";
 import { applyChangePackage } from "@/server/services/changePackageService";
 import {
   createWorkspaceBackup,
   restoreWorkspaceBackup,
   validateWorkspaceBackup,
+  type WorkspaceBackup,
 } from "@/server/services/backupService";
 import { getRecord, setProtection, updateRecord } from "@/server/services/recordService";
 import { CHAPTER_PROSE, createTestDb, IDS, makePackage, seedProject, type TestDb } from "../helpers";
@@ -31,13 +31,13 @@ async function buildHistory(t: TestDb) {
 }
 
 /** Comparable view of a backup: drops the backup timestamp/checksum and the restore audit entries. */
-function comparable(b: WorkspaceBackupV1) {
+function comparable(b: WorkspaceBackup) {
   const { createdAt: _c, checksum: _s, counts: _n, ...rest } = b;
   return { ...rest, auditEntries: rest.auditEntries.filter((a) => a.action !== "workspace.restore") };
 }
 
-function resign(b: Omit<WorkspaceBackupV1, "checksum">): WorkspaceBackupV1 {
-  return { ...b, checksum: sha256(stableStringify(b)) };
+function resign(b: Omit<WorkspaceBackup, "checksum">): WorkspaceBackup {
+  return { ...b, checksum: sha256(stableStringify(b)) } as WorkspaceBackup;
 }
 
 describe("full workspace backup and restore", () => {
@@ -157,7 +157,7 @@ describe("full workspace backup and restore", () => {
     });
     expect((await validateWorkspaceBackup(target.db, missingRevision, { idStrategy: "preserve" })).ok).toBe(false);
 
-    const unsupported = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 2 }, { idStrategy: "preserve" });
+    const unsupported = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 3 }, { idStrategy: "preserve" });
     expect(unsupported.issues.map((i) => i.code)).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     expect(await target.db.workspace.count()).toBe(0);
