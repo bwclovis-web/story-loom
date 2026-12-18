@@ -4582,12 +4582,19 @@ export function HelpContent() {
             always starts outside the Trash. A workspace in the Trash is not listed here; download its backup from the{" "}
             <L>{SHELL.trash}</L> page.
           </p>
+          <p>
+            A version 2 download is refused when a series-scoped reference points at another project that does not share
+            a confirmed series membership. The stored series name is not membership. Nothing in the workspace is deleted
+            to make the download succeed. The SQLite snapshot from a full backup remains the complete copy.
+          </p>
           <p>{BACKUP.seriesPortableNote}</p>
           <details>
             <summary>Backing up every workspace at once</summary>
             <p>
               Run <Cmd script="db:backup" />. It only reads your data. It writes a folder under <code>backups/</code>{" "}
-              in the Story Loom folder with a copy of the database file and one backup file per workspace.
+              in the Story Loom folder with a copy of the database file and one backup file per workspace. If a
+              workspace file cannot be restored, the database copy stays in that folder and the command reports that the
+              portable backup was not published.
             </p>
           </details>
           <p>Make a backup before importing many files, before applying a large package, and at the end of a work session.</p>

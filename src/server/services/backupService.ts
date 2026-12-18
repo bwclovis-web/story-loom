@@ -1629,6 +1629,14 @@ function schemaFailure(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>;
     .join("; ");
 }
 
+function consistencyFailure(issues: readonly Issue[]): string {
+  return issues
+    .filter((issue) => issue.severity === "error")
+    .slice(0, 8)
+    .map((issue) => issue.message)
+    .join(" ");
+}
+
 export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Promise<WorkspaceBackup> {
   const head = await readConsistent(db, async (tx) => {
     const workspace = await workspaceRow(tx, workspaceId);
@@ -3056,6 +3064,10 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       const detail = parsed.success ? "series rows were dropped" : schemaFailure(parsed.error.issues);
       throw new Error(`Workspace backup is not restorable. ${detail}`);
     }
+    const consistency = checkInternalConsistency(parsed.data);
+    if (hasErrors(consistency)) {
+      throw new Error(`Workspace backup is not restorable. ${consistencyFailure(consistency)}`);
+    }
     return parsed.data;
   }
   const backup = { ...body, checksum: backupChecksum(body) };
@@ -3376,6 +3388,30 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     return Boolean(series && homeSeries && series === homeSeries);
   };
 
+  /**
+   * A missing id stays a missing-record issue. A present record that fails
+   * seriesCompatible is reported as a membership or label mismatch, not as
+   * a missing row. Messages use ids only.
+   */
+  const seriesReferenceIssue = (subject: string, owningProjectId: string, recordId: string | null | undefined): Issue | null => {
+    if (recordId && seriesCompatible(owningProjectId, recordId)) return null;
+    if (!recordId || !recordIds.has(recordId)) {
+      return integrity(`${subject} references missing record ${recordId}.`);
+    }
+    const home = recordProject.get(recordId);
+    if (home !== owningProjectId && recordWorldScope.get(recordId) !== "series") {
+      return integrity(`${subject} references record ${recordId}, which is not series-shared.`);
+    }
+    if (b.formatVersion === 2) {
+      return integrity(
+        `${subject} references record ${recordId} in another project without a shared series membership.`,
+      );
+    }
+    return integrity(
+      `${subject} references record ${recordId} in another project whose stored series name does not match.`,
+    );
+  };
+
   for (const p of b.projects) {
     if (p.workspaceId !== b.workspace.id) issues.push(integrity(`Project ${p.id} belongs to another workspace.`));
     if (p.defaultReadingDraftId && (!draftIds.has(p.defaultReadingDraftId) || draftProject.get(p.defaultReadingDraftId) !== p.id)) {
@@ -3561,9 +3597,8 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       issues.push(integrity(`Board card ${c.id} references missing board ${c.boardId}.`));
     }
     if (c.kind === "record") {
-      if (!c.recordId || !seriesCompatible(c.projectId, c.recordId)) {
-        issues.push(integrity(`Board card ${c.id} references missing record ${c.recordId}.`));
-      }
+      const issue = seriesReferenceIssue(`Board card ${c.id}`, c.projectId, c.recordId);
+      if (issue) issues.push(issue);
     }
     if (c.kind === "image") {
       if (!c.imageId || !imageIds.has(c.imageId)) {
@@ -3578,12 +3613,17 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
               return hostRecordId ? seriesCompatible(c.projectId, hostRecordId) : false;
             })());
         if (!imageOk) {
-          issues.push(integrity(`Board card ${c.id} references missing image ${c.imageId}.`));
+          const hostRecordId = recordImagesOf(b).find((img) => img.id === c.imageId)?.recordId;
+          const issue = hostRecordId
+            ? seriesReferenceIssue(`Board card ${c.id}`, c.projectId, hostRecordId)
+            : integrity(`Board card ${c.id} references missing image ${c.imageId}.`);
+          issues.push(issue ?? integrity(`Board card ${c.id} references missing image ${c.imageId}.`));
         }
       }
     }
-    if (c.recordId && !seriesCompatible(c.projectId, c.recordId)) {
-      issues.push(integrity(`Board card ${c.id} references missing record ${c.recordId}.`));
+    if (c.recordId) {
+      const issue = seriesReferenceIssue(`Board card ${c.id}`, c.projectId, c.recordId);
+      if (issue) issues.push(issue);
     }
   });
   const mapIds = new Set(worldMapsOf(b).map((x) => x.id));
@@ -3599,7 +3639,10 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
         imageHome === m.projectId ||
         (hostRecordId != null && seriesCompatible(m.projectId, hostRecordId));
       if (!imageOk) {
-        issues.push(integrity(`World map ${m.id} references missing image ${m.imageId}.`));
+        const issue = hostRecordId
+          ? seriesReferenceIssue(`World map ${m.id}`, m.projectId, hostRecordId)
+          : integrity(`World map ${m.id} references missing image ${m.imageId}.`);
+        issues.push(issue ?? integrity(`World map ${m.id} references missing image ${m.imageId}.`));
       }
     }
   });
@@ -3637,9 +3680,8 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       issues.push(integrity(`World map pin ${p.id} area needs a closed boundary of at least three points.`));
     }
     if (recordId) {
-      if (!seriesCompatible(p.projectId, recordId)) {
-        issues.push(integrity(`World map pin ${p.id} references missing record ${recordId}.`));
-      }
+      const issue = seriesReferenceIssue(`World map pin ${p.id}`, p.projectId, recordId);
+      if (issue) issues.push(issue);
       const type = recordType.get(recordId);
       if (type && !isLinkableReferenceType(type)) {
         issues.push(integrity(`World map pin ${p.id} must point to a reference record.`));
@@ -3658,9 +3700,10 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     needProject(r.projectId, `Place relation ${r.id}`);
     const scope = r.scope ?? "book";
     for (const end of [r.fromRecordId, r.toRecordId]) {
-      const ok =
-        scope === "series" ? seriesCompatible(r.projectId, end) : recordProject.get(end) === r.projectId && recordIds.has(end);
-      if (!ok) {
+      if (scope === "series") {
+        const issue = seriesReferenceIssue(`Place relation ${r.id}`, r.projectId, end);
+        if (issue) issues.push(issue);
+      } else if (recordProject.get(end) !== r.projectId || !recordIds.has(end)) {
         issues.push(integrity(`Place relation ${r.id} references missing record ${end}.`));
       }
     }
@@ -3685,9 +3728,10 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     needProject(r.projectId, `Record relation ${r.id}`);
     const scope = r.scope ?? "book";
     for (const end of [r.fromRecordId, r.toRecordId]) {
-      const ok =
-        scope === "series" ? seriesCompatible(r.projectId, end) : recordProject.get(end) === r.projectId && recordIds.has(end);
-      if (!ok) {
+      if (scope === "series") {
+        const issue = seriesReferenceIssue(`Record relation ${r.id}`, r.projectId, end);
+        if (issue) issues.push(issue);
+      } else if (recordProject.get(end) !== r.projectId || !recordIds.has(end)) {
         issues.push(integrity(`Record relation ${r.id} references missing record ${end}.`));
       }
     }

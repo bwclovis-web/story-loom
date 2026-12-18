@@ -369,20 +369,11 @@ describe("gated series membership reader", () => {
         kind: "part_of",
         scope: "series",
       });
-      const backup = await createWorkspaceBackup(t.db, workspace.id);
-      expect(backup.formatVersion).toBe(2);
-      const target = await createTestDb();
-      try {
-        const restored = await restoreWorkspaceBackup(target.db, backup, { idStrategy: "preserve" });
-        expect(restored.ok).toBe(false);
-        if (!restored.ok) {
-          expect(restored.issues.some((issue) => issue.code === "BACKUP_INTEGRITY")).toBe(true);
-        }
-        expect(await target.db.workspace.count()).toBe(0);
-        expect(await target.db.series.count()).toBe(0);
-      } finally {
-        await target.cleanup();
-      }
+      await expect(createWorkspaceBackup(t.db, workspace.id)).rejects.toThrow(
+        /without a shared series membership/,
+      );
+      expect(await t.db.placeRelation.count()).toBe(1);
+      expect(await t.db.record.count()).toBe(2);
     } finally {
       await t.cleanup();
     }

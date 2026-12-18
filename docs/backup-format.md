@@ -102,6 +102,8 @@ Version 2 adds:
 
 A version 2 file accepts a series-scoped reference that lives in one project and points at a record in another when both projects have a membership in the same series in that file. The stored series name is not that check. A version 1 file still accepts that reference when the stored series names match after trim. Neither version turns a series name into membership on restore.
 
+Version 2 creation runs the same internal consistency check as restore before the file is returned or written. If that check fails, creation throws and no portable file is published. A full backup keeps the SQLite snapshot that was already written and reports that the portable backup was not published. A missing record and a membership-incompatible reference are reported separately. Historical rows stay in the database.
+
 The SQLite snapshot remains the complete copy of persisted data. Version 2 does not add `WeaveBuildRun` or proofread suggestion text. The sync bundle is a separate format and is unchanged.
 
 ## Restore modes

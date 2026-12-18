@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP4 version 2 backup consistency accepted (Dec 18, 2026)
+
+- The author accepted the version 2 portable backup consistency correction. A1-WP4 is not complete.
+- A version 2 portable backup is checked with the same internal consistency rules used on restore before the file is returned or written. An inconsistent file is refused. A missing record and a series-scoped reference whose projects do not share a membership are reported separately. Messages use ids only.
+- Historical records, relations, and other stored rows stay in the database. Restore validation is unchanged except for those more accurate messages. Version 1 files still use the trimmed series name. Membership is not inferred from `seriesName`.
+- If a full backup has already written the SQLite snapshot and a portable workspace file then fails, the snapshot is kept and the failure says the portable backup was not published.
+- The working manuscript database was not migrated, membership was not activated there, and the reader gate was not turned on. `PROJECT_RULES.md` is unchanged. A1-WP4 is not complete. Cutover, A1-WP5, and A1-WP6 are not authorized.
+
+### Rollback
+
+Revert this note, the version 2 create-time consistency check, the diagnostic wording, Help, and the backup-format note. Reverting the code does not change the manuscript database. Discard disposable verification files under `local/a1-wp4/`.
+
 ## A1-WP4 Phase A accepted (Dec 18, 2026)
 
 - `listSeriesBookProjects` can resolve siblings from confirmed Series membership when `WORDLY_SERIES_MEMBERSHIP_READER` is exactly `on`. The default is off. Any other value, including unset, `true`, and `ON`, keeps exact `seriesName` matching. Confirmed membership rows do not change sharing while the gate is off.

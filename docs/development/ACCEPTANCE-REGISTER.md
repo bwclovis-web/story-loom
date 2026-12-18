@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. A1 is not complete. A1-WP4 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1 is not complete. A1-WP4 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -207,6 +207,32 @@ Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP4 Ph
 ### Known limitation
 
 While the gate is off, live sharing still follows the stored series name. After any Series row exists, a portable backup is version 2, and restore accepts a series-scoped cross-project reference only when both projects share a membership in that file. A label-matched relation without membership can therefore be written to a version 2 file that restore refuses. The authoritative database has no Series tables, so its current portable backups stay version 1. The SQLite snapshot remains the complete copy. This does not block Phase A. Cutover must confirm membership and check version 2 restore before the authoritative reader is turned on.
+
+### Remaining authorization
+
+None for the A1-WP4 cutover, for `pnpm db:deploy` against `prisma/dev.db`, for membership activation on that file, for turning the reader on in the live environment, or for A1-WP5 and A1-WP6. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP4 version 2 backup consistency acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: the minimum version 2 portable backup consistency correction within A1-WP4. This section does not complete A1-WP4 or A1, does not turn `WORDLY_SERIES_MEMBERSHIP_READER` on for the authoritative application, does not authorize migration or membership activation on `prisma/dev.db`, does not amend `PROJECT_RULES.md`, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1, A1-WP2, A1-WP8a, A1-WP3, and A1-WP4 Phase A sections above are unchanged.
+
+Version 2 creation now runs `checkInternalConsistency` after the file schema-parses and before the backup is returned or written. Restore still uses that same function. Version 2 `seriesCompatible` still requires shared membership in the file. Version 1 still uses the trimmed `seriesName`. A matching label is not membership. Historical rows stay in the database.
+
+| Check | Evidence |
+|---|---|
+| Create-time consistency | `src/server/services/backupService.ts` runs `checkInternalConsistency` on a parsed version 2 file and throws `Workspace backup is not restorable` when the check has errors. Version 1 creation still schema-parses only. |
+| Documented invalid exports | `tests/acceptance/series-backup-consistency.test.ts` refuses a version 2 file when label-matched projects share a series-scoped relation without membership, and again after confirmation when a later label-matched project has no membership. Stored relations and records remain. `tests/acceptance/series-membership-reader.test.ts` now expects create to refuse the former create-then-restore-fail case. |
+| Diagnostics | The same consistency test reports `references missing record rec_missing_end` for a missing end, and `references record rec_checked_to in another project without a shared series membership` when memberships are removed. Restore of the membership-incompatible file writes nothing. |
+| Valid recovery | A valid version 2 backup of two confirmed members that share a series-scoped relation creates and restores. Relation ids and both memberships remain. |
+| Version 1 | The same label-matched relation still creates and restores as version 1 when the workspace has no Series rows. Restore creates no membership. |
+| Snapshot preservation | `writeFullBackup` of the inconsistent workspace keeps the SQLite snapshot, publishes no `.wordly-backup.json`, and reports that the portable backup was not published. The mirror copy does not run after that failure. |
+| Download | `src/app/(site)/backup/[workspaceId]/route.ts` returns the unrestorable message with status 409 and writes no attachment. |
+| Automated checks | This review re-ran the targeted set with `DATABASE_URL`, `WORDLY_LIBRARY_DIR`, and `WORDLY_SERIES_MEMBERSHIP_READER` unset and provider keys empty. Exit 0: 5 files, 29 tests passed, start 08:25:40, duration 7.89s. `pnpm test` exit 0: 215 files, 1165 tests passed, start 08:26:19, duration 173.29s. The summary reported no skipped tests. `pnpm typecheck` exit 0. Isolated `pnpm build` with `WORDLY_DIST_DIR=.next-wp4-backup` exit 0, Next.js 16.4.6. Tests use temporary databases. |
+| Authoritative database | Not migrated and not a confirmation target. Review fingerprint at 2026-12-18T13:30:01.565Z: sha256 `3eec13163a9255beb53b7ba37b1a15bd35fef65f4758afa3a9bff66dcdaae3bd`, 305045504 bytes, `integrity_check` ok, foreign keys 0, 50 finished migrations, last `20261125180000_manuscript_story_anchors`, no Series tables. The same hash was recorded before this review. `.env` does not set the reader variable. |
+
+### Known residuals
+
+While the gate is off, equal labels still share. A later label-matched project without membership can still receive a series-scoped cross-project write. Version 2 creation now refuses to publish that workspace until the reference is membership-compatible or the workspace has no Series rows. The optional live write restriction was not implemented. Version 1 create still schema-parses only. If `writeFullBackup` has already written an earlier workspace file and a later workspace then fails, that earlier file can remain in the folder while the error says the portable backup was not published. The SQLite snapshot remains the complete copy. The authoritative database has no Series tables, so its current portable backups stay version 1. These residuals do not block this correction. They do not complete A1-WP4.
 
 ### Remaining authorization
 

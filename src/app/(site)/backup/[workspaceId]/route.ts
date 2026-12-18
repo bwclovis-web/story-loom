@@ -18,6 +18,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ wor
     });
   } catch (error) {
     if (error instanceof NotFoundError) return new Response("Workspace not found", { status: 404 });
+    if (error instanceof Error && error.message.startsWith("Workspace backup is not restorable.")) {
+      return new Response(error.message, { status: 409 });
+    }
     throw error;
   }
 }
