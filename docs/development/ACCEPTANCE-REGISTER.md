@@ -311,3 +311,19 @@ A1-WP7 lifecycle controls are not present. The temporary reader switch remains. 
 ### Remaining authorization
 
 None for A1-WP7, retirement of the reader switch, theme implementation, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## D0-O03 dual-workstream resolution (2026-12-18)
+
+Status: accepted by the author. Scope: governance coordination only. This section does not rewrite earlier acceptance records, does not authorize theme rollout, does not complete A1, and does not certify A-G01 through A-G16. CURRENT-INCREMENT.md remains the functional record. CURRENT-DESIGN.md is the design record. Each package still needs its own authorization and acceptance. A1-WP7a, if separately authorized by the functional workstream, is not revoked by this resolution.
+
+## UI-01 acceptance (2026-12-18)
+
+Status: accepted by the author only as evidence sufficient for the bounded UI-02 appearance-contract work. This section does not certify palette implementation, theme rendering, gallery behavior, or WCAG conformance. It does not authorize UI-03 or UI-04.
+
+## UI-02 authorization (2026-12-18)
+
+Status: authorized by the author. Scope: typed appearance contracts only. Allowed files: `src/ui/appearanceContract.ts` and `tests/unit/appearance-contract.test.ts`. This authorization does not activate themes, change cookies, add palette CSS, or begin UI-03 or UI-04. Acceptance remains a separate author gate.
+
+## UI-02 acceptance (2026-12-18)
+
+Status: accepted by the author after bounded review and isolated verification. Scope: typed appearance contracts only. The accepted files are `src/ui/appearanceContract.ts` and `tests/unit/appearance-contract.test.ts`. Isolated verification on baseline `37b125ed2ff08f5eaa343f33b781804a64062f34` passed the targeted appearance and theme tests and `pnpm typecheck`. This acceptance does not activate themes, change cookies, add palette CSS, certify WCAG, or begin UI-03 or UI-04. UI-01 remains accepted only as evidence sufficient for this contract work. The author's working-tree `tsc --noEmit` still exits 2 because gitignored `local/a1-wp4/**` rehearsal scripts fail typecheck; that outstanding integration issue is outside UI-02 and is not repaired by this acceptance.
