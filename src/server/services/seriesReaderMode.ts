@@ -7,8 +7,8 @@
  * the legacy reader: siblings are live projects in the same workspace with
  * the same exact `Project.seriesName`.
  *
- * The default is off. Do not set the variable in the authoritative app's
- * environment files or launch configuration. Confirmed SeriesMembership
+ * The default is off. Set the variable to `on` only when the author has
+ * authorized reader activation for that process. Confirmed SeriesMembership
  * rows stay stored and do not change sibling resolution while it is off.
  *
  * When it is on:

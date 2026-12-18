@@ -698,8 +698,8 @@ export function HelpContent() {
             When the database already has the series tables, you can confirm that preview. Confirmation creates one
             series for each exact stored name and a membership for each proposed project. It leaves series position
             unset. Standalone projects and projects in the Trash are not given a membership. Similar names stay
-            separate. The stored series name and the book designation are not changed, and sharing still follows the
-            stored series name.
+            separate. The stored series name and the book designation are not changed. Sibling sharing follows
+            confirmed membership. A stored series name with no membership does not add siblings.
           </p>
           <p>
             If the projects or their assignment revisions change after the preview, confirmation is refused and nothing
@@ -2736,8 +2736,8 @@ export function HelpContent() {
 
         <Sub id="world-series">
           <p>
-            When two books in the same workspace share a series name, a reference whose scope is Series shows up in the
-            other book. World lists it with <L>{SERIES.homeBadge("the home book")}</L> and{" "}
+            When two books in the same workspace share a confirmed series membership, a reference whose scope is Series shows up in the
+            other book. A matching series name with no membership does not share that reference. World lists it with <L>{SERIES.homeBadge("the home book")}</L> and{" "}
             <L>{SERIES.editIn("the home book")}</L>. Opening it there is read-only until you choose{" "}
             <L>{SERIES.editHereCrossBook}</L>, which opens a guarded editor with a continuity warning. Cross-book saves
             still write through the home book (revision, protection, and audit). Trash stays on the book that owns the

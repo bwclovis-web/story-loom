@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1 is not complete. A1-WP4 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -237,3 +237,27 @@ While the gate is off, equal labels still share. A later label-matched project w
 ### Remaining authorization
 
 None for the A1-WP4 cutover, for `pnpm db:deploy` against `prisma/dev.db`, for membership activation on that file, for turning the reader on in the live environment, or for A1-WP5 and A1-WP6. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP4 acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP4, including Phase A, the portable backup consistency correction, and cutover Checkpoints A through K. This section completes A1-WP4. It does not complete A1, does not authorize A1-WP5 or A1-WP6, does not retire the temporary reader switch, and does not certify A-G01 through A-G16. The A0 evidence and the A1-WP1, A1-WP2, A1-WP8a, A1-WP3, A1-WP4 Phase A, and version 2 backup consistency sections above remain in place as historical records of those earlier acceptances.
+
+Confirmed Series membership is the sibling key for the authoritative application while `WORDLY_SERIES_MEMBERSHIP_READER` is exactly `on` and both Series tables are ready. `listSeriesBookProjects` remains the single resolver. A database without the Series tables still uses the stored series name. A partial Series schema fails with `SERIES_SCHEMA_REQUIRED` and is not migrated. A stored label with no membership does not add siblings.
+
+| Check | Evidence |
+|---|---|
+| Cutover sequence | Checkpoints A through C prepared and migrated a disposable copy. Checkpoints D through F confirmed the approved mapping, restored version 2 backups, and verified the reader on that copy. Checkpoint G migrated `prisma/dev.db`. Checkpoints H and I recorded the author's authoritative confirmation and verified recovery. Checkpoints J and K activated the reader and verified the live application. |
+| Authoritative membership | 2 Series rows and 3 memberships. Morrigan Vale Chronicles contains `prj_01M5WK8WZGA82MP7JXFY7VWAWK`. Lantern cycle contains `prj_demo_lantern_archive` and `prj_demo_lantern_book2`. Positions are null. The Salt Archive remains standalone. |
+| Reader and rules | `.env` sets `WORDLY_SERIES_MEMBERSHIP_READER=on`. `PROJECT_RULES.md` names confirmed membership as the sibling key when the reader is on and the schema is ready. Help and mapping labels say a stored series name with no membership does not add siblings. The temporary switch remains. |
+| Automated checks | Checkpoint K: `pnpm typecheck` pass; `pnpm test` 215 files, 1165 tests passed; MCP acceptance 2 files, 15 tests passed; isolated `pnpm build` with `WORDLY_DIST_DIR=.next-wp4-checkpoint-jk` pass. Tests used disposable databases. |
+| Live smoke | Both Lantern books resolve as siblings. The primary Zero draft retains 39 nonempty chapters. Character dossiers, World records, images, and Living World Profiles remain accessible. Assistant series scope and the MCP grant stay inside existing membership and grant boundaries. Manuscript protection, Trash, and workspace boundaries remain intact. Authoritative inventory before and after smoke checks had 0 differences. |
+| Recovery | Fresh post-cutover snapshot, recovery copy, and `backups/2026-12-18T14-42-19-790Z-post-cutover-jk/` were verified. Version 2 restores into new databases preserved series ids, memberships, and record hashes. Earlier backups were not overwritten. Nothing was restored over `prisma/dev.db`. |
+| Authoritative database | Review fingerprint before this acceptance: sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, `integrity_check` ok, foreign keys 0, 51 finished migrations, last `20261218030000_series_identity`, 2 Series, 3 memberships, 432 records, 1264 revisions. |
+
+### Known limitations
+
+The temporary reader switch remains. Legacy no-Series-table compatibility remains. Template and assignment label workflows do not establish membership. Version 1 recovery creates no memberships. Series Weave remains deferred. Project deletion restrictions remain. Previously accepted backup limitations remain documented. These limitations do not block A1-WP4 acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP5, A1-WP6, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

@@ -1505,10 +1505,10 @@ export const SERIES_MAPPING = {
   heading: "Series mapping preview",
   lead: "These groups are proposals from the series names already stored on projects in this workspace. Nothing has been created or changed.",
   leadConfirmed:
-    "Membership is confirmed for the series below. Stored series names and book designations were not changed. Sibling sharing still follows the stored series name.",
+    "Membership is confirmed for the series below. Stored series names and book designations were not changed. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
   notApplied: "Preview only. No series, membership, or project data was written.",
   open: "Review series mapping",
-  upgradeLead: "Review this workspace's stored series names. Confirming membership does not change those names, and sharing still follows them.",
+  upgradeLead: "Review this workspace's stored series names. Confirming membership does not change those names. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
   library: "Your writing",
   workspaceLine: (name: string) => `Workspace: ${name}`,
   workspaceInTrash: "This workspace is in the Trash. The mapping can still be reviewed.",
@@ -1548,12 +1548,12 @@ export const SERIES_MAPPING = {
   readyToConfirm:
     "Nothing has been written yet. Confirming the mapping below creates one series for each exact stored name and a membership for each proposed project.",
   impact: (series: number, members: number, standalone: number, ambiguities: number) =>
-    `${series === 1 ? "1 series" : `${series} series`} and ${members === 1 ? "1 membership" : `${members} memberships`} will be created for the proposed projects. ${standalone === 1 ? "1 standalone project stays" : `${standalone} standalone projects stay`} standalone. Projects in the Trash are not added. Series position stays unset. Stored series names and book designations stay as they are. Sharing still follows the stored series name.${ambiguities > 0 ? " Similar names stay separate and are not merged." : ""}`,
+    `${series === 1 ? "1 series" : `${series} series`} and ${members === 1 ? "1 membership" : `${members} memberships`} will be created for the proposed projects. ${standalone === 1 ? "1 standalone project stays" : `${standalone} standalone projects stay`} standalone. Projects in the Trash are not added. Series position stays unset. Stored series names and book designations stay as they are. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.${ambiguities > 0 ? " Similar names stay separate and are not merged." : ""}`,
   confirmLabel: "I confirm this mapping.",
   confirmApply: "Confirm and apply this mapping",
   confirmedHeading: "Confirmed series",
   confirmedStatus:
-    "Confirmed membership is saved below. Sibling sharing still follows the stored series name.",
+    "Confirmed membership is saved below. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
   confirmedEmpty: "No series memberships have been confirmed in this workspace.",
   seriesId: (id: string) => `Series id ${id}`,
   positionUnset: "Series position is not set.",

@@ -1,5 +1,19 @@
 # Progress
 
+## A1-WP4 accepted (Dec 18, 2026)
+
+- The author accepted A1-WP4, including Phase A, the portable backup consistency correction, and cutover Checkpoints A through K. A1 is not complete. A1-WP5 and A1-WP6 are not authorized.
+- The authoritative database has the Series schema, 2 confirmed Series rows, and 3 memberships. Positions stay null. The Salt Archive remains standalone. `WORDLY_SERIES_MEMBERSHIP_READER=on` is set for the authoritative application.
+- `listSeriesBookProjects` remains the single sibling resolver. With the reader on and a ready schema, siblings come from confirmed live membership. A stored series name with no membership does not add siblings. A database without the Series tables still uses the stored series name. A partial Series schema fails closed and is not migrated by a read.
+- `PROJECT_RULES.md` records that membership authority. Help and the mapping labels say sibling sharing follows confirmed membership.
+- Checkpoint K passed typecheck, 215 test files and 1165 tests, MCP acceptance, and an isolated production build. Live smoke checks kept the primary Zero draft at 39 nonempty chapters and left dossiers, World records, images, Living World Profiles, protection, Trash, and workspace boundaries intact. Authoritative inventory did not change during those checks.
+- Fresh post-cutover recovery artifacts were verified. Earlier backups were kept. The temporary reader switch remains. Template and assignment workflows still write labels without creating membership. Version 1 recovery creates no memberships. Series Weave stays deferred. Project deletion restrictions remain. Previously accepted backup limitations remain.
+- The approved Series workspace design and Narravell decisions are unchanged. A-G01 through A-G16 stay unverified.
+
+### Rollback
+
+Unset `WORDLY_SERIES_MEMBERSHIP_READER` or set it to any value other than `on`, then restart the app. Membership rows stay. Sharing returns to exact `seriesName`. Reverting this acceptance commit does not by itself restore the pre-migration database. Recover a database only onto a new path from a verified snapshot. Do not overwrite `prisma/dev.db` automatically.
+
 ## A1-WP4 version 2 backup consistency accepted (Dec 18, 2026)
 
 - The author accepted the version 2 portable backup consistency correction. A1-WP4 is not complete.

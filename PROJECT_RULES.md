@@ -85,19 +85,44 @@ rewritten automatically, so do not put project rules inside it.
   reference record. They are not content: no revision, no protection unlock,
   but every add/remove is audited, and they travel in backups and context
   exports.
-- Series, Book and Draft assignments (`Project.seriesName` / `bookName` /
-  `draftKind`, `ManuscriptGroup`, `Record.groupId`, `Record.worldScope`) are
-  optional structural metadata. Null means the project opens as before.
-  They change only through `assignmentService` (Upgrade this project):
-  preview → confirm → one transaction, stale-preview detection, idempotent
-  reruns. They are not revisioned content: applying them never rewrites
-  record text, revisions, images or links. Audited as `project.assign`.
-  Series-shared World references keep one `Record.id` and home project;
-  siblings resolve them via `resolveAvailableReference` /
+- Series, Book, and Draft labels (`Project.seriesName`, `bookName`, `draftKind`),
+  chapter groups (`ManuscriptGroup`, `Record.groupId`), and reference
+  availability (`Record.worldScope`) are optional structural metadata. They
+  change only through `assignmentService` (Upgrade this project): preview,
+  confirm, one transaction, stale-preview detection, idempotent reruns. They
+  are not revisioned content. Applying them never rewrites record text,
+  revisions, images, or links. Audited as `project.assign`. Null labels still
+  mean those fields are unassigned.
+- `listSeriesBookProjects` is the single sibling resolver. Reviewed Series
+  membership is the sibling key when `WORDLY_SERIES_MEMBERSHIP_READER` is
+  exactly `on` and the database has both Series tables with their required
+  columns. `Series` and `SeriesMembership` are written only by the reviewed
+  mapping confirmation in `seriesMappingApplyService`: one transaction,
+  stale-preview refusal, idempotent rerun, audited as `series.membership.apply`.
+  That write does not change `seriesName`, `bookName`, records, revisions,
+  images, links, canon, or protection. Backup restore may copy stored Series
+  rows verbatim and does not invent membership from `seriesName`. The
+  temporary reader switch stays in place until a later authorization retires
+  it.
+- `Project.seriesName` is the legacy label. It remains the sibling key only
+  for a database that does not have the Series tables, so an unmigrated file
+  and a restored pre-migration snapshot keep their current sharing. That
+  fallback is not a second membership authority. A partial Series schema
+  refuses sibling resolution and is not migrated by a read. A non-empty label
+  on a ready schema with the reader enabled does not create siblings.
+- A project with no live membership opens as a standalone book for sharing,
+  series-scoped relationships, series-scoped templates, and assistant series
+  scope. Book scope and chapter scope stay on that project. A series in the
+  Trash does not supply siblings. A project in the Trash is not a sibling.
+  The same series name in another workspace is a different series. Existing
+  authorization and protection boundaries stay in force.
+- Series-shared World references keep one `Record.id` and one home
+  `projectId`. Siblings resolve them through `resolveAvailableReference` and
   `resolveAvailableImage` for maps, boards, inspectors, and exports.
-  `PlaceRelation.scope` / `RecordRelation.scope` (`book` \| `series`) and
-  optional `WorldKindTemplate.worldScope` are additive; unsharing never
-  silently deletes sibling pins, cards, or relationships.
+  Availability is not knowledge and is not an assistant manuscript grant.
+  `PlaceRelation.scope`, `RecordRelation.scope` (`book` or `series`), and
+  optional `WorldKindTemplate.worldScope` stay availability metadata.
+  Unsharing never silently deletes sibling pins, cards, or relationships.
 - Manuscript drafts (`ManuscriptDraft`, `Record.draftId`, rewrite source pins,
   `Project.defaultReadingDraftId` / `defaultExportDraftId`) are optional
   structural metadata for same-project Zero draft / Author manuscript trees.
