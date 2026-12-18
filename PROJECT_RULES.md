@@ -96,14 +96,23 @@ rewritten automatically, so do not put project rules inside it.
 - `listSeriesBookProjects` is the single sibling resolver. Reviewed Series
   membership is the sibling key when `WORDLY_SERIES_MEMBERSHIP_READER` is
   exactly `on` and the database has both Series tables with their required
-  columns. `Series` and `SeriesMembership` are written only by the reviewed
+  columns. `Series` and `SeriesMembership` rows are created only by the reviewed
   mapping confirmation in `seriesMappingApplyService`: one transaction,
   stale-preview refusal, idempotent rerun, audited as `series.membership.apply`.
   That write does not change `seriesName`, `bookName`, records, revisions,
-  images, links, canon, or protection. Backup restore may copy stored Series
-  rows verbatim and does not invent membership from `seriesName`. The
-  temporary reader switch stays in place until a later authorization retires
-  it.
+  images, links, canon, or protection. Series position changes only through
+  `seriesOrderService`: Place at end, Move earlier, Move later, or explicit
+  correction of an invalid legacy position. A valid position is an integer of
+  1 or greater. Null means unpositioned. Zero and negative stored values stay
+  until the author corrects that book. Duplicate assigned positions are
+  refused. Move earlier and Move later exchange two valid positions in one
+  transaction by parking one row at null, then writing the exchanged values.
+  A stale or conflicting order write is refused and writes nothing. The audit
+  action is `series.membership.move`. Ordering does not change membership,
+  `bookName`, chapter order, or story chronology. Backup restore may copy
+  stored Series rows verbatim and does not invent membership from `seriesName`.
+  The temporary reader switch stays in place until a later authorization
+  retires it.
 - `Project.seriesName` is the legacy label. It remains the sibling key only
   for a database that does not have the Series tables, so an unmigrated file
   and a restored pre-migration snapshot keep their current sharing. That

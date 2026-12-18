@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -260,4 +260,31 @@ The temporary reader switch remains. Legacy no-Series-table compatibility remain
 
 ### Remaining authorization
 
-None for A1-WP5, A1-WP6, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+None for A1-WP6, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP5 acceptance (2026-12-18)
+
+Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: A1-WP5 only. This section completes A1-WP5. It does not complete A1, does not authorize A1-WP6, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence and the earlier A1 sections above remain in place as historical records.
+
+Series position is independent of membership, book designation, publication order, chapter order, and story chronology. `seriesOrderService` is the only position writer. Mapping confirmation remains the only membership-creating write.
+
+| Check | Evidence |
+|---|---|
+| Atomic ordering | `applySeriesOrder` parks one row at null, writes the neighbor, then writes the parked row inside one `db.$transaction`. The writer never parks at 0 or a negative value. |
+| Rollback | Disposable acceptance test aborts the second swap statement. Both stored positions remain unchanged. |
+| Stale updates | The transaction compares the stored position with the expected position and refuses a mismatch. A later Place at end of an already positioned book is refused. Concurrent Place at end of two null books serializes to 1 and 2. |
+| Isolation | A series in another workspace is not found on read and is refused on write. A trashed book is omitted. A trashed series is not found. |
+| Preservation | Position writes do not change `bookName`, title, `seriesName`, assignment revision, revision count, or chapter position. Manuscript inventory hashes stay equal across a swap. |
+| Backup | Version 2 restore keeps 2, null, 0, and -4. Version 1 restore creates no memberships. Backup validation was not tightened against historical 0 or negative values. |
+| Accessibility and reuse | Controls use `Button` and `ButtonLink`, visible text, and accessible names that include the book title. End controls stay visible and disabled. `Breadcrumbs`, `Banner`, `EmptyState`, and `HelpHint` are the existing components. No theme system was added. |
+| Automated checks | `pnpm typecheck` pass. `pnpm test` 217 files, 1179 tests passed, repeated after the status-message correction. Isolated `pnpm build` with `WORDLY_DIST_DIR=.next-wp5` pass. Tests used disposable databases. |
+| Browser smoke | Isolated database `local/wp5-smoke/smoke.db` on port 2113. Place at end, Move earlier, Move later, and explicit correction behaved as specified. A foreign series returned 404. Empty series copy rendered. Mapping named a stored -2 value as invalid. Trash omitted the book and kept the stored position. |
+| Authoritative database | Review fingerprint before this acceptance: sha256 `82d98db97a00163e188ff853d2c156e344af5b41782f058f5ce0d00dcf7c51a7`, 305098752 bytes, `integrity_check` ok, foreign keys 0, 51 migrations, 2 Series, 3 memberships, all positions null, 432 records, 1264 revisions. No migration ran. |
+
+### Known limitations
+
+The minimum host does not implement the WP6 overview. Disabled ends follow the existing native button pattern. Focus returns to the book row when the equivalent control is no longer enabled. The temporary reader switch remains. These limitations do not block A1-WP5 acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP6, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

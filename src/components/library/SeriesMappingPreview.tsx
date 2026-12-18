@@ -168,7 +168,9 @@ function ConfirmedSection({ confirmed }: { confirmed: ConfirmedSeriesView[] }) {
                     <span className="small">
                       {membership.seriesPosition == null
                         ? SERIES_MAPPING.positionUnset
-                        : SERIES_MAPPING.positionSet(membership.seriesPosition)}
+                        : membership.seriesPosition >= 1
+                          ? SERIES_MAPPING.positionSet(membership.seriesPosition)
+                          : SERIES_MAPPING.positionInvalid(membership.seriesPosition)}
                     </span>
                   </li>
                 ))}

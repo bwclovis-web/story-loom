@@ -1,5 +1,17 @@
 # Progress
 
+## A1-WP5 accepted (Dec 18, 2026)
+
+- The author accepted A1-WP5, atomic series book ordering. A1 is not complete. A1-WP6 is not authorized.
+- The author approved the SQLite park-null swap and the minimum ordering host at `/workspaces/[workspaceId]/series/[seriesId]`. Move earlier and Move later exchange two valid positions in one transaction. Atomicity takes precedence over the earlier single-statement wording.
+- Place at end, Move earlier, Move later, and explicit correction of an invalid legacy position update `SeriesMembership.seriesPosition` only. Valid positions begin at 1. Null means unpositioned. Stored 0 and negative values stay visible until the author corrects that book.
+- The minimum host lists live members and the ordering controls. It does not implement the WP6 overview, library series grouping, or project-page series chrome. `listSeriesBookProjects` keeps its current sibling order.
+- `prisma/dev.db` was not written. No migration was added. The temporary reader switch remains.
+
+### Rollback
+
+Revert the WP5 source changes. Stored series positions remain in the database. Recover a database only onto a new path from a verified snapshot. Do not overwrite `prisma/dev.db` automatically.
+
 ## A1-WP4 accepted (Dec 18, 2026)
 
 - The author accepted A1-WP4, including Phase A, the portable backup consistency correction, and cutover Checkpoints A through K. A1 is not complete. A1-WP5 and A1-WP6 are not authorized.

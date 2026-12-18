@@ -707,6 +707,28 @@ export function HelpContent() {
             still show the preview. Confirmation there is refused, and the page does not migrate the database.
           </p>
         </Sub>
+
+        <Sub id="series-order">
+          <p>
+            After membership is confirmed, open <code>/workspaces/…/series/…</code> for that series to set series
+            order. Series position is independent of book designation, publication order, chapter order, and story
+            chronology. Ordering does not change membership. Book designation stays on Upgrade this project.
+          </p>
+          <p>
+            A valid series position is a whole number beginning at 1. A book with no series position says that series
+            position is not set. A stored 0 or negative value stays visible and is named as an invalid legacy series
+            position until you correct that book. Opening the page, restoring a backup, or listing the books does not
+            change those stored values.
+          </p>
+          <p>
+            Place at end is available only when series position is not set. Move earlier and Move later are available
+            only for a valid position, and they exchange that book with its neighbor. Correct this book's series
+            position is available only for an invalid legacy value, and it assigns the next valid end position to that
+            book only. If the stored position changed after the page loaded, the action is refused and nothing is
+            written. Mapping confirmation is a separate action. After a book has a series position, confirming the
+            same mapping again is refused.
+          </p>
+        </Sub>
       </Section>
 
       <Section id="importing">

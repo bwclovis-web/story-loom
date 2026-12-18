@@ -98,11 +98,13 @@ Ordering writes update `SeriesMembership.seriesPosition` only, in one transactio
 | Control | Who sees it | Effect |
 |---|---|---|
 | Place at end | A null position only. | Sets that row to 1 when the series has no valid position, otherwise to one greater than the highest valid position. One book per activation. |
-| Move earlier / Move later | A valid position only. | Exchanges that position with the neighboring valid position in one statement, so the unique index stays valid. Disabled at the ends of the valid order. |
+| Move earlier / Move later | A valid position only. | Exchanges that position with the neighboring valid position in one transaction, so the unique index stays valid. Disabled at the ends of the valid order. |
 | Correct this book's series position | An invalid legacy position only. | The author explicitly assigns the next valid end position, using the same end rule as Place at end. Only that row's stored value changes. |
 | Designation | Every member row. | Link to the existing Upgrade this project page. The series page has no second designation field. |
 
 A new ordering operation rejects `0`, a negative number, and a duplicate assigned position. The transaction writes nothing. A stale row, or a project that is no longer in the series, is refused the same way.
+
+On 2026-12-18 the author approved a narrow SQLite clarification. Atomicity takes precedence over the earlier single-statement wording. SQLite cannot swap two unique non-null positions in one `UPDATE`. Move earlier and Move later therefore park one of the two rows at null, write the neighbor, then write the parked row, all inside one transaction. No independently committed intermediate state is allowed. A failure rolls the whole transaction back. The existing uniqueness constraint stays. No schema migration is added. The writer does not park a row at `0` or a negative value. No other design or architecture decision changes.
 
 Move earlier and Move later are not offered on a null row or an invalid row. Place at end is not offered on an invalid row. Correction is not offered on a valid or null row. There is no bulk control that copies the current display order into positions.
 

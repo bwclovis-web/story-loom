@@ -1501,6 +1501,34 @@ export const SERIES = {
   sharedFrom: (book: string) => `Shared from ${book}`,
 } as const;
 
+export const SERIES_ORDER = {
+  heading: "Series order",
+  lead: "Series position is independent of book designation, publication order, chapter order, and story chronology. Ordering does not change membership.",
+  booksHeading: "Books in this series",
+  empty: "This series has no live books. Displaying it creates no manuscript content.",
+  omitted: "A membership names a book that is missing or in the Trash. The book was not deleted. The mapping page lists inactive projects.",
+  schema: "This database does not have a complete series schema. This page will not migrate the database.",
+  placeAtEnd: "Place at end",
+  placeAtEndLabel: (title: string) => `Place ${title} at end`,
+  moveEarlier: "Move earlier",
+  moveEarlierLabel: (title: string) => `Move ${title} earlier`,
+  moveLater: "Move later",
+  moveLaterLabel: (title: string) => `Move ${title} later`,
+  correct: "Correct this book's series position",
+  correctLabel: (title: string) => `Correct series position for ${title}`,
+  designation: "Upgrade this project",
+  designationLabel: (title: string) => `Change book designation for ${title}`,
+  mapping: "Review series mapping",
+  working: "Updating series order…",
+  placed: (title: string, position: number) => `${title} is now series position ${position}.`,
+  moved: (title: string, position: number) => `${title} is now series position ${position}.`,
+  corrected: (title: string, position: number) => `${title} is now series position ${position}.`,
+  rejected: "The series order was not changed. Reload and try again.",
+  scopeLine: (workspace: string, count: number) =>
+    `${workspace}. ${count === 1 ? "1 book" : `${count} books`}.`,
+  breadcrumb: "Breadcrumb",
+} as const;
+
 export const SERIES_MAPPING = {
   heading: "Series mapping preview",
   lead: "These groups are proposals from the series names already stored on projects in this workspace. Nothing has been created or changed.",
@@ -1558,6 +1586,7 @@ export const SERIES_MAPPING = {
   seriesId: (id: string) => `Series id ${id}`,
   positionUnset: "Series position is not set.",
   positionSet: (position: number) => `Series position ${position}`,
+  positionInvalid: (position: number) => `Invalid legacy series position ${position}`,
   resultApplied: "Membership was created for the confirmed mapping. Series position is unset. Stored series names and book designations were not changed.",
   resultAlready: "This mapping is already applied. Nothing else was written.",
   resultStale: "The projects or their assignment revisions changed after this preview. Nothing was written. Review the mapping and confirm it again.",
