@@ -38,8 +38,9 @@ export function AppearanceComposition() {
       <TextField label={SAMPLE_FIELD_LABEL} defaultValue="Sample value" />
       <EmptyState>{SAMPLE_EMPTY}</EmptyState>
       <p className="muted small">
-        Status colours stay on the shared pairs. Hover, border, and info still use the current live
-        roles. Density and atmosphere do not change these colours.
+        Field borders, success banners, and information banners use the approved tokens on
+        Author&apos;s Study and Literary Atelier. Hover, separators, and disabled treatment stay on
+        the current live roles. Density and atmosphere do not change these colours.
       </p>
     </div>
   );

@@ -450,6 +450,12 @@ Rendered field borders still use the live `--color-border`. Primary button hover
 
 None for UI-05, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. Density and atmosphere remain outstanding UI-04 requirements on the design roadmap.
 
+## UI-04b authorization (2026-12-18)
+
+Status: authorized by the author. Scope: bounded Storybook semantic token correction. The author designated this package UI-04b and expressly authorized this record before implementation. The implementation basis is `local/UI-04-SEMANTIC-TOKEN-CORRECTION-PROPOSAL.md`. UI-04 remains accepted only as the limited core palette slice at `766c42cb2d8c0cc12a81b8acc96b700d478b0208`. UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. This authorization does not accept UI-04b, does not complete the UI-04 roadmap row, does not implement density or atmosphere, does not begin UI-05 or UI-08, does not activate live themes, does not change cookies, does not edit `src/app/globals.css` or shared component variants, and does not certify WCAG or A-G01 through A-G16.
+
+Approved mappings: field borders to `--color-input-border`, success banners to `--color-ok-soft` and `--color-ok`, and information banners to the approved info pair. Hover, active, selected, disabled, and focus stay on existing tokens unless an approved value already exists. Unapproved colours are not invented. A1-WP7d files stay untouched. Acceptance and commit remain a later author gate.
+
 ## A1-WP7d acceptance (2026-12-18)
 
 Status: accepted by the author on 2026-12-18. Reviewer: author. Scope: bounded membership-only Series detachment. This section completes that bounded package. It does not complete the original broader WP7d scope, A1-WP7, or A1. Copy, unshare, ownership transfer, and dependent removal remain outstanding. It does not authorize A1-WP7e or A1-WP7f, does not authorize A2 implementation, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the UI-04 sections above remain in place. UI-04 Storybook files were not changed by this acceptance. The early SL2-018 sequencing amendment stays in force.
@@ -470,3 +476,24 @@ Copy, unshare, ownership transfer, and dependent removal remain outstanding. A1-
 ### Remaining authorization
 
 None for A1-WP7e, A1-WP7f, copy, unshare, ownership transfer, dependent removal, A2 implementation, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## UI-04b limited acceptance (2026-12-18)
+
+Status: accepted by the author after bounded review. Scope: Storybook semantic mappings for field borders, success banners, and information banners. The acceptance record is [increments/UI-04B-ACCEPTANCE.md](increments/UI-04B-ACCEPTANCE.md). UI-04 remains accepted only as the limited core palette slice at `766c42cb2d8c0cc12a81b8acc96b700d478b0208`. UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. This limited acceptance does not complete the UI-04 roadmap row, does not implement density or atmosphere, does not begin UI-05 or UI-08, does not activate live themes, does not change cookies, does not edit `src/app/globals.css`, does not certify complete theme integration, does not certify WCAG, and does not certify A-G01 through A-G16. The A1-WP7d acceptance above remains in place.
+
+The four core palette values are unchanged. Field borders use `--color-input-border`. Success banners use `--color-ok-soft` and `--color-ok`. Information banners use `#305E86` / `#E3EDF5` in light and `#A7D0F0` / `#24394A` in dark. Unset family keeps the live tokens.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the UI-04b authorization, `local/UI-04B-IMPLEMENTATION-REPORT.md`, and `local/ui-04b-screenshots/`. No live globals, layout, cookie, or shared-variant change. |
+| Palettes | `.storybook/palettes.css` has no diff against the accepted UI-04 palettes. |
+| Isolated verification | Worktree `C:\repos\WordlyEditor-ui04b-verify`. No `prisma/dev.db`. Typecheck exit 0. Appearance and theme tests: 2 files, 7 tests passed. `pnpm build-storybook` exit 0. |
+| Authoritative database | Not opened. No migration ran. |
+
+### Known limitations
+
+Primary hover, active colour, selected radio colour, disabled colour, secondary separators, and field hover remain unresolved. Keyboard focus visibility was not confirmed. Density and atmosphere remain outstanding UI-04 requirements. These limitations do not block this limited acceptance. They do not complete UI-04, certify WCAG, or authorize the completion proposal as implementation.
+
+### Remaining authorization
+
+None for UI-04 completion, UI-05, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. Density and atmosphere remain outstanding UI-04 requirements on the design roadmap.

@@ -1,0 +1,49 @@
+/*
+ * Storybook-only UI-04b semantic corrections.
+ * Imported by .storybook/preview.tsx. Not imported by the Next.js app.
+ *
+ * Approved values only:
+ * - field border uses the family --color-input-border already set in palettes.css
+ * - success banners use the existing --color-ok-soft / --color-ok pair
+ * - information banners use the approved info pair from color-tokens.json
+ *
+ * Hover, active, selected, disabled, and separator colours stay on the live
+ * contract when no approved value exists.
+ */
+
+:root[data-theme="light"] [data-preview-family="authors-study"],
+:root[data-theme="light"] [data-preview-family="literary-atelier"] {
+  --color-info: #305e86;
+  --color-info-soft: #e3edf5;
+}
+
+:root[data-theme="dark"] [data-preview-family="authors-study"],
+:root[data-theme="dark"] [data-preview-family="literary-atelier"] {
+  --color-info: #a7d0f0;
+  --color-info-soft: #24394a;
+}
+
+:root[data-theme="system"] [data-preview-family="authors-study"],
+:root[data-theme="system"] [data-preview-family="literary-atelier"] {
+  --color-info: light-dark(#305e86, #a7d0f0);
+  --color-info-soft: light-dark(#e3edf5, #24394a);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] input.sl-field,
+:root[data-theme] [data-preview-family="authors-study"] textarea.sl-field,
+:root[data-theme] [data-preview-family="literary-atelier"] input.sl-field,
+:root[data-theme] [data-preview-family="literary-atelier"] textarea.sl-field {
+  border-color: var(--color-input-border);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] .bg-\[var\(--add-bg\)\],
+:root[data-theme] [data-preview-family="literary-atelier"] .bg-\[var\(--add-bg\)\] {
+  background-color: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] .bg-\[var\(--color-accent-soft\)\].text-\[var\(--color-accent\)\],
+:root[data-theme] [data-preview-family="literary-atelier"] .bg-\[var\(--color-accent-soft\)\].text-\[var\(--color-accent\)\] {
+  background-color: var(--color-info-soft);
+  color: var(--color-info);
+}
