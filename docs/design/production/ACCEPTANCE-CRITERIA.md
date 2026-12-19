@@ -1,0 +1,14 @@
+# Acceptance gates — not yet tested
+- [ ] Actual HEAD/worktree and approved scope recorded; no unrelated edits.
+- [ ] Existing component architecture reused; no unnecessary dependencies; Tailwind-first semantic aliases.
+- [ ] Core palette comparisons reproduced; actual contrast/focus/disabled/selected states verified.
+- [ ] Four first-milestone appearances, three densities and four atmospheres; representative 48 effective combinations reviewed, System change and first-render tested.
+- [ ] Typography and licensed local assets confirmed; missing art fallback, no network dependency, reduced motion.
+- [ ] Desktop to narrow responsive bands, zoom and long content; no clipping or unintended shift.
+- [ ] WCAG 2.2 AA applicable criteria, keyboard focus and return, labels, semantics, color-independent state.
+- [ ] Existing preferences, session, route, scroll and edits retained; no DB/schema/content mutation.
+- [ ] Tests/typecheck/build pass against isolated environment; preserve stable app/data; use checksum or other approved evidence as applicable.
+- [ ] Functional parity against existing behavior, restrictions, help and error states; no hidden unimplemented controls.
+- [ ] Review real rendered screenshots and comparison with approved targets; story data synthetic, no private artwork shipping.
+- [ ] Document residuals, rollback plan, and actual changed paths.
+- [ ] Author accepts bounded increment explicitly; next increment remains unauthorized. Preserve Design Bible acceptance target 85/100 with no critical failures where applicable, not subjective mockup ratings.

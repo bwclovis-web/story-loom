@@ -1,0 +1,59 @@
+{
+  "fontRoles": {
+    "ui": "Inter",
+    "manuscript": "Literata",
+    "reference": "Source Serif 4",
+    "mono": "existing monospace"
+  },
+  "familyHeadings": {
+    "authors-study": "Libre Baskerville",
+    "literary-atelier": "Source Serif 4",
+    "living-archive": "Cormorant Garamond",
+    "modernist": "Inter",
+    "creative-studio": "Cormorant Garamond",
+    "signature": "Literata"
+  },
+  "scalePx": {
+    "landing": [
+      36,
+      44
+    ],
+    "page": [
+      30,
+      38
+    ],
+    "record": [
+      24,
+      32
+    ],
+    "section": [
+      20,
+      28
+    ],
+    "reference-heading-example": [
+      18,
+      26
+    ],
+    "ui": [
+      14,
+      22
+    ],
+    "metadata": [
+      12,
+      18
+    ]
+  },
+  "manuscript": {
+    "fontSizePx": 18,
+    "lineHeight": 1.75,
+    "measureCh": 68,
+    "paragraphGapEm": 1
+  },
+  "reference": {
+    "fontSizePx": 16,
+    "lineHeight": 1.65,
+    "measureCh": 72,
+    "paragraphGapEm": 0.75
+  },
+  "notes": "18px reference example is a display/heading sample, not the 16px body default. All licensing, coverage and rendering pending; preserve saved settings."
+}
