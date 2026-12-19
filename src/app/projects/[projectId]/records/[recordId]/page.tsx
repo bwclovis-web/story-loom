@@ -14,6 +14,9 @@ import { NotFoundError } from "@/server/services/errors";
 import { getBoard } from "@/server/services/boardService";
 import { getWorldMap } from "@/server/services/worldMapService";
 import { listLinkedReferences, listLinkingRecords } from "@/server/services/linkService";
+import { canCreateSimpleReferenceLink } from "@/domain/referenceConnectivity";
+import { listExplicitLinksForRecord } from "@/server/services/referenceConnectivityService";
+import { ExplicitLinksPanel } from "./ExplicitLinksPanel";
 import { listSceneLocationsForManuscript } from "@/server/services/sceneLocationService";
 import { listRecordImages } from "@/server/services/imageService";
 import { listEstablishedFactsForSubject } from "@/server/services/establishedFactService";
@@ -108,11 +111,12 @@ export default async function RecordPage({
     const shared = await getSeriesSharedRecord(db, projectId, recordId);
     if (!shared) notFound();
     const crossEditing = query.edit === "cross";
-    const [kindTemplates, spellingLanguage, spellChecker, dictionaryWords] = await Promise.all([
+    const [kindTemplates, spellingLanguage, spellChecker, dictionaryWords, explicitLinks] = await Promise.all([
       listWorldKindTemplates(db, shared.home.projectId),
       crossEditing ? getSpellingLanguage() : null,
       crossEditing ? getSpellChecker() : null,
       crossEditing ? dictionaryWordsForProject(db, projectId) : null,
+      listExplicitLinksForRecord(db, projectId, recordId),
     ]);
     const editor = crossEditing
       ? (() => {
@@ -148,6 +152,14 @@ export default async function RecordPage({
           kindTemplates={kindTemplates}
           crossEditing={crossEditing}
           editor={editor}
+        />
+        <ExplicitLinksPanel
+          projectId={projectId}
+          recordId={shared.record.id}
+          canCreate={false}
+          readOnly
+          outgoing={explicitLinks.outgoing}
+          incoming={explicitLinks.incoming}
         />
       </>
     );
@@ -204,7 +216,7 @@ export default async function RecordPage({
               ),
             )
           ).flat();
-    const [notes, chapterScenes, linked, sceneLocations, choices, sources, attachableSources, pins, plotBeats, selectionPresets, beatPresets, synopsis, marginComments, codexEntries, continuityFindings, characterCues] =
+    const [notes, chapterScenes, linked, sceneLocations, choices, sources, attachableSources, pins, plotBeats, selectionPresets, beatPresets, synopsis, marginComments, codexEntries, continuityFindings, characterCues, explicitLinks] =
       await Promise.all([
       listNotes(db, projectId, record.id),
       record.type === "manuscript_chapter" ? listScenesInChapter(db, projectId, record.id) : Promise.resolve([]),
@@ -222,6 +234,7 @@ export default async function RecordPage({
       listCodexEntries(db, projectId),
       listContinuityLedger(db, projectId, { recordId: record.id }),
       developmentCuesForManuscript(db, projectId, record.id),
+      listExplicitLinksForRecord(db, projectId, record.id),
     ]);
     const chapterProgress =
       record.type === "manuscript_chapter"
@@ -335,14 +348,23 @@ export default async function RecordPage({
           .filter((r) => r.label)
           .map((r) => ({ revisionNumber: r.revisionNumber, label: r.label as string }))}
         details={
-          <RecordDetails
-            projectId={projectId}
-            record={record}
-            revisions={revisions}
-            query={query}
-            inside={inside}
-            refs={crossRefsFor(crossRefs, record.id)}
-          />
+          <>
+            <ExplicitLinksPanel
+              projectId={projectId}
+              recordId={record.id}
+              canCreate={isRecordType(record.type) && canCreateSimpleReferenceLink(record.type, record.fields)}
+              outgoing={explicitLinks.outgoing}
+              incoming={explicitLinks.incoming}
+            />
+            <RecordDetails
+              projectId={projectId}
+              record={record}
+              revisions={revisions}
+              query={query}
+              inside={inside}
+              refs={crossRefsFor(crossRefs, record.id)}
+            />
+          </>
         }
       />
       </>
@@ -355,7 +377,7 @@ export default async function RecordPage({
     drafts.find((d) => d.kind === "author_manuscript")?.id ?? drafts[0]?.id ?? null,
   );
   const showRecordRelations = recordShowsRecordRelations(record.type, record.fields);
-  const [linking, reviewItems, proposals, importedFiles, images, supersededBy, worldPins, placeRelations, recordRelations, recordRelationChoices, referenceChoices, establishedFacts, placements, mentionedBy] =
+  const [linking, reviewItems, proposals, importedFiles, images, supersededBy, worldPins, placeRelations, recordRelations, recordRelationChoices, referenceChoices, establishedFacts, placements, mentionedBy, explicitLinks] =
     await Promise.all([
       listLinkingRecords(db, projectId, record.id),
       listOpenReviewItemsForRecord(db, projectId, record.id),
@@ -375,6 +397,7 @@ export default async function RecordPage({
       listEstablishedFactsForSubject(db, projectId, record.id).catch(() => [] as Awaited<ReturnType<typeof listEstablishedFactsForSubject>>),
       listRecordPlacements(db, projectId, record.id).catch(() => []),
       listMentionedBy(db, projectId, record.id, crossRefs),
+      listExplicitLinksForRecord(db, projectId, record.id),
     ]);
   const seriesBooks = await listSeriesBookProjects(db, projectId);
   const canShareSeries = seriesBooks.length > 1;
@@ -560,6 +583,8 @@ export default async function RecordPage({
       })}
       editor={{ spellingLanguage, spellChecker, dictionaryWords, proofread }}
       mentionedBy={mentionedBy}
+      explicitLinks={explicitLinks}
+      canCreateExplicitLink={isRecordType(record.type) && canCreateSimpleReferenceLink(record.type, record.fields)}
       infobox={infobox}
       kindTemplates={kindTemplates}
       seriesShared={scopeRow?.worldScope === "series"}

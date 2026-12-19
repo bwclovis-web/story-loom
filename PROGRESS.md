@@ -1,5 +1,121 @@
 # Progress
 
+## UI-06 reference workspaces accepted (Dec 19, 2026)
+
+- The author accepted the bounded UI-06 reference workspace package after the reconciled production-build smoke check passed. This note records that design acceptance only.
+- The tracked acceptance record is `docs/development/increments/UI-06-ACCEPTANCE.md`. Design-track status is `docs/development/CURRENT-DESIGN.md`.
+- Accepted functional baseline `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. Reconciled candidate fingerprint before acceptance recording `e799fb37227527a7e75c6f4ffa5bdd230d020a9646f170e05a7d6c1487246f6f`. Verified isolated BUILD_ID `lpMy_SuqQLJJn0hn26SQi`.
+- Collection cards, the secondary table, character and Living World Profile workspaces, the combined workspace, sibling ownership labels, and the explicit cross-book editing path are accepted.
+- Accepted picker, connectivity, appearance preferences, Help, and WP7e Upgrade and mapping behavior stay in place. Historical WP7e acceptance wording is unchanged.
+- Reused verification: 232 files, 1257 tests, typecheck, and isolated build. Final smoke check: 40/40 on disposable fixtures.
+- The live Living World Profile save path still accepts a non-integer population amount. That defect is deferred and needs separate functional authorization.
+- UI-07, UI-08, and UI-09 remain unauthorized. This acceptance does not migrate the authoritative database, deploy, or advance `main`.
+
+### Rollback
+
+Revert the accepted UI-06 commit on the transfer branch. Leave accepted WP7e, `prisma/dev.db`, and port 2112 as they are.
+
+## A1-WP7e assignment, mapping, and template reconciliation accepted (Dec 19, 2026)
+
+- The author accepted the corrected A1-WP7e package. A1 is not complete. This note records acceptance of that bounded package only.
+- The tracked acceptance record is `docs/development/increments/A1-WP7E-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A1-WP7E-AUTHORIZATION.md`.
+- Accepted candidate fingerprint `3f71d7a59bf2b66dc12998cbc4c34babe3e66617739aa094792d900900e08ba3`. Accepted implementation baseline `0cc8bb85b890fabaae06ce4e56cf0759bac181e6`. Verified isolated BUILD_ID `p1fduIb2FtAnq6_cA-WRk`.
+- Upgrade keeps the book designation. A stored series name is a leftover label and does not create, join, or leave a Series.
+- Mapping preview distinguishes confirmed Series membership from unresolved leftover-label proposals. Confirmation refreshes proposal counts, membership classifications, and confirmed Series information.
+- Corrected-candidate verification: 5 targeted files, 26 tests, typecheck, isolated build, and browser checks on disposable data. The earlier 231-file / 1243-test regression is reused evidence from the pre-correction tree.
+- Broader WP7d operations, A1-WP7f, the remainder of A1-WP8, reader-switch retirement, remaining SL2-018 work, SL2-037, and A-G01 through A-G16 stay open.
+- Help, labels, and PROGRESS remain shared with the independent UI-06 workstream. The author remains the later shared-file merge owner. This acceptance does not migrate the authoritative database, push, or deploy.
+
+### Rollback
+
+Revert the accepted WP7e commit. Leave accepted connectivity, UI-05 appearance, production design documentation, the UI-06 worktree, `prisma/dev.db`, and port 2112 as they are.
+
+## A1-WP7e mapping presentation correction (Dec 19, 2026)
+
+- Final WP7e acceptance was withheld pending mapping presentation corrections and keyboard verification. A1 is not complete. This note is not acceptance.
+- Mapping preview now distinguishes confirmed Series membership from unresolved leftover-label proposals. A member with a blank leftover series name is not listed as standalone.
+- An already confirmed mapping is not shown again as a new unconfirmed proposal. Unresolved leftover-label groups stay available for confirmation.
+- Successful confirmation refreshes proposal counts, membership classifications, and confirmed Series information.
+- The leftover-label preview token and confirmation apply path stay the membership write authority.
+
+## A1-WP7e assignment reconciliation implemented (Dec 19, 2026)
+
+- A1-WP7e is implemented in the isolated worktree and is waiting for author review. A1 is not complete. This note is not acceptance.
+- Upgrade this project keeps the book designation. A stored series name is shown as a leftover label and is not the way to create, join, or leave a Series.
+- Mapping confirmation remains available for leftover labels. It does not rename a Series and does not detach a book.
+- Series-scoped templates and categories continue to follow confirmed membership. A leftover series name with no membership does not add sibling templates.
+- Upgrade, mapping, templates, and reference availability work when a project or Series member has no manuscript, draft, chapter, or scene.
+- Help, labels, and PROGRESS were edited only in the functional worktree. UI-06 remains independent. `src/help/outline.ts` and `src/app/globals.css` were not changed. A later shared-file merge needs the author as integration owner.
+- Port 2112 stays on the accepted connectivity build. Verification uses disposable databases. This implementation does not migrate the authoritative database, commit, push, or deploy.
+
+### Rollback
+
+Discard the WP7e worktree changes. Leave accepted `main`, the UI-06 worktree, `prisma/dev.db`, and port 2112 as they are.
+
+## A2 SL2-018 persistent connectivity accepted (Dec 19, 2026)
+
+- The author accepted the bounded A2 SL2-018 persistent cross-record connectivity slice. A1 is not complete. A2 and SL2-018 are not complete.
+- The tracked acceptance record is `docs/development/increments/A2-SL2-018-CONNECTIVITY-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A2-SL2-018-CONNECTIVITY-AUTHORIZATION.md`.
+- Record pages create, list, navigate, and remove explicit links through the accepted shared picker. The picker returns `Record.id`. Confirming a choice stores the link. Removing a link keeps both records.
+- Manuscript chapters and scenes store links in `RecordLink`. A simple link between currently eligible character, organization, and place records stores a `RecordRelation` labelled `Linked`. Place-to-place typed edges stay in `PlaceRelation`.
+- The World picker still lists every reference available to the current book. A linking dialog uses the same availability list and then marks records that cannot be chosen for that linking step. Manuscript links stay in this book. Cross-project manuscript `RecordLink` creation stays deferred.
+- Outgoing and incoming explicit links list title, type, this-book or series availability, and the home book when the other record lives elsewhere. Each title opens that record in the viewing book. Computed names and cross-references stay in Mentioned by.
+- Series-shared records stay read-only in a sibling book. A sibling book can still remove a link it owns from a local record, including a link whose other end is series-shared. Standalone books and books with no manuscript can use eligible links. Research notes, glossary entries, magic systems, and other records outside the current endpoints cannot take a simple explicit link yet.
+- The linking dialog is portaled to the document body. Cancel and the other available actions stay visible at supported desktop and narrow sizes. The result list scrolls inside the dialog. Manuscript **Choose a reference** stays reachable above the write footer after scrolling.
+- Broader reference eligibility, cross-book backlink visibility, cross-project manuscript linking, inline insertion, remaining SL2-018 work, SL2-037 participant-aware relationship arcs, A-G11, and outstanding A1 work stay open.
+- Port 2112 stays on the accepted A2 picker production build until a later deploy authorization. Verification used disposable databases. This acceptance does not migrate the authoritative database, push, or deploy.
+
+### Rollback
+
+Revert the accepted connectivity commit and, if needed, the source-completeness repair. Restore the picker-only record pages from accepted parent `c3cb2fa` only if the whole connectivity package must leave `main`. Leave the accepted UI-05 appearance and the accepted production design documentation as they are. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 sibling edit destination (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. The sibling shared-record workspace still shows the existing read-only banner and ownership copy.
+- The sibling strip action now uses the existing `Edit in {book}` label and still opens the owning book. Home-book workspaces keep `Edit document`.
+- Sibling profile, images, and relationships stay read-only. Explicit cross-book edit remains a separate authorized action. Server-side protection is unchanged.
+
+### Rollback
+
+Restore the sibling strip label to `Edit document` and revert the Help and this PROGRESS note. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 final presentation pass (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. This bounded pass keeps the accepted A2 baseline, UI-05 appearances, and existing UI-06 functional improvements.
+- Collection cards keep the corrected column counts. Catalogue excerpts stay short. Artwork placement follows card width and keeps portrait and landscape proportions. Full text remains available through Open reference and Preview.
+- The secondary list keeps a compact multi-column table at intermediate widths, with contained horizontal scrolling when needed. A very narrow listing still stacks.
+- Combined Document and profile uses the workspace width, keeps the section list from covering document text, and falls back to tabs when two usable panes cannot fit. Combined mode stays read-only and does not offer Upgrade from Markdown. Download actions stay available.
+- Navigator numbers and headings stay aligned. Sibling infobox Living World values use the existing field labels, such as Population estimate.
+- Non-integer population remains a pre-existing Living World Profile save-path gap against the integer field contract. This pass does not change that save path, the schema, or existing author records.
+
+### Rollback
+
+Remove this UI-06 final presentation pass from the isolated worktree and restore Help and this PROGRESS section. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 presentation corrections (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. Isolated presentation corrections keep the accepted A2 baseline, UI-05 appearances, and existing UI-06 functional improvements.
+- Collection cards now use the available collection width. The secondary table keeps canon status, revision, document type, and protection labels on one line when the listing is wide enough.
+- Combined Document and profile uses the workspace width, a compact section list, independent pane scrolling, and the existing tab fallback. Combined mode stays read-only.
+- Profile tabs keep one primary edit action in the identity strip. The strip hides that action while a profile draft is open. Sibling shared records keep the profile tab without a local edit action. Character-development and Living World Profile schemas stay distinct.
+- Non-integer population remains a pre-existing Living World Profile save-path gap against the integer field contract. This correction pass does not change that save path or the schema.
+
+### Rollback
+
+Remove the UI-06 presentation corrections from the isolated worktree and restore Help and this PROGRESS section. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 isolated reference workspace integration (Dec 19, 2026)
+
+- The author accepted the UI-06 Storybook visual direction. That acceptance is not final UI-06 acceptance.
+- Isolated integration applies the accepted collection cards, tabbed workspace, section navigator, Living World Profile, character profile, and optional read-only Document and profile split to the existing reference routes.
+- Character profiles still use `fields.characterDevelopment`. Living World Profiles stay on non-character World types. Show empty fields remains a read-only presentation preference.
+- Cards use existing record artwork when present and stay complete without artwork. Synthetic Storybook images are not application defaults.
+- Help now describes the revised cards, navigator scroll sync, and the optional combined workspace. UI-06 did not change `globals.css`; the accepted A2 picker and manuscript footer stylesheet corrections stay in place. Port 2112 and `prisma/dev.db` were not used.
+
+### Rollback
+
+Remove the UI-06 integration from the isolated worktree and restore Help and the UI-06 PROGRESS section to the accepted A2 connectivity text. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
 ## UI-05 appearance composition accepted (Dec 19, 2026)
 
 - The author accepted UI-05 within its verified and author-reviewed scope. The tracked acceptance record is `docs/development/increments/UI-05-ACCEPTANCE.md`.

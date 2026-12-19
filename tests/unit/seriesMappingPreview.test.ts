@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { SeriesMappingPreview } from "@/components/library/SeriesMappingPreview";
 import {
   buildLegacySeriesMappingPreview,
+  presentSeriesMappingPreview,
   type LegacyMappingProjectInput,
 } from "@/domain/seriesMappingPreview";
 import { SERIES_MAPPING } from "@/ui/labels";
@@ -203,6 +204,47 @@ describe("legacy series mapping preview", () => {
     expect(html).toContain("1 series and 1 membership");
     expect(html).toContain("Series position stays unset");
     expect(html).not.toContain("migrate the database");
+  });
+
+  it("hides confirmed members from proposals and standalone lists", () => {
+    const preview = buildLegacySeriesMappingPreview({
+      workspaceId: "wsp_north",
+      projects: [
+        project({ id: "prj_home", title: "Home", seriesName: null }),
+        project({ id: "prj_member", title: "Member", seriesName: null }),
+        project({ id: "prj_left", title: "Leftover", seriesName: "Harbor Books" }),
+        project({ id: "prj_alone", title: "Alone", seriesName: null }),
+      ],
+    });
+    const presented = presentSeriesMappingPreview(preview, [
+      { memberships: [{ projectId: "prj_home" }, { projectId: "prj_member" }] },
+    ]);
+    expect(presented.standalone.map((member) => member.projectId)).toEqual(["prj_alone"]);
+    expect(presented.proposedGroups.map((group) => group.seriesName)).toEqual(["Harbor Books"]);
+    expect(presented.previewToken).toBe(preview.previewToken);
+
+    const html = renderToStaticMarkup(
+      createElement(SeriesMappingPreview, {
+        preview: presented,
+        workspaceName: "North Press",
+        schemaReady: true,
+        confirmed: [
+          {
+            id: "ser_live",
+            name: "Lantern Cycle",
+            memberships: [
+              { projectId: "prj_home", seriesPosition: null },
+              { projectId: "prj_member", seriesPosition: null },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(html).toContain("Harbor Books");
+    expect(html).toContain("1 series and 1 membership");
+    expect(html).toContain("1 standalone project stays standalone");
+    expect(html).not.toContain("Home");
+    expect(html).toContain("Lantern Cycle");
   });
 
   it("does not give the preview service a write path", () => {

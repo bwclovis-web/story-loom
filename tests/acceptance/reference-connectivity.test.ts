@@ -1,0 +1,390 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MutationRejectedError } from "@/server/services/errors";
+import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createRecord, getRecord } from "@/server/services/recordService";
+import { listReferencePickerEntries } from "@/server/services/referencePickerService";
+import {
+  addExplicitReferenceLink,
+  listExplicitLinksForRecord,
+  listLinkingPickerEntries,
+  removeExplicitReferenceLink,
+} from "@/server/services/referenceConnectivityService";
+import { addRecordRelation, removeRecordRelation } from "@/server/services/recordRelationService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
+import { SERIES_MEMBERSHIP_READER_ENV } from "@/server/services/seriesReaderMode";
+import { createTestDb, IDS, seedProject, type TestDb } from "../helpers";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+async function seedStandaloneWorld(db: TestDb["db"]) {
+  const workspace = await createWorkspace(db, { id: "wsp_link_solo", name: "Link Solo" });
+  const book = await createProject(db, { id: "prj_link_solo", workspaceId: workspace.id, title: "Solo Ledger" });
+  await createRecord(db, book.id, {
+    recordId: "rec_link_mara",
+    type: "character_dossier",
+    title: "Solo Mara",
+    body: "A keeper.",
+    fields: { name: "Solo Mara" },
+    authorityStatus: "draft",
+  });
+  await createRecord(db, book.id, {
+    recordId: "rec_link_quay",
+    type: "worldbuilding",
+    title: "Solo Quay",
+    body: "A quay.",
+    fields: { kind: "place", name: "Solo Quay" },
+    authorityStatus: "draft",
+  });
+  await createRecord(db, book.id, {
+    recordId: "rec_link_note",
+    type: "research_note",
+    title: "Tide notes",
+    body: "Observed tides.",
+    authorityStatus: "draft",
+  });
+  return book;
+}
+
+describe("persistent reference connectivity", () => {
+  it("links eligible records in a book with no manuscript and lists both directions", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay");
+      const fromMara = await listExplicitLinksForRecord(t.db, book.id, "rec_link_mara");
+      const fromQuay = await listExplicitLinksForRecord(t.db, book.id, "rec_link_quay");
+      expect(fromMara.outgoing).toHaveLength(1);
+      expect(fromMara.outgoing[0]).toMatchObject({
+        otherRecordId: "rec_link_quay",
+        title: "Solo Quay",
+        store: "record_relation",
+        kindLabel: "Linked",
+        availability: "this-book",
+      });
+      expect(fromMara.outgoing[0]?.href).toContain("rec_link_quay");
+      expect(fromQuay.incoming).toHaveLength(1);
+      expect(fromQuay.incoming[0]?.otherRecordId).toBe("rec_link_mara");
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("refuses a duplicate link and a deferred reference type", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay");
+      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay")).rejects.toBeInstanceOf(
+        MutationRejectedError,
+      );
+      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_note", "rec_link_quay")).rejects.toBeInstanceOf(
+        MutationRejectedError,
+      );
+      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_note")).rejects.toBeInstanceOf(
+        MutationRejectedError,
+      );
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("removes an explicit link without deleting either record", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay");
+      const listed = await listExplicitLinksForRecord(t.db, book.id, "rec_link_mara");
+      const link = listed.outgoing[0];
+      expect(link).toBeTruthy();
+      await removeExplicitReferenceLink(t.db, book.id, {
+        store: link!.store,
+        linkId: link!.id,
+        fromRecordId: "rec_link_mara",
+        toRecordId: "rec_link_quay",
+        actingRecordId: "rec_link_mara",
+      });
+      expect((await listExplicitLinksForRecord(t.db, book.id, "rec_link_mara")).outgoing).toEqual([]);
+      expect((await getRecord(t.db, book.id, "rec_link_mara")).title).toBe("Solo Mara");
+      expect((await getRecord(t.db, book.id, "rec_link_quay")).title).toBe("Solo Quay");
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("stores a manuscript link as RecordLink and shows the incoming backlink", async () => {
+    const t = await createTestDb();
+    try {
+      await seedProject(t.db);
+      await addExplicitReferenceLink(t.db, IDS.project, IDS.chapter, IDS.dossier);
+      const chapter = await listExplicitLinksForRecord(t.db, IDS.project, IDS.chapter);
+      const dossier = await listExplicitLinksForRecord(t.db, IDS.project, IDS.dossier);
+      expect(chapter.outgoing[0]).toMatchObject({
+        otherRecordId: IDS.dossier,
+        store: "record_link",
+        title: "Mara Venn",
+      });
+      expect(dossier.incoming.some((row) => row.otherRecordId === IDS.chapter && row.store === "record_link")).toBe(true);
+      const chapterRecord = await getRecord(t.db, IDS.project, IDS.chapter);
+      expect(chapterRecord.protected).toBe(true);
+      await removeExplicitReferenceLink(t.db, IDS.project, {
+        store: "record_link",
+        linkId: chapter.outgoing[0]!.id,
+        fromRecordId: IDS.chapter,
+        toRecordId: IDS.dossier,
+        actingRecordId: IDS.chapter,
+      });
+      expect((await getRecord(t.db, IDS.project, IDS.chapter)).protected).toBe(true);
+      expect((await listExplicitLinksForRecord(t.db, IDS.project, IDS.chapter)).outgoing).toEqual([]);
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("lets a sibling book link a local character to a series-shared place and refuses writes from the shared record", async () => {
+    vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
+    const t = await createTestDb();
+    try {
+      const workspace = await createWorkspace(t.db, { id: "wsp_link_series", name: "Link Series" });
+      const first = await createProject(t.db, { id: "prj_link_one", workspaceId: workspace.id, title: "First Ledger" });
+      const second = await createProject(t.db, { id: "prj_link_two", workspaceId: workspace.id, title: "Second Ledger" });
+      const series = await createSeries(t.db, { id: "ser_link", workspaceId: workspace.id, name: "Link Cycle" });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: first.id, seriesPosition: 1 });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: second.id, seriesPosition: 2 });
+      await createRecord(t.db, first.id, {
+        recordId: "rec_link_shared_quay",
+        type: "worldbuilding",
+        title: "Shared Quay",
+        body: "A shared quay.",
+        fields: { kind: "place", name: "Shared Quay" },
+        authorityStatus: "draft",
+        worldScope: "series",
+      });
+      await createRecord(t.db, second.id, {
+        recordId: "rec_link_local_mara",
+        type: "character_dossier",
+        title: "Local Mara",
+        body: "Stays in the second book.",
+        fields: { name: "Local Mara" },
+        authorityStatus: "draft",
+      });
+      await addExplicitReferenceLink(t.db, second.id, "rec_link_local_mara", "rec_link_shared_quay");
+      const listed = await listExplicitLinksForRecord(t.db, second.id, "rec_link_local_mara");
+      expect(listed.outgoing[0]).toMatchObject({
+        otherRecordId: "rec_link_shared_quay",
+        availability: "series",
+        homeLabel: "First Ledger",
+      });
+      await expect(
+        addExplicitReferenceLink(t.db, second.id, "rec_link_shared_quay", "rec_link_local_mara"),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+      expect(listed.outgoing[0]?.href).toBe("/projects/prj_link_two/records/rec_link_shared_quay");
+      const owned = await listExplicitLinksForRecord(t.db, second.id, "rec_link_local_mara");
+      await removeExplicitReferenceLink(t.db, second.id, {
+        store: owned.outgoing[0]!.store,
+        linkId: owned.outgoing[0]!.id,
+        fromRecordId: "rec_link_local_mara",
+        toRecordId: "rec_link_shared_quay",
+        actingRecordId: "rec_link_local_mara",
+      });
+      expect((await listExplicitLinksForRecord(t.db, second.id, "rec_link_local_mara")).outgoing).toEqual([]);
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("keeps sibling series-shared references readable and refuses manuscript links to them", async () => {
+    vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
+    const t = await createTestDb();
+    try {
+      const workspace = await createWorkspace(t.db, { id: "wsp_link_ms", name: "Link Manuscript Series" });
+      const first = await createProject(t.db, { id: "prj_ms_one", workspaceId: workspace.id, title: "First Ledger" });
+      const second = await createProject(t.db, { id: "prj_ms_two", workspaceId: workspace.id, title: "Second Ledger" });
+      const series = await createSeries(t.db, { id: "ser_ms", workspaceId: workspace.id, name: "Manuscript Cycle" });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: first.id, seriesPosition: 1 });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: second.id, seriesPosition: 2 });
+      await createRecord(t.db, first.id, {
+        recordId: "rec_ms_shared_quay",
+        type: "worldbuilding",
+        title: "Shared Quay",
+        body: "A shared quay.",
+        fields: { kind: "place", name: "Shared Quay" },
+        authorityStatus: "draft",
+        worldScope: "series",
+      });
+      await createRecord(t.db, first.id, {
+        recordId: "rec_ms_home_chapter",
+        type: "manuscript_chapter",
+        title: "Home chapter",
+        body: "Home prose.",
+        authorityStatus: "draft",
+      });
+      await createRecord(t.db, second.id, {
+        recordId: "rec_ms_chapter",
+        type: "manuscript_chapter",
+        title: "Sibling chapter",
+        body: "Sibling prose.",
+        authorityStatus: "draft",
+      });
+      await createRecord(t.db, second.id, {
+        recordId: "rec_ms_local_quay",
+        type: "worldbuilding",
+        title: "Local Quay",
+        body: "A local quay.",
+        fields: { kind: "place", name: "Local Quay" },
+        authorityStatus: "draft",
+      });
+
+      const readable = await listReferencePickerEntries(t.db, second.id);
+      expect(readable.entries.some((entry) => entry.id === "rec_ms_shared_quay")).toBe(true);
+
+      const manuscriptPicker = await listLinkingPickerEntries(t.db, second.id, "rec_ms_chapter", "explicit-link");
+      expect(manuscriptPicker.entries.some((entry) => entry.id === "rec_ms_shared_quay")).toBe(true);
+      expect(manuscriptPicker.ineligibleReasons["rec_ms_shared_quay"]).toBe("manuscript-same-project");
+      expect(manuscriptPicker.ineligibleReasons["rec_ms_local_quay"]).toBeUndefined();
+
+      await expect(
+        addExplicitReferenceLink(t.db, second.id, "rec_ms_chapter", "rec_ms_shared_quay"),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+      await addExplicitReferenceLink(t.db, second.id, "rec_ms_chapter", "rec_ms_local_quay");
+      await addExplicitReferenceLink(t.db, first.id, "rec_ms_home_chapter", "rec_ms_shared_quay");
+      const homeLinks = await listExplicitLinksForRecord(t.db, first.id, "rec_ms_home_chapter");
+      expect(homeLinks.outgoing[0]?.otherRecordId).toBe("rec_ms_shared_quay");
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("refuses sibling, cross-workspace, and shared-page relationship removal", async () => {
+    vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
+    const t = await createTestDb();
+    try {
+      const workspace = await createWorkspace(t.db, { id: "wsp_link_auth", name: "Link Auth" });
+      const otherWorkspace = await createWorkspace(t.db, { id: "wsp_link_other", name: "Other Auth" });
+      const first = await createProject(t.db, { id: "prj_auth_one", workspaceId: workspace.id, title: "First Ledger" });
+      const second = await createProject(t.db, { id: "prj_auth_two", workspaceId: workspace.id, title: "Second Ledger" });
+      const stranger = await createProject(t.db, {
+        id: "prj_auth_other",
+        workspaceId: otherWorkspace.id,
+        title: "Other Ledger",
+      });
+      const series = await createSeries(t.db, { id: "ser_auth", workspaceId: workspace.id, name: "Auth Cycle" });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: first.id, seriesPosition: 1 });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: second.id, seriesPosition: 2 });
+      await createRecord(t.db, first.id, {
+        recordId: "rec_auth_shared_quay",
+        type: "worldbuilding",
+        title: "Shared Quay",
+        body: "A shared quay.",
+        fields: { kind: "place", name: "Shared Quay" },
+        authorityStatus: "draft",
+        worldScope: "series",
+      });
+      await createRecord(t.db, first.id, {
+        recordId: "rec_auth_shared_mara",
+        type: "character_dossier",
+        title: "Shared Mara",
+        body: "A shared keeper.",
+        fields: { name: "Shared Mara" },
+        authorityStatus: "draft",
+        worldScope: "series",
+      });
+      await createRecord(t.db, second.id, {
+        recordId: "rec_auth_local_mara",
+        type: "character_dossier",
+        title: "Local Mara",
+        body: "Stays in the second book.",
+        fields: { name: "Local Mara" },
+        authorityStatus: "draft",
+      });
+      await addExplicitReferenceLink(t.db, second.id, "rec_auth_local_mara", "rec_auth_shared_quay");
+      const local = await listExplicitLinksForRecord(t.db, second.id, "rec_auth_local_mara");
+      const link = local.outgoing[0]!;
+
+      await expect(
+        removeExplicitReferenceLink(t.db, second.id, {
+          store: link.store,
+          linkId: link.id,
+          fromRecordId: "rec_auth_local_mara",
+          toRecordId: "rec_auth_shared_quay",
+          actingRecordId: "rec_auth_shared_quay",
+        }),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+      expect((await listExplicitLinksForRecord(t.db, second.id, "rec_auth_local_mara")).outgoing).toHaveLength(1);
+
+      await expect(
+        removeExplicitReferenceLink(t.db, stranger.id, {
+          store: link.store,
+          linkId: link.id,
+          fromRecordId: "rec_auth_local_mara",
+          toRecordId: "rec_auth_shared_quay",
+          actingRecordId: "rec_auth_local_mara",
+        }),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+
+      const seriesRelation = await addRecordRelation(t.db, first.id, {
+        fromRecordId: "rec_auth_shared_mara",
+        toRecordId: "rec_auth_shared_quay",
+        kind: "custom",
+        customLabel: "Linked",
+        scope: "series",
+      });
+      await expect(removeRecordRelation(t.db, second.id, seriesRelation.id)).rejects.toBeInstanceOf(MutationRejectedError);
+      await expect(
+        removeExplicitReferenceLink(t.db, second.id, {
+          store: "record_relation",
+          linkId: seriesRelation.id,
+          fromRecordId: "rec_auth_shared_mara",
+          toRecordId: "rec_auth_shared_quay",
+          actingRecordId: "rec_auth_shared_mara",
+        }),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+
+      await removeExplicitReferenceLink(t.db, second.id, {
+        store: link.store,
+        linkId: link.id,
+        fromRecordId: "rec_auth_local_mara",
+        toRecordId: "rec_auth_shared_quay",
+        actingRecordId: "rec_auth_local_mara",
+      });
+      expect((await listExplicitLinksForRecord(t.db, second.id, "rec_auth_local_mara")).outgoing).toEqual([]);
+      await removeRecordRelation(t.db, first.id, seriesRelation.id);
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("refuses a removal whose stored link id does not match the named endpoints", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await createRecord(t.db, book.id, {
+        recordId: "rec_link_pier",
+        type: "worldbuilding",
+        title: "Solo Pier",
+        body: "A pier.",
+        fields: { kind: "place", name: "Solo Pier" },
+        authorityStatus: "draft",
+      });
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay");
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_pier");
+      const listed = await listExplicitLinksForRecord(t.db, book.id, "rec_link_mara");
+      const pier = listed.outgoing.find((row) => row.otherRecordId === "rec_link_pier");
+      expect(pier).toBeTruthy();
+      await expect(
+        removeExplicitReferenceLink(t.db, book.id, {
+          store: pier!.store,
+          linkId: pier!.id,
+          fromRecordId: "rec_link_mara",
+          toRecordId: "rec_link_quay",
+          actingRecordId: "rec_link_mara",
+        }),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+      const remaining = await listExplicitLinksForRecord(t.db, book.id, "rec_link_mara");
+      expect(remaining.outgoing.map((row) => row.otherRecordId).sort()).toEqual(["rec_link_pier", "rec_link_quay"]);
+    } finally {
+      await t.cleanup();
+    }
+  });
+});

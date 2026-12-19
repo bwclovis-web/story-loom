@@ -63,6 +63,7 @@ import {
   TRASH,
   UPGRADE,
   WEAVE,
+  REFERENCE_LINKS,
   REFERENCE_PICKER,
   WORLD,
   WORLD_KIND,
@@ -356,9 +357,9 @@ export function HelpContent() {
 
         <Sub id="optional-upgrade">
           <p>
-            <L>{NAV.upgradeProject}</L> under <L>{SHELL.projectTools}</L> is optional Series, Book and Draft metadata.
-            Preview first, then apply; text, revisions, images and links stay unchanged. Full steps:{" "}
-            <See anchor="upgrade-project" />.
+            <L>{NAV.upgradeProject}</L> under <L>{SHELL.projectTools}</L> is optional Book and Draft metadata, plus World
+            scopes. A stored series name is a leftover label and does not join or leave a Series. Preview first, then
+            apply; text, revisions, images and links stay unchanged. Full steps: <See anchor="upgrade-project" />.
           </p>
         </Sub>
 
@@ -665,18 +666,21 @@ export function HelpContent() {
 
         <Sub id="upgrade-project">
           <p>
-            Under <L>{SHELL.projectTools}</L>, <L>{NAV.upgradeProject}</L> lets you optionally name the series and book,
-            choose Zero draft or Author manuscript, put chapters into named groups, and say whether each World record
-            applies to this book or the whole series. Projects with none of these assignments open and edit exactly as
-            before.
+            Under <L>{SHELL.projectTools}</L>, <L>{NAV.upgradeProject}</L> lets you optionally name the book, choose Zero
+            draft or Author manuscript, put chapters into named groups, and say whether each World record applies to this
+            book or the whole series. A stored series name stays visible as a leftover label. Changing the book
+            designation does not create, join, or leave a Series. Projects with none of these assignments open and edit
+            exactly as before. A project with no manuscript, draft, chapter, or scene can still use this page.
           </p>
           <ol>
             <li>
               Open the project and choose <L>{NAV.upgradeProject}</L>.
             </li>
             <li>
-              Fill in what you want. Leave fields blank to keep them unassigned. Chapters left out of every group stay
-              ungrouped; their scenes stay with them.
+              Fill in the book designation and any other assignment you want. Leave fields blank to keep them unassigned.
+              Chapters left out of every group stay ungrouped; their scenes stay with them. Use{" "}
+              <L>{SERIES_LIFECYCLE.create}</L>, <L>{SERIES_LIFECYCLE.join}</L>, <L>{SERIES_LIFECYCLE.convert}</L>, or{" "}
+              <L>{SERIES_MAPPING.open}</L> to change Series membership.
             </li>
             <li>
               Choose <L>{UPGRADE.preview}</L> for a read-only summary. Nothing is written yet.
@@ -705,8 +709,13 @@ export function HelpContent() {
             not change the names, the book designations, or the project ids.
           </p>
           <ul>
-            <li>Projects with the same series name in that workspace are one proposed series.</li>
-            <li>A blank or whitespace-only series name stays a standalone project.</li>
+            <li>Projects with the same leftover series name and no live membership are one proposed series.</li>
+            <li>
+              A project with live Series membership is listed with that confirmed Series. A blank leftover series name
+              does not make a member standalone.
+            </li>
+            <li>A blank or whitespace-only series name with no membership stays a standalone project.</li>
+            <li>An already confirmed mapping is not shown again as a new unconfirmed proposal.</li>
             <li>Names that differ by case or spaces stay separate and are listed as ambiguous. They are not merged.</li>
             <li>The same series name in another workspace is a different proposal.</li>
             <li>The book name stays the book designation. It is not turned into a series position.</li>
@@ -716,13 +725,15 @@ export function HelpContent() {
             When the database already has the series tables, you can confirm that preview. Confirmation creates one
             series for each exact stored name and a membership for each proposed project. It leaves series position
             unset. Standalone projects and projects in the Trash are not given a membership. Similar names stay
-            separate. The stored series name and the book designation are not changed. Sibling sharing follows
+            separate. The stored series name and the book designation are not changed. After confirmation, the page
+            shows the updated proposal counts, membership classifications, and confirmed Series. Sibling sharing follows
             confirmed membership. A stored series name with no membership does not add siblings.
           </p>
           <p>
             If the projects or their assignment revisions change after the preview, confirmation is refused and nothing
-            is written. Confirming the same mapping again writes nothing. A database without the series tables can
-            still show the preview. Confirmation there is refused, and the page does not migrate the database.
+            is written. Confirming the same mapping again writes nothing. Confirmation does not rename a Series and does
+            not detach a book. A database without the series tables can still show the preview. Confirmation there is
+            refused, and the page does not migrate the database.
           </p>
         </Sub>
 
@@ -2566,9 +2577,9 @@ export function HelpContent() {
             as a readable view of saved notes (optional empties hidden until you choose{" "}
             <L>{CHARACTER_DEVELOPMENT.showEmptyFields}</L>). On that tab the identity strip offers{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> (document editing stays under{" "}
-            <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). You can also use{" "}
-            <L>{CHARACTER_DEVELOPMENT.addProfileDetails}</L> in the panel. Then{" "}
-            <L>{CHARACTER_DEVELOPMENT.save}</L> or <L>{CHARACTER_DEVELOPMENT.cancel}</L>. Saving the profile does not
+            <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). The strip hides that edit action while the
+            profile draft is open, so <L>{CHARACTER_DEVELOPMENT.save}</L> and <L>{CHARACTER_DEVELOPMENT.cancel}</L> stay
+            the only primary actions. You can also use <L>{CHARACTER_DEVELOPMENT.addProfileDetails}</L> in the panel. Saving the profile does not
             change dossier Markdown.{" "}
             <L>{CHARACTER_DEVELOPMENT.importance}</L> suggests which sections to open first (
             <L>{CHARACTER_DEVELOPMENT.importanceLevels.protagonist}</L>,{" "}
@@ -2794,8 +2805,8 @@ export function HelpContent() {
             The id is what distinguishes them. <L>{REFERENCE_PICKER.preview}</L> shows that same identity and a short
             excerpt inside the dialog. <L>{REFERENCE_PICKER.select}</L> is unavailable when the id is already chosen.
             The row stays visible and reads <L>{REFERENCE_PICKER.alreadyLinked}</L>. Escape or <L>{REFERENCE_PICKER.cancel}</L>{" "}
-            closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. Persistent links and backlinks are not
-            created by this dialog.
+            closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. On a record page, the same dialog is the
+            first step of <See anchor="explicit-links" />.
           </p>
         </Sub>
 
@@ -2818,12 +2829,19 @@ export function HelpContent() {
 
         <Sub id="world-listing">
           <p>
-            Reference category pages open in a Cards reading layout by default: left thumbnail (author image or a
-            document icon), title, Series and subcategory, a short excerpt from the saved summary or Markdown body
-            (plain text only), and the real canon status and protection. <L>{WORLD.previewReference}</L> opens a
-            right-hand panel from the same listing data; <L>{WORLD.openReference}</L> goes to the full record. Choose{" "}
+            Reference category pages open in a Cards reading layout by default: title, type and scope, a short excerpt
+            from the saved summary or Markdown body (plain text only), optional author artwork when a
+            record image exists, and the real canon status, protection, and category. Catalogue excerpts stay short;
+            open the reference or use Preview for the full text. Artwork sits beside the excerpt when the card is wide
+            enough and moves below the text on a narrow card, keeping the image proportions. Records without artwork stay
+            complete without a placeholder image. The card grid uses the available collection width: two cards when
+            that space allows, more on a wider collection, and one column only when the collection is narrow.{" "}
+            <L>{WORLD.previewReference}</L> opens a panel from the same listing
+            data; <L>{WORLD.openReference}</L> goes to the full record. Choose{" "}
             <L>{WORLD.viewList}</L> for the table. Your Cards or List choice is remembered in this browser and kept when
-            you move between categories; an explicit <code>view</code> in the URL still wins. Search, Filters (popover),
+            you move between categories; an explicit <code>view</code> in the URL still wins. The secondary list keeps
+            title, document type, canon status, saved version, and protection in columns when the listing can scroll
+            sideways inside the collection. A very narrow listing stacks those values. Search, Filters (popover),
             Sort, and the view control sit in one compact toolbar; active filters show as removable chips under the
             result count.
           </p>
@@ -2997,12 +3015,22 @@ export function HelpContent() {
             <L>{REFERENCE_FORM.tabProfile}</L>; accepted manuscript evidence under <L>{REFERENCE_FORM.tabEstablished}</L>;
             relationships and pins under <L>{REFERENCE_FORM.tabRelationships}</L>. Wiki and series exports may still
             include an <L>{INFOBOX.heading}</L> summary. Open questions still come from an{" "}
-            <L>{INFOBOX.openQuestions}</L> heading in the text. See <See anchor="mentioned-by" /> for backlinks.
+            <L>{INFOBOX.openQuestions}</L> heading in the text. See <See anchor="explicit-links" /> for explicit links
+            and <See anchor="mentioned-by" /> for computed mentions.
           </p>
           <p>
             On the <L>{REFERENCE_FORM.tabDocument}</L> tab, <L>{REFERENCE_FORM.onThisPage}</L> lists the document&apos;s
-            own headings when any exist. Choose one to jump to it. Living World Profile fields stay on their own tab:
+            own headings when any exist. Choose one to jump to it. The current heading updates as you scroll, including
+            the last section at the bottom of the document. Living World Profile fields stay on their own tab:
             editing the text does not change them, and editing them does not change the text.
+          </p>
+          <p>
+            When a record has a profile tab, <L>{REFERENCE_FORM.splitView}</L> opens a read-only document and profile
+            side by side. Each pane scrolls on its own. The section list stays compact in that combined view and does
+            not cover the document text. Drag or use the keyboard on the resize handle to change the split. When the
+            workspace cannot give both panes a usable reading width, the same view uses{" "}
+            <L>{REFERENCE_FORM.tabDocument}</L> and profile tabs. Combined mode does not offer Upgrade from Markdown.
+            Download actions stay available. Edit the document or the profile from their own tabs.
           </p>
           <p>
             If your last save changed a field but the text still contains its old value, the page shows{" "}
@@ -3043,10 +3071,13 @@ export function HelpContent() {
           <p>
             A reference page is a tabbed workspace. Type, kind, canon status, saved version, and protection appear in the
             identity strip. On the <L>{REFERENCE_FORM.tabDocument}</L> tab (and other non-profile tabs),{" "}
-            <L>{REFERENCE_FORM.editDocument}</L> opens the Markdown editor. On{" "}
+            <L>{REFERENCE_FORM.editDocument}</L> opens the Markdown editor. On a series-shared reference opened from a
+            sibling book, that strip action uses the existing <L>{SERIES.editIn("the home book")}</L> wording and opens
+            the owning book. On{" "}
             <L>{REFERENCE_FORM.tabCharacterProfile}</L> or <L>{REFERENCE_FORM.tabProfile}</L>, the strip button becomes{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> or <L>{WORLD_PROFILE.editProfile}</L> and starts that profile
-            draft instead. <L>{REFERENCE_FORM.moreActions}</L> reaches history, status, import, export, and PDF. Arrow
+            draft instead. While that draft is open, the strip hides the edit action so Save and Cancel stay the
+            primary controls. <L>{REFERENCE_FORM.moreActions}</L> reaches history, status, import, export, and PDF. Arrow
             keys move between tabs. The <code>tab</code> query in the address bar records the active tab so Back and
             Forward restore it. Legacy hashes such as <code>#images</code> and <code>#world-profile</code> still open
             the matching tab. Unsaved document or profile drafts stay mounted when you change tabs; leaving the page
@@ -3072,9 +3103,10 @@ export function HelpContent() {
               <L>{REFERENCE_FORM.tabImages}</L>: images attached to this record. See <See anchor="images" />.
             </li>
             <li>
-              <L>{REFERENCE_FORM.tabRelationships}</L>: place and record relationships when the reference supports them,{" "}
-              <L>{XREF.heading}</L>, <L>{MENTIONED_BY.heading}</L>, <L>{WRITE.pinnedReferences}</L>, and boards or maps
-              that contain this record. A scene note shows <L>{WORLD.noteOn}</L> instead of linked chapters. See{" "}
+              <L>{REFERENCE_FORM.tabRelationships}</L>: <L>{REFERENCE_LINKS.heading}</L>, place and record relationships
+              when the reference supports them, <L>{XREF.heading}</L>, <L>{MENTIONED_BY.heading}</L>,{" "}
+              <L>{WRITE.pinnedReferences}</L>, and boards or maps that contain this record. A scene note shows{" "}
+              <L>{WORLD.noteOn}</L> instead of linked chapters. See <See anchor="explicit-links" />,{" "}
               <See anchor="place-relations" />, <See anchor="record-relations" />, <See anchor="cross-references" />, and{" "}
               <See anchor="mentioned-by" />.
             </li>
@@ -3093,12 +3125,46 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="explicit-links">
+          <p>
+            <L>{REFERENCE_LINKS.heading}</L> on a record page lists author-chosen links that use record ids. They stay
+            after a rename and do not rewrite prose. A manuscript chapter or scene stores a link in the existing
+            manuscript reference links. A character dossier, organization, or place can store a simple link labelled{" "}
+            <em>Linked</em>. Place-to-place typed edges stay under <See anchor="place-relations" />. A book with no
+            manuscript can still create and follow eligible links.
+          </p>
+          <p>
+            <L>{REFERENCE_PICKER.open}</L> lists records available in this book. A readable series-shared reference can
+            stay listed and still be unavailable for the current linking step. Manuscript links stay in this book, so a
+            chapter or scene cannot link a series-shared reference that lives in another book. After you choose an
+            eligible row, confirm the title, type, and id. The stored link uses that id.{" "}
+            <L>{REFERENCE_LINKS.outgoing}</L> lists links from the open record. <L>{REFERENCE_LINKS.incoming}</L> lists
+            links to it. Each row shows the title, type, <L>{REFERENCE_PICKER.thisBook}</L> or{" "}
+            <L>{REFERENCE_PICKER.series}</L>, the home book when the other record lives elsewhere, and a direct link to
+            that record in this book. A duplicate link is refused. <L>{REFERENCE_LINKS.remove}</L> asks for confirmation,
+            then removes only the link. Both records stay. A book can remove a link it owns even when the other record is
+            series-shared.
+          </p>
+          <p>
+            Computed names and cross-references stay in <L>{MENTIONED_BY.heading}</L>. Creating a mention does not create
+            an explicit link, and creating an explicit link does not rewrite prose into a mention. Manuscript links from
+            the <L>{WRITE.references}</L> tab remain the same stored chapter or scene links and also appear here.
+          </p>
+          <p>
+            Series-shared references are edited in the home book. A sibling book can still see those links and reads{" "}
+            <L>{REFERENCE_LINKS.readOnly}</L>. Research notes, glossary entries, magic systems, and other records outside
+            the current character, organization, place, and manuscript endpoints show{" "}
+            <L>{REFERENCE_LINKS.createUnavailable}</L>.
+          </p>
+        </Sub>
+
         <Sub id="mentioned-by">
           <p>
-            <L>{MENTIONED_BY.heading}</L> on a reference page (and in the reference inspector) lists where that record
-            appears elsewhere in the project: names in manuscript chapters and scenes, cross-references, links from the{" "}
-            <L>{WRITE.references}</L> tab, scene locations, story events, Weave beats, and pins on boards or maps. Each
-            line is a link and a short label for the kind of mention. It is read-only and uses saved data only.
+            <L>{MENTIONED_BY.heading}</L> on a reference page (and in the reference inspector) lists computed names and
+            cross-references in saved text. Each line is a link and a short label. It is read-only and uses saved data
+            only. Explicit links are listed separately under <See anchor="explicit-links" />. Scene locations, story
+            events, Weave beats, and pins on boards or maps stay in <L>{REFERENCE_LINKS.otherHeading}</L> when they point
+            to this record.
           </p>
           <p className="small muted">
             The same cross-reference may also appear under <L>{XREF.heading}</L>; both stay available until a later change

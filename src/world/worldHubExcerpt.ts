@@ -1,6 +1,6 @@
 import { WORLD } from "@/ui/labels";
 
-const EXCERPT_MAX = 220;
+const EXCERPT_MAX = 120;
 
 /**
  * Deterministic plain-text excerpt for World Hub reading cards.

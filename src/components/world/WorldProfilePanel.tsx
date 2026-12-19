@@ -8,7 +8,7 @@ import { HelpPopover } from "@/components/ui/HelpPopover";
 import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { TextField } from "@/components/ui/TextField";
 import { setUnsaved } from "@/components/shell/unsaved";
-import { useReferenceProfileEditRequest } from "@/components/world/ReferenceProfileEditContext";
+import { useReferenceProfileEditRequest, useReferenceProfileEditState } from "@/components/world/ReferenceProfileEditContext";
 import type {
   WorldProfile,
   WorldProfileFieldValue,
@@ -43,7 +43,8 @@ import {
   type WorldHistoryCatalog,
 } from "@/components/world/WorldProfileHistorySection";
 import { saveWorldProfileAction } from "@/app/projects/[projectId]/records/[recordId]/world-upgrade/actions";
-import { DocumentSectionNav } from "@/components/world/DocumentSectionNav";
+import { SectionNavigator } from "@/components/world/referenceWorkspace";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
 import { cn } from "@/ui/cn";
 
 function cloneProfile(profile: WorldProfile): WorldProfile {
@@ -542,6 +543,7 @@ export function WorldProfilePanel({
   };
 
   const profileEditRequest = useReferenceProfileEditRequest();
+  useReferenceProfileEditState(editing);
   const lastProfileEditKey = useRef(0);
   useEffect(() => {
     const key = profileEditRequest?.requestKey ?? 0;
@@ -758,9 +760,9 @@ export function WorldProfilePanel({
       ) : null}
     </div>
   ) : (
-    <div className={cn("world-profile-view-layout", showSectionNav && "has-nav")}>
+    <div className={cn("rw-root rw-profile world-profile-view-layout", showSectionNav && "has-nav")}>
       {showSectionNav ? (
-        <DocumentSectionNav
+        <SectionNavigator
           title={WORLD_PROFILE.sectionsNav}
           headings={navGroups.map((group) => ({ id: group.id, level: 2, text: group.label }))}
         />
@@ -1141,14 +1143,13 @@ export function WorldProfilePanel({
           <p className="small muted">{WORLD_PROFILE.lead}</p>
           {!editing ? (
             <p className="small muted">
-              {WORLD_PROFILE.optionalNote}{" "}
-              {approvedCount ? WORLD_PROFILE.approvedCount(approvedCount) : null}
+              {approvedCount ? WORLD_PROFILE.approvedCount(approvedCount) : WORLD_PROFILE.optionalNote}
               {profile.migrationHold.length ? ` · ${WORLD_PROFILE.holdCount(profile.migrationHold.length)}` : null}
             </p>
           ) : null}
         </div>
         <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-          {!editing && editable && hasContent ? (
+          {!editing && editable && hasContent && !profileEditRequest ? (
             <Button ref={editButtonRef} type="button" variant="secondary" onClick={startEdit}>
               {WORLD_PROFILE.editProfile}
             </Button>

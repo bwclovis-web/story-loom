@@ -1,27 +1,66 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { WorldReadingCard } from "@/components/world/WorldReadingCard";
+import { ReferenceCollectionCard, type ReferenceCollectionCardModel } from "@/components/world/referenceWorkspace";
 import { WorldReferencePreview } from "@/components/world/WorldReferencePreview";
+import { WORLD } from "@/ui/labels";
+import { categoryLabel, taxonomyPlacementLabel } from "@/ui/world";
 import type { WorldHubRecord } from "@/world/hubDiscovery";
-import type { CustomTaxonomyCategoryOption } from "@/world/customCategories";
+import { seriesBookLabel } from "@/world/seriesHome";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+
+function taxonomyPrimaryLabel(record: WorldHubRecord): string | null {
+  if (!record.taxonomy.primaryCategory) return null;
+  const primary = record.taxonomy.primarySubcategory
+    ? { category: record.taxonomy.primaryCategory, subcategory: record.taxonomy.primarySubcategory }
+    : { category: record.taxonomy.primaryCategory };
+  return taxonomyPlacementLabel(primary);
+}
+
+function scopeLabel(record: WorldHubRecord): string | null {
+  if (record.worldScope === "book") return WORLD.scopeBook;
+  if (record.worldScope === "series") return WORLD.scopeSeries;
+  return WORLD.scopeUnset;
+}
+
+function cardFromRecord(
+  projectId: string,
+  record: WorldHubRecord,
+  imageSrc: string | null,
+): ReferenceCollectionCardModel {
+  const book = record.home ? seriesBookLabel(record.home) : null;
+  return {
+    id: record.id,
+    href: `/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(record.id)}`,
+    title: record.title,
+    excerpt: record.excerpt,
+    typeLabel: categoryLabel(record.type),
+    taxonomyLabel: taxonomyPrimaryLabel(record),
+    scopeLabel: scopeLabel(record),
+    homeLabel: book ? WORLD.seriesLine(book) : null,
+    authorityStatus: record.authorityStatus,
+    isProtected: record.protected,
+    revision: record.currentRevision,
+    imageSrc,
+    imageAlt: record.title,
+  };
+}
 
 export function WorldReadingResults({
   projectId,
   records,
   imageByRecordId,
   seriesName = null,
-  customCategories = [],
 }: {
   projectId: string;
   records: WorldHubRecord[];
   imageByRecordId: Record<string, string>;
   seriesName?: string | null;
-  customCategories?: readonly CustomTaxonomyCategoryOption[];
 }) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const panelId = useId();
   const preview = previewId ? records.find((row) => row.id === previewId) ?? null : null;
+  const cards = records.map((record) => cardFromRecord(projectId, record, imageByRecordId[record.id] ?? null));
 
   useEffect(() => {
     if (previewId && !records.some((row) => row.id === previewId)) {
@@ -39,18 +78,14 @@ export function WorldReadingResults({
   }, [preview]);
 
   return (
-    <div className={`world-reading-results${preview ? " has-preview" : ""}`}>
-      <ul className="world-reading-card-grid">
-        {records.map((record) => (
-          <li key={record.id}>
-            <WorldReadingCard
-              projectId={projectId}
-              record={record}
-              imageSrc={imageByRecordId[record.id] ?? null}
-              seriesName={seriesName}
-              customCategories={customCategories}
-              selected={previewId === record.id}
-              onPreview={() => setPreviewId(record.id)}
+    <div className={`rw-root world-reading-results${preview ? " has-preview" : ""}`}>
+      <ul className="rw-card-grid">
+        {cards.map((card) => (
+          <li key={card.id}>
+            <ReferenceCollectionCard
+              record={card}
+              selected={previewId === card.id}
+              onPreview={() => setPreviewId(card.id)}
             />
           </li>
         ))}

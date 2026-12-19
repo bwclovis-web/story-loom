@@ -20,6 +20,7 @@ import {
   worldbuildingKindFromFields,
   WORLD_KIND_FIELD_SPECS,
 } from "@/world/worldKinds";
+import { listAllSubcategorySections, listBuiltinWorldProfileDefinitions } from "@/world/worldProfileRegistry";
 import { aliasesOf, type RecordCrossRefs } from "@/writing/crossRefs";
 import { listSections, splitStatusTag } from "@/writing/sections";
 
@@ -128,6 +129,18 @@ function rowsForSpecs(
   });
 }
 
+function worldProfileValueLabel(key: string): string {
+  for (const definition of listBuiltinWorldProfileDefinitions()) {
+    const field = definition.fields.find((item) => item.key === key);
+    if (field?.label) return field.label;
+  }
+  for (const section of listAllSubcategorySections()) {
+    const field = section.fields.find((item) => item.key === key);
+    if (field?.label) return field.label;
+  }
+  return key;
+}
+
 function kindFieldRows(
   fields: Record<string, unknown>,
   templates: readonly { kind: string; fields: readonly KindTemplateField[] }[] | undefined,
@@ -227,7 +240,7 @@ export function buildReferenceInfobox(input: BuildReferenceInfoboxInput): Refere
         if (formatWorldKindFieldValue(fields[key] as never)) continue;
         const value = formatWorldProfileFieldValue(raw).trim();
         if (!value) continue;
-        rows.push({ label: key, value });
+        rows.push({ label: worldProfileValueLabel(key), value });
         shown += 1;
       }
       if (profile.migrationHold.length) {

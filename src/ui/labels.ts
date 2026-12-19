@@ -1474,6 +1474,12 @@ export const REFERENCE_FORM = {
   tabRelationships: "Relationships",
   tabEstablished: "Established in",
   onThisPage: "On this page",
+  splitView: "Document and profile",
+  splitResize: "Resize document and profile panes",
+  documentPane: "Document pane",
+  profilePane: "Living World profile pane",
+  characterProfilePane: "Character profile pane",
+  splitReadOnly: "Both panes are read-only. Edit the document or the profile from their own tabs.",
   moreActions: "More",
   identityDetails: "Reference details",
   noRelationshipsYet: "No relationships linked yet.",
@@ -1723,7 +1729,7 @@ export const SERIES_MAPPING = {
     "Membership is confirmed for the series below. Stored series names and book designations were not changed. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
   notApplied: "Preview only. No series, membership, or project data was written.",
   open: "Review series mapping",
-  upgradeLead: "Review this workspace's stored series names. Confirming membership does not change those names. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
+  upgradeLead: "Upgrade this project keeps the book designation. A stored series name is a leftover label and does not join or leave a Series. Review leftover labels here. Confirming membership does not change those names, rename a Series, or detach a book. Sibling sharing follows confirmed membership.",
   library: "Your writing",
   workspaceLine: (name: string) => `Workspace: ${name}`,
   workspaceInTrash: "This workspace is in the Trash. The mapping can still be reviewed.",
@@ -1736,7 +1742,8 @@ export const SERIES_MAPPING = {
       : `${count} projects in the Trash use this exact name and are not proposed.`,
   standaloneHeading: "Standalone projects",
   standaloneEmpty: "No standalone projects.",
-  standaloneNote: "A blank or whitespace-only series name stays standalone.",
+  standaloneNote:
+    "A project with no live Series membership stays standalone. A blank leftover series name does not decide membership.",
   ambiguousHeading: "Ambiguous names",
   ambiguousEmpty: "No case or whitespace conflicts.",
   ambiguousNote: "These names are similar, but they stay separate. Nothing is merged.",
@@ -1916,6 +1923,7 @@ export const WORLD_PROFILE = {
   emptyDetailsHint:
     "Record optional structured facts for this reference—summary, definition fields, and subcategory details. They stay separate from the document text.",
   editProfile: "Edit Living World profile",
+  unlockProtected: "Unlock protected reference for this save",
   addProfileDetails: "Add profile details",
   showEmptyFields: "Show empty fields",
   hideEmptyFields: "Hide empty fields",
@@ -2307,6 +2315,38 @@ export const REFERENCE_PICKER = {
   active: (typeLabel: string, id: string) => `${typeLabel} ${id}`,
   selected: (typeLabel: string, id: string) => `Selected ${typeLabel} ${id}`,
   matchedAlias: (alias: string) => `Alias: ${alias}`,
+  ineligible: {
+    "sibling-read-only": "Series-shared references are edited in the home book.",
+    "manuscript-same-project":
+      "Manuscript links stay in this book. A series-shared reference from another book cannot be linked from this chapter or scene.",
+    "manuscript-target": "That record cannot be linked from a chapter or scene.",
+    "relation-endpoint":
+      "That record cannot be a relationship target yet. Broader reference-type connectivity stays deferred.",
+    "place-target": "Place relationships need another place.",
+    "source-cannot-link":
+      "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  },
+} as const;
+
+export const REFERENCE_LINKS = {
+  heading: "Explicit links",
+  note: "Explicit links use record ids. They stay after a rename and do not rewrite prose. Computed mentions stay in Mentioned by.",
+  outgoing: "Outgoing links",
+  incoming: "Incoming links",
+  noOutgoing: "No outgoing explicit links yet.",
+  noIncoming: "No incoming explicit links yet.",
+  remove: "Remove link",
+  confirm: "Confirm",
+  confirmAdd: (title: string, typeLabel: string, id: string) =>
+    `Link this record to ${title} (${typeLabel}, ${id})? Neither record is rewritten.`,
+  confirmRemove: (title: string) => `Remove the explicit link to ${title}? Both records stay.`,
+  createUnavailable:
+    "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  readOnly: "Series-shared references are edited in the home book. Links stay visible here.",
+  unavailable: "Unavailable in this book",
+  mentionsNote: "Computed names and cross-references in saved text. Explicit links are listed separately.",
+  noMentions: "No computed mentions point to this record yet.",
+  otherHeading: "Other incoming references",
 } as const;
 
 export const WORLD = {
@@ -4106,11 +4146,18 @@ export const DRAFT = {
   legacyNote: "This project has a single manuscript (no Zero draft / Author manuscript split yet).",
 } as const;
 
-/** Optional Series, Book and Draft assignments (Upgrade this project). */
+/** Optional Book and Draft assignments (Upgrade this project). */
 export const UPGRADE = {
   heading: "Upgrade this project",
-  lead: "Optionally name the series and book, choose Zero draft or Author manuscript, group chapters, and say which World records belong to this book or the whole series. Projects without assignments open as they always have.",
-  seriesName: "Series name",
+  lead: "Optionally name the book, choose Zero draft or Author manuscript, group chapters, and say which World records belong to this book or the whole series. A stored series name is a leftover label. It does not join or leave a Series. Projects without assignments open as they always have.",
+  seriesName: "Stored series name",
+  seriesNameNote: "This leftover label does not create, join, or leave a Series. Use the series workflow to change membership.",
+  seriesNameNone: "No stored series name",
+  membershipHeading: "Series membership",
+  membershipMember: (series: string) => `This book belongs to ${series}.`,
+  membershipStandalone: "This book is standalone. A stored series name does not add it to a Series.",
+  membershipManuscript: "Upgrade, designation, mapping, templates, and references work when this project has no manuscript.",
+  openSeries: "Open series",
   bookName: "Book name",
   draftKind: "Draft",
   draftNone: "Not assigned",
@@ -4135,9 +4182,9 @@ export const UPGRADE = {
   alreadyApplied: "These assignments were already in place. Nothing was written.",
   rejected: "Assignments were not applied. Nothing was written.",
   stale: "This preview is out of date. Preview again, then apply.",
-  noChapters: "This project has no chapters yet. You can still set series, book, draft and World scopes.",
+  noChapters: "This project has no chapters yet. You can still set book, draft and World scopes.",
   noWorld: "No World references yet.",
-  summarySeries: "Series",
+  summarySeries: "Stored series name",
   summaryBook: "Book",
   summaryDraft: "Draft",
   summaryGroups: "Groups",

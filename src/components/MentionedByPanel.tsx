@@ -13,8 +13,14 @@ const KIND_LABEL: Record<MentionedByKind, string> = {
   board_card: MENTIONED_BY.kindBoardCard,
 };
 
-export function MentionedByPanel({ items }: { items: readonly MentionedByItem[] }) {
-  if (!items.length) return <p className="small muted">{MENTIONED_BY.none}</p>;
+export function MentionedByPanel({
+  items,
+  emptyLabel = MENTIONED_BY.none,
+}: {
+  items: readonly MentionedByItem[];
+  emptyLabel?: string;
+}) {
+  if (!items.length) return <p className="small muted">{emptyLabel}</p>;
   return (
     <ul className="context-links">
       {items.map((item, index) => (

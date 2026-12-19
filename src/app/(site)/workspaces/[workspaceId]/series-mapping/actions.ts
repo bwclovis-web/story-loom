@@ -23,6 +23,7 @@ export async function applySeriesMappingFormAction(formData: FormData): Promise<
   }
 
   revalidatePath(path);
+  revalidatePath(path, "page");
   if (result.status === "applied") redirect(`${path}?result=applied`);
   if (result.status === "already_applied") redirect(`${path}?result=already`);
   const code = result.status === "rejected" ? (result.issues[0]?.code ?? "rejected") : "rejected";

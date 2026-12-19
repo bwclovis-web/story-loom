@@ -9,7 +9,7 @@ import { HelpPopover } from "@/components/ui/HelpPopover";
 import { Select } from "@/components/ui/Select";
 import { IssueList } from "@/components/IssueList";
 import { setUnsaved } from "@/components/shell/unsaved";
-import { useReferenceProfileEditRequest } from "@/components/world/ReferenceProfileEditContext";
+import { useReferenceProfileEditRequest, useReferenceProfileEditState } from "@/components/world/ReferenceProfileEditContext";
 import {
   AI_VISIBILITY,
   ARCHETYPE_LIBRARY,
@@ -232,6 +232,7 @@ export function CharacterDevelopmentPanel({
   staleMilestoneIds,
   archive = emptyDossierMarkdownArchive(),
   archiveProblems = [],
+  readOnly = false,
 }: {
   projectId: string;
   recordId: string;
@@ -246,6 +247,7 @@ export function CharacterDevelopmentPanel({
   staleMilestoneIds: string[];
   archive?: DossierMarkdownArchive;
   archiveProblems?: string[];
+  readOnly?: boolean;
 }) {
   const headingId = useId();
   const editButtonRef = useRef<HTMLButtonElement>(null);
@@ -310,7 +312,7 @@ export function CharacterDevelopmentPanel({
   };
 
   const startEdit = () => {
-    if (mode === "edit") return;
+    if (readOnly || mode === "edit") return;
     setMessage(null);
     setIssues([]);
     setProfile(cloneProfile(JSON.parse(savedSnapshot) as CharacterDevelopment));
@@ -318,6 +320,7 @@ export function CharacterDevelopmentPanel({
   };
 
   const profileEditRequest = useReferenceProfileEditRequest();
+  useReferenceProfileEditState(editing);
   const lastProfileEditKey = useRef(0);
   useEffect(() => {
     const key = profileEditRequest?.requestKey ?? 0;
@@ -450,17 +453,19 @@ export function CharacterDevelopmentPanel({
 
   const viewActions = (
     <div className="row" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
-      {hasContent ? (
+      {hasContent && !readOnly && !profileEditRequest ? (
         <Button ref={editButtonRef} type="button" variant="secondary" onClick={startEdit}>
           {LABELS.editProfile}
         </Button>
       ) : null}
-      <ButtonLink
-        href={`/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}/upgrade`}
-        variant="secondary"
-      >
-        {CHARACTER_DOSSIER_UPGRADE.openUpgrade}
-      </ButtonLink>
+      {readOnly ? null : (
+        <ButtonLink
+          href={`/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}/upgrade`}
+          variant="secondary"
+        >
+          {CHARACTER_DOSSIER_UPGRADE.openUpgrade}
+        </ButtonLink>
+      )}
       <Button type="button" variant="secondary" onClick={() => download("redacted")}>
         {LABELS.exportRedacted}
       </Button>
@@ -474,9 +479,11 @@ export function CharacterDevelopmentPanel({
     <div className="world-profile-empty">
       <p>{LABELS.emptyDetails}</p>
       <p className="small muted">{LABELS.emptyDetailsHint}</p>
-      <Button ref={editButtonRef} type="button" onClick={startEdit}>
-        {LABELS.addProfileDetails}
-      </Button>
+      {readOnly ? null : (
+        <Button ref={editButtonRef} type="button" onClick={startEdit}>
+          {LABELS.addProfileDetails}
+        </Button>
+      )}
     </div>
   ) : (
     <CharacterProfileView
@@ -504,11 +511,11 @@ export function CharacterDevelopmentPanel({
           ) : null}
           <p className="small muted">{LABELS.lead}</p>
           {!editing ? (
-            <>
-              <p className="small muted">{LABELS.aid}</p>
+            <details className="rw-profile-guidance">
+              <summary className="small">{LABELS.aid}</summary>
               <p className="small muted">{LABELS.separate}</p>
               <p className="small muted">{LABELS.metaNotDuplicated}</p>
-            </>
+            </details>
           ) : (
             <p className="small muted">{LABELS.saveDoesNotChangeDocument}</p>
           )}
@@ -751,12 +758,14 @@ export function CharacterDevelopmentPanel({
       <details className="stack">
         <summary>{LABELS.originalDossier}</summary>
         <p className="small muted">{LABELS.originalDossierLead}</p>
-        <ButtonLink
-          href={`/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}/upgrade`}
-          variant="secondary"
-        >
-          {CHARACTER_DOSSIER_UPGRADE.openUpgrade}
-        </ButtonLink>
+        {readOnly ? null : (
+          <ButtonLink
+            href={`/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}/upgrade`}
+            variant="secondary"
+          >
+            {CHARACTER_DOSSIER_UPGRADE.openUpgrade}
+          </ButtonLink>
+        )}
         {profile.migrationHold.length > 0 || archive.entries.length > 0 || archiveProblems.length > 0 ? (
           <MigrationHoldArchivePanel
             projectId={projectId}

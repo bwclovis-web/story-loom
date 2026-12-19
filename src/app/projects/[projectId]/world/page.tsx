@@ -20,6 +20,7 @@ import { WorldRecentAccessed } from "@/components/world/WorldRecentAccessed";
 import { WorldRecordIcon } from "@/components/world/WorldDestinationIcon";
 import { Plus } from "lucide-react";
 import { WorldKindBrowse } from "@/components/world/WorldReferenceFilters";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
 import { stableStringify } from "@/domain/json";
 import { getDb } from "@/server/db";
 import { listProjectCoverHashes } from "@/server/services/coverService";
@@ -338,7 +339,8 @@ export default async function WorldPage({
   ) : null;
 
   const renderRecordTable = (rows: WorldHubRecord[]) => (
-    <table className="record-table world-table">
+    <div className="rw-world-table-wrap">
+    <table className="record-table world-table rw-world-table">
       <thead>
         <tr>
           <th scope="col">Title</th>
@@ -370,6 +372,7 @@ export default async function WorldPage({
         })}
       </tbody>
     </table>
+    </div>
   );
 
   // Viewing-project image URLs resolve local and series-shared profile images.
@@ -384,7 +387,6 @@ export default async function WorldPage({
       records={rows}
       imageByRecordId={imageByRecordId}
       seriesName={project.seriesName}
-      customCategories={customCategories}
     />
   );
 
@@ -479,6 +481,7 @@ export default async function WorldPage({
       />
 
       {showHub ? (
+        <div className="rw-world-hub-shell">
         <div className="world-hub-layout world-hub-with-nav pt-10">
           {categoryAside}
           <div className="world-hub-main">
@@ -559,8 +562,10 @@ export default async function WorldPage({
           </div>
           <WorldDirectory projectId={projectId} current="references" rail heading={WORLD.toolsAndSpaces} />
         </div>
+        </div>
       ) : (
-        <div className="world-hub-layout world-hub-with-nav pt-10">
+        <div className="rw-world-hub-shell">
+        <div className="world-hub-layout world-hub-with-nav world-hub-listing pt-10">
           {categoryAside}
           <div className="world-hub-main">
             <WorldHubListingToolbar
@@ -664,6 +669,7 @@ export default async function WorldPage({
               </section>
             ) : null}
           </div>
+        </div>
         </div>
       )}
     </>

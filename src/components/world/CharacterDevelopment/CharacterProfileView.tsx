@@ -15,7 +15,8 @@ import {
   type CharacterDevelopment,
   type ProfileSection,
 } from "@/domain/characterDevelopment";
-import { DocumentSectionNav } from "@/components/world/DocumentSectionNav";
+import { SectionNavigator } from "@/components/world/referenceWorkspace";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
 import { CHARACTER_DEVELOPMENT as LABELS } from "@/ui/labels";
 import { cn } from "@/ui/cn";
 
@@ -364,8 +365,8 @@ export function CharacterProfileView({
   };
 
   return (
-    <div className={cn("world-profile-view-layout", showNav && "has-nav")}>
-      {showNav ? <DocumentSectionNav headings={navHeadings} title={LABELS.sectionsNav} /> : null}
+    <div className={cn("rw-root rw-profile world-profile-view-layout", showNav && "has-nav")}>
+      {showNav ? <SectionNavigator headings={navHeadings} title={LABELS.sectionsNav} /> : null}
       <div className="world-profile-view-body stack">
         {sections.map((section) => renderSection(section))}
         <button
