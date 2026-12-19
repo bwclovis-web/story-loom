@@ -4026,12 +4026,33 @@ a.button-link.secondary:hover {
   background: color-mix(in srgb, var(--color-nav) 45%, transparent); padding: 1rem;
 }
 .reference-dialog {
-  width: min(32rem, 100%); max-height: min(80vh, 40rem); overflow: auto;
+  display: flex; flex-direction: column;
+  width: min(44rem, 100%); max-height: min(92dvh, 48rem); overflow: hidden;
   background: var(--color-surface); color: var(--color-text);
   border: 1px solid var(--color-border); border-radius: var(--radius-lg);
   padding: 1rem 1.1rem;
 }
-.reference-dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.reference-dialog-body {
+  flex: 1 1 auto; min-height: 0; overflow: auto;
+  padding-bottom: 0.25rem;
+}
+.reference-dialog-option {
+  margin-top: 0.5rem; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem;
+}
+.reference-dialog-option-actions {
+  display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: start;
+}
+.reference-dialog-actions {
+  flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem;
+  margin-top: 0.75rem; padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border); background: var(--color-surface);
+}
+@media (max-width: 40rem) {
+  .reference-dialog-backdrop { padding: 0.5rem; align-items: stretch; }
+  .reference-dialog { width: 100%; max-height: calc(100dvh - 1rem); }
+  .reference-dialog-option { grid-template-columns: minmax(0, 1fr); }
+}
 .reference-json-error { margin: 0; color: var(--color-danger); }
 .reference-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.45rem 0 1.1rem; padding: 0; list-style: none; }
 @media (max-width: 800px) {
@@ -4450,6 +4471,12 @@ button.link-button:where(:hover:not(:disabled)) { background: none; color: var(-
     height: 100%;
     min-height: 0;
   }
+  .app-shell[data-write="on"] .page-enter:has(.write-layout) {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow: hidden;
+  }
   .app-shell[data-write="on"] .project-frame { overflow: hidden; align-items: stretch; }
   .app-shell[data-write="on"] .project-column,
   .app-shell[data-write="on"] .panel-resizer {
@@ -4587,17 +4614,23 @@ button.link-button:where(:hover:not(:disabled)) { background: none; color: var(-
     resize: none;
   }
   .app-shell[data-write="on"] .write-layout {
-    height: 100%;
+    flex: 1 1 auto;
+    height: auto;
     min-height: 0;
+    max-height: 100%;
     align-items: stretch;
     box-sizing: border-box;
     padding-top: calc(var(--write-topbar-h, 3rem) + var(--write-banner-h, 0px));
     padding-bottom: var(--write-status-h, 2.6rem);
+    overflow: hidden;
   }
   .app-shell[data-write="on"] .write-main {
-    height: 100%;
+    height: auto;
+    max-height: 100%;
     min-height: 0;
+    align-self: stretch;
     overflow: auto;
+    scroll-padding-bottom: 0.75rem;
   }
   .app-shell[data-write="on"] .write-context.inline {
     position: relative;

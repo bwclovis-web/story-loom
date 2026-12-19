@@ -567,3 +567,26 @@ The author accepted four supported appearances, independent appearance controls,
 | Isolated verification | Full regression: 228 files, 1225 tests, 1224 passed, 1 pre-existing Help route failure. Isolated typecheck exit 0. Isolated build BUILD_ID `7TI_ke6Yw28rZnx6mPvOo`. Isolated application checks used disposable data on port 2113. This acceptance did not repeat that verification. |
 | Shared files | UI-05 ownership of Help, labels, and PROGRESS ends with this acceptance and commit. Final A2 connectivity integration may resume. |
 | Authoritative database | Not opened. No migration ran. Port 2112 stayed on the accepted picker production build. |
+
+## A2 SL2-018 connectivity acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: bounded persistent cross-record connectivity. This section completes that slice. It does not complete A1, A2, or SL2-018. Broader reference eligibility, cross-book backlink visibility, cross-project manuscript linking, inline insertion, remaining SL2-018 work, SL2-037, A-G11, and outstanding A1 work remain deferred. It does not authorize A1-WP7e or A1-WP7f, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. Earlier A1, A2 picker, and UI-05 sections remain in place.
+
+The authorization record stays [increments/A2-SL2-018-CONNECTIVITY-AUTHORIZATION.md](increments/A2-SL2-018-CONNECTIVITY-AUTHORIZATION.md). The acceptance record is [increments/A2-SL2-018-CONNECTIVITY-ACCEPTANCE.md](increments/A2-SL2-018-CONNECTIVITY-ACCEPTANCE.md). The accepted picker remains `de3cba76365062c7f42a2223616041562c389d7c`.
+
+Record pages create, list, navigate, and remove explicit links through the accepted shared picker. The picker returns `Record.id`. Manuscript links use `RecordLink`. Eligible world links use `RecordRelation` or `PlaceRelation`. Explicit links stay separate from computed mentions. Availability comes from `listAvailableReferences`, `resolveAvailableReference`, and `listSeriesBookProjects`.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the connectivity authorization and the corrected candidate on `cursor/a2-connectivity-integration-276d`. Tracked fingerprint `8a9f01dd1ddcd37651f7c25d5637bab816da344c8546c661f8b99d0cce537aec`. Full-tree fingerprint `07a6616a16072f867837ee1fef200b433b6fd16932bf7502234a72eb08aa15be`. No parallel relationship store, schema change, or second availability resolver. |
+| Verification baseline | This acceptance reused the recorded isolated verification and did not repeat it. Targeted tests: 5 files, 23 passed. Typecheck exit 0. Full regression reused: 230 files, 1237 tests, exit 0. Isolated build BUILD_ID `VOdOVgbyxGS1LpW3AQwZ9`. Browser verification used a disposable database on port 2124. |
+| Authoritative database | Not migrated and not a verification target. Length remained 310050816. |
+| Design workstream | UI-05 remains accepted. UI-06 remains unauthorized. Production design documentation remains accepted on its own record. |
+
+### Known limitations
+
+Broader reference-type connectivity, cross-book backlink visibility, cross-project manuscript linking, inline insertion, remaining SL2-018 work, SL2-037, A-G11, and outstanding A1 work remain deferred. These limitations do not block this bounded connectivity acceptance. They do not complete A2 or SL2-018.
+
+### Remaining authorization
+
+None for the rest of the SL2-018 minimum, A1-WP7e, A1-WP7f, retirement of the reader switch, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

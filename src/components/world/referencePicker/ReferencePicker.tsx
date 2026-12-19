@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Banner } from "@/components/ui/Banner";
 import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -12,7 +13,9 @@ import {
   referencePickerChoice,
   type ReferencePickerEntry,
 } from "@/domain/referencePicker";
+import type { LinkingIneligibleCode } from "@/domain/referenceConnectivity";
 import { isRecordType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { REFERENCE_PICKER } from "@/ui/labels";
 
 export type ReferencePickerProps = {
@@ -25,6 +28,7 @@ export type ReferencePickerProps = {
   linkedIds: readonly string[];
   allowedTypes?: readonly string[];
   sourceRecordId?: string | null;
+  ineligibleReasons?: Readonly<Record<string, LinkingIneligibleCode>>;
   createHref?: string;
   onClose: () => void;
   onRetry?: () => void;
@@ -48,6 +52,7 @@ export function ReferencePicker({
   linkedIds,
   allowedTypes,
   sourceRecordId,
+  ineligibleReasons,
   createHref,
   onClose,
   onRetry,
@@ -59,11 +64,15 @@ export function ReferencePicker({
   const titleId = useId();
   const listId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   onCloseRef.current = onClose;
+
+  useEffect(() => setMounted(true), []);
 
   const scoped = useMemo(() => {
     if (!allowedTypes?.length) return entries;
@@ -90,19 +99,14 @@ export function ReferencePicker({
     if (!open) return;
     setQuery("");
     setType("all");
-    const frame = window.requestAnimationFrame(() => searchRef.current?.focus());
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onCloseRef.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", onKey);
-    };
   }, [open]);
+
+  useFocusTrap(dialogRef, {
+    active: open && mounted,
+    onEscape: () => onCloseRef.current(),
+    restoreFocus: true,
+    initialFocusRef: searchRef,
+  });
 
   useEffect(() => {
     if (!visible.some((entry) => entry.id === activeId)) {
@@ -110,7 +114,7 @@ export function ReferencePicker({
     }
   }, [visible, activeId]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const active = visible.find((entry) => entry.id === activeId) ?? null;
 
@@ -123,20 +127,30 @@ export function ReferencePicker({
     document.getElementById(optionId(listId, next.id))?.focus();
   }
 
+  function ineligibleCode(entryId: string): LinkingIneligibleCode | null {
+    return ineligibleReasons?.[entryId] ?? null;
+  }
+
+  function canSelect(entry: ReferencePickerEntry) {
+    return referencePickerChoice(entry.id, linkedIds, sourceRecordId) === "selectable" && !ineligibleCode(entry.id);
+  }
+
   function choose(entry: ReferencePickerEntry) {
-    if (referencePickerChoice(entry.id, linkedIds, sourceRecordId) !== "selectable") return;
+    if (!canSelect(entry)) return;
     onSelect(entry);
   }
 
-  return (
+  return createPortal(
     <div className="reference-dialog-backdrop">
       <div
+        ref={dialogRef}
         className="reference-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        style={{ width: "min(44rem, 100%)", maxHeight: "min(92vh, 48rem)", overflow: "auto" }}
+        tabIndex={-1}
       >
+        <div className="reference-dialog-body">
         <h2 id={titleId}>{REFERENCE_PICKER.title}</h2>
         <p className="muted small" style={{ marginTop: 0 }}>
           {seriesMember ? REFERENCE_PICKER.seriesBook : REFERENCE_PICKER.standaloneBook}
@@ -208,6 +222,8 @@ export function ReferencePicker({
             >
               {visible.map((entry) => {
                 const choice = referencePickerChoice(entry.id, linkedIds, sourceRecordId);
+                const blocked = ineligibleCode(entry.id);
+                const selectable = choice === "selectable" && !blocked;
                 const selected = entry.id === activeId;
                 const matchedAlias = matchedReferencePickerAlias(entry, query);
                 return (
@@ -216,14 +232,10 @@ export function ReferencePicker({
                     id={optionId(listId, entry.id)}
                     role="option"
                     aria-selected={selected}
-                    aria-disabled={choice !== "selectable"}
+                    aria-disabled={!selectable}
                     tabIndex={selected ? 0 : -1}
-                    className="panel"
+                    className="panel reference-dialog-option"
                     style={{
-                      marginTop: "0.5rem",
-                      display: "grid",
-                      gridTemplateColumns: "minmax(0, 1fr) auto",
-                      gap: "0.5rem",
                       outline: selected ? "2px solid var(--color-accent)" : undefined,
                     }}
                     onClick={() => setActiveId(entry.id)}
@@ -255,13 +267,14 @@ export function ReferencePicker({
                         <code>{entry.id}</code>
                         {choice === "already-linked" ? ` · ${REFERENCE_PICKER.alreadyLinked}` : ""}
                         {choice === "self" ? ` · ${REFERENCE_PICKER.thisRecord}` : ""}
+                        {choice === "selectable" && blocked ? ` · ${REFERENCE_PICKER.ineligible[blocked]}` : ""}
                       </p>
                     </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "start" }}>
+                    <div className="reference-dialog-option-actions">
                       <Button type="button" size="sm" variant="secondary" onClick={() => onPreview(entry)}>
                         {REFERENCE_PICKER.preview}
                       </Button>
-                      <Button type="button" size="sm" disabled={choice !== "selectable"} onClick={() => choose(entry)}>
+                      <Button type="button" size="sm" disabled={!selectable} onClick={() => choose(entry)}>
                         {choice === "already-linked" ? REFERENCE_PICKER.alreadyLinked : REFERENCE_PICKER.select}
                       </Button>
                     </div>
@@ -301,12 +314,14 @@ export function ReferencePicker({
             {preview.excerpt ? <p>{preview.excerpt}</p> : <p className="muted">{REFERENCE_PICKER.noExcerpt}</p>}
           </div>
         ) : null}
+        </div>
         <div className="reference-dialog-actions">
           <Button type="button" variant="secondary" onClick={onClose}>
             {REFERENCE_PICKER.cancel}
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

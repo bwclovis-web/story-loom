@@ -1,12 +1,17 @@
 import { errorIssue } from "@/domain/issues";
 import {
   canCreateSimpleReferenceLink,
+  linkingTargetIneligibleReason,
   SIMPLE_REFERENCE_LINK_LABEL,
   type ExplicitLinkAvailability,
   type ExplicitLinkStore,
+  type LinkingIneligibleCode,
+  type LinkingOperation,
 } from "@/domain/referenceConnectivity";
-import { isLinkableReferenceType, isManuscriptType, isRecordType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
+import type { ReferencePickerEntry } from "@/domain/referencePicker";
+import { isLinkableReferenceType, isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
 import { isRecordRelationEndpoint } from "@/world/recordRelations";
+import { seriesRecordHref } from "@/world/seriesHome";
 import type { Db, DbOrTx } from "../db";
 import { MutationRejectedError } from "./errors";
 import { linkReference, listLinkedReferences, listLinkingRecords, unlinkReference } from "./linkService";
@@ -16,7 +21,9 @@ import {
   removeRecordRelation,
 } from "./recordRelationService";
 import { listPlaceRelationsForRecord, removePlaceRelation } from "./placeRelationService";
-import { resolveAvailableReference } from "./seriesBibleService";
+import { listSeriesBookProjects } from "./projectService";
+import { toReferencePickerEntry } from "./referencePickerService";
+import { listAvailableReferences, resolveAvailableReference, type AvailableReference } from "./seriesBibleService";
 
 export type ExplicitLinkView = {
   id: string;
@@ -35,8 +42,124 @@ function rejected(message: string, recordId?: string): MutationRejectedError {
   return new MutationRejectedError([errorIssue("INVALID_REFERENCE", message, recordId ? { recordId } : {})]);
 }
 
+function sameUndirectedPair(
+  storedFrom: string,
+  storedTo: string,
+  requestedFrom: string,
+  requestedTo: string,
+): boolean {
+  return (
+    (storedFrom === requestedFrom && storedTo === requestedTo) ||
+    (storedFrom === requestedTo && storedTo === requestedFrom)
+  );
+}
+
+async function assertStoredLinkMatches(
+  db: Db,
+  projectId: string,
+  input: { store: ExplicitLinkStore; linkId: string; fromRecordId: string; toRecordId: string },
+): Promise<void> {
+  if (input.store === "record_link") {
+    const row = await db.recordLink.findFirst({
+      where: { id: input.linkId, projectId },
+      select: { fromRecordId: true, toRecordId: true },
+    });
+    if (!row || !sameUndirectedPair(row.fromRecordId, row.toRecordId, input.fromRecordId, input.toRecordId)) {
+      throw rejected("That link is not on this record.", input.fromRecordId);
+    }
+    return;
+  }
+  if (input.store === "record_relation") {
+    const row = await db.recordRelation.findFirst({
+      where: { id: input.linkId, projectId },
+      select: { fromRecordId: true, toRecordId: true },
+    });
+    if (!row || !sameUndirectedPair(row.fromRecordId, row.toRecordId, input.fromRecordId, input.toRecordId)) {
+      throw rejected("That link is not on this record.", input.fromRecordId);
+    }
+    return;
+  }
+  const row = await db.placeRelation.findFirst({
+    where: { id: input.linkId, projectId },
+    select: { fromRecordId: true, toRecordId: true },
+  });
+  if (!row || !sameUndirectedPair(row.fromRecordId, row.toRecordId, input.fromRecordId, input.toRecordId)) {
+    throw rejected("That link is not on this record.", input.fromRecordId);
+  }
+}
+
 function recordHref(projectId: string, recordId: string): string {
-  return `/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}`;
+  return seriesRecordHref(projectId, recordId);
+}
+
+const LINKING_INELIGIBLE_MESSAGES: Record<LinkingIneligibleCode, string> = {
+  "sibling-read-only": "Series-shared references are edited in the home book.",
+  "manuscript-same-project":
+    "Manuscript links stay in this book. A series-shared reference from another book cannot be linked from this chapter or scene.",
+  "manuscript-target": "That record cannot be linked from a chapter or scene.",
+  "relation-endpoint":
+    "That record cannot be a simple link target yet. Broader reference-type connectivity stays deferred.",
+  "place-target": "Place relationships need another place.",
+  "source-cannot-link":
+    "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+};
+
+function asRecordType(type: string): RecordType | null {
+  return isRecordType(type) ? type : null;
+}
+
+function eligibilityInput(
+  viewingProjectId: string,
+  operation: LinkingOperation,
+  source: AvailableReference,
+  target: AvailableReference,
+) {
+  const sourceType = asRecordType(source.record.type);
+  const targetType = asRecordType(target.record.type);
+  if (!sourceType || !targetType) return null;
+  return {
+    operation,
+    viewingProjectId,
+    source: { type: sourceType, fields: source.record.fields, home: Boolean(source.home) },
+    target: {
+      type: targetType,
+      fields: target.record.fields,
+      projectId: target.record.projectId,
+      home: Boolean(target.home),
+    },
+  };
+}
+
+export async function listLinkingPickerEntries(
+  db: DbOrTx,
+  viewingProjectId: string,
+  sourceRecordId: string,
+  operation: LinkingOperation,
+  types?: readonly RecordType[],
+): Promise<{
+  entries: ReferencePickerEntry[];
+  seriesMember: boolean;
+  ineligibleReasons: Record<string, LinkingIneligibleCode>;
+}> {
+  const source = await resolveAvailableReference(db, viewingProjectId, sourceRecordId);
+  if (!source) throw rejected(`Record ${sourceRecordId} is not available in this book.`, sourceRecordId);
+  const books = await listSeriesBookProjects(db, viewingProjectId);
+  const available = await listAvailableReferences(
+    db,
+    viewingProjectId,
+    types ? { types } : { linkableOnly: true },
+  );
+  const ineligibleReasons: Record<string, LinkingIneligibleCode> = {};
+  for (const target of available) {
+    const input = eligibilityInput(viewingProjectId, operation, source, target);
+    const reason = input ? linkingTargetIneligibleReason(input) : "relation-endpoint";
+    if (reason) ineligibleReasons[target.record.id] = reason;
+  }
+  return {
+    entries: available.map(toReferencePickerEntry),
+    seriesMember: books.length > 1,
+    ineligibleReasons,
+  };
 }
 
 async function describeTarget(
@@ -186,16 +309,13 @@ export async function addExplicitReferenceLink(
   const target = await resolveAvailableReference(db, projectId, toRecordId);
   if (!target) throw rejected(`Record ${toRecordId} is not available in this book.`, toRecordId);
 
+  const eligibility = eligibilityInput(projectId, "explicit-link", from, target);
+  const ineligible = eligibility ? linkingTargetIneligibleReason(eligibility) : "relation-endpoint";
+  if (ineligible) throw rejected(LINKING_INELIGIBLE_MESSAGES[ineligible], toRecordId);
+
   if (isManuscriptType(from.record.type)) {
     await linkReference(db, projectId, fromRecordId, toRecordId);
     return;
-  }
-
-  if (!isRecordType(target.record.type) || !isRecordRelationEndpoint(target.record.type, target.record.fields)) {
-    throw rejected(
-      "That record cannot be a simple link target yet. Broader reference-type connectivity stays deferred.",
-      toRecordId,
-    );
   }
 
   const existing = await listRecordRelationsForRecord(db, projectId, fromRecordId);
@@ -222,13 +342,28 @@ export async function addExplicitReferenceLink(
 export async function removeExplicitReferenceLink(
   db: Db,
   projectId: string,
-  input: { store: ExplicitLinkStore; linkId: string; fromRecordId: string; toRecordId: string },
+  input: {
+    store: ExplicitLinkStore;
+    linkId: string;
+    fromRecordId: string;
+    toRecordId: string;
+    actingRecordId: string;
+  },
 ): Promise<void> {
+  const acting = await resolveAvailableReference(db, projectId, input.actingRecordId);
+  if (!acting) throw rejected(`Record ${input.actingRecordId} is not available in this book.`, input.actingRecordId);
+  if (acting.home) {
+    throw rejected("Series-shared references are edited in the home book.", input.actingRecordId);
+  }
+  if (input.actingRecordId !== input.fromRecordId && input.actingRecordId !== input.toRecordId) {
+    throw rejected("That link is not on this record.", input.actingRecordId);
+  }
   const from = await resolveAvailableReference(db, projectId, input.fromRecordId);
   const to = await resolveAvailableReference(db, projectId, input.toRecordId);
-  if (from?.home && to?.home) {
-    throw rejected("Series-shared references are edited in the home book.", input.fromRecordId);
+  if (!from && !to) {
+    throw rejected("That link is not available in this book.", input.actingRecordId);
   }
+  await assertStoredLinkMatches(db, projectId, input);
   if (input.store === "record_link") {
     if (from && isRecordType(from.record.type) && isManuscriptType(from.record.type)) {
       await unlinkReference(db, projectId, input.fromRecordId, input.toRecordId);

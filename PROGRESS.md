@@ -1,17 +1,21 @@
 # Progress
 
-## A2 SL2-018 persistent connectivity implemented (Dec 19, 2026)
+## A2 SL2-018 persistent connectivity accepted (Dec 19, 2026)
 
+- The author accepted the bounded A2 SL2-018 persistent cross-record connectivity slice. A1 is not complete. A2 and SL2-018 are not complete.
+- The tracked acceptance record is `docs/development/increments/A2-SL2-018-CONNECTIVITY-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A2-SL2-018-CONNECTIVITY-AUTHORIZATION.md`.
 - Record pages create, list, navigate, and remove explicit links through the accepted shared picker. The picker returns `Record.id`. Confirming a choice stores the link. Removing a link keeps both records.
 - Manuscript chapters and scenes store links in `RecordLink`. A simple link between currently eligible character, organization, and place records stores a `RecordRelation` labelled `Linked`. Place-to-place typed edges stay in `PlaceRelation`.
-- Outgoing and incoming explicit links list title, type, this-book or series availability, and the home book when the other record lives elsewhere. Computed names and cross-references stay in Mentioned by.
-- Series-shared records stay read-only in a sibling book. Standalone books and books with no manuscript can use eligible links. Research notes, glossary entries, magic systems, and other records outside the current endpoints cannot take a simple explicit link yet.
-- Broader reference-type connectivity, cross-book backlink visibility, remaining SL2-018 minimum requirements, SL2-037 participant-aware relationship arcs, and outstanding A1 work stay open. A1, A2, and SL2-018 are not complete. This implementation is waiting for author review. It is not accepted.
-- Port 2112 stays on the accepted A2 picker production build. Verification uses disposable databases. This implementation does not migrate the authoritative database, commit, push, or deploy.
+- The World picker still lists every reference available to the current book. A linking dialog uses the same availability list and then marks records that cannot be chosen for that linking step. Manuscript links stay in this book. Cross-project manuscript `RecordLink` creation stays deferred.
+- Outgoing and incoming explicit links list title, type, this-book or series availability, and the home book when the other record lives elsewhere. Each title opens that record in the viewing book. Computed names and cross-references stay in Mentioned by.
+- Series-shared records stay read-only in a sibling book. A sibling book can still remove a link it owns from a local record, including a link whose other end is series-shared. Standalone books and books with no manuscript can use eligible links. Research notes, glossary entries, magic systems, and other records outside the current endpoints cannot take a simple explicit link yet.
+- The linking dialog is portaled to the document body. Cancel and the other available actions stay visible at supported desktop and narrow sizes. The result list scrolls inside the dialog. Manuscript **Choose a reference** stays reachable above the write footer after scrolling.
+- Broader reference eligibility, cross-book backlink visibility, cross-project manuscript linking, inline insertion, remaining SL2-018 work, SL2-037 participant-aware relationship arcs, A-G11, and outstanding A1 work stay open.
+- Port 2112 stays on the accepted A2 picker production build until a later deploy authorization. Verification used disposable databases. This acceptance does not migrate the authoritative database, push, or deploy.
 
 ### Rollback
 
-Remove the uncommitted connectivity files and restore the picker-only record pages, Help, labels, and PROGRESS. Leave the accepted UI-05 appearance documentation as it is. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+Revert the accepted connectivity commit and, if needed, the source-completeness repair. Restore the picker-only record pages from accepted parent `c3cb2fa` only if the whole connectivity package must leave `main`. Leave the accepted UI-05 appearance and the accepted production design documentation as they are. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
 
 ## UI-05 appearance composition accepted (Dec 19, 2026)
 
