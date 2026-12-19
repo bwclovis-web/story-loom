@@ -4,7 +4,7 @@ node_modules/
 # (.next-weave-ui, .next-w5g-ui, .next-ux-verify, …)
 .next*/
 out/
-build/
+/build/
 dist/
 dist-desktop/
 coverage/
@@ -46,7 +46,7 @@ imports/
 uploads/
 private/
 manuscripts/
-references/
+/references/
 recovery/
 *.bak
 *.backup
