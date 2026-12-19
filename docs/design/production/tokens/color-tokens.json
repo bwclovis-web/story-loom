@@ -1,0 +1,207 @@
+{
+  "status": "approved core design values; current implementation mapping and validation pending",
+  "families": {
+    "authors-study": {
+      "light": {
+        "workspace": "#F5EBDD",
+        "surface": "#FFFAF2",
+        "surface-sunken": "#E7D7BF",
+        "text": "#33251C",
+        "text-muted": "#695340",
+        "accent": "#79512E",
+        "on-accent": "#FFFFFF",
+        "input-border": "#887156"
+      },
+      "dark": {
+        "workspace": "#211A14",
+        "surface": "#2E241C",
+        "surface-sunken": "#17120E",
+        "text": "#F2E4CE",
+        "text-muted": "#C4B49B",
+        "accent": "#D4AF72",
+        "on-accent": "#211A14",
+        "input-border": "#887359"
+      }
+    },
+    "literary-atelier": {
+      "light": {
+        "workspace": "#F4F2E8",
+        "surface": "#FBFAF3",
+        "surface-sunken": "#E4E8DC",
+        "text": "#25372A",
+        "text-muted": "#58664F",
+        "accent": "#496A43",
+        "on-accent": "#FFFFFF",
+        "input-border": "#71806C"
+      },
+      "dark": {
+        "workspace": "#232C25",
+        "surface": "#2E3B30",
+        "surface-sunken": "#19231D",
+        "text": "#EDF1E6",
+        "text-muted": "#B9C6B4",
+        "accent": "#B6C99F",
+        "on-accent": "#233024",
+        "input-border": "#758A71"
+      }
+    },
+    "living-archive": {
+      "light": {
+        "workspace": "#F3E6CB",
+        "surface": "#FBF2DE",
+        "surface-sunken": "#E6D2AE",
+        "text": "#3B2A1D",
+        "text-muted": "#70543C",
+        "accent": "#704A27",
+        "on-accent": "#FFFFFF",
+        "input-border": "#876F4C"
+      },
+      "dark": {
+        "workspace": "#30231F",
+        "surface": "#3D2D26",
+        "surface-sunken": "#241916",
+        "text": "#F1E1C8",
+        "text-muted": "#CBB49A",
+        "accent": "#D8AB7E",
+        "on-accent": "#2C201B",
+        "input-border": "#957A65"
+      }
+    },
+    "modernist": {
+      "light": {
+        "workspace": "#F5F5F3",
+        "surface": "#FFFFFF",
+        "surface-sunken": "#E7EAE8",
+        "text": "#222728",
+        "text-muted": "#565F60",
+        "accent": "#425C57",
+        "on-accent": "#FFFFFF",
+        "input-border": "#737E80"
+      },
+      "dark": {
+        "workspace": "#1D2224",
+        "surface": "#292F31",
+        "surface-sunken": "#15191B",
+        "text": "#EDF0EF",
+        "text-muted": "#B6BFC0",
+        "accent": "#AAC1BD",
+        "on-accent": "#20292A",
+        "input-border": "#758385"
+      }
+    },
+    "creative-studio": {
+      "light": {
+        "workspace": "#F8EEEC",
+        "surface": "#FFF8F6",
+        "surface-sunken": "#EADBE2",
+        "text": "#432C3C",
+        "text-muted": "#705868",
+        "accent": "#79516C",
+        "on-accent": "#FFFFFF",
+        "input-border": "#896A7E"
+      },
+      "dark": {
+        "workspace": "#2C212D",
+        "surface": "#3B2C3C",
+        "surface-sunken": "#201823",
+        "text": "#F1E4EE",
+        "text-muted": "#CDBAC9",
+        "accent": "#D0A5C4",
+        "on-accent": "#332137",
+        "input-border": "#937896"
+      }
+    },
+    "signature": {
+      "light": {
+        "workspace": "#F6F0E2",
+        "surface": "#FFFBF2",
+        "surface-sunken": "#E3E8D9",
+        "text": "#243D31",
+        "text-muted": "#576B5C",
+        "accent": "#285340",
+        "on-accent": "#FFFFFF",
+        "input-border": "#6F8069"
+      },
+      "dark": {
+        "workspace": "#10271C",
+        "surface": "#1D3829",
+        "surface-sunken": "#0C2016",
+        "text": "#F2ECD9",
+        "text-muted": "#B9C8B1",
+        "accent": "#D3B674",
+        "on-accent": "#182E22",
+        "input-border": "#808C63"
+      }
+    }
+  },
+  "semanticStatusPairs": {
+    "success": {
+      "light": {
+        "text": "#24663A",
+        "background": "#E2F1E6"
+      },
+      "dark": {
+        "text": "#82C99A",
+        "background": "#1B3323"
+      }
+    },
+    "warning": {
+      "light": {
+        "text": "#7D5200",
+        "background": "#FBF0D9"
+      },
+      "dark": {
+        "text": "#E3B65E",
+        "background": "#3A2E14"
+      }
+    },
+    "danger": {
+      "light": {
+        "text": "#A32020",
+        "background": "#FBE0E0"
+      },
+      "dark": {
+        "text": "#F08A80",
+        "background": "#401F1F"
+      }
+    },
+    "neutral": {
+      "light": {
+        "text": "#3D4A40",
+        "background": "#EEEEEE"
+      },
+      "dark": {
+        "text": "#B4C2B7",
+        "background": "#2C2924"
+      }
+    },
+    "info": {
+      "light": {
+        "text": "#305E86",
+        "background": "#E3EDF5"
+      },
+      "dark": {
+        "text": "#A7D0F0",
+        "background": "#24394A"
+      }
+    }
+  },
+  "candidateNavigation": {
+    "lightStudyArchive": "corresponding dark palette",
+    "otherLight": "sunken",
+    "dark": "workspace",
+    "lightMutedOverrides": {
+      "literary-atelier": "#4D6046",
+      "creative-studio": "#654B5D",
+      "signature": "#4B5D50"
+    },
+    "raised": "3.5% text mix",
+    "hover": "5% text mix",
+    "active": "8% focus mix"
+  },
+  "candidateDerived": {
+    "accent-soft": "7% accent mixed into workspace",
+    "accent-hover": "10% text mixed into accent"
+  },
+  "unresolved": "Focus, specialized feature tokens and all derived contrast must be validated in actual renders; retain current contracts until verified."
+}

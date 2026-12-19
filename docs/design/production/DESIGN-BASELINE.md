@@ -1,0 +1,14 @@
+# Baseline and authority
+Author approved PDS-01 through PDS-09 in the design conversation, culminating 2026-12-18. These are production design directions subject to actual repo reconciliation; they do not assign new SD IDs or amend the canonical decision register. Preserve Design Bible v0.9, PROJECT_RULES, ADRs, DESIGN-DECISIONS.json, D0-O10, and current increment/backlog.
+
+## Reported current implementation state (not live-verified here)
+- A1-WP4 accepted cutover reported at 7e94a396c8ffa53dea6e7b11eac7c428f5395451; reader on, temporary switch remains. Original evidence was prepared at fdb619d and describes the reader OFF; that is historical only.
+- A1-WP5 implemented, verified and author-accepted; reported local HEAD 53d0c3d42202c09c9419fe079e3288ebf24d15b2. Atomic park-null swap, positions starting at 1, null unpositioned, 0/negative invalid legacy requiring explicit correction. A1 not complete.
+- A1-WP6 scope plan reportedly ready in local/A1-WP6-SCOPE-PLAN.md, but implementation unauthorized. Designation placement, breadcrumb coverage, library row metadata and empty-Series library link remain decisions for the functional backlog. Keep current shell/tokens; no use of exploration dashboards as WP6 layout. A-G01–16 unverified.
+- A2 local specification remains proposed. D0 open. Existing architecture/implementation gates remain. Check actual HEAD, authorization, and status in Cursor before making decisions. No app code or live database was accessed here.
+
+## Precedence
+Current explicit authorization + repository rules and accepted architecture; accepted functional requirements; approved scoped visual intent; illustrative specimens. Conflicts halt for author resolution. No screenshot overrides existing behavior. Historical handoff documents are immutable evidence, not current status.
+Series: the specification at docs/development/increments/A1-SERIES-WORKSPACE-DESIGN.md is authoritative. Before authorized verified reader cutover sharing follows stored series name, not membership list; after verified cutover follow accepted reader semantics. Never infer sharing scope, canon, knowledge, or permission from membership alone. Do not relabel members as shared references.
+A2 compatibility UI keeps current shell, headers, existing cards/table and tabs; Design 02+04 and Design 06 are future migration targets. No broadened relationship endpoints, B1 arcs, maps, boards, Weave or shell migration implied. Unsupported simple link gap remains open; absent control is not A-G11 pass. Keep five live scope strings exactly: scopeSeries "Series", "Whole series", "Whole story"; worldScopeSeries "Whole series", "Series (visible in sibling books)".
+Privacy: author-owned story content and private images remain local only; generic production assets need rights review. No product rename or final logo decision.

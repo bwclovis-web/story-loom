@@ -1,0 +1,64 @@
+{
+  "unit": "px",
+  "primitiveScale": {
+    "0.5": 2,
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64
+  },
+  "density": {
+    "compact": {
+      "--space-card-padding": 12,
+      "--space-card-gap": 8,
+      "--layout-table-row-min-height": 36,
+      "--space-field-gap": 8,
+      "--space-toolbar-gap": 4,
+      "--layout-nav-item-min-height": 32,
+      "--space-panel-padding": 12,
+      "--space-canvas-padding": 16
+    },
+    "comfortable": {
+      "--space-card-padding": 20,
+      "--space-card-gap": 16,
+      "--layout-table-row-min-height": 44,
+      "--space-field-gap": 12,
+      "--space-toolbar-gap": 8,
+      "--layout-nav-item-min-height": 40,
+      "--space-panel-padding": 16,
+      "--space-canvas-padding": 24
+    },
+    "spacious": {
+      "--space-card-padding": 24,
+      "--space-card-gap": 24,
+      "--layout-table-row-min-height": 52,
+      "--space-field-gap": 20,
+      "--space-toolbar-gap": 12,
+      "--layout-nav-item-min-height": 48,
+      "--space-panel-padding": 24,
+      "--space-canvas-padding": 32
+    }
+  },
+  "futureWorkbench": {
+    "globalNavExpanded": 224,
+    "globalNavCollapsed": 68,
+    "contextNav": 240,
+    "contextNavRange": [
+      180,
+      360
+    ],
+    "inspector": 320,
+    "inspectorRange": [
+      240,
+      480
+    ],
+    "splitDefault": "55:45"
+  },
+  "notes": "All heights minima; adapt to content. Existing spacing utilities for invariant gaps."
+}

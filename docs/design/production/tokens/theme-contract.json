@@ -1,0 +1,41 @@
+{
+  "families": [
+    "authors-study",
+    "literary-atelier",
+    "living-archive",
+    "modernist",
+    "creative-studio",
+    "signature"
+  ],
+  "initialFamilies": [
+    "authors-study",
+    "literary-atelier"
+  ],
+  "appearance": [
+    "light",
+    "dark",
+    "system"
+  ],
+  "density": [
+    "compact",
+    "comfortable",
+    "spacious"
+  ],
+  "atmosphere": [
+    "minimal",
+    "refined",
+    "balanced",
+    "immersive"
+  ],
+  "newUserCandidate": {
+    "family": "signature",
+    "appearance": "system",
+    "density": "comfortable",
+    "atmosphere": "balanced",
+    "interfaceScale": 100,
+    "uiFont": "Inter",
+    "documentFont": "Literata"
+  },
+  "existingPreferencePolicy": "Preserve existing preferences and Light default; reconcile rollout default before implementation. Do not expose unavailable themes.",
+  "attributes": "Proposed separate scoped family/density/atmosphere attributes; preserve existing data-theme appearance and cookie."
+}
