@@ -9,9 +9,9 @@ import { parseTheme, type Theme } from "@/ui/theme";
 
 const DENSITY_CANVAS_CLASS: Record<AppearanceContract["density"], string> = {
   unset: "p-4",
-  compact: "p-2",
-  comfortable: "p-4",
-  spacious: "p-6",
+  compact: "",
+  comfortable: "",
+  spacious: "",
 };
 
 export function AppearancePreview({
@@ -50,8 +50,8 @@ export function AppearancePreview({
       <p className="muted small" style={{ marginTop: 0 }}>
         Preview only. Appearance {theme}. Family {contract.family}. Density {contract.density}.
         Atmosphere {contract.atmosphere}. Author&apos;s Study and Literary Atelier recolour this
-        canvas and map field, success, and information tokens. Other families keep the current live
-        colours. Density and atmosphere do not change colours. Live cookies are not read or written.
+        canvas. Density changes spacing. Atmosphere changes ornament only. Colours stay with the
+        family. Other families keep the current live colours. Live cookies are not read or written.
       </p>
       {children}
     </div>

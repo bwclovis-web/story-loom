@@ -1,0 +1,290 @@
+/*
+ * Storybook-only UI-04c appearance system.
+ * Imported by .storybook/preview.tsx. Not imported by the Next.js app.
+ *
+ * Interaction colours are the calculated candidate values authorized for
+ * Storybook evaluation. They are not live production tokens.
+ * Density uses tokens/spacing-tokens.json. Atmosphere follows PDS-05
+ * without artwork or font files. Theme colours stay the same at every
+ * atmosphere level.
+ */
+
+:root[data-theme="light"] [data-preview-family="authors-study"] {
+  --color-accent-hover: #724d2c;
+  --color-accent-active: #734d2d;
+  --color-selected: #ece0d1;
+  --color-input-border-hover: #846d53;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme="dark"] [data-preview-family="authors-study"] {
+  --color-accent-hover: #d7b47b;
+  --color-accent-active: #d6b379;
+  --color-selected: #2e241b;
+  --color-input-border-hover: #8d795f;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme="system"] [data-preview-family="authors-study"] {
+  --color-accent-hover: light-dark(#724d2c, #d7b47b);
+  --color-accent-active: light-dark(#734d2d, #d6b379);
+  --color-selected: light-dark(#ece0d1, #2e241b);
+  --color-input-border-hover: light-dark(#846d53, #8d795f);
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme="light"] [data-preview-family="literary-atelier"] {
+  --color-accent-hover: #456541;
+  --color-accent-active: #466641;
+  --color-selected: #e8e8dc;
+  --color-input-border-hover: #6d7c69;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme="dark"] [data-preview-family="literary-atelier"] {
+  --color-accent-hover: #bccda6;
+  --color-accent-active: #bacca5;
+  --color-selected: #2d372e;
+  --color-input-border-hover: #7b8f77;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme="system"] [data-preview-family="literary-atelier"] {
+  --color-accent-hover: light-dark(#456541, #bccda6);
+  --color-accent-active: light-dark(#466641, #bacca5);
+  --color-selected: light-dark(#e8e8dc, #2d372e);
+  --color-input-border-hover: light-dark(#6d7c69, #7b8f77);
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] button.sl-btn.bg-\[var\(--color-accent\)\]:active:enabled,
+:root[data-theme] [data-preview-family="literary-atelier"] button.sl-btn.bg-\[var\(--color-accent\)\]:active:enabled {
+  background-color: var(--color-accent-active);
+  border-color: var(--color-accent-active);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] .radio-option input[type="radio"]:checked,
+:root[data-theme] [data-preview-family="literary-atelier"] .radio-option input[type="radio"]:checked {
+  border-color: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0 42%, var(--color-surface) 46%);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] input.sl-checkbox-input:checked,
+:root[data-theme] [data-preview-family="literary-atelier"] input.sl-checkbox-input:checked {
+  background: var(--color-selected);
+  border-color: var(--color-accent);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] input.sl-field:hover:not(:disabled):not(:focus),
+:root[data-theme] [data-preview-family="authors-study"] textarea.sl-field:hover:not(:disabled):not(:focus),
+:root[data-theme] [data-preview-family="literary-atelier"] input.sl-field:hover:not(:disabled):not(:focus),
+:root[data-theme] [data-preview-family="literary-atelier"] textarea.sl-field:hover:not(:disabled):not(:focus) {
+  border-color: var(--color-input-border-hover);
+}
+
+:root[data-theme] [data-preview-family="authors-study"] :focus-visible,
+:root[data-theme] [data-preview-family="literary-atelier"] :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+:root[data-theme] [data-preview-family="authors-study"] button.sl-btn:disabled,
+:root[data-theme] [data-preview-family="literary-atelier"] button.sl-btn:disabled,
+:root[data-theme] [data-preview-family="authors-study"] input:disabled,
+:root[data-theme] [data-preview-family="literary-atelier"] input:disabled {
+  opacity: 0.5;
+}
+
+[data-preview-density="compact"] {
+  --space-card-padding: 12px;
+  --space-card-gap: 8px;
+  --space-field-gap: 8px;
+  --space-toolbar-gap: 4px;
+  --space-panel-padding: 12px;
+  --space-canvas-padding: 16px;
+  --layout-table-row-min-height: 36px;
+  --layout-nav-item-min-height: 32px;
+}
+
+[data-preview-density="comfortable"] {
+  --space-card-padding: 20px;
+  --space-card-gap: 16px;
+  --space-field-gap: 12px;
+  --space-toolbar-gap: 8px;
+  --space-panel-padding: 16px;
+  --space-canvas-padding: 24px;
+  --layout-table-row-min-height: 44px;
+  --layout-nav-item-min-height: 40px;
+}
+
+[data-preview-density="spacious"] {
+  --space-card-padding: 24px;
+  --space-card-gap: 24px;
+  --space-field-gap: 20px;
+  --space-toolbar-gap: 12px;
+  --space-panel-padding: 24px;
+  --space-canvas-padding: 32px;
+  --layout-table-row-min-height: 52px;
+  --layout-nav-item-min-height: 48px;
+}
+
+[data-preview-density="compact"],
+[data-preview-density="comfortable"],
+[data-preview-density="spacious"] {
+  padding: var(--space-canvas-padding);
+}
+
+.appearance-card,
+.appearance-panel {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.appearance-card {
+  padding: var(--space-card-padding, 16px);
+}
+
+.appearance-panel {
+  padding: var(--space-panel-padding, 16px);
+}
+
+.appearance-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-card-gap, 12px);
+}
+
+.appearance-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-toolbar-gap, 8px);
+}
+
+.appearance-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-field-gap, 12px);
+}
+
+.appearance-row {
+  min-height: var(--layout-table-row-min-height, 40px);
+  display: flex;
+  align-items: center;
+}
+
+.appearance-nav-item {
+  min-height: var(--layout-nav-item-min-height, 36px);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.appearance-ornament,
+.appearance-texture {
+  display: none;
+}
+
+[data-preview-atmosphere="refined"] .appearance-card,
+[data-preview-atmosphere="refined"] .appearance-panel,
+[data-preview-atmosphere] [data-preview-atmosphere="refined"] .appearance-card,
+[data-preview-atmosphere] [data-preview-atmosphere="refined"] .appearance-panel {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+[data-preview-atmosphere="balanced"] .appearance-card,
+[data-preview-atmosphere="balanced"] .appearance-panel,
+[data-preview-atmosphere="immersive"] .appearance-card,
+[data-preview-atmosphere="immersive"] .appearance-panel,
+[data-preview-atmosphere] [data-preview-atmosphere="balanced"] .appearance-card,
+[data-preview-atmosphere] [data-preview-atmosphere="balanced"] .appearance-panel,
+[data-preview-atmosphere] [data-preview-atmosphere="immersive"] .appearance-card,
+[data-preview-atmosphere] [data-preview-atmosphere="immersive"] .appearance-panel {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+[data-preview-atmosphere="refined"] .appearance-ornament,
+[data-preview-atmosphere="balanced"] .appearance-ornament,
+[data-preview-atmosphere="immersive"] .appearance-ornament,
+[data-preview-atmosphere] [data-preview-atmosphere="refined"] .appearance-ornament,
+[data-preview-atmosphere] [data-preview-atmosphere="balanced"] .appearance-ornament,
+[data-preview-atmosphere] [data-preview-atmosphere="immersive"] .appearance-ornament {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+[data-preview-atmosphere="balanced"] .appearance-texture,
+[data-preview-atmosphere] [data-preview-atmosphere="balanced"] .appearance-texture {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 16%, transparent) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+[data-preview-atmosphere="immersive"] .appearance-texture,
+[data-preview-atmosphere] [data-preview-atmosphere="immersive"] .appearance-texture {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 28%, transparent) 0 10px,
+    transparent 10px 20px
+  );
+}
+
+[data-preview-atmosphere] [data-preview-atmosphere="minimal"] .appearance-ornament,
+[data-preview-atmosphere] [data-preview-atmosphere="minimal"] .appearance-texture,
+[data-preview-atmosphere] [data-preview-atmosphere="refined"] .appearance-texture,
+[data-preview-atmosphere="minimal"] .appearance-ornament,
+[data-preview-atmosphere="minimal"] .appearance-texture,
+[data-preview-atmosphere="refined"] .appearance-texture,
+[data-preview-atmosphere="unset"] .appearance-ornament,
+[data-preview-atmosphere="unset"] .appearance-texture {
+  display: none;
+}
+
+[data-manuscript] .appearance-ornament,
+[data-manuscript] .appearance-texture,
+[data-preview-atmosphere] [data-manuscript] .appearance-ornament,
+[data-preview-atmosphere] [data-manuscript] .appearance-texture {
+  display: none;
+}
+
+[data-manuscript],
+[data-preview-atmosphere] [data-manuscript],
+[data-preview-atmosphere] [data-preview-atmosphere] [data-manuscript] {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+dialog.appearance-panel {
+  position: static;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.appearance-plain .appearance-ornament,
+.appearance-plain .appearance-texture {
+  display: none;
+}
+
+.appearance-plain {
+  box-shadow: none;
+}

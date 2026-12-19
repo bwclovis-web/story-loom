@@ -497,3 +497,28 @@ Primary hover, active colour, selected radio colour, disabled colour, secondary 
 ### Remaining authorization
 
 None for UI-04 completion, UI-05, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. Density and atmosphere remain outstanding UI-04 requirements on the design roadmap.
+
+## UI-04c authorization (2026-12-18)
+
+Status: authorized by the author. Scope: Storybook completion of interaction states, density, atmosphere, and representative appearance previews. The author authorized the calculated candidate values in `local/UI-04-COMPLETION-PROPOSAL.md` for Storybook evaluation only. UI-04b remains accepted at `3e9802db1394c0f2d92c166310be6ad5982cebc4`. UI-04 core palettes remain accepted at `766c42cb2d8c0cc12a81b8acc96b700d478b0208`. This authorization does not accept UI-04c, does not begin UI-05 or UI-08, does not activate live themes, does not change cookies, does not edit `src/app/globals.css` or shared component source, and does not certify WCAG or A-G01 through A-G16. A2 SL2-018 files stay untouched. Acceptance and commit remain a later author gate.
+
+## UI-04c acceptance (2026-12-19)
+
+Status: accepted by the author after review of the supplied UI-04c screenshots. Scope: verified initial Storybook appearance-composition foundation. The acceptance record is [increments/UI-04C-ACCEPTANCE.md](increments/UI-04C-ACCEPTANCE.md). UI-04b remains accepted at `3e9802db1394c0f2d92c166310be6ad5982cebc4`. UI-04 core palettes remain accepted at `766c42cb2d8c0cc12a81b8acc96b700d478b0208`. UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. This acceptance does not activate production appearance, does not begin UI-05, UI-06, UI-07, or UI-08, does not change live cookies, does not edit `src/app/globals.css`, does not certify WCAG, and does not certify A-G01 through A-G16. Earlier A1, D0, UI-01, UI-02, UI-03, UI-04, UI-04b, and UI-04c authorization sections remain in place. A2 SL2-018 files remain uncommitted and outside this acceptance.
+
+The author accepted four initial appearances, theme-aware interaction candidate tokens, independent appearance dimensions, three density levels, four atmosphere composition levels, demonstrated keyboard focus, and the reported verification of 48 combinations.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the UI-04c authorization, `local/UI-04C-IMPLEMENTATION-REPORT.md`, and `local/ui-04c-screenshots/`. No live globals, layout, cookie, or shared-variant change. |
+| Author review | The author reviewed the supplied UI-04c screenshots and accepted the Storybook foundation with the recorded limitations. |
+| Prior verification | Appearance and theme tests: 2 files, 7 tests passed. 48/48 combinations matched. Keyboard focus confirmed in headless Chrome. Isolated typecheck exit 0. Static Storybook build exit 0. This acceptance did not repeat that verification. |
+| Authoritative database | Not opened. No migration ran. |
+
+### Known limitations
+
+Atmosphere ornamentation is a technical demonstration, not final approved production artwork. Placeholder surfaces are not accepted as completed Narravell workspace designs. Narrow reference-row metadata still requires horizontal scrolling. Typography hierarchy and workspace-specific visual treatments remain part of the redesign. Production appearance integration remains outstanding. WCAG conformance is not certified. These limitations do not block this Storybook foundation acceptance. They do not authorize UI-05, UI-06, UI-08, or live theme activation.
+
+### Remaining authorization
+
+None for UI-05, UI-06, UI-07, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. The other eight approved appearances remain with UI-08.

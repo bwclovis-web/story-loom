@@ -33,8 +33,8 @@ function AppearanceStates() {
         options={SAMPLE_RADIO_OPTIONS}
       />
       <p className="muted small">
-        Selected checkboxes follow the family accent. Radio selection still uses the live brass
-        token. Disabled controls use the current opacity treatment. Focus follows the family accent.
+        Selected radios and checkboxes use the family accent. Disabled controls keep opacity 0.5.
+        Focus uses the family accent. These candidate states are Storybook evaluation only.
       </p>
     </div>
   );

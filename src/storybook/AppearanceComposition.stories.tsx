@@ -39,8 +39,8 @@ export function AppearanceComposition() {
       <EmptyState>{SAMPLE_EMPTY}</EmptyState>
       <p className="muted small">
         Field borders, success banners, and information banners use the approved tokens on
-        Author&apos;s Study and Literary Atelier. Hover, separators, and disabled treatment stay on
-        the current live roles. Density and atmosphere do not change these colours.
+        Author&apos;s Study and Literary Atelier. Hover, active, selected, and separator candidates
+        are Storybook evaluation only. Density changes spacing. Atmosphere changes ornament only.
       </p>
     </div>
   );

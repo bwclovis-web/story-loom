@@ -3,6 +3,7 @@ import { AppearancePreview } from "./appearanceDecorator";
 import "../src/app/globals.css";
 import "./palettes.css";
 import "./semantic-corrections.css";
+import "./appearance-system.css";
 import {
   ATMOSPHERES,
   DENSITIES,
@@ -49,7 +50,7 @@ const preview: Preview = {
       },
     },
     density: {
-      description: "UI-02 density. Preview spacing only.",
+      description: "UI-02 density. Compact, Comfortable, or Spacious spacing.",
       toolbar: {
         title: "Density",
         icon: "component",
@@ -58,7 +59,7 @@ const preview: Preview = {
       },
     },
     atmosphere: {
-      description: "UI-02 atmosphere. Unset keeps the current live appearance.",
+      description: "UI-02 atmosphere. Ornament only. Theme colours stay unchanged.",
       toolbar: {
         title: "Atmosphere",
         icon: "photo",
