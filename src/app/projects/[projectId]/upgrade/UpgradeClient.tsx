@@ -42,7 +42,7 @@ function worldMapFromPreview(preview: AssignmentPreview): Record<string, WorldSc
 }
 
 export function UpgradeClient({ projectId, initial }: { projectId: string; initial: AssignmentPreview }) {
-  const [seriesName, setSeriesName] = useState(initial.plan.seriesName ?? "");
+  const storedSeriesName = initial.plan.seriesName;
   const [bookName, setBookName] = useState(initial.plan.bookName ?? "");
   const [draftKind, setDraftKind] = useState<DraftKind | "">(initial.plan.draftKind ?? "");
   const [groups, setGroups] = useState<GroupDraft[]>(() => groupsFromPreview(initial));
@@ -56,7 +56,7 @@ export function UpgradeClient({ projectId, initial }: { projectId: string; initi
   const ungrouped = initial.chapters.filter((c) => !assigned.has(c.id));
 
   const buildProposal = () => ({
-    seriesName,
+    seriesName: storedSeriesName,
     bookName,
     draftKind: draftKind || null,
     groups: groups.map(
@@ -92,7 +92,6 @@ export function UpgradeClient({ projectId, initial }: { projectId: string; initi
       setPreview(result.preview);
       setGroups(groupsFromPreview(result.preview));
       setWorldScopes(worldMapFromPreview(result.preview));
-      setSeriesName(result.preview.plan.seriesName ?? "");
       setBookName(result.preview.plan.bookName ?? "");
       setDraftKind(result.preview.plan.draftKind ?? "");
     });
@@ -166,10 +165,12 @@ export function UpgradeClient({ projectId, initial }: { projectId: string; initi
       {error ? <p className="error">{error}</p> : null}
 
       <div className="panel stack">
-        <label>
-          {UPGRADE.seriesName}
-          <input value={seriesName} onChange={(e) => setSeriesName(e.target.value)} autoComplete="off" />
-        </label>
+        <p>
+          <strong>{UPGRADE.seriesName}</strong>
+          {": "}
+          {storedSeriesName ?? UPGRADE.seriesNameNone}
+        </p>
+        <p className="muted small">{UPGRADE.seriesNameNote}</p>
         <label>
           {UPGRADE.bookName}
           <input value={bookName} onChange={(e) => setBookName(e.target.value)} autoComplete="off" />

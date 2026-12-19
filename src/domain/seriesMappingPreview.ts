@@ -171,6 +171,50 @@ export function buildLegacySeriesMappingPreview(input: {
   };
 }
 
+/**
+ * Presentation overlay for confirmed membership.
+ * The leftover-label preview and its token stay the confirmation authority.
+ * Live members are not proposed or standalone merely because a leftover label
+ * is blank or already confirmed.
+ */
+export function presentSeriesMappingPreview(
+  preview: LegacySeriesMappingPreview,
+  confirmed: readonly { memberships: readonly { projectId: string }[] }[],
+): LegacySeriesMappingPreview {
+  const members = new Set(confirmed.flatMap((series) => series.memberships.map((row) => row.projectId)));
+  if (members.size === 0) return preview;
+
+  const proposedGroups = preview.proposedGroups
+    .map((group) => ({
+      ...group,
+      proposedMembers: group.proposedMembers.filter((member) => !members.has(member.projectId)),
+    }))
+    .filter((group) => group.proposedMembers.length > 0);
+
+  const remainingNames = new Map(
+    proposedGroups.map((group) => [
+      group.seriesName,
+      group.proposedMembers.map((member) => ({
+        id: member.projectId,
+        workspaceId: preview.workspaceId,
+        title: member.title,
+        seriesName: member.seriesName,
+        bookName: member.bookName,
+        assignmentRevision: member.assignmentRevision,
+        trashedAt: member.trashedAt,
+      })),
+    ]),
+  );
+
+  return {
+    ...preview,
+    proposedGroups,
+    standalone: preview.standalone.filter((member) => !members.has(member.projectId)),
+    inactiveStandalone: preview.inactiveStandalone.filter((member) => !members.has(member.projectId)),
+    ambiguities: flagAmbiguities(remainingNames),
+  };
+}
+
 function preserveProject(project: LegacyMappingProjectInput): PreservedMappingProject {
   return {
     projectId: project.id,

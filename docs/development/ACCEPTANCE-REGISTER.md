@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -590,3 +590,27 @@ Broader reference-type connectivity, cross-book backlink visibility, cross-proje
 ### Remaining authorization
 
 None for the rest of the SL2-018 minimum, A1-WP7e, A1-WP7f, retirement of the reader switch, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## A1-WP7e acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: bounded assignment, mapping, and template reconciliation. This section completes that bounded package. It does not complete A1-WP7 or A1. Broader WP7d copy, unshare, ownership transfer, and dependent removal remain outstanding. It does not authorize A1-WP7f, the remainder of A1-WP8, reader-switch retirement, remaining SL2-018 work, or SL2-037, does not add a migration, and does not certify A-G01 through A-G16. Earlier A1, A2, and UI-05 sections remain in place.
+
+The authorization record stays [increments/A1-WP7E-AUTHORIZATION.md](increments/A1-WP7E-AUTHORIZATION.md). The acceptance record is [increments/A1-WP7E-ACCEPTANCE.md](increments/A1-WP7E-ACCEPTANCE.md). The accepted implementation baseline is `0cc8bb85b890fabaae06ce4e56cf0759bac181e6`. The accepted candidate fingerprint is `3f71d7a59bf2b66dc12998cbc4c34babe3e66617739aa094792d900900e08ba3`. The verified isolated BUILD_ID is `p1fduIb2FtAnq6_cA-WRk`.
+
+Upgrade keeps book designation and treats `seriesName` as a leftover descriptive label. Mapping confirmation remains available for leftover labels and does not rename a Series or detach a book. Mapping preview distinguishes confirmed membership from unresolved leftover-label proposals. Series-scoped templates continue to follow `listSeriesBookProjects`.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the WP7e authorization, correction authorization, and `local/A1-WP7e-IMPLEMENTATION-REPORT.md`. No schema change, second membership authority, or availability-resolver change. |
+| Corrected-candidate verification | Targeted tests: 5 files, 26 passed. Typecheck exit 0. Isolated build BUILD_ID `p1fduIb2FtAnq6_cA-WRk`. Browser verification used a disposable database on port 2126. Isolated Chrome keyboard traversal reached Upgrade and mapping controls. |
+| Reused regression evidence | Full regression reused from the pre-correction WP7e tree: 231 files, 1243 tests, exit 0. The later corrections changed mapping presentation and post-confirm refresh, not membership write authority, shared availability, or data integrity. |
+| Authoritative database | Not migrated and not a verification target. sha256 remained `8cdace7ce8bcd2381cddd67362bd6ccbef9c030dc7891fcba4c7b569a27c5720`. Port 2112 stayed on the accepted connectivity build. |
+| Design workstream | UI-05 remains accepted. UI-06 remains unauthorized. Production design documentation remains accepted on its own record. Shared Help, labels, and PROGRESS stay with the author as later merge owner. |
+
+### Known limitations
+
+`assignmentService` can still write a leftover `seriesName` if a caller submits that change. Broader WP7d operations, A1-WP7f, the remainder of A1-WP8, reader-switch retirement, remaining SL2-018 work, and SL2-037 remain outstanding. A-G01 through A-G16 remain unverified. WCAG conformance is not certified. These limitations do not block this bounded WP7e acceptance. They do not complete A1.
+
+### Remaining authorization
+
+None for A1-WP7f, the remainder of A1-WP8, broader WP7d operations, retirement of the reader switch, remaining SL2-018 work, SL2-037, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

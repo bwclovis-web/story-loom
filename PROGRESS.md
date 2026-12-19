@@ -1,5 +1,42 @@
 # Progress
 
+## A1-WP7e assignment, mapping, and template reconciliation accepted (Dec 19, 2026)
+
+- The author accepted the corrected A1-WP7e package. A1 is not complete. This note records acceptance of that bounded package only.
+- The tracked acceptance record is `docs/development/increments/A1-WP7E-ACCEPTANCE.md`. The authorization record stays `docs/development/increments/A1-WP7E-AUTHORIZATION.md`.
+- Accepted candidate fingerprint `3f71d7a59bf2b66dc12998cbc4c34babe3e66617739aa094792d900900e08ba3`. Accepted implementation baseline `0cc8bb85b890fabaae06ce4e56cf0759bac181e6`. Verified isolated BUILD_ID `p1fduIb2FtAnq6_cA-WRk`.
+- Upgrade keeps the book designation. A stored series name is a leftover label and does not create, join, or leave a Series.
+- Mapping preview distinguishes confirmed Series membership from unresolved leftover-label proposals. Confirmation refreshes proposal counts, membership classifications, and confirmed Series information.
+- Corrected-candidate verification: 5 targeted files, 26 tests, typecheck, isolated build, and browser checks on disposable data. The earlier 231-file / 1243-test regression is reused evidence from the pre-correction tree.
+- Broader WP7d operations, A1-WP7f, the remainder of A1-WP8, reader-switch retirement, remaining SL2-018 work, SL2-037, and A-G01 through A-G16 stay open.
+- Help, labels, and PROGRESS remain shared with the independent UI-06 workstream. The author remains the later shared-file merge owner. This acceptance does not migrate the authoritative database, push, or deploy.
+
+### Rollback
+
+Revert the accepted WP7e commit. Leave accepted connectivity, UI-05 appearance, production design documentation, the UI-06 worktree, `prisma/dev.db`, and port 2112 as they are.
+
+## A1-WP7e mapping presentation correction (Dec 19, 2026)
+
+- Final WP7e acceptance was withheld pending mapping presentation corrections and keyboard verification. A1 is not complete. This note is not acceptance.
+- Mapping preview now distinguishes confirmed Series membership from unresolved leftover-label proposals. A member with a blank leftover series name is not listed as standalone.
+- An already confirmed mapping is not shown again as a new unconfirmed proposal. Unresolved leftover-label groups stay available for confirmation.
+- Successful confirmation refreshes proposal counts, membership classifications, and confirmed Series information.
+- The leftover-label preview token and confirmation apply path stay the membership write authority.
+
+## A1-WP7e assignment reconciliation implemented (Dec 19, 2026)
+
+- A1-WP7e is implemented in the isolated worktree and is waiting for author review. A1 is not complete. This note is not acceptance.
+- Upgrade this project keeps the book designation. A stored series name is shown as a leftover label and is not the way to create, join, or leave a Series.
+- Mapping confirmation remains available for leftover labels. It does not rename a Series and does not detach a book.
+- Series-scoped templates and categories continue to follow confirmed membership. A leftover series name with no membership does not add sibling templates.
+- Upgrade, mapping, templates, and reference availability work when a project or Series member has no manuscript, draft, chapter, or scene.
+- Help, labels, and PROGRESS were edited only in the functional worktree. UI-06 remains independent. `src/help/outline.ts` and `src/app/globals.css` were not changed. A later shared-file merge needs the author as integration owner.
+- Port 2112 stays on the accepted connectivity build. Verification uses disposable databases. This implementation does not migrate the authoritative database, commit, push, or deploy.
+
+### Rollback
+
+Discard the WP7e worktree changes. Leave accepted `main`, the UI-06 worktree, `prisma/dev.db`, and port 2112 as they are.
+
 ## A2 SL2-018 persistent connectivity accepted (Dec 19, 2026)
 
 - The author accepted the bounded A2 SL2-018 persistent cross-record connectivity slice. A1 is not complete. A2 and SL2-018 are not complete.

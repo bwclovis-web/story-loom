@@ -4,6 +4,7 @@ import { SeriesMappingPreview } from "@/components/library/SeriesMappingPreview"
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
+import { presentSeriesMappingPreview } from "@/domain/seriesMappingPreview";
 import { readConfirmedSeries, seriesSchemaStatus } from "@/server/services/seriesMappingApplyService";
 import { readLegacySeriesMappingPreview } from "@/server/services/seriesMappingPreviewService";
 import { HOME, NAV, SERIES_MAPPING } from "@/ui/labels";
@@ -27,6 +28,7 @@ export default async function SeriesMappingPage({
     const preview = await readLegacySeriesMappingPreview(db, workspaceId);
     const schema = await seriesSchemaStatus(db);
     const confirmed = schema.status === "ready" ? await readConfirmedSeries(db, workspaceId) : [];
+    const presented = schema.status === "ready" ? presentSeriesMappingPreview(preview, confirmed) : preview;
     return (
       <>
         <Breadcrumbs
@@ -39,7 +41,7 @@ export default async function SeriesMappingPage({
         />
         <h1>{SERIES_MAPPING.heading}</h1>
         <SeriesMappingPreview
-          preview={preview}
+          preview={presented}
           workspaceName={preview.workspaceName}
           workspaceTrashed={preview.workspaceTrashedAt != null}
           schemaReady={schema.status === "ready"}

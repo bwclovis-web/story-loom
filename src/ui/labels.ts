@@ -1723,7 +1723,7 @@ export const SERIES_MAPPING = {
     "Membership is confirmed for the series below. Stored series names and book designations were not changed. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
   notApplied: "Preview only. No series, membership, or project data was written.",
   open: "Review series mapping",
-  upgradeLead: "Review this workspace's stored series names. Confirming membership does not change those names. Sibling sharing follows confirmed membership. A stored series name with no membership does not add siblings.",
+  upgradeLead: "Upgrade this project keeps the book designation. A stored series name is a leftover label and does not join or leave a Series. Review leftover labels here. Confirming membership does not change those names, rename a Series, or detach a book. Sibling sharing follows confirmed membership.",
   library: "Your writing",
   workspaceLine: (name: string) => `Workspace: ${name}`,
   workspaceInTrash: "This workspace is in the Trash. The mapping can still be reviewed.",
@@ -1736,7 +1736,8 @@ export const SERIES_MAPPING = {
       : `${count} projects in the Trash use this exact name and are not proposed.`,
   standaloneHeading: "Standalone projects",
   standaloneEmpty: "No standalone projects.",
-  standaloneNote: "A blank or whitespace-only series name stays standalone.",
+  standaloneNote:
+    "A project with no live Series membership stays standalone. A blank leftover series name does not decide membership.",
   ambiguousHeading: "Ambiguous names",
   ambiguousEmpty: "No case or whitespace conflicts.",
   ambiguousNote: "These names are similar, but they stay separate. Nothing is merged.",
@@ -4138,11 +4139,18 @@ export const DRAFT = {
   legacyNote: "This project has a single manuscript (no Zero draft / Author manuscript split yet).",
 } as const;
 
-/** Optional Series, Book and Draft assignments (Upgrade this project). */
+/** Optional Book and Draft assignments (Upgrade this project). */
 export const UPGRADE = {
   heading: "Upgrade this project",
-  lead: "Optionally name the series and book, choose Zero draft or Author manuscript, group chapters, and say which World records belong to this book or the whole series. Projects without assignments open as they always have.",
-  seriesName: "Series name",
+  lead: "Optionally name the book, choose Zero draft or Author manuscript, group chapters, and say which World records belong to this book or the whole series. A stored series name is a leftover label. It does not join or leave a Series. Projects without assignments open as they always have.",
+  seriesName: "Stored series name",
+  seriesNameNote: "This leftover label does not create, join, or leave a Series. Use the series workflow to change membership.",
+  seriesNameNone: "No stored series name",
+  membershipHeading: "Series membership",
+  membershipMember: (series: string) => `This book belongs to ${series}.`,
+  membershipStandalone: "This book is standalone. A stored series name does not add it to a Series.",
+  membershipManuscript: "Upgrade, designation, mapping, templates, and references work when this project has no manuscript.",
+  openSeries: "Open series",
   bookName: "Book name",
   draftKind: "Draft",
   draftNone: "Not assigned",
@@ -4167,9 +4175,9 @@ export const UPGRADE = {
   alreadyApplied: "These assignments were already in place. Nothing was written.",
   rejected: "Assignments were not applied. Nothing was written.",
   stale: "This preview is out of date. Preview again, then apply.",
-  noChapters: "This project has no chapters yet. You can still set series, book, draft and World scopes.",
+  noChapters: "This project has no chapters yet. You can still set book, draft and World scopes.",
   noWorld: "No World references yet.",
-  summarySeries: "Series",
+  summarySeries: "Stored series name",
   summaryBook: "Book",
   summaryDraft: "Draft",
   summaryGroups: "Groups",

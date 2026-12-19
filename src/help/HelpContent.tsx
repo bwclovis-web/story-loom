@@ -357,9 +357,9 @@ export function HelpContent() {
 
         <Sub id="optional-upgrade">
           <p>
-            <L>{NAV.upgradeProject}</L> under <L>{SHELL.projectTools}</L> is optional Series, Book and Draft metadata.
-            Preview first, then apply; text, revisions, images and links stay unchanged. Full steps:{" "}
-            <See anchor="upgrade-project" />.
+            <L>{NAV.upgradeProject}</L> under <L>{SHELL.projectTools}</L> is optional Book and Draft metadata, plus World
+            scopes. A stored series name is a leftover label and does not join or leave a Series. Preview first, then
+            apply; text, revisions, images and links stay unchanged. Full steps: <See anchor="upgrade-project" />.
           </p>
         </Sub>
 
@@ -666,18 +666,21 @@ export function HelpContent() {
 
         <Sub id="upgrade-project">
           <p>
-            Under <L>{SHELL.projectTools}</L>, <L>{NAV.upgradeProject}</L> lets you optionally name the series and book,
-            choose Zero draft or Author manuscript, put chapters into named groups, and say whether each World record
-            applies to this book or the whole series. Projects with none of these assignments open and edit exactly as
-            before.
+            Under <L>{SHELL.projectTools}</L>, <L>{NAV.upgradeProject}</L> lets you optionally name the book, choose Zero
+            draft or Author manuscript, put chapters into named groups, and say whether each World record applies to this
+            book or the whole series. A stored series name stays visible as a leftover label. Changing the book
+            designation does not create, join, or leave a Series. Projects with none of these assignments open and edit
+            exactly as before. A project with no manuscript, draft, chapter, or scene can still use this page.
           </p>
           <ol>
             <li>
               Open the project and choose <L>{NAV.upgradeProject}</L>.
             </li>
             <li>
-              Fill in what you want. Leave fields blank to keep them unassigned. Chapters left out of every group stay
-              ungrouped; their scenes stay with them.
+              Fill in the book designation and any other assignment you want. Leave fields blank to keep them unassigned.
+              Chapters left out of every group stay ungrouped; their scenes stay with them. Use{" "}
+              <L>{SERIES_LIFECYCLE.create}</L>, <L>{SERIES_LIFECYCLE.join}</L>, <L>{SERIES_LIFECYCLE.convert}</L>, or{" "}
+              <L>{SERIES_MAPPING.open}</L> to change Series membership.
             </li>
             <li>
               Choose <L>{UPGRADE.preview}</L> for a read-only summary. Nothing is written yet.
@@ -706,8 +709,13 @@ export function HelpContent() {
             not change the names, the book designations, or the project ids.
           </p>
           <ul>
-            <li>Projects with the same series name in that workspace are one proposed series.</li>
-            <li>A blank or whitespace-only series name stays a standalone project.</li>
+            <li>Projects with the same leftover series name and no live membership are one proposed series.</li>
+            <li>
+              A project with live Series membership is listed with that confirmed Series. A blank leftover series name
+              does not make a member standalone.
+            </li>
+            <li>A blank or whitespace-only series name with no membership stays a standalone project.</li>
+            <li>An already confirmed mapping is not shown again as a new unconfirmed proposal.</li>
             <li>Names that differ by case or spaces stay separate and are listed as ambiguous. They are not merged.</li>
             <li>The same series name in another workspace is a different proposal.</li>
             <li>The book name stays the book designation. It is not turned into a series position.</li>
@@ -717,13 +725,15 @@ export function HelpContent() {
             When the database already has the series tables, you can confirm that preview. Confirmation creates one
             series for each exact stored name and a membership for each proposed project. It leaves series position
             unset. Standalone projects and projects in the Trash are not given a membership. Similar names stay
-            separate. The stored series name and the book designation are not changed. Sibling sharing follows
+            separate. The stored series name and the book designation are not changed. After confirmation, the page
+            shows the updated proposal counts, membership classifications, and confirmed Series. Sibling sharing follows
             confirmed membership. A stored series name with no membership does not add siblings.
           </p>
           <p>
             If the projects or their assignment revisions change after the preview, confirmation is refused and nothing
-            is written. Confirming the same mapping again writes nothing. A database without the series tables can
-            still show the preview. Confirmation there is refused, and the page does not migrate the database.
+            is written. Confirming the same mapping again writes nothing. Confirmation does not rename a Series and does
+            not detach a book. A database without the series tables can still show the preview. Confirmation there is
+            refused, and the page does not migrate the database.
           </p>
         </Sub>
 
