@@ -1,5 +1,17 @@
 # Progress
 
+## A2 SL2-018 reference picker accepted (Dec 19, 2026)
+
+- The author accepted the bounded A2 SL2-018 shared reference picker. A1 is not complete. A2 and SL2-018 are not complete.
+- The tracked acceptance record is `docs/development/increments/A2-SL2-018-ACCEPTANCE.md`. The authorization records stay `docs/development/increments/A2-SL2-018-AUTHORIZATION.md` and `docs/development/increments/A2-SL2-018-PICKER-AUTHORIZATION.md`. The private implementation report remains `local/A2-SL2-018-IMPLEMENTATION-REPORT.md`.
+- World opens **Choose a reference**. The dialog lists references available to the current book through the live availability resolvers, searches title, alias, and category, filters by type, and returns `Record.id`. Choosing a reference on that host does not write a link.
+- Persistent links, backlinks, broader reference-type connectivity, character identity, and participant-aware relationship arcs remain subsequent requirements.
+- Acceptance replaces the WP7d process on port 2112 with the verified picker production build. That replacement uses `prisma/dev.db` and does not write a link or migrate the database.
+
+### Rollback
+
+Revert the picker commit. Do not overwrite `prisma/dev.db`. Restore the previous process on port 2112 only from its existing build.
+
 ## A1-WP7d accepted (Dec 18, 2026)
 
 - The author accepted the bounded A1-WP7d membership-only Series detachment. A1 is not complete. A1-WP7e and A1-WP7f are not authorized. Copy, unshare, ownership transfer, and dependent removal remain outstanding. The original broader WP7d scope is not complete.

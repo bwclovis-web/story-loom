@@ -522,3 +522,30 @@ Atmosphere ornamentation is a technical demonstration, not final approved produc
 ### Remaining authorization
 
 None for UI-05, UI-06, UI-07, UI-08, live theme activation, public Storybook publication, or certification of A-G01 through A-G16. The other eight approved appearances remain with UI-08.
+
+## A2 SL2-018 reference picker acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: bounded availability-correct shared reference picker. This section completes that picker. It does not complete A1, A2, or SL2-018. Persistent links, backlinks, broader reference-type connectivity, character identity, and participant-aware relationship arcs remain outstanding. It does not authorize A1-WP7e or A1-WP7f, does not retire the temporary reader switch, does not add a migration, and does not certify A-G01 through A-G16. The A0 evidence, the earlier A1 sections, and the UI-04c section above remain in place. Design-track files were not rewritten by this acceptance.
+
+The authorization records stay [increments/A2-SL2-018-AUTHORIZATION.md](increments/A2-SL2-018-AUTHORIZATION.md) and [increments/A2-SL2-018-PICKER-AUTHORIZATION.md](increments/A2-SL2-018-PICKER-AUTHORIZATION.md). The acceptance record is [increments/A2-SL2-018-ACCEPTANCE.md](increments/A2-SL2-018-ACCEPTANCE.md).
+
+World opens **Choose a reference**. The dialog lists references available to the current book, searches title, alias, and category, filters by type, previews a row inside the dialog, and returns `Record.id`. Choosing a reference on that host does not write a link. Availability comes from `listAvailableReferences`, `resolveAvailableReference`, and `listSeriesBookProjects`.
+
+| Check | Evidence |
+|---|---|
+| Scope | Working tree reconciled to the picker authorizations, section 5 of `local/D1-A2-WORLD-REFERENCE-SPECIFICATION.md`, and `local/A2-SL2-018-IMPLEMENTATION-REPORT.md`. No persistent link write, schema change, or second availability resolver. |
+| Verification baseline | This acceptance reused the recorded 2026-12-18 verification and did not repeat it. Targeted tests: 2 files, 7 passed. Isolated typecheck exit 0. Full regression, final source, run alone: 227 files, 1222 tests, exit 0. Isolated build `.next-a2-sl2-018`, BUILD_ID `I9L9ME6W-jIx7ZCip0cTX`. Browser verification used a disposable database on port 2122. Screenshots remain in `local/a2-sl2-018/screenshots/`. |
+| Authoritative database | Not migrated and not a verification target. The earlier fingerprint remained length 305098752. Deployment of the accepted build reads `prisma/dev.db` and does not write a link. |
+| Design workstream | UI-04c remains accepted on its own record. This acceptance appends after that section and does not rewrite it. |
+
+### Known limitations
+
+Selection on the World hub is UI state and does not create `RecordLink`, `RecordRelation`, or `PlaceRelation`. The World hub host does not pass `sourceRecordId`. Preview is text and does not show a record image. Persistent links, backlinks, and broader reference-type connectivity remain outstanding. Full `pnpm typecheck` was not the gate because root `tsconfig.json` includes pre-existing `local/a1-wp4` scripts. A1 remains incomplete. A-G01 through A-G16 remain unverified. These limitations do not block this bounded picker acceptance. They do not complete A2 or SL2-018.
+
+### Remaining authorization
+
+None for the rest of the SL2-018 minimum, A1-WP7e, A1-WP7f, retirement of the reader switch, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## UI-05 authorization (2026-12-19)
+
+Status: authorized by the author. Scope: progressive styling of existing application components from the accepted UI-04c Storybook appearance-composition foundation, including bounded appearance settings on the existing shell. UI-04c remains accepted at `142221281e87738f6567129e648211572077b58d`. This authorization does not begin UI-06, UI-07, or UI-08, does not certify WCAG, and does not certify A-G01 through A-G16. Implementation stopped before live appearance files were changed. Uncommitted A2 SL2-018 work still owns `src/help/HelpContent.tsx`, `src/help/outline.ts`, `src/ui/labels.ts`, and `PROGRESS.md`. UI-05 changes the documented theme workflow, and project rules require those files to be updated in the same change. A2 SL2-018 files, `CURRENT-INCREMENT.md`, and `PROGRESS.md` stay untouched. Acceptance and commit remain a later author gate.

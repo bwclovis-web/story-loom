@@ -62,6 +62,7 @@ import {
   TRASH,
   UPGRADE,
   WEAVE,
+  REFERENCE_PICKER,
   WORLD,
   WORLD_KIND,
   WORLD_PROFILE,
@@ -2762,6 +2763,25 @@ export function HelpContent() {
             filters the World list and drives structured fields; it is never inferred from the title or text. See{" "}
             <See anchor="world-kinds" />. A document that covers several subjects still has one document type and may
             belong to more than one Hub category.
+          </p>
+        </Sub>
+
+        <Sub id="world-picker">
+          <p>
+            <L>{REFERENCE_PICKER.open}</L> on World opens a dialog. It lists references available in this book:
+            references that belong here, and series-shared references when this book is in a series. A reference that
+            belongs only to another book stays out of the list. A book with no manuscript can still use it. Choosing a
+            reference returns that record&apos;s id and does not create a link, change prose, or leave World.
+          </p>
+          <p>
+            Search matches the title, an alias, or the category. The type filter starts at <L>{REFERENCE_PICKER.allTypes}</L>.
+            Each row shows the title, type, category, <L>{REFERENCE_PICKER.thisBook}</L> or <L>{REFERENCE_PICKER.series}</L>,
+            the home book when the reference lives in another book, and the record id. Two records can share a title.
+            The id is what distinguishes them. <L>{REFERENCE_PICKER.preview}</L> shows that same identity and a short
+            excerpt inside the dialog. <L>{REFERENCE_PICKER.select}</L> is unavailable when the id is already chosen.
+            The row stays visible and reads <L>{REFERENCE_PICKER.alreadyLinked}</L>. Escape or <L>{REFERENCE_PICKER.cancel}</L>{" "}
+            closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. Persistent links and backlinks are not
+            created by this dialog.
           </p>
         </Sub>
 

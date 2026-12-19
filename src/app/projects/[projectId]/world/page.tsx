@@ -75,6 +75,7 @@ import {
 } from "@/world/hubDiscovery";
 import { getTaxonomyCategory } from "@/world/taxonomy";
 import { WorldCategoryManager } from "@/components/world/WorldCategoryManager";
+import { ReferencePickerHost } from "@/components/world/referencePicker/ReferencePickerHost";
 
 export const dynamic = "force-dynamic";
 
@@ -455,7 +456,12 @@ export default async function WorldPage({
         coverSrc={coverHash ? `${base}/cover?v=${coverHash}` : null}
         description={showHub ? WORLD.hubLead : GROUP_PAGES.world}
         gettingStarted={showHub ? <ProjectOnboarding projectId={projectId} quiet marked /> : undefined}
-        actions={newReference}
+        actions={
+          <>
+            <ReferencePickerHost projectId={projectId} />
+            {newReference}
+          </>
+        }
         breadcrumbs={
           !showHub ? (
             <Breadcrumbs

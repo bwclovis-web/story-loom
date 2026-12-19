@@ -137,6 +137,7 @@ export const HELP_SECTIONS = [
       { id: "world-profile-upgrade", title: "Upgrade World Markdown to Living Profile" },
       { id: "relationship-views", title: "Relationship graph and trees" },
       { id: "world-nav", title: "Finding references" },
+      { id: "world-picker", title: "Choosing a reference" },
       { id: "world-taxonomy", title: "World Hub categories" },
       { id: "world-listing", title: "Reference listing cards" },
       { id: "world-collections", title: "Saved World collections" },
