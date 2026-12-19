@@ -29,7 +29,7 @@ describe("worldHubReadingExcerpt", () => {
     const long = "word ".repeat(80).trim();
     const excerpt = worldHubReadingExcerpt({ summary: long }, "");
     expect(excerpt.endsWith("…")).toBe(true);
-    expect(excerpt.length).toBeLessThanOrEqual(220);
+    expect(excerpt.length).toBeLessThanOrEqual(120);
     expect(excerpt).not.toMatch(/[*_`#]/);
   });
 });

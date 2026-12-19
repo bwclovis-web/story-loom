@@ -17,7 +17,15 @@ import { seriesRecordHref } from "@/world/seriesHome";
  * Optional development on an existing character dossier. Series copies are
  * edited in the book that owns the record.
  */
-export async function CharacterDevelopmentSection({ projectId, recordId }: { projectId: string; recordId: string }) {
+export async function CharacterDevelopmentSection({
+  projectId,
+  recordId,
+  readOnly = false,
+}: {
+  projectId: string;
+  recordId: string;
+  readOnly?: boolean;
+}) {
   const db = getDb();
   const loaded = await loadCharacterDevelopment(db, projectId, recordId);
   if (loaded.record.type !== "character_dossier") return null;
@@ -79,8 +87,8 @@ export async function CharacterDevelopmentSection({ projectId, recordId }: { pro
   const assistant = getAssistantConfig().status;
   const archiveRead = readDossierMarkdownArchiveWithStatus(loaded.record.fields);
   return (
-    <section className="panel" id="character-development" aria-label={CHARACTER_DEVELOPMENT.heading}>
-      <h2>{CHARACTER_DEVELOPMENT.heading}</h2>
+    <section className="character-profile-panel" id="character-development" aria-label={CHARACTER_DEVELOPMENT.heading}>
+      <h2 className="rw-record-title">{CHARACTER_DEVELOPMENT.heading}</h2>
       <CharacterDevelopmentPanel
         projectId={projectId}
         recordId={recordId}
@@ -94,6 +102,7 @@ export async function CharacterDevelopmentSection({ projectId, recordId }: { pro
         staleMilestoneIds={staleMilestoneIds}
         archive={archiveRead.archive}
         archiveProblems={archiveRead.problems.map((problem) => problem.message)}
+        readOnly={readOnly}
         catalog={{
           books: overview.books,
           characters: overview.characters

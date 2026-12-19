@@ -10,7 +10,8 @@ import { MentionedByPanel } from "@/components/MentionedByPanel";
 import { MarkdownView, type AttachedImages } from "@/components/MarkdownView";
 import { TextAppearanceMenu } from "@/components/TextAppearanceMenu";
 import { ProjectOnboarding } from "@/components/shell/ProjectOnboarding";
-import { DocumentSectionNav } from "@/components/world/DocumentSectionNav";
+import { SectionNavigator } from "@/components/world/referenceWorkspace";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
 import { ReferenceWorkspace } from "@/components/world/ReferenceWorkspace";
 import type { ProofreadConfig } from "@/components/writing/Proofreader";
 import type { RecordView } from "@/domain/records";
@@ -298,9 +299,9 @@ export function ReferenceView(props: ReferenceViewProps) {
           />
         </section>
       ) : (
-        <div className="reference-document-layout">
-          <DocumentSectionNav headings={doc.headings} />
-          <article className="reference-doc" aria-label={record.title}>
+        <div className="rw-root rw-document-layout reference-document-layout">
+          <SectionNavigator headings={doc.headings} />
+          <article className="rw-document reference-doc" aria-label={record.title}>
             {doc.blocks.length ? (
               <MarkdownView
                 doc={doc}
@@ -353,6 +354,48 @@ export function ReferenceView(props: ReferenceViewProps) {
   const otherIncoming = props.mentionedBy.filter(
     (item) => !isComputedMentionKind(item.kind) && item.kind !== "manuscript_link",
   );
+
+  const splitDocumentPanel: ReactNode = editing ? (
+    documentPanel
+  ) : (
+    <div className="reference-document-panel">
+      <div className="rw-root rw-document-layout rw-document-compact reference-document-layout">
+        <SectionNavigator headings={doc.headings} compact />
+        <article className="rw-document reference-doc" aria-label={record.title}>
+          {doc.blocks.length ? (
+            <MarkdownView
+              doc={doc}
+              className="document"
+              images={attached}
+              xrefs={{ index: props.crossRefs, href: (t) => xrefHref(projectId, record.id, t) }}
+            />
+          ) : (
+            <p className="muted">{WORLD.emptyDocument}</p>
+          )}
+        </article>
+      </div>
+    </div>
+  );
+
+  const splitProfilePanel: ReactNode =
+    visibility.profile === "world" ? (
+      <WorldProfileSection
+        projectId={projectId}
+        recordId={record.id}
+        recordType={record.type}
+        revision={record.currentRevision}
+        body={record.body}
+        fields={record.fields as import("@/domain/json").JsonObject}
+        editable={false}
+        seriesHome={null}
+        isProtected={record.protected}
+        homeProjectId={projectId}
+        placeRelations={props.placeRelations}
+        placeChoices={props.placeChoices}
+      />
+    ) : visibility.profile === "character" ? (
+      <CharacterDevelopmentSection projectId={projectId} recordId={record.id} readOnly />
+    ) : null;
 
   const relationshipsPanel = (
     <div className="reference-relationships-panel">
@@ -558,6 +601,11 @@ export function ReferenceView(props: ReferenceViewProps) {
           relationships: relationshipsPanel,
           established: establishedPanel,
         }}
+        splitPanels={
+          !editing && splitProfilePanel
+            ? { document: splitDocumentPanel, profile: splitProfilePanel }
+            : undefined
+        }
       />
 
       <section aria-label={RECORD.detailsLabel} className="record-details reference-details">

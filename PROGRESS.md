@@ -1,5 +1,11 @@
 # Progress
 
+## Combined UI-06 and SL2-030-A candidate (Dec 19, 2026)
+
+- This isolated candidate combines accepted SL2-030-A manuscript-independent project creation with accepted UI-06 reference workspaces. Neither package was reimplemented.
+- Shared Help, labels, PROGRESS, and acceptance records keep both packages. The create dialog still offers Build a world, Plan a story, and Write a manuscript. World collection cards, profile workspaces, combined reading, and sibling ownership stay as accepted for UI-06.
+- This note is not combined-release acceptance. It does not advance `main`, push, deploy, or migrate the authoritative database.
+
 ## SL2-030-A manuscript-independent project creation accepted (Dec 19, 2026)
 
 - The author accepted the bounded SL2-030-A package. A1 is not complete. SL2-030 is not complete. This note records acceptance of that bounded package only.
@@ -32,6 +38,21 @@ Revert the accepted SL2-030-A commit. Leave accepted WP7e, UI-05 appearance, the
 - A project title remains required. A book designation stays optional. Create does not join a Series.
 - Later manuscript work still uses Write chapter creation and the existing import paths. Existing reference, profile, timeline, Weave, and series identifiers stay unchanged.
 - Help, labels, and PROGRESS were edited only in this worktree. Accepted WP7e Help and leftover-label text stay. UI-06 remains independent.
+
+## UI-06 reference workspaces accepted (Dec 19, 2026)
+
+- The author accepted the bounded UI-06 reference workspace package after the reconciled production-build smoke check passed. This note records that design acceptance only.
+- The tracked acceptance record is `docs/development/increments/UI-06-ACCEPTANCE.md`. Design-track status is `docs/development/CURRENT-DESIGN.md`.
+- Accepted functional baseline `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. Reconciled candidate fingerprint before acceptance recording `e799fb37227527a7e75c6f4ffa5bdd230d020a9646f170e05a7d6c1487246f6f`. Verified isolated BUILD_ID `lpMy_SuqQLJJn0hn26SQi`.
+- Collection cards, the secondary table, character and Living World Profile workspaces, the combined workspace, sibling ownership labels, and the explicit cross-book editing path are accepted.
+- Accepted picker, connectivity, appearance preferences, Help, and WP7e Upgrade and mapping behavior stay in place. Historical WP7e acceptance wording is unchanged.
+- Reused verification: 232 files, 1257 tests, typecheck, and isolated build. Final smoke check: 40/40 on disposable fixtures.
+- The live Living World Profile save path still accepts a non-integer population amount. That defect is deferred and needs separate functional authorization.
+- UI-07, UI-08, and UI-09 remain unauthorized. This acceptance does not migrate the authoritative database, deploy, or advance `main`.
+
+### Rollback
+
+Revert the accepted UI-06 commit on the transfer branch. Leave accepted WP7e, `prisma/dev.db`, and port 2112 as they are.
 
 ## A1-WP7e assignment, mapping, and template reconciliation accepted (Dec 19, 2026)
 
@@ -86,6 +107,53 @@ Discard the WP7e worktree changes. Leave accepted `main`, the UI-06 worktree, `p
 ### Rollback
 
 Revert the accepted connectivity commit and, if needed, the source-completeness repair. Restore the picker-only record pages from accepted parent `c3cb2fa` only if the whole connectivity package must leave `main`. Leave the accepted UI-05 appearance and the accepted production design documentation as they are. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 sibling edit destination (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. The sibling shared-record workspace still shows the existing read-only banner and ownership copy.
+- The sibling strip action now uses the existing `Edit in {book}` label and still opens the owning book. Home-book workspaces keep `Edit document`.
+- Sibling profile, images, and relationships stay read-only. Explicit cross-book edit remains a separate authorized action. Server-side protection is unchanged.
+
+### Rollback
+
+Restore the sibling strip label to `Edit document` and revert the Help and this PROGRESS note. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 final presentation pass (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. This bounded pass keeps the accepted A2 baseline, UI-05 appearances, and existing UI-06 functional improvements.
+- Collection cards keep the corrected column counts. Catalogue excerpts stay short. Artwork placement follows card width and keeps portrait and landscape proportions. Full text remains available through Open reference and Preview.
+- The secondary list keeps a compact multi-column table at intermediate widths, with contained horizontal scrolling when needed. A very narrow listing still stacks.
+- Combined Document and profile uses the workspace width, keeps the section list from covering document text, and falls back to tabs when two usable panes cannot fit. Combined mode stays read-only and does not offer Upgrade from Markdown. Download actions stay available.
+- Navigator numbers and headings stay aligned. Sibling infobox Living World values use the existing field labels, such as Population estimate.
+- Non-integer population remains a pre-existing Living World Profile save-path gap against the integer field contract. This pass does not change that save path, the schema, or existing author records.
+
+### Rollback
+
+Remove this UI-06 final presentation pass from the isolated worktree and restore Help and this PROGRESS section. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 presentation corrections (Dec 19, 2026)
+
+- Final UI-06 acceptance remains withheld. Isolated presentation corrections keep the accepted A2 baseline, UI-05 appearances, and existing UI-06 functional improvements.
+- Collection cards now use the available collection width. The secondary table keeps canon status, revision, document type, and protection labels on one line when the listing is wide enough.
+- Combined Document and profile uses the workspace width, a compact section list, independent pane scrolling, and the existing tab fallback. Combined mode stays read-only.
+- Profile tabs keep one primary edit action in the identity strip. The strip hides that action while a profile draft is open. Sibling shared records keep the profile tab without a local edit action. Character-development and Living World Profile schemas stay distinct.
+- Non-integer population remains a pre-existing Living World Profile save-path gap against the integer field contract. This correction pass does not change that save path or the schema.
+
+### Rollback
+
+Remove the UI-06 presentation corrections from the isolated worktree and restore Help and this PROGRESS section. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
+## UI-06 isolated reference workspace integration (Dec 19, 2026)
+
+- The author accepted the UI-06 Storybook visual direction. That acceptance is not final UI-06 acceptance.
+- Isolated integration applies the accepted collection cards, tabbed workspace, section navigator, Living World Profile, character profile, and optional read-only Document and profile split to the existing reference routes.
+- Character profiles still use `fields.characterDevelopment`. Living World Profiles stay on non-character World types. Show empty fields remains a read-only presentation preference.
+- Cards use existing record artwork when present and stay complete without artwork. Synthetic Storybook images are not application defaults.
+- Help now describes the revised cards, navigator scroll sync, and the optional combined workspace. UI-06 did not change `globals.css`; the accepted A2 picker and manuscript footer stylesheet corrections stay in place. Port 2112 and `prisma/dev.db` were not used.
+
+### Rollback
+
+Remove the UI-06 integration from the isolated worktree and restore Help and the UI-06 PROGRESS section to the accepted A2 connectivity text. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
 
 ## UI-05 appearance composition accepted (Dec 19, 2026)
 

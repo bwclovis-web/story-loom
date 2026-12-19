@@ -2606,9 +2606,9 @@ export function HelpContent() {
             as a readable view of saved notes (optional empties hidden until you choose{" "}
             <L>{CHARACTER_DEVELOPMENT.showEmptyFields}</L>). On that tab the identity strip offers{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> (document editing stays under{" "}
-            <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). You can also use{" "}
-            <L>{CHARACTER_DEVELOPMENT.addProfileDetails}</L> in the panel. Then{" "}
-            <L>{CHARACTER_DEVELOPMENT.save}</L> or <L>{CHARACTER_DEVELOPMENT.cancel}</L>. Saving the profile does not
+            <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). The strip hides that edit action while the
+            profile draft is open, so <L>{CHARACTER_DEVELOPMENT.save}</L> and <L>{CHARACTER_DEVELOPMENT.cancel}</L> stay
+            the only primary actions. You can also use <L>{CHARACTER_DEVELOPMENT.addProfileDetails}</L> in the panel. Saving the profile does not
             change dossier Markdown.{" "}
             <L>{CHARACTER_DEVELOPMENT.importance}</L> suggests which sections to open first (
             <L>{CHARACTER_DEVELOPMENT.importanceLevels.protagonist}</L>,{" "}
@@ -2858,12 +2858,19 @@ export function HelpContent() {
 
         <Sub id="world-listing">
           <p>
-            Reference category pages open in a Cards reading layout by default: left thumbnail (author image or a
-            document icon), title, Series and subcategory, a short excerpt from the saved summary or Markdown body
-            (plain text only), and the real canon status and protection. <L>{WORLD.previewReference}</L> opens a
-            right-hand panel from the same listing data; <L>{WORLD.openReference}</L> goes to the full record. Choose{" "}
+            Reference category pages open in a Cards reading layout by default: title, type and scope, a short excerpt
+            from the saved summary or Markdown body (plain text only), optional author artwork when a
+            record image exists, and the real canon status, protection, and category. Catalogue excerpts stay short;
+            open the reference or use Preview for the full text. Artwork sits beside the excerpt when the card is wide
+            enough and moves below the text on a narrow card, keeping the image proportions. Records without artwork stay
+            complete without a placeholder image. The card grid uses the available collection width: two cards when
+            that space allows, more on a wider collection, and one column only when the collection is narrow.{" "}
+            <L>{WORLD.previewReference}</L> opens a panel from the same listing
+            data; <L>{WORLD.openReference}</L> goes to the full record. Choose{" "}
             <L>{WORLD.viewList}</L> for the table. Your Cards or List choice is remembered in this browser and kept when
-            you move between categories; an explicit <code>view</code> in the URL still wins. Search, Filters (popover),
+            you move between categories; an explicit <code>view</code> in the URL still wins. The secondary list keeps
+            title, document type, canon status, saved version, and protection in columns when the listing can scroll
+            sideways inside the collection. A very narrow listing stacks those values. Search, Filters (popover),
             Sort, and the view control sit in one compact toolbar; active filters show as removable chips under the
             result count.
           </p>
@@ -3042,8 +3049,17 @@ export function HelpContent() {
           </p>
           <p>
             On the <L>{REFERENCE_FORM.tabDocument}</L> tab, <L>{REFERENCE_FORM.onThisPage}</L> lists the document&apos;s
-            own headings when any exist. Choose one to jump to it. Living World Profile fields stay on their own tab:
+            own headings when any exist. Choose one to jump to it. The current heading updates as you scroll, including
+            the last section at the bottom of the document. Living World Profile fields stay on their own tab:
             editing the text does not change them, and editing them does not change the text.
+          </p>
+          <p>
+            When a record has a profile tab, <L>{REFERENCE_FORM.splitView}</L> opens a read-only document and profile
+            side by side. Each pane scrolls on its own. The section list stays compact in that combined view and does
+            not cover the document text. Drag or use the keyboard on the resize handle to change the split. When the
+            workspace cannot give both panes a usable reading width, the same view uses{" "}
+            <L>{REFERENCE_FORM.tabDocument}</L> and profile tabs. Combined mode does not offer Upgrade from Markdown.
+            Download actions stay available. Edit the document or the profile from their own tabs.
           </p>
           <p>
             If your last save changed a field but the text still contains its old value, the page shows{" "}
@@ -3084,10 +3100,13 @@ export function HelpContent() {
           <p>
             A reference page is a tabbed workspace. Type, kind, canon status, saved version, and protection appear in the
             identity strip. On the <L>{REFERENCE_FORM.tabDocument}</L> tab (and other non-profile tabs),{" "}
-            <L>{REFERENCE_FORM.editDocument}</L> opens the Markdown editor. On{" "}
+            <L>{REFERENCE_FORM.editDocument}</L> opens the Markdown editor. On a series-shared reference opened from a
+            sibling book, that strip action uses the existing <L>{SERIES.editIn("the home book")}</L> wording and opens
+            the owning book. On{" "}
             <L>{REFERENCE_FORM.tabCharacterProfile}</L> or <L>{REFERENCE_FORM.tabProfile}</L>, the strip button becomes{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> or <L>{WORLD_PROFILE.editProfile}</L> and starts that profile
-            draft instead. <L>{REFERENCE_FORM.moreActions}</L> reaches history, status, import, export, and PDF. Arrow
+            draft instead. While that draft is open, the strip hides the edit action so Save and Cancel stay the
+            primary controls. <L>{REFERENCE_FORM.moreActions}</L> reaches history, status, import, export, and PDF. Arrow
             keys move between tabs. The <code>tab</code> query in the address bar records the active tab so Back and
             Forward restore it. Legacy hashes such as <code>#images</code> and <code>#world-profile</code> still open
             the matching tab. Unsaved document or profile drafts stay mounted when you change tabs; leaving the page

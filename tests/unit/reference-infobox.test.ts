@@ -58,4 +58,45 @@ describe("referenceInfobox", () => {
     expect(model?.openQuestions).toContain("tariffs");
     expect(model?.maps).toHaveLength(1);
   });
+
+  it("labels Living World Profile values with the existing field label", () => {
+    const model = buildReferenceInfobox({
+      projectId,
+      record: {
+        id: "rec_place",
+        title: "Salt Quay",
+        type: "worldbuilding",
+        body: "A quay.",
+        fields: {
+          kind: "place",
+          worldProfile: {
+            version: 1,
+            definitionId: "category:locations",
+            summary: "",
+            values: { populationEstimate: { amount: 860, qualifier: "about" } },
+            collections: {},
+            fieldMeta: {},
+            fieldHistory: {},
+            migrationHold: [],
+          },
+        },
+      },
+      bookOrderIds: [],
+      crossRefs: {
+        defined: [],
+        files: [],
+        ids: [],
+        mentionedBy: [],
+        names: [],
+        namedIn: [],
+        nameForms: [],
+      },
+      acceptedFacts: [],
+      placeRelations: { outgoing: [], incoming: [] },
+      recordRelations: { outgoing: [], incoming: [] },
+      placements: [],
+    });
+    expect(model?.rows.some((row) => row.label === "Population estimate" && row.value.includes("860"))).toBe(true);
+    expect(model?.rows.some((row) => row.label === "populationEstimate")).toBe(false);
+  });
 });

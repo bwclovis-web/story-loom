@@ -14,7 +14,9 @@ import {
   useReferenceProfileEditRequest,
 } from "@/components/world/ReferenceProfileEditContext";
 import type { AuthorityStatus } from "@/domain/statuses";
+import { ReferenceSplitView } from "@/components/world/referenceWorkspace";
 import { CHARACTER_DEVELOPMENT, REFERENCE_FORM, WORLD, WORLD_PROFILE } from "@/ui/labels";
+import "@/components/world/referenceWorkspace/referenceWorkspace.css";
 import {
   referenceTabFromHash,
   referenceTabHref,
@@ -63,9 +65,12 @@ export function ReferenceWorkspace({
   visibility,
   identity,
   editHref,
+  editLabel = REFERENCE_FORM.editDocument,
   moreItems,
   panels,
+  splitPanels,
   initialTab = "document",
+  profileEditable = true,
 }: {
   recordHref: string;
   editing: boolean;
@@ -73,10 +78,16 @@ export function ReferenceWorkspace({
   visibility: ReferenceTabVisibility;
   identity: ReferenceIdentity;
   editHref: string;
+  /** Sibling hosts use the existing ownership label, such as Edit in Book One. */
+  editLabel?: string;
   moreItems: Array<{ href: string; label: string }>;
   panels: ReferenceWorkspacePanels;
+  /** Read-only document and profile panes for the optional combined workspace. */
+  splitPanels?: { document: ReactNode; profile: ReactNode };
   /** Server-resolved tab from `?tab=` so first paint matches the URL. */
   initialTab?: ReferenceTab;
+  /** Sibling and other read-only hosts keep the profile tab without a local edit action. */
+  profileEditable?: boolean;
 }) {
   const router = useRouter();
   const idPrefix = useId();
@@ -178,6 +189,7 @@ export function ReferenceWorkspace({
         visibility={visibility}
         identity={identity}
         editHref={editHref}
+        editLabel={editLabel}
         moreItems={moreItems}
         idPrefix={idPrefix}
         tabs={tabs}
@@ -186,6 +198,8 @@ export function ReferenceWorkspace({
         selectTab={selectTab}
         onTabKey={onTabKey}
         panelFor={panelFor}
+        splitPanels={splitPanels}
+        profileEditable={profileEditable}
       />
     </ReferenceProfileEditProvider>
   );
@@ -197,6 +211,7 @@ function ReferenceWorkspaceBody({
   canvasPath,
   identity,
   editHref,
+  editLabel,
   moreItems,
   idPrefix,
   tabs,
@@ -206,12 +221,15 @@ function ReferenceWorkspaceBody({
   onTabKey,
   panelFor,
   visibility,
+  splitPanels,
+  profileEditable,
 }: {
   recordHref: string;
   editing: boolean;
   canvasPath: string | null;
   identity: ReferenceIdentity;
   editHref: string;
+  editLabel: string;
   moreItems: Array<{ href: string; label: string }>;
   idPrefix: string;
   tabs: ReferenceTab[];
@@ -221,9 +239,14 @@ function ReferenceWorkspaceBody({
   onTabKey: (event: KeyboardEvent<HTMLDivElement>) => void;
   panelFor: (tab: ReferenceTab) => ReactNode;
   visibility: ReferenceTabVisibility;
+  splitPanels?: { document: ReactNode; profile: ReactNode };
+  profileEditable: boolean;
 }) {
   const profileEdit = useReferenceProfileEditRequest();
-  const onProfileTab = active === "profile" && Boolean(visibility.profile);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const canSplit = Boolean(splitPanels) && !editing;
+  const profileEditing = Boolean(profileEdit?.editing);
+  const onProfileTab = active === "profile" && Boolean(visibility.profile) && !splitOpen && profileEditable && !profileEditing;
   const profileEditLabel =
     visibility.profile === "character" ? CHARACTER_DEVELOPMENT.editProfile : WORLD_PROFILE.editProfile;
 
@@ -236,29 +259,29 @@ function ReferenceWorkspaceBody({
     >
       {profileEditLabel}
     </Button>
-  ) : editing ? (
+  ) : profileEditing ? null : editing ? (
     <ButtonLink href={referenceTabHref(recordHref, "document", { canvasPath })} variant="secondary">
       {WORLD.doneEditing}
     </ButtonLink>
   ) : (
-    <ButtonLink href={editHref}>{REFERENCE_FORM.editDocument}</ButtonLink>
+    <ButtonLink href={editHref}>{editLabel}</ButtonLink>
   );
 
   return (
-    <div className="reference-workspace">
-      <div className="reference-identity" aria-label={REFERENCE_FORM.identityDetails}>
+    <div className="rw-root reference-workspace rw-workspace">
+      <div className="rw-identity reference-identity" aria-label={REFERENCE_FORM.identityDetails}>
         {identity.thumbnailSrc ? (
           <OpenableImage
             src={identity.thumbnailSrc}
             alt={identity.thumbnailAlt}
             className="reference-identity-thumb-trigger"
-            imgClassName="reference-identity-thumb"
+            imgClassName="rw-identity-thumb reference-identity-thumb"
             width={72}
             height={72}
           />
         ) : null}
-        <div className="reference-identity-meta">
-          <p className="reference-identity-type">
+        <div className="rw-identity-meta reference-identity-meta">
+          <p className="rw-identity-type reference-identity-type">
             <span>{identity.typeLabel}</span>
             {identity.kindLabel ? (
               <>
@@ -267,7 +290,7 @@ function ReferenceWorkspaceBody({
               </>
             ) : null}
           </p>
-          <ul className="reference-identity-badges">
+          <ul className="rw-identity-badges reference-identity-badges">
             <li>
               <CanonBadge status={identity.authorityStatus} />
             </li>
@@ -279,8 +302,18 @@ function ReferenceWorkspaceBody({
             </li>
           </ul>
         </div>
-        <div className="reference-identity-actions">
+        <div className="rw-identity-actions reference-identity-actions">
           {primaryAction}
+          {canSplit ? (
+            <Button
+              type="button"
+              variant="secondary"
+              aria-pressed={splitOpen}
+              onClick={() => setSplitOpen((open) => !open)}
+            >
+              {REFERENCE_FORM.splitView}
+            </Button>
+          ) : null}
           <MenuPopover
             label={REFERENCE_FORM.moreActions}
             align="end"
@@ -302,8 +335,16 @@ function ReferenceWorkspaceBody({
         </div>
       </div>
 
+      {splitOpen && splitPanels ? (
+        <ReferenceSplitView
+          profileKind={visibility.profile === "character" ? "character" : "world"}
+          documentPane={splitPanels.document}
+          profilePane={splitPanels.profile}
+        />
+      ) : (
+        <>
       <div
-        className="reference-tabs"
+        className="rw-tabs reference-tabs"
         role="tablist"
         aria-label={REFERENCE_FORM.workspaceTabs}
         onKeyDown={onTabKey}
@@ -319,7 +360,7 @@ function ReferenceWorkspaceBody({
               aria-selected={selected}
               aria-controls={`${idPrefix}-panel-${tab}`}
               tabIndex={selected ? 0 : -1}
-              className={cn("reference-tab", selected && "is-active")}
+              className={cn("rw-tab reference-tab", selected && "is-active")}
               onClick={() => selectTab(tab)}
             >
               {labels[tab]}
@@ -343,6 +384,8 @@ function ReferenceWorkspaceBody({
           </div>
         );
       })}
+        </>
+      )}
     </div>
   );
 }

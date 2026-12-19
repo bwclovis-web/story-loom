@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -639,3 +639,26 @@ WCAG conformance is not certified. The rest of SL2-030, remaining A1 work, remai
 ### Remaining authorization
 
 None for the rest of SL2-030, A1 completion, UI-06 implementation, remaining SL2-018 work, SL2-037, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## UI-06 acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: bounded reference workspace presentation. This section completes that design package. It does not begin UI-07, UI-08, or UI-09. It does not complete A1, A2, or SL2-018. It does not certify WCAG or A-G01 through A-G16. Earlier A1, A2, UI-05, and WP7e sections remain in place. Historical WP7e acceptance wording is unchanged.
+
+The acceptance record is [increments/UI-06-ACCEPTANCE.md](increments/UI-06-ACCEPTANCE.md). The accepted functional baseline is `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. The reconciled candidate fingerprint before acceptance recording was `e799fb37227527a7e75c6f4ffa5bdd230d020a9646f170e05a7d6c1487246f6f`. The verified isolated BUILD_ID is `lpMy_SuqQLJJn0hn26SQi`.
+
+UI-06 applies collection cards, the secondary table, tabbed character and Living World Profile workspaces, the section navigator, and the optional combined read-only workspace. Sibling shared records use `Edit in {book}` and keep the explicit cross-book editing path. Accepted picker, connectivity, appearance preferences, and WP7e Upgrade and mapping behavior stay in place.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the UI-06 authorization, later correction passes, and accepted WP7e `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. No schema change, shell redesign, or UI-07 work. |
+| Reused verification | Full regression: 232 files, 1257 tests, exit 0. Typecheck exit 0. Isolated build BUILD_ID `lpMy_SuqQLJJn0hn26SQi`. |
+| Smoke check | 40/40 passed on the reconciled production build at `127.0.0.1:2136` with disposable fixtures. |
+| Authoritative database | Not opened. No migration ran. Port 2112 stayed closed. |
+
+### Known limitations
+
+The live Living World Profile save path still accepts a non-integer population amount. That defect is pre-existing, deferred, and needs separate functional authorization. WCAG conformance is not certified. These limitations do not block this bounded UI-06 acceptance.
+
+### Remaining authorization
+
+None for UI-07, UI-08, UI-09, production deployment, authoritative database writes, or a `main` update. The accepted candidate may be published on a dedicated UI-06 transfer branch for local integration.
