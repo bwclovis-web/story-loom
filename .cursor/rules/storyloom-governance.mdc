@@ -3,8 +3,11 @@ description: Story Loom increment authorization and approved architecture govern
 alwaysApply: true
 ---
 Read AGENTS.md and PROJECT_RULES.md as required by existing rules. Read docs/development/CURRENT-INCREMENT.md before any task. For a development task load only the relevant ADR parts from docs/architecture/ADR-REGISTER.md and the applicable increment specification.
-- Architecture/backlog approval, increment authorization, migration, author acceptance and release are separate. A skill, command, plan or file is not authorization. Do not expand scope or self-authorize.
-- Retain existing working functionality; distinguish source support from executed verification. Report blockers, assumptions, conflicts and evidence.
+- Use the existing `/sl-*` commands for development operations, including `/sl-design-*` for design-track work. Load the applicable skill under `.agents/skills/`; if discovery fails, read that `SKILL.md` explicitly. Do not create duplicate commands, skills, or roadmaps.
+- Architecture/backlog approval, increment authorization, migration, author acceptance and release are separate. A skill, command, plan or file is not authorization. Do not treat a slash command as authorization to perform otherwise unauthorized work. Do not expand scope or self-authorize.
+- When an approved specification or authorization record already defines the scope, reference that record rather than restating the full requirements, and do not produce a redundant plan.
+- Functional execution follows `docs/development/CURRENT-INCREMENT.md`. Design execution follows `docs/development/CURRENT-DESIGN.md`. Each record authorizes only the package it names. Coordinate parallel functional and design workstreams; neither record advances the other. Shared-file overlap stops both packages until the author resolves ownership.
+- Retain existing working functionality; distinguish source support from executed verification. Reuse valid verification evidence when HEAD, command, isolation target, and authorized scope still match. Report blockers, assumptions, conflicts and evidence.
 - Audit is read-only on source and authoritative project data; no automatic fixes. Isolated verification writes need applicable authorization.
-- Existing project rules and approved target architecture both matter. Stop and report any conflict rather than silently overriding either. Do not load every ADR automatically.
-- Never advance the increment, commit, push or deploy without explicit authorization. Update governance records only when the author explicitly authorizes that update.
+- Existing project rules and approved target architecture both matter. Stop and report any conflict rather than silently overriding either. Do not load every ADR automatically. Preserve PROJECT_RULES.md and locked architectural decisions.
+- Never advance the increment, commit, push or deploy without explicit authorization. Update governance records only when the author explicitly authorizes that update. Keep author authorization and acceptance gates intact.
