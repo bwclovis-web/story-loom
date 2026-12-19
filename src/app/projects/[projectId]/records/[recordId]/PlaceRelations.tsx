@@ -145,6 +145,7 @@ export function PlaceRelations({
               sourceRecordId={recordId}
               linkedIds={outgoing.map((row) => row.toRecordId)}
               allowedTypes={["worldbuilding"]}
+              operation="place-relation"
               disabled={pending}
               onChoose={(entry) => {
                 setToChoice(entry);

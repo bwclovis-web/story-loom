@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canCreateSimpleReferenceLink,
   isComputedMentionKind,
+  linkingTargetIneligibleReason,
   SIMPLE_REFERENCE_LINK_LABEL,
 } from "@/domain/referenceConnectivity";
 
@@ -26,5 +27,40 @@ describe("reference connectivity rules", () => {
     expect(isComputedMentionKind("cross_ref")).toBe(true);
     expect(isComputedMentionKind("manuscript_link")).toBe(false);
     expect(isComputedMentionKind("scene_location")).toBe(false);
+  });
+
+  it("keeps manuscript linking inside the viewing book without changing series reading", () => {
+    expect(
+      linkingTargetIneligibleReason({
+        operation: "explicit-link",
+        viewingProjectId: "prj_two",
+        source: { type: "manuscript_chapter", fields: {}, home: false },
+        target: { type: "worldbuilding", fields: { kind: "place" }, projectId: "prj_one", home: true },
+      }),
+    ).toBe("manuscript-same-project");
+    expect(
+      linkingTargetIneligibleReason({
+        operation: "explicit-link",
+        viewingProjectId: "prj_one",
+        source: { type: "manuscript_chapter", fields: {}, home: false },
+        target: { type: "worldbuilding", fields: { kind: "place" }, projectId: "prj_one", home: false },
+      }),
+    ).toBeNull();
+    expect(
+      linkingTargetIneligibleReason({
+        operation: "explicit-link",
+        viewingProjectId: "prj_two",
+        source: { type: "character_dossier", fields: { name: "Mara" }, home: false },
+        target: { type: "worldbuilding", fields: { kind: "place" }, projectId: "prj_one", home: true },
+      }),
+    ).toBeNull();
+    expect(
+      linkingTargetIneligibleReason({
+        operation: "place-relation",
+        viewingProjectId: "prj_two",
+        source: { type: "worldbuilding", fields: { kind: "place" }, home: false },
+        target: { type: "character_dossier", fields: { name: "Mara" }, projectId: "prj_two", home: false },
+      }),
+    ).toBe("place-target");
   });
 });

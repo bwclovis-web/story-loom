@@ -12,6 +12,7 @@ import {
   referencePickerChoice,
   type ReferencePickerEntry,
 } from "@/domain/referencePicker";
+import type { LinkingIneligibleCode } from "@/domain/referenceConnectivity";
 import { isRecordType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
 import { REFERENCE_PICKER } from "@/ui/labels";
 
@@ -25,6 +26,7 @@ export type ReferencePickerProps = {
   linkedIds: readonly string[];
   allowedTypes?: readonly string[];
   sourceRecordId?: string | null;
+  ineligibleReasons?: Readonly<Record<string, LinkingIneligibleCode>>;
   createHref?: string;
   onClose: () => void;
   onRetry?: () => void;
@@ -48,6 +50,7 @@ export function ReferencePicker({
   linkedIds,
   allowedTypes,
   sourceRecordId,
+  ineligibleReasons,
   createHref,
   onClose,
   onRetry,
@@ -123,8 +126,16 @@ export function ReferencePicker({
     document.getElementById(optionId(listId, next.id))?.focus();
   }
 
+  function ineligibleCode(entryId: string): LinkingIneligibleCode | null {
+    return ineligibleReasons?.[entryId] ?? null;
+  }
+
+  function canSelect(entry: ReferencePickerEntry) {
+    return referencePickerChoice(entry.id, linkedIds, sourceRecordId) === "selectable" && !ineligibleCode(entry.id);
+  }
+
   function choose(entry: ReferencePickerEntry) {
-    if (referencePickerChoice(entry.id, linkedIds, sourceRecordId) !== "selectable") return;
+    if (!canSelect(entry)) return;
     onSelect(entry);
   }
 
@@ -208,6 +219,8 @@ export function ReferencePicker({
             >
               {visible.map((entry) => {
                 const choice = referencePickerChoice(entry.id, linkedIds, sourceRecordId);
+                const blocked = ineligibleCode(entry.id);
+                const selectable = choice === "selectable" && !blocked;
                 const selected = entry.id === activeId;
                 const matchedAlias = matchedReferencePickerAlias(entry, query);
                 return (
@@ -216,7 +229,7 @@ export function ReferencePicker({
                     id={optionId(listId, entry.id)}
                     role="option"
                     aria-selected={selected}
-                    aria-disabled={choice !== "selectable"}
+                    aria-disabled={!selectable}
                     tabIndex={selected ? 0 : -1}
                     className="panel"
                     style={{
@@ -255,13 +268,14 @@ export function ReferencePicker({
                         <code>{entry.id}</code>
                         {choice === "already-linked" ? ` · ${REFERENCE_PICKER.alreadyLinked}` : ""}
                         {choice === "self" ? ` · ${REFERENCE_PICKER.thisRecord}` : ""}
+                        {choice === "selectable" && blocked ? ` · ${REFERENCE_PICKER.ineligible[blocked]}` : ""}
                       </p>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "start" }}>
                       <Button type="button" size="sm" variant="secondary" onClick={() => onPreview(entry)}>
                         {REFERENCE_PICKER.preview}
                       </Button>
-                      <Button type="button" size="sm" disabled={choice !== "selectable"} onClick={() => choose(entry)}>
+                      <Button type="button" size="sm" disabled={!selectable} onClick={() => choose(entry)}>
                         {choice === "already-linked" ? REFERENCE_PICKER.alreadyLinked : REFERENCE_PICKER.select}
                       </Button>
                     </div>

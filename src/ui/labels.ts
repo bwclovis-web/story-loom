@@ -2307,6 +2307,17 @@ export const REFERENCE_PICKER = {
   active: (typeLabel: string, id: string) => `${typeLabel} ${id}`,
   selected: (typeLabel: string, id: string) => `Selected ${typeLabel} ${id}`,
   matchedAlias: (alias: string) => `Alias: ${alias}`,
+  ineligible: {
+    "sibling-read-only": "Series-shared references are edited in the home book.",
+    "manuscript-same-project":
+      "Manuscript links stay in this book. A series-shared reference from another book cannot be linked from this chapter or scene.",
+    "manuscript-target": "That record cannot be linked from a chapter or scene.",
+    "relation-endpoint":
+      "That record cannot be a relationship target yet. Broader reference-type connectivity stays deferred.",
+    "place-target": "Place relationships need another place.",
+    "source-cannot-link":
+      "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  },
 } as const;
 
 export const REFERENCE_LINKS = {

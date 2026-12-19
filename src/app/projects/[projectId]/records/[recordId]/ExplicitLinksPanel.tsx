@@ -105,6 +105,7 @@ export function ExplicitLinksPanel({
             projectId={projectId}
             sourceRecordId={recordId}
             linkedIds={linkedIds}
+            operation="explicit-link"
             disabled={pending}
             onChoose={(entry) => {
               setIssues([]);
@@ -167,6 +168,7 @@ export function ExplicitLinksPanel({
                     linkId: pendingRemove.id,
                     fromRecordId,
                     toRecordId,
+                    actingRecordId: recordId,
                   });
                   if (!result.ok) {
                     setIssues(result.issues);

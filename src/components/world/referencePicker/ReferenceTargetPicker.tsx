@@ -3,18 +3,18 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Atoms/Button";
 import { ReferencePicker } from "@/components/world/referencePicker";
+import type { LinkingIneligibleCode, LinkingOperation } from "@/domain/referenceConnectivity";
 import type { ReferencePickerEntry } from "@/domain/referencePicker";
 import { REFERENCE_PICKER } from "@/ui/labels";
-import {
-  loadReferencePickerAction,
-  previewReferencePickerAction,
-} from "@/app/projects/[projectId]/world/reference-picker-actions";
+import { previewReferencePickerAction } from "@/app/projects/[projectId]/world/reference-picker-actions";
+import { loadLinkingPickerAction } from "@/app/projects/[projectId]/records/referenceConnectivityActions";
 
 export function ReferenceTargetPicker({
   projectId,
   sourceRecordId,
   linkedIds,
   allowedTypes,
+  operation,
   disabled,
   onChoose,
 }: {
@@ -22,6 +22,7 @@ export function ReferenceTargetPicker({
   sourceRecordId: string;
   linkedIds: readonly string[];
   allowedTypes?: readonly string[];
+  operation: LinkingOperation;
   disabled?: boolean;
   onChoose: (entry: ReferencePickerEntry) => void;
 }) {
@@ -30,6 +31,7 @@ export function ReferenceTargetPicker({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [entries, setEntries] = useState<ReferencePickerEntry[]>([]);
+  const [ineligibleReasons, setIneligibleReasons] = useState<Record<string, LinkingIneligibleCode>>({});
   const [seriesMember, setSeriesMember] = useState(false);
   const [preview, setPreview] = useState<ReferencePickerEntry | null>(null);
   const [previewState, setPreviewState] = useState<"idle" | "loading" | "ready" | "unavailable" | "error">("idle");
@@ -37,12 +39,14 @@ export function ReferenceTargetPicker({
   async function loadEntries() {
     setLoading(true);
     setError(false);
-    const result = await loadReferencePickerAction(projectId, allowedTypes);
+    const result = await loadLinkingPickerAction(projectId, sourceRecordId, operation, allowedTypes);
     if (result.status === "error") {
       setError(true);
       setEntries([]);
+      setIneligibleReasons({});
     } else {
       setEntries(result.entries);
+      setIneligibleReasons(result.ineligibleReasons);
       setSeriesMember(result.seriesMember);
     }
     setLoading(false);
@@ -96,6 +100,7 @@ export function ReferenceTargetPicker({
         linkedIds={linkedIds}
         allowedTypes={allowedTypes}
         sourceRecordId={sourceRecordId}
+        ineligibleReasons={ineligibleReasons}
         onClose={closePicker}
         onRetry={() => void loadEntries()}
         onSelect={(entry) => {

@@ -149,6 +149,7 @@ export function RecordRelations({
                 sourceRecordId={recordId}
                 linkedIds={outgoing.map((row) => row.toRecordId)}
                 allowedTypes={["character_dossier", "worldbuilding"]}
+                operation="record-relation"
                 disabled={pending}
                 onChoose={(entry) => {
                   setToChoice(entry);

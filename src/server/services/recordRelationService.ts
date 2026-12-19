@@ -282,6 +282,9 @@ export async function removeRecordRelation(db: Db, projectId: string, relationId
       include: { from: { select: { title: true } }, to: { select: { title: true } } },
     });
     if (!row) throw rejected("That relationship is not available in this book.");
+    if (row.projectId !== projectId) {
+      throw rejected("That relationship is edited in the book that created it.");
+    }
     await tx.recordRelation.delete({ where: { id: relationId } });
     await writeAudit(tx, {
       projectId,
