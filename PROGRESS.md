@@ -1,5 +1,18 @@
 # Progress
 
+## A2 SL2-018 persistent connectivity implemented (Dec 19, 2026)
+
+- Record pages create, list, navigate, and remove explicit links through the accepted shared picker. The picker returns `Record.id`. Confirming a choice stores the link. Removing a link keeps both records.
+- Manuscript chapters and scenes store links in `RecordLink`. A simple link between currently eligible character, organization, and place records stores a `RecordRelation` labelled `Linked`. Place-to-place typed edges stay in `PlaceRelation`.
+- Outgoing and incoming explicit links list title, type, this-book or series availability, and the home book when the other record lives elsewhere. Computed names and cross-references stay in Mentioned by.
+- Series-shared records stay read-only in a sibling book. Standalone books and books with no manuscript can use eligible links. Research notes, glossary entries, magic systems, and other records outside the current endpoints cannot take a simple explicit link yet.
+- Broader reference-type connectivity, cross-book backlink visibility, remaining SL2-018 minimum requirements, SL2-037 participant-aware relationship arcs, and outstanding A1 work stay open. A1, A2, and SL2-018 are not complete. This implementation is waiting for author review. It is not accepted.
+- Port 2112 stays on the accepted A2 picker production build. Verification uses disposable databases. This implementation does not migrate the authoritative database, commit, push, or deploy.
+
+### Rollback
+
+Remove the uncommitted connectivity files and restore the picker-only record pages, Help, labels, and PROGRESS. Leave the accepted UI-05 appearance documentation as it is. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
 ## UI-05 appearance composition accepted (Dec 19, 2026)
 
 - The author accepted UI-05 within its verified and author-reviewed scope. The tracked acceptance record is `docs/development/increments/UI-05-ACCEPTANCE.md`.

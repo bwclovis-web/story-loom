@@ -31,7 +31,7 @@ import {
 import { Banner } from "@/components/ui/Banner";
 import { CanvasReturnBanner } from "@/components/world/CanvasReturnBanner";
 import { RecordAccessTracker } from "@/components/world/RecordAccessTracker";
-import { MENTIONED_BY, RECORD, REFERENCE_FORM, SERIES, SHELL, TAXONOMY_FIELDS, WORLD, XREF } from "@/ui/labels";
+import { MENTIONED_BY, RECORD, REFERENCE_FORM, REFERENCE_LINKS, SERIES, SHELL, TAXONOMY_FIELDS, WORLD, XREF } from "@/ui/labels";
 import { keepCanvas } from "@/world/canvasReturn";
 import { groupOfType } from "@/ui/navigation";
 import { categoryLabel, isWorldType, taxonomyPlacementLabel, worldHref } from "@/ui/world";
@@ -67,6 +67,9 @@ import { placementHref, type RecordPlacement } from "@/world/inspectorModel";
 import { OutlineReview } from "./OutlineReview";
 import { PlaceRelations } from "./PlaceRelations";
 import { RecordRelations } from "./RecordRelations";
+import { ExplicitLinksPanel } from "./ExplicitLinksPanel";
+import { isComputedMentionKind } from "@/domain/referenceConnectivity";
+import type { ExplicitLinkView } from "@/server/services/referenceConnectivityService";
 import type { ReferenceInfoboxModel } from "@/world/referenceInfobox";
 import { CharacterDevelopmentSection } from "./CharacterDevelopmentSection";
 import { WorldProfileSection } from "./WorldProfileSection";
@@ -130,6 +133,8 @@ export interface ReferenceViewProps {
   manuscriptScenes: SceneChoice[];
   placements: RecordPlacement[];
   mentionedBy: MentionedByItem[];
+  explicitLinks: { outgoing: ExplicitLinkView[]; incoming: ExplicitLinkView[] };
+  canCreateExplicitLink: boolean;
   /** Kept for wiki/series builders; not shown as a duplicate strip on this page. */
   infobox: ReferenceInfoboxModel | null;
   codexEntries: CodexEntry[];
@@ -344,8 +349,21 @@ export function ReferenceView(props: ReferenceViewProps) {
       <CharacterDevelopmentSection projectId={projectId} recordId={record.id} />
     ) : null;
 
+  const mentionItems = props.mentionedBy.filter((item) => isComputedMentionKind(item.kind));
+  const otherIncoming = props.mentionedBy.filter(
+    (item) => !isComputedMentionKind(item.kind) && item.kind !== "manuscript_link",
+  );
+
   const relationshipsPanel = (
     <div className="reference-relationships-panel">
+      <ExplicitLinksPanel
+        projectId={projectId}
+        recordId={record.id}
+        canCreate={props.canCreateExplicitLink}
+        outgoing={props.explicitLinks.outgoing}
+        incoming={props.explicitLinks.incoming}
+      />
+
       {linkable && props.placeRelations ? (
         <PlaceRelations
           projectId={projectId}
@@ -368,17 +386,18 @@ export function ReferenceView(props: ReferenceViewProps) {
         />
       ) : null}
 
-      {!linkable && !props.placeRelations && !props.recordRelations ? (
-        <p className="muted">{REFERENCE_FORM.noRelationshipsYet}</p>
-      ) : null}
-
       <ContextSection title={XREF.heading} count={refs.defined.length + refs.files.length + refs.ids.length + refs.mentionedBy.length}>
         <CrossRefsPanel projectId={projectId} recordId={record.id} refs={refs} />
       </ContextSection>
-      <ContextSection title={MENTIONED_BY.heading} count={props.mentionedBy.length}>
-        <p className="small muted">{MENTIONED_BY.note}</p>
-        <MentionedByPanel items={props.mentionedBy} />
+      <ContextSection title={MENTIONED_BY.heading} count={mentionItems.length}>
+        <p className="small muted">{REFERENCE_LINKS.mentionsNote}</p>
+        <MentionedByPanel items={mentionItems} emptyLabel={REFERENCE_LINKS.noMentions} />
       </ContextSection>
+      {otherIncoming.length ? (
+        <ContextSection title={REFERENCE_LINKS.otherHeading} count={otherIncoming.length}>
+          <MentionedByPanel items={otherIncoming} />
+        </ContextSection>
+      ) : null}
 
       {linkable ? <PlaceEvents projectId={projectId} locationRecordId={record.id} /> : null}
       <WorldPins

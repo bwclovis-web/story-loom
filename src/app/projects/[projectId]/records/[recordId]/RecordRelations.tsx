@@ -15,6 +15,8 @@ import {
 import { RELATION_SCOPE_LABELS, type RelationScope } from "@/domain/assignments";
 import { SERIES, WORLD } from "@/ui/labels";
 import { addRecordRelationAction, removeRecordRelationAction } from "../recordRelationActions";
+import { ReferenceTargetPicker } from "@/components/world/referencePicker/ReferenceTargetPicker";
+import type { ReferencePickerEntry } from "@/domain/referencePicker";
 
 export function RecordRelations({
   projectId,
@@ -35,12 +37,11 @@ export function RecordRelations({
   const [kind, setKind] = useState<RecordRelationKind>("member_of");
   const [customLabel, setCustomLabel] = useState("");
   const [toRecordId, setToRecordId] = useState("");
+  const [toChoice, setToChoice] = useState<ReferencePickerEntry | null>(null);
   const [scope, setScope] = useState<RelationScope>("book");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [pending, startTransition] = useTransition();
   const base = `/projects/${encodeURIComponent(projectId)}/records`;
-  const pickerChoices = choices.filter((c) => c.id !== recordId);
-
   return (
     <section className="panel" id="record-relations" aria-labelledby="record-relations-heading">
       <h2 id="record-relations-heading">{WORLD.recordRelations}</h2>
@@ -124,6 +125,7 @@ export function RecordRelations({
               }
               setIssues([]);
               setToRecordId("");
+              setToChoice(null);
               setCustomLabel("");
               router.refresh();
             });
@@ -140,18 +142,28 @@ export function RecordRelations({
                 ))}
               </select>
             </label>
-            <label>
-              {WORLD.recordRelationTo}
-              <select value={toRecordId} onChange={(e) => setToRecordId(e.target.value)} required>
-                <option value="">{WORLD.chooseRecordRelationTarget}</option>
-                {pickerChoices.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} ({c.typeLabel}
-                    {c.homeLabel ? ` · ${c.homeLabel}` : ""})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div>
+              <p className="small">{WORLD.recordRelationTo}</p>
+              <ReferenceTargetPicker
+                projectId={projectId}
+                sourceRecordId={recordId}
+                linkedIds={outgoing.map((row) => row.toRecordId)}
+                allowedTypes={["character_dossier", "worldbuilding"]}
+                disabled={pending}
+                onChoose={(entry) => {
+                  setToChoice(entry);
+                  setToRecordId(entry.id);
+                }}
+              />
+              {toChoice ? (
+                <p className="small">
+                  {toChoice.title} ({toChoice.typeLabel}
+                  {toChoice.homeLabel ? ` · ${toChoice.homeLabel}` : ""}) · <code>{toChoice.id}</code>
+                </p>
+              ) : (
+                <p className="small muted">{WORLD.chooseRecordRelationTarget}</p>
+              )}
+            </div>
             {kind === "custom" ? (
               <label>
                 {WORLD.recordRelationCustomLabel}

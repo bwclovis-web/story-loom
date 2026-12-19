@@ -63,6 +63,7 @@ import {
   TRASH,
   UPGRADE,
   WEAVE,
+  REFERENCE_LINKS,
   REFERENCE_PICKER,
   WORLD,
   WORLD_KIND,
@@ -2794,8 +2795,8 @@ export function HelpContent() {
             The id is what distinguishes them. <L>{REFERENCE_PICKER.preview}</L> shows that same identity and a short
             excerpt inside the dialog. <L>{REFERENCE_PICKER.select}</L> is unavailable when the id is already chosen.
             The row stays visible and reads <L>{REFERENCE_PICKER.alreadyLinked}</L>. Escape or <L>{REFERENCE_PICKER.cancel}</L>{" "}
-            closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. Persistent links and backlinks are not
-            created by this dialog.
+            closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. On a record page, the same dialog is the
+            first step of <See anchor="explicit-links" />.
           </p>
         </Sub>
 
@@ -2997,7 +2998,8 @@ export function HelpContent() {
             <L>{REFERENCE_FORM.tabProfile}</L>; accepted manuscript evidence under <L>{REFERENCE_FORM.tabEstablished}</L>;
             relationships and pins under <L>{REFERENCE_FORM.tabRelationships}</L>. Wiki and series exports may still
             include an <L>{INFOBOX.heading}</L> summary. Open questions still come from an{" "}
-            <L>{INFOBOX.openQuestions}</L> heading in the text. See <See anchor="mentioned-by" /> for backlinks.
+            <L>{INFOBOX.openQuestions}</L> heading in the text. See <See anchor="explicit-links" /> for explicit links
+            and <See anchor="mentioned-by" /> for computed mentions.
           </p>
           <p>
             On the <L>{REFERENCE_FORM.tabDocument}</L> tab, <L>{REFERENCE_FORM.onThisPage}</L> lists the document&apos;s
@@ -3072,9 +3074,10 @@ export function HelpContent() {
               <L>{REFERENCE_FORM.tabImages}</L>: images attached to this record. See <See anchor="images" />.
             </li>
             <li>
-              <L>{REFERENCE_FORM.tabRelationships}</L>: place and record relationships when the reference supports them,{" "}
-              <L>{XREF.heading}</L>, <L>{MENTIONED_BY.heading}</L>, <L>{WRITE.pinnedReferences}</L>, and boards or maps
-              that contain this record. A scene note shows <L>{WORLD.noteOn}</L> instead of linked chapters. See{" "}
+              <L>{REFERENCE_FORM.tabRelationships}</L>: <L>{REFERENCE_LINKS.heading}</L>, place and record relationships
+              when the reference supports them, <L>{XREF.heading}</L>, <L>{MENTIONED_BY.heading}</L>,{" "}
+              <L>{WRITE.pinnedReferences}</L>, and boards or maps that contain this record. A scene note shows{" "}
+              <L>{WORLD.noteOn}</L> instead of linked chapters. See <See anchor="explicit-links" />,{" "}
               <See anchor="place-relations" />, <See anchor="record-relations" />, <See anchor="cross-references" />, and{" "}
               <See anchor="mentioned-by" />.
             </li>
@@ -3093,12 +3096,42 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="explicit-links">
+          <p>
+            <L>{REFERENCE_LINKS.heading}</L> on a record page lists author-chosen links that use record ids. They stay
+            after a rename and do not rewrite prose. A manuscript chapter or scene stores a link in the existing
+            manuscript reference links. A character dossier, organization, or place can store a simple link labelled{" "}
+            <em>Linked</em>. Place-to-place typed edges stay under <See anchor="place-relations" />. A book with no
+            manuscript can still create and follow eligible links.
+          </p>
+          <p>
+            <L>{REFERENCE_PICKER.open}</L> lists records available in this book. After you choose a row, confirm the
+            title, type, and id. The stored link uses that id. <L>{REFERENCE_LINKS.outgoing}</L> lists links from the
+            open record. <L>{REFERENCE_LINKS.incoming}</L> lists links to it. Each row shows the title, type,{" "}
+            <L>{REFERENCE_PICKER.thisBook}</L> or <L>{REFERENCE_PICKER.series}</L>, the home book when the other record
+            lives elsewhere, and a direct link to that record. A duplicate link is refused.{" "}
+            <L>{REFERENCE_LINKS.remove}</L> asks for confirmation, then removes only the link. Both records stay.
+          </p>
+          <p>
+            Computed names and cross-references stay in <L>{MENTIONED_BY.heading}</L>. Creating a mention does not create
+            an explicit link, and creating an explicit link does not rewrite prose into a mention. Manuscript links from
+            the <L>{WRITE.references}</L> tab remain the same stored chapter or scene links and also appear here.
+          </p>
+          <p>
+            Series-shared references are edited in the home book. A sibling book can still see those links and reads{" "}
+            <L>{REFERENCE_LINKS.readOnly}</L> Research notes, glossary entries, magic systems, and other records outside
+            the current character, organization, place, and manuscript endpoints show{" "}
+            <L>{REFERENCE_LINKS.createUnavailable}</L>
+          </p>
+        </Sub>
+
         <Sub id="mentioned-by">
           <p>
-            <L>{MENTIONED_BY.heading}</L> on a reference page (and in the reference inspector) lists where that record
-            appears elsewhere in the project: names in manuscript chapters and scenes, cross-references, links from the{" "}
-            <L>{WRITE.references}</L> tab, scene locations, story events, Weave beats, and pins on boards or maps. Each
-            line is a link and a short label for the kind of mention. It is read-only and uses saved data only.
+            <L>{MENTIONED_BY.heading}</L> on a reference page (and in the reference inspector) lists computed names and
+            cross-references in saved text. Each line is a link and a short label. It is read-only and uses saved data
+            only. Explicit links are listed separately under <See anchor="explicit-links" />. Scene locations, story
+            events, Weave beats, and pins on boards or maps stay in <L>{REFERENCE_LINKS.otherHeading}</L> when they point
+            to this record.
           </p>
           <p className="small muted">
             The same cross-reference may also appear under <L>{XREF.heading}</L>; both stay available until a later change

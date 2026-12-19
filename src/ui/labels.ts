@@ -2309,6 +2309,27 @@ export const REFERENCE_PICKER = {
   matchedAlias: (alias: string) => `Alias: ${alias}`,
 } as const;
 
+export const REFERENCE_LINKS = {
+  heading: "Explicit links",
+  note: "Explicit links use record ids. They stay after a rename and do not rewrite prose. Computed mentions stay in Mentioned by.",
+  outgoing: "Outgoing links",
+  incoming: "Incoming links",
+  noOutgoing: "No outgoing explicit links yet.",
+  noIncoming: "No incoming explicit links yet.",
+  remove: "Remove link",
+  confirm: "Confirm",
+  confirmAdd: (title: string, typeLabel: string, id: string) =>
+    `Link this record to ${title} (${typeLabel}, ${id})? Neither record is rewritten.`,
+  confirmRemove: (title: string) => `Remove the explicit link to ${title}? Both records stay.`,
+  createUnavailable:
+    "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  readOnly: "Series-shared references are edited in the home book. Links stay visible here.",
+  unavailable: "Unavailable in this book",
+  mentionsNote: "Computed names and cross-references in saved text. Explicit links are listed separately.",
+  noMentions: "No computed mentions point to this record yet.",
+  otherHeading: "Other incoming references",
+} as const;
+
 export const WORLD = {
   references: "References",
   searchReferences: "Search references",

@@ -15,6 +15,8 @@ import {
 import { RELATION_SCOPE_LABELS, type RelationScope } from "@/domain/assignments";
 import { SERIES, WORLD } from "@/ui/labels";
 import { addPlaceRelationAction, removePlaceRelationAction } from "../../world/maps/actions";
+import { ReferenceTargetPicker } from "@/components/world/referencePicker/ReferenceTargetPicker";
+import type { ReferencePickerEntry } from "@/domain/referencePicker";
 
 export function PlaceRelations({
   projectId,
@@ -34,6 +36,7 @@ export function PlaceRelations({
   const router = useRouter();
   const [kind, setKind] = useState<PlaceRelationKind>("part_of");
   const [toRecordId, setToRecordId] = useState("");
+  const [toChoice, setToChoice] = useState<ReferencePickerEntry | null>(null);
   const [scope, setScope] = useState<RelationScope>("book");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [pending, startTransition] = useTransition();
@@ -120,6 +123,7 @@ export function PlaceRelations({
               }
               setIssues([]);
               setToRecordId("");
+              setToChoice(null);
               router.refresh();
             });
           }}
@@ -134,20 +138,28 @@ export function PlaceRelations({
               ))}
             </select>
           </label>
-          <label>
-            {WORLD.relationTo}
-            <select value={toRecordId} onChange={(e) => setToRecordId(e.target.value)} required>
-              <option value="">{WORLD.chooseRelatedPlace}</option>
-              {choices
-                .filter((c) => c.id !== recordId)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} ({c.typeLabel}
-                    {c.homeLabel ? ` · ${c.homeLabel}` : ""})
-                  </option>
-                ))}
-            </select>
-          </label>
+          <div>
+            <p className="small">{WORLD.relationTo}</p>
+            <ReferenceTargetPicker
+              projectId={projectId}
+              sourceRecordId={recordId}
+              linkedIds={outgoing.map((row) => row.toRecordId)}
+              allowedTypes={["worldbuilding"]}
+              disabled={pending}
+              onChoose={(entry) => {
+                setToChoice(entry);
+                setToRecordId(entry.id);
+              }}
+            />
+            {toChoice ? (
+              <p className="small">
+                {toChoice.title} ({toChoice.typeLabel}
+                {toChoice.homeLabel ? ` · ${toChoice.homeLabel}` : ""}) · <code>{toChoice.id}</code>
+              </p>
+            ) : (
+              <p className="small muted">{WORLD.chooseRelatedPlace}</p>
+            )}
+          </div>
           {canShareSeries ? (
             <label>
               Visibility

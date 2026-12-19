@@ -149,6 +149,7 @@ export const HELP_SECTIONS = [
       { id: "world-names", title: "Name generator" },
       { id: "reference-page", title: "Reading a reference (incl. At a glance)" },
       { id: "reference-context", title: "Context beside a reference" },
+      { id: "explicit-links", title: "Explicit links" },
       { id: "mentioned-by", title: "Mentioned by" },
       { id: "reference-outlines", title: "Original outlines" },
       { id: "images", title: "Images in references" },
