@@ -32,20 +32,26 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
+    "**/*.mts",
+    "**/*.cts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "node_modules/.cache/wordly-next-trial/types/**/*.ts",
-    "node_modules/.cache/wordly-next-trial/dev/types/**/*.ts",
-    "node_modules/.cache/wordly-build-chapter-trial/types/**/*.ts",
-    "node_modules/.cache/wordly-build-chapter-trial/dev/types/**/*.ts",
-    ".next-ux-verify/nav-repro/types/**/*.ts",
-    ".next-ux-verify/nav-repro/dev/types/**/*.ts",
-    ".next-weave-ui/types/**/*.ts",
-    ".next-weave-ui/dev/types/**/*.ts",
-    ".next-story-time-ui/types/**/*.ts",
-    ".next-story-time-ui/dev/types/**/*.ts"
+    ".next-a2-picker-accept/types/**/*.ts",
+    ".next-a2-picker-accept/dev/types/**/*.ts",
+    ".next-a2-sl2-018-connectivity/types/**/*.ts",
+    ".next-a2-sl2-018-connectivity/dev/types/**/*.ts",
+    ".next-ui-05/types/**/*.ts",
+    ".next-ui-05/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "local",
+    "tmp",
+    "backups",
+    "coverage",
+    "storybook-static",
+    ".next-a2-sl2-018"
   ]
 }
