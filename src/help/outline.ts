@@ -45,6 +45,7 @@ export const HELP_SECTIONS = [
     id: "settings",
     title: "Settings",
     children: [
+      { id: "settings-appearance", title: "Appearance" },
       { id: "settings-ai", title: "Your AI key and endpoint" },
       { id: "settings-library", title: "Library and backup folders" },
     ],

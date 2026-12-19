@@ -58,9 +58,9 @@ describe("appearance contract", () => {
     expect(APPEARANCE_COMPOSITION.appearanceAttribute).toBe("data-theme");
     expect(APPEARANCE_COMPOSITION.appearanceValues).toEqual(["light", "dark", "system"]);
     expect(APPEARANCE_COMPOSITION.appearanceFallback).toBe("light");
-    expect(APPEARANCE_COMPOSITION.familyAttribute).toBeNull();
-    expect(APPEARANCE_COMPOSITION.densityAttribute).toBeNull();
-    expect(APPEARANCE_COMPOSITION.atmosphereAttribute).toBeNull();
+    expect(APPEARANCE_COMPOSITION.familyAttribute).toBe("data-family");
+    expect(APPEARANCE_COMPOSITION.densityAttribute).toBe("data-density");
+    expect(APPEARANCE_COMPOSITION.atmosphereAttribute).toBe("data-atmosphere");
     expect(THEME_COOKIE).toBe("wordly-theme");
     expect(DEFAULT_THEME).toBe("light");
     expect(parseTheme(undefined)).toBe("light");

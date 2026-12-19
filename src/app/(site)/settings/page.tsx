@@ -1,8 +1,9 @@
 import { HelpHint } from "@/components/HelpHint";
 import { getAssistantConfig } from "@/server/assistantConfig";
-import { SETTINGS } from "@/ui/labels";
+import { APPEARANCE, SETTINGS } from "@/ui/labels";
 import { loadSettingsViewAction } from "./actions";
 import { RollingBackupPanel } from "../backup/RollingBackupPanel";
+import { AppearanceSettings } from "./AppearanceSettings";
 import { AssistantSettingsForm, LibrarySettingsForm, MirrorSettingsForm, SettingsLinks } from "./SettingsForms";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,20 @@ export default async function SettingsPage() {
       <h1>{SETTINGS.heading}</h1>
       <p className="muted">{SETTINGS.lead}</p>
       <HelpHint anchor="settings" topic="Settings">
-        Add your own OpenAI API key here. Library and backup mirror folders are optional.
+        Appearance, your own OpenAI API key, and optional library and backup mirror folders are on this page.
       </HelpHint>
       <SettingsLinks />
+
+      <section className="panel stack" aria-labelledby="settings-appearance">
+        <h2 id="settings-appearance" style={{ marginTop: 0 }}>
+          {APPEARANCE.heading}
+        </h2>
+        <HelpHint anchor="settings-appearance" topic="appearance">
+          Family, light or dark appearance, density, and atmosphere stay in this browser. Reset returns to the current
+          appearance and Light.
+        </HelpHint>
+        <AppearanceSettings />
+      </section>
 
       <section className="panel stack" aria-labelledby="settings-ai">
         <h2 id="settings-ai" style={{ marginTop: 0 }}>

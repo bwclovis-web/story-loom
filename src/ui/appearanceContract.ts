@@ -2,10 +2,9 @@
  * Typed appearance contracts for theme family, density, and atmosphere.
  *
  * These axes stay separate from the existing light/dark/system appearance in
- * src/ui/theme.ts. This module does not read or write cookies, does not set
- * data-theme, and does not change rendering. Missing, unknown, or invalid
- * values resolve to unset. Unset means the current data-theme appearance
- * remains the rendered appearance.
+ * src/ui/theme.ts. This module does not read or write cookies and does not set
+ * data-theme. Missing, unknown, or invalid values resolve to unset. Unset
+ * means the current data-theme appearance remains the rendered appearance.
  *
  * Signature is a known family name. It is not selected as a default.
  */
@@ -41,9 +40,9 @@ export const APPEARANCE_COMPOSITION = {
   appearanceAttribute: "data-theme",
   appearanceValues: ["light", "dark", "system"],
   appearanceFallback: "light",
-  familyAttribute: null,
-  densityAttribute: null,
-  atmosphereAttribute: null,
+  familyAttribute: "data-family",
+  densityAttribute: "data-density",
+  atmosphereAttribute: "data-atmosphere",
 } as const;
 
 export interface AppearanceContract {

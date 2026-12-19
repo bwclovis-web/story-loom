@@ -68,7 +68,7 @@ export const CONNECTIONS = {
 /** App-wide Settings: library paths and the author's own OpenAI key. */
 export const SETTINGS = {
   heading: "Settings",
-  lead: "Library location, backup mirror, and your own OpenAI API key for the optional assistant. Keys stay on this computer.",
+  lead: "Appearance, library location, backup mirror, and your own OpenAI API key for the optional assistant. Keys stay on this computer.",
   aiHeading: "AI provider (your key)",
   aiLead:
     "Story Loom never ships a shared key. Choose a provider (OpenAI, Anthropic, Gemini, or an OpenAI-compatible endpoint such as OpenRouter or Ollama). Each provider's key is stored separately. Credentials stay on this computer and are never shown again after you save.",
@@ -176,6 +176,32 @@ export const THEME = {
   names: { light: "Light", dark: "Dark", system: "Match system" },
   current: (name: string) => `Theme: ${name}`,
   change: (name: string, next: string) => `Theme: ${name}. Change to ${next}`,
+} as const;
+
+export const APPEARANCE = {
+  heading: "Appearance",
+  lead: "Choose a family, light or dark appearance, density, and atmosphere. Changes apply at once in this browser. The current appearance stays until you choose a family.",
+  family: "Family",
+  appearance: "Appearance",
+  density: "Density",
+  atmosphere: "Atmosphere",
+  currentFamily: "Current appearance",
+  authorsStudy: "Author's Study",
+  literaryAtelier: "Literary Atelier",
+  currentDensity: "Current spacing",
+  compact: "Compact",
+  comfortable: "Comfortable",
+  spacious: "Spacious",
+  currentAtmosphere: "Current surfaces",
+  minimal: "Minimal",
+  refined: "Refined",
+  balanced: "Balanced",
+  immersive: "Immersive",
+  preview: "Live preview",
+  previewBanner: "Information banners use the family colours when a family is chosen.",
+  previewStatus: (family: string, appearance: string, density: string, atmosphere: string) =>
+    `${family}. ${appearance}. ${density}. ${atmosphere}.`,
+  reset: "Reset appearance",
 } as const;
 
 /** Lead text under each list page's heading. */

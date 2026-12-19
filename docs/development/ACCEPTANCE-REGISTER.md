@@ -549,3 +549,21 @@ None for the rest of the SL2-018 minimum, A1-WP7e, A1-WP7f, retirement of the re
 ## UI-05 authorization (2026-12-19)
 
 Status: authorized by the author. Scope: progressive styling of existing application components from the accepted UI-04c Storybook appearance-composition foundation, including bounded appearance settings on the existing shell. UI-04c remains accepted at `142221281e87738f6567129e648211572077b58d`. This authorization does not begin UI-06, UI-07, or UI-08, does not certify WCAG, and does not certify A-G01 through A-G16. Implementation stopped before live appearance files were changed. Uncommitted A2 SL2-018 work still owns `src/help/HelpContent.tsx`, `src/help/outline.ts`, `src/ui/labels.ts`, and `PROGRESS.md`. UI-05 changes the documented theme workflow, and project rules require those files to be updated in the same change. A2 SL2-018 files, `CURRENT-INCREMENT.md`, and `PROGRESS.md` stay untouched. Acceptance and commit remain a later author gate.
+
+## UI-05 resume (2026-12-19)
+
+Status: resumed by the author after A2 picker acceptance. The accepted picker commit is `de3cba76365062c7f42a2223616041562c389d7c`. UI-05 holds temporary ownership of `src/help/HelpContent.tsx`, `src/help/outline.ts`, `src/ui/labels.ts`, and `PROGRESS.md`. Accepted A2 picker documentation stays. Uncommitted A2 connectivity work must not rewrite those files until UI-05 is accepted and committed. This resume does not accept UI-05, does not begin UI-06, UI-07, or UI-08, does not activate the new appearance on the authoritative application, and does not certify WCAG.
+
+## UI-05 acceptance (2026-12-19)
+
+Status: accepted by the author within the verified and author-reviewed UI-05 scope. The acceptance record is [increments/UI-05-ACCEPTANCE.md](increments/UI-05-ACCEPTANCE.md). UI-04c remains accepted at `142221281e87738f6567129e648211572077b58d`. The A2 SL2-018 picker remains accepted at `de3cba76365062c7f42a2223616041562c389d7c`. HEAD at this review is `36dcb43f17e5b18c264bbcf4268cd4ac4fc57622`. This acceptance does not begin UI-06, UI-07, or UI-08, does not certify WCAG, and does not certify A-G01 through A-G16. Earlier UI-05 authorization and resume sections remain in place. Uncommitted A2 connectivity files remain outside this acceptance.
+
+The author accepted four supported appearances, independent appearance controls, existing theme-cookie compatibility, bounded Settings Appearance controls, shared component reuse, and the recorded isolated verification.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the UI-05 authorization, `local/UI-05-IMPLEMENTATION-REPORT.md`, `local/UI-05-ACCEPTANCE-REVIEW.md`, and `local/ui-05/accept/screenshots/`. |
+| Author review | The author reviewed the supplied UI-05 screenshots and accepted the live appearance foundation with the recorded limitations. |
+| Isolated verification | Full regression: 228 files, 1225 tests, 1224 passed, 1 pre-existing Help route failure. Isolated typecheck exit 0. Isolated build BUILD_ID `7TI_ke6Yw28rZnx6mPvOo`. Isolated application checks used disposable data on port 2113. This acceptance did not repeat that verification. |
+| Shared files | UI-05 ownership of Help, labels, and PROGRESS ends with this acceptance and commit. Final A2 connectivity integration may resume. |
+| Authoritative database | Not opened. No migration ran. Port 2112 stayed on the accepted picker production build. |

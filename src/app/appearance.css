@@ -1,0 +1,331 @@
+/*
+ * Live UI-05 appearance composition.
+ * Values come from the accepted UI-04, UI-04b, and UI-04c Storybook foundation.
+ * Unset family, density, or atmosphere keeps the current live appearance.
+ * Other families have no palette rules here and keep the current live tokens.
+ */
+
+:root[data-theme="light"][data-family="authors-study"] {
+  --color-workspace: #f5ebdd;
+  --color-surface: #fffaf2;
+  --color-surface-sunken: #e7d7bf;
+  --color-text: #33251c;
+  --color-text-muted: #695340;
+  --color-accent: #79512e;
+  --color-on-accent: #ffffff;
+  --color-input-border: #887156;
+  --color-focus: var(--color-accent);
+  --color-accent-hover: #724d2c;
+  --color-accent-active: #734d2d;
+  --color-selected: #ece0d1;
+  --color-input-border-hover: #846d53;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: #305e86;
+  --color-info-soft: #e3edf5;
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="dark"][data-family="authors-study"] {
+  --color-workspace: #211a14;
+  --color-surface: #2e241c;
+  --color-surface-sunken: #17120e;
+  --color-text: #f2e4ce;
+  --color-text-muted: #c4b49b;
+  --color-accent: #d4af72;
+  --color-on-accent: #211a14;
+  --color-input-border: #887359;
+  --color-focus: var(--color-accent);
+  --color-accent-hover: #d7b47b;
+  --color-accent-active: #d6b379;
+  --color-selected: #2e241b;
+  --color-input-border-hover: #8d795f;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: #a7d0f0;
+  --color-info-soft: #24394a;
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="system"][data-family="authors-study"] {
+  --color-workspace: light-dark(#f5ebdd, #211a14);
+  --color-surface: light-dark(#fffaf2, #2e241c);
+  --color-surface-sunken: light-dark(#e7d7bf, #17120e);
+  --color-text: light-dark(#33251c, #f2e4ce);
+  --color-text-muted: light-dark(#695340, #c4b49b);
+  --color-accent: light-dark(#79512e, #d4af72);
+  --color-on-accent: light-dark(#ffffff, #211a14);
+  --color-input-border: light-dark(#887156, #887359);
+  --color-focus: var(--color-accent);
+  --color-accent-hover: light-dark(#724d2c, #d7b47b);
+  --color-accent-active: light-dark(#734d2d, #d6b379);
+  --color-selected: light-dark(#ece0d1, #2e241b);
+  --color-input-border-hover: light-dark(#846d53, #8d795f);
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: light-dark(#305e86, #a7d0f0);
+  --color-info-soft: light-dark(#e3edf5, #24394a);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="light"][data-family="literary-atelier"] {
+  --color-workspace: #f4f2e8;
+  --color-surface: #fbfaf3;
+  --color-surface-sunken: #e4e8dc;
+  --color-text: #25372a;
+  --color-text-muted: #58664f;
+  --color-accent: #496a43;
+  --color-on-accent: #ffffff;
+  --color-input-border: #71806c;
+  --color-focus: var(--color-accent);
+  --color-accent-hover: #456541;
+  --color-accent-active: #466641;
+  --color-selected: #e8e8dc;
+  --color-input-border-hover: #6d7c69;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: #305e86;
+  --color-info-soft: #e3edf5;
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="dark"][data-family="literary-atelier"] {
+  --color-workspace: #232c25;
+  --color-surface: #2e3b30;
+  --color-surface-sunken: #19231d;
+  --color-text: #edf1e6;
+  --color-text-muted: #b9c6b4;
+  --color-accent: #b6c99f;
+  --color-on-accent: #233024;
+  --color-input-border: #758a71;
+  --color-focus: var(--color-accent);
+  --color-accent-hover: #bccda6;
+  --color-accent-active: #bacca5;
+  --color-selected: #2d372e;
+  --color-input-border-hover: #7b8f77;
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: #a7d0f0;
+  --color-info-soft: #24394a;
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-theme="system"][data-family="literary-atelier"] {
+  --color-workspace: light-dark(#f4f2e8, #232c25);
+  --color-surface: light-dark(#fbfaf3, #2e3b30);
+  --color-surface-sunken: light-dark(#e4e8dc, #19231d);
+  --color-text: light-dark(#25372a, #edf1e6);
+  --color-text-muted: light-dark(#58664f, #b9c6b4);
+  --color-accent: light-dark(#496a43, #b6c99f);
+  --color-on-accent: light-dark(#ffffff, #233024);
+  --color-input-border: light-dark(#71806c, #758a71);
+  --color-focus: var(--color-accent);
+  --color-accent-hover: light-dark(#456541, #bccda6);
+  --color-accent-active: light-dark(#466641, #bacca5);
+  --color-selected: light-dark(#e8e8dc, #2d372e);
+  --color-input-border-hover: light-dark(#6d7c69, #7b8f77);
+  --color-border: var(--color-input-border);
+  --color-border-strong: var(--color-input-border-hover);
+  --color-info: light-dark(#305e86, #a7d0f0);
+  --color-info-soft: light-dark(#e3edf5, #24394a);
+  --bg: var(--color-workspace);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+}
+
+:root[data-family="authors-study"] input.sl-field,
+:root[data-family="authors-study"] textarea.sl-field,
+:root[data-family="literary-atelier"] input.sl-field,
+:root[data-family="literary-atelier"] textarea.sl-field {
+  border-color: var(--color-input-border);
+}
+
+:root[data-family="authors-study"] .bg-\[var\(--add-bg\)\],
+:root[data-family="literary-atelier"] .bg-\[var\(--add-bg\)\] {
+  background-color: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+:root[data-family="authors-study"] .bg-\[var\(--color-accent-soft\)\].text-\[var\(--color-accent\)\],
+:root[data-family="literary-atelier"] .bg-\[var\(--color-accent-soft\)\].text-\[var\(--color-accent\)\] {
+  background-color: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+:root[data-family="authors-study"] button.sl-btn.bg-\[var\(--color-accent\)\]:active:enabled,
+:root[data-family="literary-atelier"] button.sl-btn.bg-\[var\(--color-accent\)\]:active:enabled {
+  background-color: var(--color-accent-active);
+  border-color: var(--color-accent-active);
+}
+
+:root[data-family="authors-study"] .radio-option input[type="radio"]:checked,
+:root[data-family="literary-atelier"] .radio-option input[type="radio"]:checked {
+  border-color: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0 42%, var(--color-surface) 46%);
+}
+
+:root[data-family="authors-study"] input.sl-checkbox-input:checked,
+:root[data-family="literary-atelier"] input.sl-checkbox-input:checked {
+  background: var(--color-selected);
+  border-color: var(--color-accent);
+}
+
+:root[data-family="authors-study"] input.sl-field:hover:not(:disabled):not(:focus),
+:root[data-family="authors-study"] textarea.sl-field:hover:not(:disabled):not(:focus),
+:root[data-family="literary-atelier"] input.sl-field:hover:not(:disabled):not(:focus),
+:root[data-family="literary-atelier"] textarea.sl-field:hover:not(:disabled):not(:focus) {
+  border-color: var(--color-input-border-hover);
+}
+
+:root[data-family="authors-study"] :focus-visible,
+:root[data-family="literary-atelier"] :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+:root[data-family="authors-study"] button.sl-btn:disabled,
+:root[data-family="literary-atelier"] button.sl-btn:disabled,
+:root[data-family="authors-study"] input:disabled,
+:root[data-family="literary-atelier"] input:disabled {
+  opacity: 0.5;
+}
+
+:root[data-density="compact"] {
+  --space-card-padding: 12px;
+  --space-card-gap: 8px;
+  --space-field-gap: 8px;
+  --space-toolbar-gap: 4px;
+  --space-panel-padding: 12px;
+  --space-canvas-padding: 16px;
+  --layout-table-row-min-height: 36px;
+  --layout-nav-item-min-height: 32px;
+}
+
+:root[data-density="comfortable"] {
+  --space-card-padding: 20px;
+  --space-card-gap: 16px;
+  --space-field-gap: 12px;
+  --space-toolbar-gap: 8px;
+  --space-panel-padding: 16px;
+  --space-canvas-padding: 24px;
+  --layout-table-row-min-height: 44px;
+  --layout-nav-item-min-height: 40px;
+}
+
+:root[data-density="spacious"] {
+  --space-card-padding: 24px;
+  --space-card-gap: 24px;
+  --space-field-gap: 20px;
+  --space-toolbar-gap: 12px;
+  --space-panel-padding: 24px;
+  --space-canvas-padding: 32px;
+  --layout-table-row-min-height: 52px;
+  --layout-nav-item-min-height: 48px;
+}
+
+:root[data-density="compact"] .panel,
+:root[data-density="comfortable"] .panel,
+:root[data-density="spacious"] .panel {
+  padding: var(--space-panel-padding);
+}
+
+:root[data-density="compact"] .stack,
+:root[data-density="comfortable"] .stack,
+:root[data-density="spacious"] .stack {
+  gap: var(--space-card-gap);
+}
+
+:root[data-density="compact"] .global-link,
+:root[data-density="comfortable"] .global-link,
+:root[data-density="spacious"] .global-link,
+:root[data-density="compact"] button.theme-toggle,
+:root[data-density="comfortable"] button.theme-toggle,
+:root[data-density="spacious"] button.theme-toggle,
+:root[data-density="compact"] button.collapse-toggle,
+:root[data-density="comfortable"] button.collapse-toggle,
+:root[data-density="spacious"] button.collapse-toggle,
+:root[data-density="compact"] button.utilities-toggle,
+:root[data-density="comfortable"] button.utilities-toggle,
+:root[data-density="spacious"] button.utilities-toggle {
+  min-height: var(--layout-nav-item-min-height);
+}
+
+:root[data-density="compact"] table td,
+:root[data-density="comfortable"] table td,
+:root[data-density="spacious"] table td,
+:root[data-density="compact"] table th,
+:root[data-density="comfortable"] table th,
+:root[data-density="spacious"] table th {
+  min-height: var(--layout-table-row-min-height);
+}
+
+:root[data-atmosphere="refined"] .panel:not(dialog),
+:root[data-atmosphere="balanced"] .panel:not(dialog),
+:root[data-atmosphere="immersive"] .panel:not(dialog) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    var(--shadow-sm);
+}
+
+:root[data-atmosphere="balanced"] .panel:not(dialog),
+:root[data-atmosphere="immersive"] .panel:not(dialog) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent),
+    var(--shadow-sm);
+}
+
+:root[data-atmosphere="balanced"] .panel:not(dialog) {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 8%, transparent) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+:root[data-atmosphere="immersive"] .panel:not(dialog) {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 14%, transparent) 0 10px,
+    transparent 10px 20px
+  );
+}
+
+:root[data-atmosphere] .document,
+:root[data-atmosphere] .app-shell[data-write="on"] .document,
+:root[data-atmosphere] dialog.panel {
+  background-image: none;
+  box-shadow: none;
+}
+
+.appearance-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-card-gap, 12px);
+  padding: var(--space-card-padding, 16px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}

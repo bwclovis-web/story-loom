@@ -59,6 +59,7 @@ import {
   TAXONOMY_FIELDS,
   TAXONOMY_ORGANIZE,
   THEME,
+  APPEARANCE,
   TRASH,
   UPGRADE,
   WEAVE,
@@ -522,7 +523,8 @@ export function HelpContent() {
           time you choose it, it moves to the next one: <L>{THEME.names.light}</L>, <L>{THEME.names.dark}</L>, then{" "}
           <L>{THEME.names.system}</L>, which follows your computer&apos;s light or dark setting. The theme changes the
           colours of every page. It does not change your text, the saved records, printed pages or PDF exports, which
-          always use light colours.
+          always use light colours. Family, density, and atmosphere are chosen on <L>{SETTINGS.heading}</L>. See{" "}
+          <See anchor="settings-appearance" />.
         </p>
         <p>
           On a narrow window, such as a phone-sized one, both columns are hidden. Choose the menu button (three lines,
@@ -532,17 +534,29 @@ export function HelpContent() {
           button that opened the menu.
         </p>
         <p>
-          This browser remembers whether the navigation is collapsed, the theme, and which project you opened last. It
-          keeps them as small cookies. No record text is stored in them.
+          This browser remembers whether the navigation is collapsed, the theme, the appearance family, density,
+          atmosphere, and which project you opened last. It keeps them as small cookies. No record text is stored in
+          them.
         </p>
       </Section>
 
       <Section id="settings">
         <p>
-          Open <L>{SETTINGS.heading}</L> from the gear menu in the left column. It holds your own OpenAI API key, an
-          optional library folder for the desktop app, and the optional backup mirror folder.{" "}
+          Open <L>{SETTINGS.heading}</L> from the gear menu in the left column. It holds appearance, your own OpenAI API
+          key, an optional library folder for the desktop app, and the optional backup mirror folder.{" "}
           <L>{SHELL.connections}</L> stays focused on the ChatGPT adapter grant; put credentials on Settings.
         </p>
+        <Sub id="settings-appearance">
+          <p>
+            <L>{APPEARANCE.heading}</L> chooses <L>{APPEARANCE.family}</L>, <L>{APPEARANCE.appearance}</L>,{" "}
+            <L>{APPEARANCE.density}</L>, and <L>{APPEARANCE.atmosphere}</L>. The available families are{" "}
+            <L>{APPEARANCE.authorsStudy}</L> and <L>{APPEARANCE.literaryAtelier}</L>. <L>{APPEARANCE.currentFamily}</L>{" "}
+            keeps the colours already used by this application. Density changes spacing. Atmosphere changes surface
+            ornament only. Manuscript text stays undecorated. Changes apply at once. <L>{APPEARANCE.reset}</L> returns
+            to <L>{APPEARANCE.currentFamily}</L>, <L>{THEME.names.light}</L>, <L>{APPEARANCE.currentDensity}</L>, and{" "}
+            <L>{APPEARANCE.currentAtmosphere}</L>. These choices stay in this browser. They do not change saved records.
+          </p>
+        </Sub>
         <Sub id="settings-ai">
           <p>
             <L>{SETTINGS.aiHeading}</L>: paste a key (optional for a local loopback URL), a model ID, and optional{" "}

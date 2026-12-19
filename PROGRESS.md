@@ -1,5 +1,18 @@
 # Progress
 
+## UI-05 appearance composition accepted (Dec 19, 2026)
+
+- The author accepted UI-05 within its verified and author-reviewed scope. The tracked acceptance record is `docs/development/increments/UI-05-ACCEPTANCE.md`.
+- UI-05 applies the accepted Author's Study and Literary Atelier palettes, semantic mappings, interaction states, density, and atmosphere to the live application.
+- Settings now includes Appearance. The author can choose the four accepted appearances, three densities, and four atmospheres, with live preview and reset. The current appearance and Light remain the fallback until a family is chosen.
+- The theme button still cycles Light, Dark, and Match system. Saved `wordly-theme` preferences stay. Signature, System, Balanced, and Comfortable are not new-user defaults.
+- The remaining eight appearances stay with UI-08. UI-06 reference workspaces and UI-07 shell migration are not started.
+- Port 2112 stays on the accepted A2 picker production build. This acceptance does not migrate the authoritative database, push, or deploy. Shared Help, labels, and PROGRESS ownership is released so A2 connectivity can resume.
+
+### Rollback
+
+Remove the UI-05 appearance files and restore Help, labels, and Settings to the accepted A2 picker text. Do not overwrite `prisma/dev.db`. Do not replace the process on port 2112.
+
 ## A2 SL2-018 reference picker accepted (Dec 19, 2026)
 
 - The author accepted the bounded A2 SL2-018 shared reference picker. A1 is not complete. A2 and SL2-018 are not complete.

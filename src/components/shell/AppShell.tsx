@@ -6,7 +6,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { RecordType } from "@/domain/recordTypes";
 import { NAV, SHELL } from "@/ui/labels";
 import { activeGlobalItem, parseProjectPath, resolveNavProjectId, type ProjectSummary } from "@/ui/navigation";
+import type { AppearanceContract } from "@/ui/appearanceContract";
+import {
+  applyAppearanceAttributes,
+  ATMOSPHERE_COOKIE,
+  DENSITY_COOKIE,
+  FAMILY_COOKIE,
+  RESET_APPEARANCE,
+} from "@/ui/appearancePreferences";
 import { THEME_COOKIE, type Theme } from "@/ui/theme";
+import { AppearanceContext } from "./AppearanceContext";
 import { StoryLoomMark } from "@/components/library/StoryLoomMark";
 import { IconButton } from "@/components/ui/IconButton";
 import { Drawer } from "./Drawer";
@@ -34,6 +43,7 @@ export function AppShell({
   initialProjectId,
   initialLayout,
   initialTheme,
+  initialAppearance,
   children,
 }: {
   projects: ProjectSummary[];
@@ -42,11 +52,13 @@ export function AppShell({
   initialProjectId: string | null;
   initialLayout: LayoutPreference;
   initialTheme: Theme;
+  initialAppearance: AppearanceContract;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const [navPreference, setNavPreference] = useState<NavPreference>(initialNav);
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [appearance, setAppearanceState] = useState<AppearanceContract>(initialAppearance);
   const [medium, setMedium] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lastProjectId, setLastProjectId] = useState(initialProjectId);
@@ -116,11 +128,51 @@ export function AppShell({
     [layout, updateLayout, previewWidth, writeMode, setWriteMode, writeScreen, openMainMenu],
   );
 
+  function persistAppearance(nextTheme: Theme, nextAppearance: AppearanceContract) {
+    applyAppearanceAttributes(document.documentElement, nextAppearance, nextTheme);
+    writePreference(THEME_COOKIE, nextTheme);
+    writePreference(FAMILY_COOKIE, nextAppearance.family);
+    writePreference(DENSITY_COOKIE, nextAppearance.density);
+    writePreference(ATMOSPHERE_COOKIE, nextAppearance.atmosphere);
+  }
+
   function changeTheme(next: Theme) {
     setTheme(next);
-    document.documentElement.dataset.theme = next;
-    writePreference(THEME_COOKIE, next);
+    persistAppearance(next, appearance);
   }
+
+  function changeAppearance(patch: Partial<AppearanceContract>) {
+    setAppearanceState((prev) => {
+      const next = { ...prev, ...patch };
+      persistAppearance(theme, next);
+      return next;
+    });
+  }
+
+  function resetAppearance() {
+    setTheme(RESET_APPEARANCE.theme);
+    setAppearanceState({
+      family: RESET_APPEARANCE.family,
+      density: RESET_APPEARANCE.density,
+      atmosphere: RESET_APPEARANCE.atmosphere,
+    });
+    persistAppearance(RESET_APPEARANCE.theme, {
+      family: RESET_APPEARANCE.family,
+      density: RESET_APPEARANCE.density,
+      atmosphere: RESET_APPEARANCE.atmosphere,
+    });
+  }
+
+  const appearanceControls = useMemo(
+    () => ({
+      theme,
+      appearance,
+      setTheme: changeTheme,
+      setAppearance: changeAppearance,
+      resetAppearance,
+    }),
+    [theme, appearance],
+  );
 
   const navProps = { pathname, active, projects, current, navProjectId, theme, onChangeTheme: changeTheme };
   const style = {
@@ -129,6 +181,7 @@ export function AppShell({
   } as CSSProperties;
 
   return (
+    <AppearanceContext.Provider value={appearanceControls}>
     <LayoutContext.Provider value={controls}>
       <div
         ref={shellRef}
@@ -183,5 +236,6 @@ export function AppShell({
         <div className="app-body">{children}</div>
       </div>
     </LayoutContext.Provider>
+    </AppearanceContext.Provider>
   );
 }
