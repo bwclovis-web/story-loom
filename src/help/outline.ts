@@ -21,6 +21,7 @@ export const HELP_SECTIONS = [
     id: "getting-started",
     title: "Getting started",
     children: [
+      { id: "starting-workflows", title: "Starting workflows" },
       { id: "project-templates", title: "Project templates" },
       { id: "guided-tasks", title: "Guided tasks" },
       { id: "sample-manuscript", title: "Example manuscript" },

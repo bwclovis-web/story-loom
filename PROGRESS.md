@@ -1,5 +1,38 @@
 # Progress
 
+## SL2-030-A manuscript-independent project creation accepted (Dec 19, 2026)
+
+- The author accepted the bounded SL2-030-A package. A1 is not complete. SL2-030 is not complete. This note records acceptance of that bounded package only.
+- The tracked acceptance record is `docs/development/increments/SL2-030-A-ACCEPTANCE.md`. The authorization record is `docs/development/increments/SL2-030-A-AUTHORIZATION.md`.
+- Accepted candidate fingerprint `eb49abf0bdebe19547ec7739de188d13803253c85f38d4b265ae8dabae5b069d`. Accepted implementation baseline `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. Verified isolated BUILD_ID `QHzzmDXVZK8802upYd7ug`.
+- Library create offers Build a world, Plan a story, and Write a manuscript as request-time opening choices. World-first and planning-first create write only the Project row and open World or Weave. Manuscript-first create keeps the existing templates and opens Write.
+- World-first and planning-first create no manuscript content and no unintended starter records. Later chapter creation and import keep earlier world and planning identifiers.
+- The create dialog uses author-facing start descriptions, compact template columns where width permits, and a separately scrolling body so Create and Cancel stay visible.
+- Final targeted verification: 3 files, 16 tests, typecheck, and isolated browser checks on disposable data. The isolated build BUILD_ID `QHzzmDXVZK8802upYd7ug` is reused because source did not change after that build. No SL2-030-A full suite was run. The accepted WP7e regression remains baseline evidence only.
+- Help, labels, styling, and PROGRESS remain shared with the independent UI-06 workstream. The UI-06 candidate was not merged. The author remains the later shared-file merge owner. This acceptance does not migrate the authoritative database, push, or deploy.
+
+### Rollback
+
+Revert the accepted SL2-030-A commit. Leave accepted WP7e, UI-05 appearance, the UI-06 worktree, `prisma/dev.db`, and port 2112 as they are.
+
+## SL2-030-A create-dialog presentation refinements (Dec 19, 2026)
+
+- Bounded presentation refinements were applied on the existing SL2-030-A create workflow in `local/sl2-030-a`. A1 is not complete. SL2-030 is not complete.
+- The three start cards keep Narravell typography, live theme tokens, and selectable-card presentation. Card descriptions now speak to the author: world-building, story planning, or manuscript writing.
+- Manuscript template choices use a compact multi-column arrangement when the dialog is wide enough, and stack when it is narrow.
+- The create dialog scrolls its body independently. Create and Cancel stay visible at short desktop heights and narrow viewports.
+- Escape closes the dialog and returns focus to New project. A second submit is ignored while create is in progress.
+
+## SL2-030-A manuscript-independent project creation implemented (Dec 19, 2026)
+
+- SL2-030-A was implemented in the isolated worktree `local/sl2-030-a` from accepted baseline `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. A1 is not complete. SL2-030 is not complete.
+- Library create now offers three starting workflows: Build a world, Plan a story, and Write a manuscript. These are opening choices, not stored project types. The create dialog presents those starts as selectable cards that use the live appearance tokens and stack when the dialog is narrow.
+- World-first create writes only the Project row and opens World. Planning-first create writes only the Project row and opens Weave. Neither start scaffolds a manuscript, draft, chapter, scene, starter World record, or Weave grid.
+- Manuscript-first create keeps the existing templates and opens Write. The series template still writes leftover series labels and Book One / Book Two.
+- A project title remains required. A book designation stays optional. Create does not join a Series.
+- Later manuscript work still uses Write chapter creation and the existing import paths. Existing reference, profile, timeline, Weave, and series identifiers stay unchanged.
+- Help, labels, and PROGRESS were edited only in this worktree. Accepted WP7e Help and leftover-label text stay. UI-06 remains independent.
+
 ## A1-WP7e assignment, mapping, and template reconciliation accepted (Dec 19, 2026)
 
 - The author accepted the corrected A1-WP7e package. A1 is not complete. This note records acceptance of that bounded package only.

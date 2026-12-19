@@ -3980,6 +3980,13 @@ a.button-link.secondary:hover {
 .radio-group-options { display: flex; align-items: center; }
 .radio-group-row .radio-group-options { flex-wrap: wrap; gap: 0.4rem 0.75rem; }
 .radio-group-stack .radio-group-options { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.radio-group-grid .radio-group-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.45rem 0.85rem;
+}
+.radio-group-grid .radio-option { white-space: normal; }
 .radio-option {
   display: inline-flex; flex-direction: row; align-items: center; gap: 0.4rem;
   width: auto; color: var(--color-text); font-size: 0.92rem; white-space: nowrap;
@@ -3999,6 +4006,98 @@ a.button-link.secondary:hover {
 }
 .radio-option input[type="radio"]:disabled { cursor: not-allowed; opacity: 0.5; }
 .radio-group-hint { margin: 0.35rem 0 0; }
+.radio-group-cards .radio-group-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.75rem;
+}
+.radio-option-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 9.5rem;
+  padding: 0.9rem 0.85rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  white-space: normal;
+  cursor: pointer;
+}
+.radio-option-card:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-sunken);
+}
+.radio-option-card:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+.radio-option-card:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.radio-option-card:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.radio-option-mark {
+  display: inline-flex;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+.radio-option-mark svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.radio-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.radio-option-label {
+  font-family: var(--font-document);
+  font-size: 1.05rem;
+  font-weight: 550;
+  line-height: 1.25;
+  color: var(--color-text);
+}
+.radio-option-description {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+.radio-option-selected {
+  margin-top: auto;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+@container library-create (min-width: 28rem) {
+  .radio-group-grid .radio-group-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container library-create (max-width: 32rem) {
+  .radio-group-cards .radio-group-options {
+    grid-template-columns: 1fr;
+  }
+  .radio-option-card { min-height: 0; }
+}
+@container library-create (max-width: 22rem) {
+  .radio-group-grid .radio-group-options {
+    grid-template-columns: 1fr;
+  }
+}
 .reference-composer .reference-writing-field textarea.document { min-height: 16rem; }
 .reference-type-field { border: 0; margin: 0; padding: 0; }
 .reference-type-choices { display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; }
@@ -5651,6 +5750,44 @@ dialog.library-dialog {
 }
 dialog.library-dialog.library-dialog-wide {
   width: min(34rem, calc(100vw - 2rem));
+}
+dialog.library-dialog.library-dialog-starts {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: min(40rem, calc(100dvh - 2rem));
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  container-name: library-create;
+}
+dialog.library-dialog.library-dialog-starts[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.library-dialog.library-dialog-starts form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  max-height: inherit;
+  flex: 1 1 auto;
+}
+dialog.library-dialog.library-dialog-starts .library-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.3rem 1.35rem 0.85rem;
+}
+dialog.library-dialog.library-dialog-starts .library-dialog-actions {
+  flex: none;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0.75rem 1.35rem 1.15rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .outline-empty-rich,
 .continuity-empty {

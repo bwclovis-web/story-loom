@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. A1 is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -614,3 +614,28 @@ Upgrade keeps book designation and treats `seriesName` as a leftover descriptive
 ### Remaining authorization
 
 None for A1-WP7f, the remainder of A1-WP8, broader WP7d operations, retirement of the reader switch, remaining SL2-018 work, SL2-037, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.
+
+## SL2-030-A acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: bounded manuscript-independent project creation. This section completes that bounded package. It does not complete SL2-030 or A1. It does not authorize UI-06 implementation, remaining SL2-018 work, SL2-037, or A1-WP7f, does not add a migration, and does not certify A-G01 through A-G16. Earlier A1, A2, UI-05, and WP7e sections remain in place.
+
+The authorization record is [increments/SL2-030-A-AUTHORIZATION.md](increments/SL2-030-A-AUTHORIZATION.md). The acceptance record is [increments/SL2-030-A-ACCEPTANCE.md](increments/SL2-030-A-ACCEPTANCE.md). The accepted implementation baseline is `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. The accepted candidate fingerprint is `eb49abf0bdebe19547ec7739de188d13803253c85f38d4b265ae8dabae5b069d`. The verified isolated BUILD_ID is `QHzzmDXVZK8802upYd7ug`.
+
+Library create offers Build a world, Plan a story, and Write a manuscript as request-time opening choices. World-first and planning-first create write only the Project row and open World or Weave. Manuscript-first create keeps the existing templates and opens Write. Later chapter creation and import keep earlier world and planning identifiers.
+
+| Check | Evidence |
+|---|---|
+| Scope | Reconciled to the SL2-030-A authorization and the confirmed candidate fingerprint. No schema change. Starting workflow is request-time only. |
+| Final targeted verification | Targeted tests: 3 files, 16 passed. Typecheck exit 0. Isolated browser verification used a disposable database on port 2129. World-first and planning-first projects created no manuscript or starter records. Later chapter creation and import preserved earlier identifiers. |
+| Reused build evidence | Isolated production build BUILD_ID `QHzzmDXVZK8802upYd7ug`. Source did not change between that build and the accepted fingerprint. |
+| Earlier regression evidence | No SL2-030-A full suite was run. The accepted WP7e full regression of 231 files and 1243 tests belongs to baseline `d6170eb` and does not include this package. |
+| Authoritative database | Not migrated and not a verification target. Size remained 310050816 bytes, last write 2026-12-19 8:51:23 AM. Port 2112 was not interrupted. |
+| Design workstream | UI-05 remains accepted. The UI-06 candidate remains on `design/ui-06-baseline` at `ff648fabdbe72e81a1a09da87eb78afce122288f` and was not merged. Shared Help, labels, styling, and PROGRESS stay with the author as later merge owner. |
+
+### Known limitations
+
+WCAG conformance is not certified. The rest of SL2-030, remaining A1 work, remaining SL2-018 work, and SL2-037 remain outstanding. A-G01 through A-G16 remain unverified. These limitations do not block this bounded SL2-030-A acceptance. They do not complete A1 or SL2-030.
+
+### Remaining authorization
+
+None for the rest of SL2-030, A1 completion, UI-06 implementation, remaining SL2-018 work, SL2-037, push, deploy, or certification of A-G01 through A-G16. The SQLite snapshot remains the complete persisted-data copy.

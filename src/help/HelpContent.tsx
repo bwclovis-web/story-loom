@@ -11,6 +11,7 @@ import {
   CHAPTER_IMPORT,
   COMPILE_PROFILE,
   CONNECTIONS,
+  CONTINUE_WRITING,
   DICTIONARY,
   DOCX_REVIEW,
   DRAFT,
@@ -154,8 +155,8 @@ export function HelpContent() {
             Choose <L>{HOME.newWorkspaceHeading}</L>, type a name, and choose <L>{HOME.createWorkspace}</L>.
           </li>
           <li>
-            In that workspace, choose <L>{HOME.newManuscript}</L>, type a title in <L>{HOME.projectTitlePlaceholder}</L>,
-            and choose <L>{HOME.addProject}</L>. The project opens.
+            In that workspace, choose <L>{HOME.newProject}</L>, pick a <L>{HOME.startLegend}</L>, type a title, and
+            create the project. World-first opens World. Planning-first opens Weave. Manuscript-first opens Write.
           </li>
           <li>
             Choose <L>{NAV.importMarkdown}</L> to bring in your notes, or use <L>{RECORD.newRecordHeading}</L> to write
@@ -263,13 +264,40 @@ export function HelpContent() {
           dossiers, worldbuilding, canon decisions, continuity notes, and reference notes. Each item is called a{" "}
           <em>record</em>. Every time you save a record, the earlier saved versions are kept.
         </p>
+        <Sub id="starting-workflows">
+          <p>
+            On the library home, <L>{HOME.newProject}</L> asks for a <L>{HOME.startLegend}</L> and a title. The three
+            starts appear as selectable cards with a short description of each opening choice. These starts are opening
+            choices, not permanent project types. After any start, Write, Weave, World, and Assistant stay available. A
+            book designation is optional and stays on Upgrade this project.
+          </p>
+          <ul>
+            <li>
+              <L>{HOME.startWorld}</L> asks for a <L>{HOME.projectTitle}</L> and opens World. It creates the project
+              only. It does not add a manuscript, draft, chapter, scene, starter place, or starter character.
+            </li>
+            <li>
+              <L>{HOME.startPlan}</L> asks for a <L>{HOME.projectTitle}</L> and opens Weave. It creates the project
+              only. You can add a Weave grid from the existing Weave library.
+            </li>
+            <li>
+              <L>{HOME.startManuscript}</L> asks for a <L>{HOME.projectTitlePlaceholder}</L>, keeps the current
+              templates, and opens Write.
+            </li>
+          </ul>
+          <p>
+            You can add a manuscript later from Write with <L>{CONTINUE_WRITING.createChapter}</L>, or from{" "}
+            <See anchor="import-chapters" />. Later manuscript work keeps existing reference, profile, timeline, Weave,
+            and series identifiers.
+          </p>
+        </Sub>
         <Sub id="project-templates">
           <p>
-            On the library home, <L>{HOME.newManuscript}</L> asks for a title and a{" "}
-            <L>{HOME.templateLegend}</L>: novel, series, fantasy, science fiction, mystery, romance, or screenplay-style.
-            Templates add invented starter records into that new manuscript only (a first chapter, and for some genres a
-            Weave beat sheet or draft World place and character). They never rewrite other projects. After create, Story
-            Loom opens Write so you can keep going.
+            <L>{HOME.startManuscript}</L> asks for a title and a <L>{HOME.templateLegend}</L>: novel, series, fantasy,
+            science fiction, mystery, romance, or screenplay-style. Templates add invented starter records into that new
+            manuscript only (a first chapter, and for some genres a Weave beat sheet or draft World place and character).
+            They never rewrite other projects. After create, Story Loom opens Write so you can keep going. World-first
+            and planning-first starts skip these templates.
           </p>
         </Sub>
         <Sub id="guided-tasks">
@@ -630,10 +658,11 @@ export function HelpContent() {
         <h3>Create a project</h3>
         <ol>
           <li>
-            In the workspace, choose <L>{HOME.newManuscript}</L>.
+            In the workspace, choose <L>{HOME.newProject}</L>.
           </li>
           <li>
-            Type a title in <L>{HOME.projectTitlePlaceholder}</L> and choose <L>{HOME.addProject}</L>. The project opens.
+            Choose a <L>{HOME.startLegend}</L>, type a title, and create the project. See{" "}
+            <See anchor="starting-workflows" />.
           </li>
         </ol>
         <h3>Open a project</h3>

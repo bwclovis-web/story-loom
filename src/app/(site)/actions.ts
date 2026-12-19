@@ -7,8 +7,8 @@ import { errorIssue } from "@/domain/issues";
 import { getDb } from "@/server/db";
 import { clearProjectCover, setProjectCover } from "@/server/services/coverService";
 import { MutationRejectedError, NotFoundError } from "@/server/services/errors";
-import { createProject, createWorkspace, renameProject, renameWorkspace } from "@/server/services/projectService";
-import { applyProjectTemplate } from "@/server/services/projectTemplateService";
+import { createProjectFromStart } from "@/server/services/projectCreateService";
+import { createWorkspace, renameProject, renameWorkspace } from "@/server/services/projectService";
 import { trashWorkspace } from "@/server/services/trashService";
 
 export type CoverResult = { ok: true } | { ok: false; message: string };
@@ -25,14 +25,14 @@ export async function createWorkspaceAction(formData: FormData) {
 }
 
 export async function createProjectAction(formData: FormData) {
-  const db = getDb();
-  const project = await createProject(db, {
+  const created = await createProjectFromStart(getDb(), {
     workspaceId: String(formData.get("workspaceId") ?? ""),
     title: String(formData.get("title") ?? ""),
+    start: String(formData.get("start") ?? ""),
+    template: String(formData.get("template") ?? ""),
   });
-  await applyProjectTemplate(db, project.id, String(formData.get("template") ?? ""));
   revalidatePath("/", "layout");
-  redirect(`/projects/${project.id}/write`);
+  redirect(created.landingPath);
 }
 
 export async function setCoverAction(projectId: string, formData: FormData): Promise<CoverResult> {
