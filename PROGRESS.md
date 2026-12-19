@@ -4,6 +4,9 @@
 
 - This isolated candidate combines accepted SL2-030-A manuscript-independent project creation with accepted UI-06 reference workspaces. Neither package was reimplemented.
 - Shared Help, labels, PROGRESS, and acceptance records keep both packages. The create dialog still offers Build a world, Plan a story, and Write a manuscript. World collection cards, profile workspaces, combined reading, and sibling ownership stay as accepted for UI-06.
+- Merge commit `809d9d75b218ad70df9242448fc28e2a0c922750` keeps parents `ebf6c6d3091b6bd04da34703ac4337621e1cdd33` and `269f4d6b9a48ab13b97e5c161808d72f05e0b06f`.
+- Combined verification: affected tests 14 files / 71 passed; full regression 233 files / 1264 passed. Typecheck failed. Isolated production build compiled, then failed the same TypeScript check. No BUILD_ID was produced. Focused browser verification did not run.
+- On this Windows checkout, `@/components/world/referenceWorkspace` collides with `ReferenceWorkspace.tsx`. The same typecheck failure occurs on the accepted UI-06 transfer alone. The deferred non-integer population save defect stays open.
 - This note is not combined-release acceptance. It does not advance `main`, push, deploy, or migrate the authoritative database.
 
 ## SL2-030-A manuscript-independent project creation accepted (Dec 19, 2026)

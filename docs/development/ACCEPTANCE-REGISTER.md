@@ -662,3 +662,27 @@ The live Living World Profile save path still accepts a non-integer population a
 ### Remaining authorization
 
 None for UI-07, UI-08, UI-09, production deployment, authoritative database writes, or a `main` update. The accepted candidate may be published on a dedicated UI-06 transfer branch for local integration.
+
+## Combined UI-06 and SL2-030-A integration (2026-12-19)
+
+Status: isolated integration recorded. Not accepted as a combined release. Reviewer: pending author review. Scope: merge accepted UI-06 transfer `269f4d6b9a48ab13b97e5c161808d72f05e0b06f` into accepted local `main` `ebf6c6d3091b6bd04da34703ac4337621e1cdd33`. This section does not complete A1, SL2-030, A2, or SL2-018. It does not begin UI-07. Historical WP7e, SL2-030-A, and UI-06 acceptance wording stays unchanged.
+
+The merge commit is `809d9d75b218ad70df9242448fc28e2a0c922750`. The common accepted ancestor is `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. Production design documentation was already present and was not duplicated.
+
+| Check | Evidence |
+|---|---|
+| Affected tests | 14 files, 71 tests, exit 0. |
+| Full regression | 233 files, 1264 tests, exit 0. Disposable test databases only. |
+| Typecheck | Exit 2. Windows casing collision: `@/components/world/referenceWorkspace` resolves against `ReferenceWorkspace.tsx`. |
+| Isolated production build | Turbopack compiled. Typecheck then failed with the same collision. No BUILD_ID. |
+| Browser verification | Not run. The isolated production build did not produce a runnable candidate. |
+| Transfer typecheck | The accepted UI-06 transfer `269f4d6` fails the same Windows typecheck on this machine. |
+| Authoritative database | Not migrated. sha256 remained `8cdace7ce8bcd2381cddd67362bd6ccbef9c030dc7891fcba4c7b569a27c5720`. Port 2112 stayed on PID 20644. |
+
+### Known limitations
+
+The deferred non-integer population save defect remains open. WCAG conformance is not certified. A1, SL2-030, and SL2-018 remain incomplete. Combined deployment is not ready.
+
+### Remaining authorization
+
+Author review of this isolated candidate. A Windows import-path repair, if wanted, needs separate authorization. No push, deploy, UI-07, or authoritative database write.
