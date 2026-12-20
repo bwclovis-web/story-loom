@@ -461,6 +461,9 @@ export default async function WorldPage({
         actions={
           <>
             <ReferencePickerHost projectId={projectId} />
+            <ButtonLink variant="secondary" href={`${base}/world/copy`}>
+              {WORLD.copyReferences}
+            </ButtonLink>
             {newReference}
           </>
         }

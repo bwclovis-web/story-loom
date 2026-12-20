@@ -983,6 +983,8 @@ legend { font-weight: 600; padding: 0 0.3rem; }
 }
 
 .grant-settings fieldset { display: flex; flex-direction: column; gap: 0.5rem; }
+.reference-copy-form { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; margin: 0.8rem 0; }
+.reference-copy-form fieldset { display: flex; flex-direction: column; gap: 0.5rem; width: min(100%, 40rem); }
 .grant-workspace { display: flex; flex-direction: column; gap: 0.2rem; }
 .grant-workspace p { margin: 0; }
 

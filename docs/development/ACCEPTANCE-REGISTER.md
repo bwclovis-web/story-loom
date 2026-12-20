@@ -781,3 +781,27 @@ Map-image association removal remains refused. Broader WP7d copying, dedicated u
 ### Remaining authorization
 
 The author authorized coordinated integration, publication, and controlled local deployment of this accepted combined release. UI-07 remains unauthorized. Ongoing character perspective investigations stay outside this release. The functional increment is not advanced. The temporary series membership reader switch stays. No schema migration, A1 closure, or reference copying is authorized.
+
+## A1-WP7d simple reference-copying acceptance (2026-12-20)
+
+Status: accepted by the author on 2026-12-20. Reviewer: author. Scope: bounded A1-WP7d simple reference copying. This section accepts that bounded slice only. Historical membership-only WP7d and WP7d remainder acceptance wording stays unchanged. This section does not complete the original broader WP7d scope, A1-WP7, or A1. It does not begin UI-07. It does not implement WP7D-COPY-U1 through WP7D-COPY-U9.
+
+The acceptance record is [increments/A1-WP7D-COPY-ACCEPTANCE.md](increments/A1-WP7D-COPY-ACCEPTANCE.md). The accepted application candidate fingerprint is `c5706177f17234008f1b0573f0ad4f1cefff38826e51691620751b94b97b2a77`. The verified isolated BUILD_ID is `LcnVDMIxRhmAR58BOtssE`. The application and test fingerprint is `a21400d67affe4c0b6727644e5fcfc504b8886824a83e77a0bca8a213c9545d8`.
+
+| Check | Evidence |
+|---|---|
+| Candidate identity | HEAD `85746c02e3e1f051a0cead26cd22e17b4810ba80`, application candidate fingerprint, application/test fingerprint, and isolated BUILD_ID matched the accepted candidate before this recording. |
+| Simple copying | Eligible World references can be copied into selected destination books after preview and confirmation. Copies receive new identities, start as drafts, stay destination-local, and record `reference_copy` provenance. |
+| Refusal and preservation | Unresolved structured dependencies, alias collisions, repeated live copies, and trashed previous copies refuse the write. Source records, dependents, ownership, canon, protection, and scope stay. |
+| Backup compatibility | Format versions 1 and 2 carry `reference_copy` source rows. Older applications that reject unknown source kinds cannot restore those portable backups. Sync bundles do not carry copy provenance. |
+| Reused verification | Affected tests 3 files / 20 passed. Full regression 238 files / 1306 passed. Typecheck exit 0. Isolated build BUILD_ID `LcnVDMIxRhmAR58BOtssE`. |
+| Isolated browser checks | Disposable invented fixtures under `local/a1-wp7d-copy/local/verify/`. Copy preview, apply, repeat refusal, and destination World list succeeded. |
+| Schema | No Prisma schema or migration change against baseline `85746c02e3e1f051a0cead26cd22e17b4810ba80`. |
+
+### Known limitations
+
+WP7D-COPY-U1 through WP7D-COPY-U9 remain deferred. Dedicated unshare-on-detach, ownership transfer, and dependency remapping remain outstanding. Combined keyboard verification from the previous combined release remains incomplete. The deferred non-integer population save defect remains open. An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`. WCAG conformance is not certified. A1, A1-WP7, A2, SL2-018, SL2-030, and SL2-037 remain incomplete.
+
+### Remaining authorization
+
+The author authorized acceptance recording, coordinated integration, publication, and controlled local deployment of this accepted package. UI-07 remains unauthorized. The deferred copy-usability requirements stay unimplemented. The functional increment is not advanced. The temporary series membership reader switch stays. No schema migration or A1 closure is authorized.

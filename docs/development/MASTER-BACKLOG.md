@@ -115,3 +115,43 @@ Profile editor (SL2-040):
 - Each directional perspective is edited on its own, including the owner's.
 - Navigation uses the shared relationship ID.
 - Fields stay optional. Advanced facets use progressive disclosure. The editor does not require a numeric score.
+
+## A1-WP7d reference-copying usability
+
+Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, UI-07, or an expansion of A1 or A2. These nine requirements are deferred. They are not additional implementation scope for the current simple-copying candidate, and they are not functional release blockers. Runtime completion remains unverified.
+
+The earlier five usability notes were a condensed version of these nine requirements. This section records the nine in full.
+
+### Ownership
+
+A1-WP7d simple reference copying remains the host workflow. Copies keep new record identities, draft canon, destination-project availability, and `reference_copy` provenance (ADR-014). One authoritative source identity stays (ADR-002). Availability stays scoped (ADR-007). Canon is never inferred (ADR-029). Relationships are not independent identity copies (ADR-052).
+
+SL2-018 (P1, A/B) owns reusable reference search by title, alias, and relevant category, and type filtering on the picker. The copy surface may later consume that search and filter behavior. This recording does not extend the A2 minimum slice or A-G11, and it does not replace the accepted picker.
+
+SL2-026 (P2, A/B) remains reference workspace reconciliation. It does not own copy-surface selection, counts, or copy results.
+
+SL2-028 (P1, A/B) owns navigation and design-system consistency for counts, result grouping, result navigation, and responsive presentation (ADR-119).
+
+SL2-029 (P1, A/B/C) owns keyboard interaction and accessibility verification, including later copy-surface keyboard access (ADR-119). ADR-119's WCAG 2.2 AA target stays unverified.
+
+SL2-031 (P3, A/C) owns large-project performance validation for large reference collections on the copy surface.
+
+SL2-039 (P1, A/B) remains author-reviewed reference refactoring (ADR-030). Simple copying with new identities stays distinct from remapping, merge, and survivor-ID refactoring. This recording does not authorize remapping.
+
+UI-07 remains the approved Workbench shell and navigation design direction. It stays unauthorized. Functional presentation stays coordinated with that later design package and with SL2-028 until UI-07 is separately authorized.
+
+### Requirements
+
+These notes are requirements for a future authorized increment. They are not verified, and they do not move any package into the current release.
+
+| ID | Requirement | Owning packages |
+|---|---|---|
+| WP7D-COPY-U1 | Search source references by title and alias. | SL2-018 search behavior, consumed later by the copy surface. |
+| WP7D-COPY-U2 | Filter by World category, document type and canon status. | SL2-018 for category and document type. Canon-status filtering stays a later copy-surface requirement. |
+| WP7D-COPY-U3 | Select all filtered eligible references, including clear selection and deselection behaviour. | Later copy-surface selection. SL2-018 remains the single-record picker and is not rewritten by this note. |
+| WP7D-COPY-U4 | Display selected reference counts, destination counts and planned copy counts. | SL2-028 presentation. |
+| WP7D-COPY-U5 | Identify existing live and trashed copies in the selected destinations before preview where practical. | A1-WP7d copy remainder (ADR-014 provenance). No existing SL2 package owns this copy-specific identification. |
+| WP7D-COPY-U6 | Provide direct navigation to successfully created references. | SL2-028 navigation. |
+| WP7D-COPY-U7 | Group successful copy results by destination book. | SL2-028 presentation. |
+| WP7D-COPY-U8 | Support large reference collections, responsive layouts and keyboard navigation. | SL2-031 for large collections. SL2-028 for responsive layout. SL2-029 for keyboard navigation. |
+| WP7D-COPY-U9 | Align reference-copying presentation with the approved UI-07 design direction. | UI-07 remains the design-track owner and stays unauthorized. SL2-028 remains the functional design-system owner until that later authorization. |

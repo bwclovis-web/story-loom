@@ -21,6 +21,7 @@ export const SOURCE_KINDS = [
   "api",
   "restore",
   "autosave",
+  "reference_copy",
 ] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 

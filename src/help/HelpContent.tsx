@@ -66,6 +66,7 @@ import {
   WEAVE,
   REFERENCE_LINKS,
   REFERENCE_PICKER,
+  REFERENCE_COPY,
   WORLD,
   WORLD_KIND,
   WORLD_PROFILE,
@@ -2965,6 +2966,32 @@ export function HelpContent() {
             unavailable. A Book scope, or no scope, stays in its own book. Search on World and the context rail beside a
             chapter can find these references. A context export includes them with <code>seriesHome</code> and tells the
             reader not to update them in this book&apos;s change package.
+          </p>
+        </Sub>
+
+        <Sub id="world-copy">
+          <p>
+            World → <L>{WORLD.copyReferences}</L> copies eligible World references into selected books in the same
+            workspace. Choose the references and destination books, then <L>{REFERENCE_COPY.previewAction}</L>. Opening
+            the page and reviewing the preview write nothing. Each copy gets a new record identity and starts as a draft.
+            The source record, its revisions, ownership, canon status, protection, and scope stay. Original canon status
+            and the exact source revision are stored as copy provenance. Images are copied with new image identities and
+            the same names, captions, and alt text. Aliases, structured fields, and Living World Profiles are copied as
+            stored. A copy belongs to the destination book only and is not shared with a series.
+          </p>
+          <p>
+            Structured references and relationship identifiers are kept only when they remain eligible in the destination
+            book. If a structured dependency would be unresolved or invalid, the copy is refused. Fields are not stripped
+            and identifiers are not remapped. Existing manuscript links, pins, cards, and relationships stay on the
+            original reference. A live copy of the same source in the same destination is refused. A previous copy that
+            is in the destination Trash still blocks another copy, even though that trashed copy is hidden from lists.
+            Restore it if you want that copy back, or permanently delete it from the Trash before copying again. Restoring
+            the trashed copy makes it a live copy, and another copy stays refused. After permanent deletion, a later
+            reviewed copy can proceed if every other check passes. A title collision is refused unless you review a new
+            title. An alias collision is refused so authored aliases stay unchanged. Confirm{" "}
+            <L>{REFERENCE_COPY.confirmLabel}</L> and choose <L>{REFERENCE_COPY.confirmApply}</L>.
+            Protection is not inherited; you may choose <L>{REFERENCE_COPY.protectCopies}</L>. Manuscript chapters and
+            scenes are not copied. Dependency remapping stays a later reviewed operation.
           </p>
         </Sub>
 

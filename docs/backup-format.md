@@ -13,7 +13,7 @@ A complete copy of one workspace, produced by **Backup & restore** in the app,
 | `manuscriptDrafts` | Same-project Zero draft / Author manuscript trees: `id`, `projectId`, `kind`, `label`, `completedAt`, `createdAt`. Optional: older backups omit it and restore with no drafts (legacy single manuscript) |
 | `records` | Current content, type, canon status (`authorityStatus`), superseded-by link, protection flag, current revision, and `parentRecordId` (the chapter of a scene, or the chapter or scene of a scene note; optional, and treated as none in backups made before scenes existed), and `position` (book order of a chapter or scene the author has moved; omitted otherwise, and such records follow positioned ones in creation order), and optional `groupId` / `worldScope` (Series/Book/Draft assignments; omitted when unassigned), and optional `draftId` (manuscript draft; omitted when unassigned). A record in the Trash also has `trashedAt` and `trashBatchId` (the records moved together, restored together); both are omitted otherwise |
 | `revisions` | Every revision's full snapshot, content hash, and the provenance source that created it |
-| `sources` | Provenance: kind (ui / change_package / markdown_import), actor, conversation label, URL, package ID, original filename |
+| `sources` | Provenance: kind (ui / change_package / markdown_import / docx_import / scrivener_import / api / restore / autosave / reference_copy), actor, conversation label, URL, package ID, original filename. A `reference_copy` source stores the source project, source record, exact source revision, original canon status, destination project, and copy time in the conversation label. Format versions 1 and 2 both carry these source rows. Restore still rejects unknown source kinds. An application older than the first build that accepts `reference_copy` cannot restore a portable backup that contains that kind. Format version stays 1 or 2; this does not add a schema column. A sync bundle does not carry source kinds or copy provenance. The SQLite snapshot in a full backup keeps the `Source` rows. |
 | `changePackages` | Applied package identity: (`projectId`, `packageId`), content hash, the exact raw JSON, and the stored result |
 | `auditEntries` | The full audit log with details JSON verbatim |
 | `reviewItems` | Open and resolved review items, including what triggered them |
@@ -124,3 +124,13 @@ new-workspace mode the restored workspace itself is never in the Trash, even if
 the backup was taken while it was. Because the Trash fields are written only
 when set, a backup of a workspace with nothing in the Trash is identical to one
 made before the Trash existed.
+
+## Older applications and `reference_copy`
+
+Portable restore validates `Source.kind` against the kinds that application
+knows. After any `reference_copy` row exists, a portable version 1 or version 2
+backup of that workspace cannot be restored by an older application. Rolling
+back to that older application therefore needs the pre-copy SQLite snapshot, or
+the later application must stay in place. Do not restore a post-copy portable
+backup into the older application. Sync bundles remain comparable because they
+do not carry source kinds.

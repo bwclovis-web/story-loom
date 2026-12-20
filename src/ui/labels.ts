@@ -1633,6 +1633,32 @@ export const SERIES_TRASH = {
   breadcrumb: "Breadcrumb",
 } as const;
 
+export const REFERENCE_COPY = {
+  heading: "Copy references",
+  lead: "Choose World references and destination books, then review the copy. Opening this page writes nothing.",
+  sourcesHeading: "References to copy",
+  destinationsHeading: "Destination books",
+  previewAction: "Review copy",
+  confirmLabel: "Create these copies as new draft references",
+  confirmApply: "Copy selected references",
+  cancel: "Cancel",
+  protectCopies: "Protect the new copies",
+  renameLabel: (title: string, book: string) => `Reviewed title for ${title} in ${book}`,
+  emptySources: "This book has no World reference available to copy.",
+  writesNothing: "Until you confirm, no record, image, link, or dependent is changed.",
+  draftNote: "Each copy starts as a draft. The source canon status stays on the source and is recorded in provenance.",
+  scopeNote: "Each copy belongs to the destination book only. It is not shared with a series.",
+  dependentsNote: "Existing links, pins, cards, and relationships stay on the original reference.",
+  remapNote: "This copy does not remap dependents or rewrite structured identifiers.",
+  success: "The selected references were copied.",
+  refused: "Nothing was copied.",
+  sourceRevision: (n: number) => `Source revision ${n}`,
+  originalCanon: (status: string) => `Original canon status: ${status}`,
+  images: (n: number) => (n === 1 ? "1 image" : `${n} images`),
+  previousLive: "A live copy of this source already exists in that book.",
+  previousTrash: "A previous copy of this source is in that book's Trash. Restore or permanently delete it first.",
+} as const;
+
 export const SERIES_DETACH = {
   preview: (title: string) => `Preview leaving this series: ${title}`,
   heading: "Preview leaving this series",
@@ -2475,6 +2501,7 @@ export const WORLD = {
   allKinds: "All kinds",
   viewAllReferences: "View all references",
   newReference: "New reference",
+  copyReferences: "Copy references",
   newInCategory: (label: string) => `New in ${label}`,
   clearFilters: "Clear filters",
   allDocumentTypes: "All",

@@ -298,6 +298,74 @@ export async function insertRecordImagesInTx(
   return created;
 }
 
+/**
+ * Copies image rows onto a newly created record. Names, captions, alt text,
+ * hashes, bytes, gallery order, and the primary flag stay. New image ids are
+ * allocated. The source rows are not changed.
+ */
+export async function copyRecordImagesInTx(
+  tx: Tx,
+  input: {
+    sourceProjectId: string;
+    sourceRecordId: string;
+    destinationProjectId: string;
+    destinationRecordId: string;
+  },
+): Promise<RecordImageView[]> {
+  const sourceImages = await tx.recordImage.findMany({
+    where: { projectId: input.sourceProjectId, recordId: input.sourceRecordId },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
+  const created: RecordImageView[] = [];
+  for (const image of sourceImages) {
+    const row = await tx.recordImage.create({
+      data: {
+        id: newId("img"),
+        projectId: input.destinationProjectId,
+        recordId: input.destinationRecordId,
+        name: image.name,
+        originalFilename: image.originalFilename,
+        mimeType: image.mimeType,
+        byteSize: image.byteSize,
+        width: image.width,
+        height: image.height,
+        contentHash: image.contentHash,
+        data: image.data,
+        caption: image.caption,
+        altText: image.altText,
+        position: image.position,
+        isPrimary: image.isPrimary,
+      },
+      select: META,
+    });
+    const copied = view(row);
+    if (copied) created.push(copied);
+  }
+  if (created.length) {
+    await writeAudit(tx, {
+      projectId: input.destinationProjectId,
+      action: "record.image.copy",
+      actor: UI_ACTOR,
+      summary:
+        created.length === 1
+          ? `Copied image "${created[0].name}" onto a new reference`
+          : `Copied ${created.length} images onto a new reference`,
+      details: {
+        sourceRecordId: input.sourceRecordId,
+        recordId: input.destinationRecordId,
+        images: created.map((item) => ({
+          imageId: item.id,
+          name: item.name,
+          mimeType: item.mimeType,
+          byteSize: item.byteSize,
+          contentHash: item.contentHash,
+        })),
+      },
+    });
+  }
+  return created;
+}
+
 export async function addRecordImages(
   db: Db,
   projectId: string,
