@@ -2,4 +2,6 @@
 
 Read AGENTS.md, PROJECT_RULES.md, docs/development/CURRENT-INCREMENT.md, docs/development/CURRENT-DESIGN.md and applicable existing governance first. Design source changes require CURRENT-DESIGN authorization. CURRENT-INCREMENT remains required reading for functional status and safety. Existing authorisation and data safety take precedence; report conflicts, do not resolve them silently. Design Bible v0.9 is a recovered consolidation review candidate, not authority to override ADRs. Do not advance functional increment. No source changes or execution without explicit scope.
 
-Invoke story-loom-design-audit for read-only discovery. Stop at findings.
+Explicitly load `.agents/skills/story-loom-design-audit/SKILL.md` and other applicable design skills. Catalog listing is not loading. Record loaded paths and evidence of application.
+
+Invoke story-loom-design-audit for read-only discovery, including visual inventory when the assignment is visual. Examine actual concept images and current screenshots. Keep generated proposals and rendered implementations separate. Mockup approval is not implementation acceptance. When the assignment is visual, apply the skill rubric: minimum 90/100, no category below 8/10, each in-scope major screen independent, no averaging. Retain the recovered Design Bible 85/100 assessment separately. Do not replace SD-P015 or resolve D0-O07. Functional verification, accessibility verification, visual excellence, and author approval remain independent gates. Command invocation is not authorization. Stop at findings.
