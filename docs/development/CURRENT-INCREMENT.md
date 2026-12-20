@@ -82,6 +82,8 @@ The author accepted the bounded A1-WP7d simple reference-copying package on 2026
 
 The accepted A1-WP7d simple reference-copying package was published and deployed on 2026-12-20 after the author confirmed the write pause. Published commit `a2d823f1e542f65de00775aeee53768d828b42cf`. Production BUILD_ID `MIgrTwEiMbZ_w7d3V_L3f`. That release does not complete A1-WP7 or A1, does not begin UI-07, and does not advance the functional increment. CHAR-CTX documentation integration is recorded separately in [CHAR-CTX-BACKLOG-LINEAGE.md](CHAR-CTX-BACKLOG-LINEAGE.md) and does not authorize CHAR-CTX implementation.
 
+Current starting baseline for later work is `b0ed26785934ac684283bb45c1669cc060e49550`. Remaining A1-WP7d scope is dedicated unshare-on-detach, ownership transfer, and dependency remapping. A1-WP7f, the remainder of A1-WP8, reader-switch retirement, and A1 closure stay later sequential gates. Direct creation of a book inside an existing series remains outstanding under SL2-001 and SL2-030. Isolated UI-07 design exploration may later be authorized on the design track. Production UI-07 implementation remains unauthorized. The historical remainder-authorization sentence that UI-07 Storybook prototyping was separately authorized did not create a `CURRENT-DESIGN.md` package and does not authorize production UI-07 implementation.
+
 Portable Series backup and restoration carry `Series` and `SeriesMembership` in format version 2. Format version 1 remains readable and does not create membership. Confirmation on a database without the Series tables is refused and does not migrate it.
 
 A0 acceptance remains the verified baseline in [increments/A0.md](increments/A0.md) and the acceptance register. A-G01 through A-G16 remain unverified.

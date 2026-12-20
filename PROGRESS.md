@@ -1,5 +1,9 @@
 # Progress
 
+## Governance and backlog reconciliation (Dec 20, 2026)
+
+- Starting baseline `b0ed26785934ac684283bb45c1669cc060e49550` was confirmed unchanged. Stale functional-baseline and acceptance-status references were corrected. CHAR-CTX-06 and CHAR-CTX-08 were raised to High priority and expanded to the full field-level inheritance and inspection contract. Direct series book creation was recorded under SL2-001 and SL2-030, including manuscript-first, planning-first, and world-first starts and atomic project creation with confirmed membership. Isolated UI-07 design exploration is distinguished from unauthorized production UI-07 implementation. All 41 SL2 packages, 134 ADRs, nine WP7D-COPY requirements, and eight CHAR-CTX requirements remain. This is documentation only. It does not authorize implementation, migration, production restart, or a functional-increment advance.
+
 ## A1-WP7d simple reference copying released (Dec 20, 2026)
 
 - The author confirmed the write pause and authorized the controlled local release of accepted A1-WP7d simple reference copying. Published commit `a2d823f1e542f65de00775aeee53768d828b42cf` is on local `main` and `origin/main`. Application and test source on that commit matches the accepted fingerprint `a21400d67affe4c0b6727644e5fcfc504b8886824a83e77a0bca8a213c9545d8` after newline normalization.

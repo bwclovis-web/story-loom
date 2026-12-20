@@ -34,3 +34,7 @@ Required verification after integration:
 - Backlog version remains v3.1.
 
 No CHAR-CTX implementation is authorized. A1 remains incomplete. The functional increment is not advanced.
+
+## Later documentation amendment
+
+On 2026-12-20 the author directed a further documentation-only amendment: CHAR-CTX-06 and CHAR-CTX-08 rise to High priority and expand to field-level inheritance and field-level baseline inspection. A later same-day amendment recorded the full field-level inheritance contract, including effective values, originating-record identification, local overrides, reset to inheritance, foundation-update propagation, value-state distinction, consistent AI/review/export resolution, independent non-inheriting domains, cycle prevention, and safe handling of inaccessible foundations. The eight CHAR-CTX IDs remain. This amendment does not authorize CHAR-CTX implementation.

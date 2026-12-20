@@ -118,7 +118,7 @@ Profile editor (SL2-040):
 
 ## A1-WP7d reference-copying usability
 
-Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, UI-07, or an expansion of A1 or A2. These nine requirements are deferred. They are not additional implementation scope for the current simple-copying candidate, and they are not functional release blockers. Runtime completion remains unverified.
+Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, UI-07, or an expansion of A1 or A2. These nine requirements are deferred. The simple-copying slice is accepted and released. These nine requirements remain deferred usability work, and they are not functional release blockers. Runtime completion remains unverified.
 
 The earlier five usability notes were a condensed version of these nine requirements. This section records the nine in full.
 
@@ -138,7 +138,7 @@ SL2-031 (P3, A/C) owns large-project performance validation for large reference 
 
 SL2-039 (P1, A/B) remains author-reviewed reference refactoring (ADR-030). Simple copying with new identities stays distinct from remapping, merge, and survivor-ID refactoring. This recording does not authorize remapping.
 
-UI-07 remains the approved Workbench shell and navigation design direction. It stays unauthorized. Functional presentation stays coordinated with that later design package and with SL2-028 until UI-07 is separately authorized.
+UI-07 remains the approved Workbench shell and navigation design direction. Isolated UI-07 design exploration may later be authorized on the design track. Production UI-07 implementation stays unauthorized. Functional presentation stays coordinated with SL2-028 until production UI-07 is separately authorized.
 
 ### Requirements
 
@@ -154,11 +154,13 @@ These notes are requirements for a future authorized increment. They are not ver
 | WP7D-COPY-U6 | Provide direct navigation to successfully created references. | SL2-028 navigation. |
 | WP7D-COPY-U7 | Group successful copy results by destination book. | SL2-028 presentation. |
 | WP7D-COPY-U8 | Support large reference collections, responsive layouts and keyboard navigation. | SL2-031 for large collections. SL2-028 for responsive layout. SL2-029 for keyboard navigation. |
-| WP7D-COPY-U9 | Align reference-copying presentation with the approved UI-07 design direction. | UI-07 remains the design-track owner and stays unauthorized. SL2-028 remains the functional design-system owner until that later authorization. |
+| WP7D-COPY-U9 | Align reference-copying presentation with the approved UI-07 design direction. | Isolated UI-07 design exploration may later be authorized on the design track. Production UI-07 implementation stays unauthorized. SL2-028 remains the functional design-system owner until that later production authorization. |
 
 ## Character identity, knowledge and narrative context
 
 Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, or an expansion of A1 or A2. It does not interrupt A1-WP7d. Runtime completion remains unverified.
+
+A later documentation amendment on 2026-12-20 raised CHAR-CTX-06 and CHAR-CTX-08 to High priority and expanded those two requirements to field-level inheritance and field-level baseline inspection. A further documentation amendment on the same day recorded the full field-level inheritance contract. The eight CHAR-CTX IDs stay. No CHAR-CTX implementation is authorized. Inheritance must eliminate unnecessary duplication of foundational character information without merging independent character identities.
 
 These requirements extend existing packages. They do not introduce a competing knowledge, chronology, or character-identity model. Locked ADRs stay in force. No locked ADR requires amendment for this recording. One implementation tension needs later author review: an approved series development plan is currently rendered as established profile context. ADR-022, ADR-037, and ADR-065 keep planning intention distinct from realized character state. Approving a plan does not by itself make intended later development current.
 
@@ -189,9 +191,9 @@ These notes are requirements for a future authorized increment. They are not ver
 | CHAR-CTX-03 | High | Separate event chronology, character knowledge acquisition, manuscript presentation order, planned revelation order, and reader knowledge. | SL2-004, SL2-011, SL2-010, SL2-009, SL2-003 | A3 |
 | CHAR-CTX-04 | High | Controlled creation and management of parallel-world character identity variants. | SL2-006 | A2 remainder of SL2-006 |
 | CHAR-CTX-05 | High | Explicit separation of planned character development from resolved or established character state in views and assistant context. | SL2-003, SL2-012, SL2-006, SL2-040, SL2-015 | A3, after SL2-006 identity |
-| CHAR-CTX-06 | Medium | Individual field inheritance within grouped Foundation, Voice, and Behaviour sections. | SL2-006, SL2-038 | A2 remainder of SL2-006 |
+| CHAR-CTX-06 | High | Field-level inheritance for every eligible character field, with effective inherited values, local overrides, reset to inheritance, and foundation-update propagation that does not overwrite local overrides. | SL2-006, SL2-038 | A2 remainder of SL2-006 |
 | CHAR-CTX-07 | Medium | Clear differentiation between unset character presence and inferred or default displayed presence. | SL2-006 | A2 remainder of SL2-006 |
-| CHAR-CTX-08 | Medium | Author-facing inspection of the foundational character baseline, including established, inherited, and overridden traits. | SL2-006, SL2-040 | A2 remainder of SL2-006; SL2-040 hosts later workspace inspection |
+| CHAR-CTX-08 | High | Read-only field-level inspection of the foundational character baseline, including originating character record, provenance, authority, and the distinction among unset, inherited, overridden, intentionally empty, suppressed, and extended values. | SL2-006, SL2-040 | A2 remainder of SL2-006; SL2-040 hosts later workspace inspection |
 
 ### Dependencies
 
@@ -235,8 +237,20 @@ CHAR-CTX-05:
 
 CHAR-CTX-06:
 
-- A variant can inherit, override, suppress, or extend one Foundation, Voice, or Behaviour field without inheriting the whole group (ADR-023, ADR-045).
-- Inherited, overridden, and local values keep provenance. Arcs, knowledge, lived experience, and capabilities still never inherit.
+- Individual inheritance controls exist for every eligible character field. Eligible fields are Foundation, Voice, and Behaviour fields, plus the other currently inheritable trait keys: importance, narrative role, archetypes, psychology text, enneagram, and wing. A variant can inherit, override, suppress, or extend one eligible field without inheriting the whole group (ADR-023, ADR-045).
+- Effective inherited values are presented automatically within the relevant profile fields.
+- Each inherited field identifies the originating character record.
+- The author can apply an individual local override to one eligible field.
+- The author can reset an individual override to inheritance.
+- Foundation updates propagate to fields that remain inherited. Propagation does not overwrite local overrides.
+- Unset, inherited, overridden, intentionally empty, suppressed, and extended values stay distinct where those states apply (ADR-043).
+- Effective field resolution is consistent across AI context, profile review, and exports, subject to existing narrative-context, spoiler, and visibility restrictions (ADR-032, ADR-046, ADR-096).
+- Knowledge, secrets, memories, historical states, relationships, lived experience, capabilities, character arcs, and canon stay independent and never auto-inherit (ADR-023, ADR-026, ADR-066).
+- Inheritance cycles are prevented (ADR-023).
+- Missing, unavailable, trashed, or otherwise inaccessible foundations are handled safely and do not invent inherited values.
+- Inherited, overridden, suppressed, extended, intentionally empty, and local values keep provenance and authority.
+- An inheritance change previews the affected effective fields. Protected changes require accept, preserve override, or cancel (ADR-045).
+- Inheritance eliminates unnecessary duplication of foundational character information. It does not merge independent character identities.
 
 CHAR-CTX-07:
 
@@ -245,8 +259,11 @@ CHAR-CTX-07:
 
 CHAR-CTX-08:
 
-- The author can inspect the foundational baseline and see which traits are established on this identity, inherited from the foundation, or overridden locally.
-- Inspection does not write, merge, or auto-approve traits.
+- Baseline inspection is read-only. The author can inspect the foundational baseline field by field.
+- Inspection identifies the originating character record and shows field-level provenance and authority (ADR-045, ADR-046).
+- Inspection distinguishes unset, inherited, overridden, intentionally empty, suppressed, extended, established, and local values where those states apply.
+- Inspection presents the same effective field values used by profile review, subject to existing narrative-context, spoiler, and visibility restrictions.
+- Inspection does not write, merge, reset, propagate, or auto-approve traits.
 
 ### Existing coverage and remaining gaps
 
@@ -259,6 +276,37 @@ Remaining gaps:
 - CHAR-CTX-03: event order, scene anchors, and manuscript order exist as separate mechanisms. Planned revelation order and reader knowledge are not yet a complete character-facing separation across those five orders.
 - CHAR-CTX-04: a dossier can be linked to a foundation as a parallel-world counterpart. Controlled creation of a new variant identity, and later management of that identity, remain incomplete.
 - CHAR-CTX-05: planned knowledge and unplanned state resolution exist. Continuity context can still list planned milestones, and an approved series plan is labeled established profile. That labeling is the author-review tension named above.
-- CHAR-CTX-06: inheritance is selected for whole groups `foundation`, `voice`, and `behavior`. Book voice already fills blank override fields individually. Foundation and Behaviour do not yet inherit field by field.
+- CHAR-CTX-06: inheritance is selected for whole groups `foundation`, `voice`, and `behavior`. Book voice already fills blank override fields individually. Foundation and Behaviour do not yet inherit field by field. Other inheritable keys remain group or key selections rather than a complete field-level inherit, override, suppress, extend, reset, and propagation model. Effective inherited values, originating-record identification, and consistent AI, review, and export resolution remain incomplete.
 - CHAR-CTX-07: missing book presence is read and displayed as `present`.
-- CHAR-CTX-08: `inheritedTraits` can classify inherited and overridden group values. The character profile view does not yet present that baseline inspection.
+- CHAR-CTX-08: `inheritedTraits` can classify inherited and overridden group values. The character profile view does not yet present read-only field-level baseline inspection with originating-record identification.
+
+## Direct creation of books within an existing series
+
+Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, or an expansion of A1. Runtime completion remains unverified.
+
+### Ownership
+
+SL2-001 (P0, A) owns first-class series identity and management (ADR-001, ADR-003, ADR-004, ADR-006, ADR-011). A book keeps its own Project ID. Series membership is confirmed membership, not a leftover `seriesName` label.
+
+SL2-030 (P2, A/B) owns onboarding and author-readiness workflows. Accepted SL2-030-A creates a standalone project from the library. Direct creation of a new book already inside an existing series is a remaining author workflow on that package and on SL2-001.
+
+SL2-028 (P1, A/B) owns later navigation and design-system consistency for the series create-book control. Isolated UI-07 design exploration does not authorize production shell migration.
+
+### Requirement
+
+The author can create a new book directly inside an existing live series. Creation offers the accepted SL2-030-A starts: manuscript-first, planning-first, and world-first. Project creation, applicable initialization, and confirmed series membership are atomic. The new book receives a new stable Project ID. Series position stays unset unless the author explicitly assigns it through the established ordering rules. Creation does not infer membership from `seriesName`, titles, or template labels. Existing standalone project creation stays available. The existing Join workflow stays available. Convert stays available for existing standalone books. Failed creation must not leave a partial project or orphaned membership. This recording does not authorize implementation.
+
+### Acceptance criteria
+
+- Manuscript-first, planning-first, and world-first starts are available when creating a book inside a live series.
+- Creating a book from a live series atomically writes one new project, the applicable start initialization, and one confirmed membership.
+- The new book receives a new stable Project ID and is openable as a series member.
+- World-first and planning-first create do not require a manuscript. Manuscript-first keeps the existing manuscript initialization.
+- Series position stays unset unless the author explicitly assigns it through the established ordering rules.
+- Membership is not inferred from `seriesName`, titles, or template labels.
+- Existing standalone project creation stays available.
+- The existing Join workflow stays available.
+- Existing series books, memberships, positions, ownership, and records stay.
+- A trashed series refuses the create.
+- Failed creation leaves no partial project and no orphaned membership.
+- Version 2 portable recovery carries the new membership.
