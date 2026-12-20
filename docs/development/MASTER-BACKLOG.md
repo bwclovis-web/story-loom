@@ -310,3 +310,153 @@ The author can create a new book directly inside an existing live series. Creati
 - A trashed series refuses the create.
 - Failed creation leaves no partial project and no orphaned membership.
 - Version 2 portable recovery carries the new membership.
+
+## P0 Upgrade unshare recovery integrity
+
+Recorded by the author on 2026-12-20. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. Existing package ownership stays SL2-001 for series reference scope and SL2-007 for portable recovery. This recording does not complete A1, does not authorize ownership transfer, and does not migrate the authoritative database.
+
+Existing Upgrade this project can change a series-shared World reference to book scope while a sibling book still cites that reference. The predecessor candidate warned and still wrote that state. A version 2 portable backup of the workspace then failed recovery.
+
+Required correction: Upgrade unshare must refuse an operation that would leave invalid dependent citations or an unrestorable workspace. `assignmentService` remains the authorized `worldScope` writer. Valid Upgrade behavior, assignment revision and audit, book designation, leftover `seriesName`, record identity and ownership, and existing dependents stay. Dependents are not silently removed, remapped, or copied. The refusal names the recovery consequence and the existing authorized resolution options. Dedicated unshare remains a separate reviewed path. Runtime completion of this correction remains unverified until the author accepts a candidate.
+
+## Editorial vocabulary preferences
+
+Recorded by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, or an expansion of A1, A2, or A3. Runtime completion remains unverified.
+
+These requirements record author-defined editorial vocabulary preferences. They are advisory. They must not automatically rewrite author prose (ADR-105). Generation and insertion stay separate permissions. Protected manuscript writes stay under existing protection rules.
+
+### Separation
+
+These requirements stay separate from:
+
+- Spelling dictionaries. Dictionary acceptance remains spelling, not editorial preference or canon (ADR-092).
+- Canonical glossary terminology under SL2-008 and ADR-084 through ADR-092.
+- Character-specific voice patterns.
+- Existing character `linesTheyAvoid` fields.
+
+A preferred or avoided editorial phrase is not a glossary term, a dictionary word, or a character voice rule.
+
+### Ownership
+
+SL2-005 (P0, A) owns author rewrite and manuscript lifecycle, including independent editorial drafts, manuscript occurrence reporting, context-sensitive exceptions, and non-destructive editorial suggestions (ADR-013, ADR-016, ADR-105). Suggestions remain author-reviewed. Accepting a suggestion is an explicit manuscript edit, not an automatic rewrite.
+
+SL2-001 (P0, A) owns series identity and series scope. Series-level editorial vocabulary preferences use confirmed series membership and do not infer scope from leftover `seriesName` labels (ADR-001, ADR-007).
+
+SL2-033 (P3, A/C) may later consume manuscript occurrence reports in publishing and compilation QA (ADR-115). That later consumption does not move editorial vocabulary into a publishing-only store.
+
+SL2-015 (P0, A/B) may later present advisory findings. Assistant analysis stays advisory and does not rewrite prose (ADR-038, ADR-105).
+
+SL2-008 remains structured glossary and terminology. SL2-006 remains character identity and voice. Neither package stores editorial avoid or preferred lists.
+
+Project-level preferences apply to one project. Series-level preferences apply to confirmed member books. A book preference does not silently become a series preference, and a series preference does not silently overwrite a recorded book exception.
+
+### Requirements
+
+- The author can record words and phrases to avoid.
+- The author can record preferred alternative words and phrases.
+- Preferences can be recorded at project level.
+- Preferences can be recorded at series level.
+- Manuscript occurrence reporting can list where recorded avoid or preferred items appear in the selected draft.
+- Context-sensitive exceptions and accepted usages can be recorded so a reported occurrence is not treated as an automatic defect.
+- Suggestions stay non-destructive. The author reviews each suggestion. Prose changes only through an explicit author edit.
+
+### Acceptance criteria
+
+These notes are requirements for a future authorized increment. They are not verified.
+
+- Avoid lists and preferred alternatives can be recorded without changing manuscript text.
+- Project-level and series-level preferences stay independently scoped.
+- Occurrence reporting identifies manuscript locations in the selected draft and does not rewrite them.
+- A recorded exception or accepted usage can keep a listed occurrence without treating it as an unresolved defect.
+- Suggestions remain advisory and require an explicit author edit.
+- Dictionary entries, glossary terms, character voice patterns, and `linesTheyAvoid` stay in their existing stores.
+- No automatic rewrite of author prose occurs.
+
+## SL2-008 minimum glossary placement
+
+Recorded on 2026-12-20 after the author accepted the minimum SL2-008 glossary specification and authorized persistence-architecture specification only. The backlog version stays v3.1. The SL2-008 table row, priority, and A/B milestone stay unchanged. Locked ADRs stay unchanged. A-G11 remains unverified. This note does not complete A5 or B2, does not authorize glossary implementation or schema change, and does not migrate existing `rules_glossary` documents.
+
+The author prioritized minimum structured glossary delivery. A2 and A3 completion are not prerequisites for that minimum. The Record-backed `glossary_term` persistence direction is accepted. Persistence-specification acceptance remains a separate later decision. Editorial vocabulary preferences stay separate from canonical glossary terminology. The spelling dictionary remains a separate store.
+
+On 2026-12-20 the author accepted the Record-backed `glossary_term` persistence direction. `glossary_term` is a supported World reference type. Terms reuse authoritative project and series availability. Term-level visibility is author-only, restricted, or public. New terms default to author-only. Individual glossary terms stay out of the existing generic beta-reader appendix and out of generic Markdown import. Existing `rules_glossary` documents stay. The spelling dictionary stays separate. Editorial vocabulary stays separate. Advanced senses, translations, and field-level visibility stay deferred. Minimum structured glossary delivery is prioritized in the functional roadmap. This decision does not complete A-G11, A5, or B2, does not authorize implementation or schema change, and does not migrate existing `rules_glossary` documents. Closed Record-type enums across backup, restore, synchronization, and change-package validation remain an implementation-plan requirement.
+
+## Living World Profile and document template expansion
+
+Recorded by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. It records a near-term functional priority. It is not a design-redesign dependency and not a long-term deferred enhancement. Runtime completion remains unverified.
+
+This recording does not authorize schema change, data migration, existing-record or document modification, A3 narrative-knowledge behavior, SL2-008 glossary persistence, Narravell redesign, or an expansion of A1, A2, or A3. Bounded architecture and existing-capability specification was authorized separately. The author later accepted that specification and authorized the first implementation slice only. Later slices remain unauthorized.
+
+Story Loom already has structured Living World Profiles for non-character World references. The author requires comparable structured coverage for other World reference types, together with appropriate Markdown document headings. The solution stays generic across genres and projects. Existing Living World Profile definitions, custom fields, structured collections, taxonomy, and reference architecture are reused wherever suitable. A competing profile engine is not introduced.
+
+Structured profiles and free-form Markdown documents stay distinct (ADR-049). Markdown and structured fields coexist. Neither automatically overwrites the other. Original prose stays. Unset values stay unset. Facts and default canon are not invented (ADR-029). Character-specific inheritance semantics are not forced onto non-character profiles (ADR-023, ADR-045, ADR-046). Character dossiers continue to use `fields.characterDevelopment`. Non-character World references continue to use `fields.worldProfile`.
+
+### Ownership
+
+SL2-038 (P1, A/B) owns configurable profile definitions (ADR-050). Stable field and item identifiers, reusable validation, and authority infrastructure stay on that package. Removed fields retain stored values. A semantic change requires reviewed migration.
+
+SL2-017 (P2, B) owns structured collection editors. This recording does not promote SL2-017 or treat collection-editor completion as a prerequisite for the first expansion slice.
+
+SL2-018 (P1, A/B) owns reusable reference pickers, stable links, and later embedded views (ADR-052). Profile reference fields reuse that picker and those stores. This recording does not extend the accepted A2 minimum slice or A-G11.
+
+SL2-020 (P2, B/C) owns advanced reference presentation. SL2-021 (P2, B) owns author-reviewed profile completion. SL2-022 (P2, B) owns world-context management. SL2-026 (P2, A/B) remains reference workspace reconciliation and hosts Living World Profile and document presentation (ADR-112). These packages stay on their approved milestones. This recording does not complete them.
+
+SL2-001 (P0, A) owns series identity, confirmed membership, and series-scoped reference availability (ADR-001, ADR-007, ADR-055). Project-level and series-level definition management uses confirmed membership and existing reference availability. Leftover `seriesName` labels are not a membership authority.
+
+SL2-007 (P0, A/B/C) owns migration, backup, and compatibility (ADR-125, ADR-126). Stable identifiers, definition versions, provenance, and backup/restore compatibility stay on that package.
+
+SL2-008 (P1, A/B) owns structured glossary and terminology (ADR-084 through ADR-093). Glossary-linked profile fields wait for accepted SL2-008 persistence architecture. Existing `rules_glossary` documents stay.
+
+SL2-004 (P0, A/B) owns narrative-history and story-point resolution (ADR-051, ADR-032). SL2-003 and SL2-011 supply authority and historical states. LWP-EXP-10 is A3 dependent and does not introduce A3 behavior before those owning contracts are accepted.
+
+SL2-006 remains character identity and variants. SL2-014 remains character dossier conversion. SL2-040 remains the later character-development workspace. None of these packages stores non-character Living World Profile definitions.
+
+SL2-028 (P1, A/B) and SL2-029 (P1, A/B/C) own later navigation, design-system consistency, keyboard interaction, and accessibility for definition and template workflows (ADR-119). UI-07 through UI-09 remain frozen. Production Narravell redesign stays unauthorized.
+
+Document heading templates belong with Living World Profile and reference-workspace presentation. They do not create a second document store. Existing Markdown stays unchanged unless the author explicitly applies a template after reviewing a preview. Default worldbuilding templates keep Overview first and Open Questions last where that preference applies.
+
+### Requirements
+
+These notes remain unverified. The first implementation slice is authorized. Later slices remain unauthorized.
+
+| ID | Priority | Requirement | Owning packages | Recommended placement |
+|---|---|---|---|---|
+| LWP-EXP-01 | High | Audit existing profile definitions, field coverage, custom definitions, structured collections, and document templates. | SL2-038, SL2-017, SL2-026 | Bounded specification, then later authorized implementation |
+| LWP-EXP-02 | High | Expand built-in non-character Living World Profiles with reference-appropriate fields. | SL2-038, SL2-026 | First implementation slice, after specification acceptance |
+| LWP-EXP-03 | High | Provide reference-specific Markdown document heading templates. | SL2-026, SL2-038, SL2-020 | First implementation slice, after specification acceptance |
+| LWP-EXP-04 | High | Allow author customization of profile fields, sections, document headings, and their ordering. | SL2-038, SL2-026 | After the first slice |
+| LWP-EXP-05 | High | Support project-level and series-level definition management using authoritative series membership and reference availability. | SL2-038, SL2-001 | After the first slice; series membership stays authoritative |
+| LWP-EXP-06 | High | Allow safe, previewable application of updated definitions to existing records without deleting or overwriting author content. | SL2-038, SL2-007, SL2-026 | First-slice preservation, then later definition application |
+| LWP-EXP-07 | High | Support appropriate reference, image, structured collection, and glossary-linked fields. | SL2-018, SL2-017, SL2-008, SL2-038 | Reference, image, and collection reuse may follow existing stores; glossary links wait for accepted SL2-008 persistence |
+| LWP-EXP-08 | High | Preserve stable field identifiers, definition versions, provenance, and backup/restore compatibility. | SL2-007, SL2-038 | Required of every later implementation slice |
+| LWP-EXP-09 | Medium | Support linked profile values and generated profile summaries within Markdown documents without duplicating authoritative facts. | SL2-018, SL2-020, SL2-026 | After the first slice; ADR-049 and ADR-052 stay in force |
+| LWP-EXP-10 | High | Support story-point-aware world profile state resolution, including historical and realized changes. | SL2-004, SL2-003, SL2-011, SL2-038 | A3 dependent; not part of the first slice |
+
+### First-slice priority
+
+The smallest independently releasable first slice is:
+
+1. Expanded built-in non-character profile definitions.
+2. Reference-specific document heading templates.
+3. Existing record preservation.
+4. Reuse of current profile and document infrastructure.
+
+That slice is prioritized at the earliest safe implementation opportunity after specification acceptance. It does not wait for A3, A4, or Narravell redesign to finish. The accepted specification finds that the first slice can be delivered without a schema change. The author later authorized that first implementation slice only. Customization, series-scoped definitions, and narrative integration follow according to their actual dependencies.
+
+The specification must audit all existing reference types and taxonomy, map the author's requested families onto actual existing types, and must not introduce duplicate taxonomy categories merely because a family name appears in the request. For every applicable reference type it proposes overview fields, specialized structured fields, field types, structured collections, reference relationships, image associations, suggested Markdown headings, optional versus required information, narrative significance, and open questions.
+
+Typed fields under evaluation include short and long text, numbers and measurements, boolean values, single and multiple selections, dates and story-time values, reference links and collections, structured collections, image associations, and glossary term associations. Stable identifiers stay independent of display labels.
+
+### Acceptance notes
+
+These notes remain unverified. The first implementation slice is authorized. Later slices remain unauthorized.
+
+- Existing Living World Profile, custom-definition, collection, taxonomy, and document infrastructure is reused.
+- Non-character profiles gain reference-appropriate built-in fields without a competing profile engine.
+- Reference-specific heading templates can be previewed. Existing Markdown stays unchanged unless the author applies a template after that preview.
+- Default worldbuilding templates keep Overview first and Open Questions last where appropriate.
+- Author content is not deleted or overwritten by definition expansion or template application.
+- Stable field identifiers, definition versions, provenance, and backup/restore compatibility stay.
+- Unset values stay unset.
+- Character inheritance semantics are not applied to non-character profiles.
+- A3 narrative-knowledge behavior and SL2-008 glossary persistence are not introduced before those owning contracts are accepted.
+- Narravell redesign remains frozen.
