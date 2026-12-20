@@ -105,9 +105,7 @@ export async function CharacterDevelopmentSection({
         readOnly={readOnly}
         catalog={{
           books: overview.books,
-          characters: overview.characters
-            .filter((character) => character.id !== recordId)
-            .map((character) => ({ id: character.id, label: character.title })),
+          characters: overview.characters.map((character) => ({ id: character.id, label: character.title })),
           relations: relations.map((relation) => ({
             id: relation.id,
             label: relation.customLabel || relation.kind.replaceAll("_", " "),

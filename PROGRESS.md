@@ -1,5 +1,21 @@
 # Progress
 
+## Character Profile Relationships participant correction accepted (Dec 20, 2026)
+
+- The author accepted the bounded Character Profile Relationships defect correction. The acceptance record is `docs/development/increments/CHARACTER-PROFILE-RELATIONSHIPS-ACCEPTANCE.md`.
+- Accepted candidate fingerprint `316b79f51a5a106fc0f8067ecb4cb1a76179ee2cdef1882398697d7bfe0d2832`. Baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. Verified isolated BUILD_ID `V4BBh6gBNmePPYcYeWgm3`.
+- Relationship Participants list the originating character with the other eligible same-book and series-shared characters. Adding an arc from Relationships starts a `relationship` arc that includes that character once. Adding an arc from Character development keeps the existing `positive_change` template and empty participants.
+- Duplicate participant identifiers are collapsed. Saved arcs keep their stored participants and templates. Variant foundations still cannot reference the same character. Binary RecordRelation self-links remain prohibited.
+- Isolated verification: affected tests 7 files / 60 passed; full regression 235 files / 1276 passed; typecheck exit 0; isolated production build exit 0. Isolated browser checks used disposable invented fixtures.
+- No schema change. SL2-037 remains deferred. This acceptance does not begin UI-07 or integrate unaccepted WP7d remainder changes.
+
+## Character Profile Relationships participant correction (Dec 19, 2026)
+
+- Isolated candidate on `cursor/character-participant-defect` from baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. This is a bounded defect correction, not a new increment.
+- Relationship Participants now list the originating character with the other eligible same-book and series-shared characters. Adding an arc from Relationships starts a `relationship` arc that includes that character once. Adding an arc from Character development keeps the existing `positive_change` template and empty participants.
+- Duplicate participant identifiers are collapsed. Saved arcs keep their stored participants and templates. Variant foundations still cannot reference the same character. Binary RecordRelation self-links remain prohibited.
+- No schema change. SL2-037 remains deferred. Authoritative `prisma/dev.db` and port 2112 were left untouched.
+
 ## Combined UI-06 and SL2-030-A candidate (Dec 19, 2026)
 
 - This isolated candidate combines accepted SL2-030-A manuscript-independent project creation with accepted UI-06 reference workspaces. Neither package was reimplemented.

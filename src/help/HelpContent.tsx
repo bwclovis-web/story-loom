@@ -2638,7 +2638,11 @@ export function HelpContent() {
           </p>
           <p>
             Development arcs use the same approval words as other records: draft, proposed, approved, superseded, and
-            unresolved. A series arc can contain book arcs. The series development plan covers overall arc, long-term
+            unresolved. On a character profile, <L>{CHARACTER_DEVELOPMENT.participants}</L> lists this character with the
+            other eligible same-book and series-shared characters. Adding an arc from Relationships starts a relationship
+            arc that includes this character once; adding an arc from Character development keeps the existing development
+            template. A variant foundation still cannot be this same character, and a binary relationship still cannot
+            link a record to itself. A series arc can contain book arcs. The series development plan covers overall arc, long-term
             goals, and unresolved threads across books; each book can also hold its own plan (external goal, internal
             need, active misbelief, arc type, turning points, and carry-forward consequences) without copying the whole
             profile.             Continuity holds knowledge items and state changes, including opening and closing facets and a

@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, was accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, was accepted by the author on 2026-12-19. The bounded Character Profile Relationships defect correction was accepted by the author on 2026-12-20. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -709,3 +709,26 @@ Combined keyboard verification is incomplete: Tab and Escape automation did not 
 ### Remaining authorization
 
 The author authorized integration, publication, and controlled local deployment of this accepted combined release. UI-07 remains unauthorized. The functional increment is not advanced. The temporary series membership reader switch stays. No authoritative manuscript write or schema migration is authorized.
+
+## Character Profile Relationships participant acceptance (2026-12-20)
+
+Status: accepted by the author on 2026-12-20. Reviewer: author. Scope: bounded Character Profile Relationships defect correction. This section accepts that correction only. It does not complete A1, A2, SL2-018, or SL2-037. It does not begin UI-07.
+
+The acceptance record is [increments/CHARACTER-PROFILE-RELATIONSHIPS-ACCEPTANCE.md](increments/CHARACTER-PROFILE-RELATIONSHIPS-ACCEPTANCE.md). HEAD before this acceptance commit is `f814d7d842366adc3dab26a007c90a50ec34dc6e`. The candidate fingerprint is `316b79f51a5a106fc0f8067ecb4cb1a76179ee2cdef1882398697d7bfe0d2832`. The verified isolated BUILD_ID is `V4BBh6gBNmePPYcYeWgm3`.
+
+| Check | Evidence |
+|---|---|
+| Candidate identity | HEAD, candidate fingerprint, and isolated BUILD_ID matched the accepted candidate before this recording. |
+| Participants | The originating character is listed with other eligible same-book and series-shared characters. A new Relationships arc includes that character once. |
+| Preserved restrictions | Variant foundations still exclude self. Binary RecordRelation self-links remain prohibited. |
+| Reused verification | Affected tests 7 files / 60 passed. Full regression 235 files / 1276 passed. Typecheck exit 0. Isolated build BUILD_ID `V4BBh6gBNmePPYcYeWgm3`. |
+| Isolated browser checks | Disposable invented fixtures on `local/character-participant-defect-verify/runtime.db` at `127.0.0.1:2146`. |
+| Schema | No Prisma schema or migration change against baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. |
+
+### Known limitations
+
+SL2-037 remains deferred. Combined keyboard verification from the previous combined release remains incomplete. The deferred non-integer population save defect remains open. An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`. WCAG conformance is not certified. A1, A2, SL2-018, and SL2-030 remain incomplete.
+
+### Remaining authorization
+
+The author authorized integration, publication, and controlled local deployment of this accepted defect correction. UI-07 remains unauthorized. Unaccepted WP7d remainder changes stay outside this release. The functional increment is not advanced. The temporary series membership reader switch stays. No authoritative manuscript write or schema migration is authorized.

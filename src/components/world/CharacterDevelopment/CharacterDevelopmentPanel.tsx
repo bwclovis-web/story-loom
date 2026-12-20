@@ -95,6 +95,13 @@ import { AUTHORITY_STATUSES, type AuthorityStatus } from "@/domain/statuses";
 import type { Issue } from "@/domain/issues";
 import type { DossierMarkdownArchive } from "@/domain/characterDossierUpgrade";
 import { emptyDossierMarkdownArchive } from "@/domain/characterDossierUpgrade";
+import {
+  addParticipantId,
+  newRelationshipParticipantIds,
+  otherCharacterChoices,
+  relationshipParticipantChoices,
+  removeParticipantId,
+} from "@/domain/characterParticipantCatalog";
 import { CHARACTER_DEVELOPMENT as LABELS, CHARACTER_DOSSIER_UPGRADE, CHARACTER_MIGRATION_HOLD } from "@/ui/labels";
 import {
   acceptCharacterReviewAction,
@@ -175,6 +182,14 @@ function blankArc(): DevelopmentArc {
     stakes: "",
     notes: "",
     milestones: [],
+  };
+}
+
+function blankRelationshipArc(originatorId: string): DevelopmentArc {
+  return {
+    ...blankArc(),
+    template: "relationship",
+    participantRecordIds: newRelationshipParticipantIds(originatorId),
   };
 }
 
@@ -685,7 +700,7 @@ export function CharacterDevelopmentPanel({
                 {LABELS.archetypes}
                 <HelpPopover label={LABELS.archetypes}>{LABELS.conceptHelp.primaryShadowArchetype}</HelpPopover>
               </summary>
-              <ArchetypeFields profile={profile} catalog={catalog} onChange={setProfile} />
+              <ArchetypeFields profile={profile} catalog={catalog} recordId={recordId} onChange={setProfile} />
             </details>
           </div>
         ) : null}
@@ -713,11 +728,14 @@ export function CharacterDevelopmentPanel({
         {currentTab === "relationships" ? (
           <div className="stack">
             <p className="small muted">{LABELS.metaNotDuplicated}</p>
-            {relationshipArcs.length ? (
-              <ArcFields profile={profile} catalog={catalog} onChange={setProfile} arcs={relationshipArcs} staleMilestoneIds={staleMilestoneIds} />
-            ) : (
-              <EmptyState>{LABELS.noArcs}</EmptyState>
-            )}
+            <ArcFields
+              profile={profile}
+              catalog={catalog}
+              onChange={setProfile}
+              arcs={relationshipArcs}
+              staleMilestoneIds={staleMilestoneIds}
+              createArc={() => blankRelationshipArc(recordId)}
+            />
           </div>
         ) : null}
         {currentTab === "capabilities" ? (
@@ -740,7 +758,14 @@ export function CharacterDevelopmentPanel({
             <BookPlanFields profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
             <MilestoneSummary profile={profile} />
             {profile.arcs.length === 0 ? <EmptyState>{LABELS.noArcs}</EmptyState> : null}
-            <ArcFields profile={profile} catalog={catalog} onChange={setProfile} arcs={profile.arcs} staleMilestoneIds={staleMilestoneIds} />
+            <ArcFields
+              profile={profile}
+              catalog={catalog}
+              onChange={setProfile}
+              arcs={profile.arcs}
+              staleMilestoneIds={staleMilestoneIds}
+              createArc={blankArc}
+            />
           </div>
         ) : null}
         {currentTab === "continuity" ? (
@@ -750,7 +775,7 @@ export function CharacterDevelopmentPanel({
             <DevelopmentTimeline profile={profile} catalog={catalog} />
             <HistoricalStateViewer profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
             <KnowledgeFields profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
-            <HistoryFields profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
+            <HistoryFields profile={profile} catalog={catalog} projectId={projectId} recordId={recordId} onChange={setProfile} />
           </div>
         ) : null}
       </div>
@@ -1884,10 +1909,12 @@ function PsychologyFields({
 function ArchetypeFields({
   profile,
   catalog,
+  recordId,
   onChange,
 }: {
   profile: CharacterDevelopment;
   catalog: DevelopmentCatalog;
+  recordId: string;
   onChange: (next: CharacterDevelopment) => void;
 }) {
   const update = (id: string, patch: Partial<ArchetypeAssignment>) =>
@@ -1960,7 +1987,7 @@ function ArchetypeFields({
               onChange={(event) => update(archetype.id, { relationshipRecordId: event.target.value || null })}
             >
               <option value="">{LABELS.none}</option>
-              {catalog.characters.map((character) => (
+              {otherCharacterChoices(catalog.characters, recordId).map((character) => (
                 <option key={character.id} value={character.id}>
                   {character.label}
                 </option>
@@ -2064,12 +2091,14 @@ function ArcFields({
   onChange,
   arcs,
   staleMilestoneIds,
+  createArc,
 }: {
   profile: CharacterDevelopment;
   catalog: DevelopmentCatalog;
   onChange: (next: CharacterDevelopment) => void;
   arcs: DevelopmentArc[];
   staleMilestoneIds: string[];
+  createArc: () => DevelopmentArc;
 }) {
   const replace = (arc: DevelopmentArc) => onChange({ ...profile, arcs: profile.arcs.map((item) => (item.id === arc.id ? arc : item)) });
   return (
@@ -2168,15 +2197,15 @@ function ArcFields({
             </div>
             <fieldset>
               <legend>{LABELS.participants}</legend>
-              {catalog.characters.map((character) => (
+              {relationshipParticipantChoices(catalog.characters).map((character) => (
                 <Checkbox
                   key={character.id}
                   className="small"
                   checked={arc.participantRecordIds.includes(character.id)}
                   onChange={(event) => {
                     const participantRecordIds = event.target.checked
-                      ? [...arc.participantRecordIds, character.id]
-                      : arc.participantRecordIds.filter((id) => id !== character.id);
+                      ? addParticipantId(arc.participantRecordIds, character.id)
+                      : removeParticipantId(arc.participantRecordIds, character.id);
                     replace({ ...arc, participantRecordIds });
                   }}
                   label={character.label}
@@ -2228,7 +2257,7 @@ function ArcFields({
                   }}
                 >
                   <option value="">{LABELS.none}</option>
-                  {catalog.characters.map((character) => (
+                  {relationshipParticipantChoices(catalog.characters).map((character) => (
                     <option key={character.id} value={character.id}>
                       {character.label}
                     </option>
@@ -2260,7 +2289,7 @@ function ArcFields({
           </div>
         </details>
       ))}
-      <Button type="button" variant="secondary" onClick={() => onChange({ ...profile, arcs: [...profile.arcs, blankArc()] })}>
+      <Button type="button" variant="secondary" onClick={() => onChange({ ...profile, arcs: [...profile.arcs, createArc()] })}>
         {LABELS.addArc}
       </Button>
     </div>
@@ -2843,11 +2872,13 @@ function HistoryFields({
   profile,
   catalog,
   projectId,
+  recordId,
   onChange,
 }: {
   profile: CharacterDevelopment;
   catalog: DevelopmentCatalog;
   projectId: string;
+  recordId: string;
   onChange: (next: CharacterDevelopment) => void;
 }) {
   const [selectedBookId, setSelectedBookId] = useState(projectId);
@@ -3015,7 +3046,7 @@ function HistoryFields({
             }
           >
             <option value="">{LABELS.none}</option>
-            {catalog.characters.map((character) => (
+            {otherCharacterChoices(catalog.characters, recordId).map((character) => (
               <option key={character.id} value={character.id}>
                 {character.label}
               </option>

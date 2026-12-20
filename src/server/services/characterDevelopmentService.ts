@@ -32,6 +32,7 @@ import {
   type ReviewObservation,
   type SeriesMatrixRow,
 } from "@/domain/characterDevelopment";
+import { uniqueParticipantIds } from "@/domain/characterParticipantCatalog";
 import { errorIssue, type Issue } from "@/domain/issues";
 import { sha256 } from "@/domain/json";
 import type { JsonObject } from "@/domain/json";
@@ -177,9 +178,16 @@ export async function saveCharacterDevelopment(
     }
   }
   const previous = readCharacterDevelopment(record.fields).profile;
-  const guarded = guardApprovedBookStates(previous, input.profile, input.allowApprovedBookRewrite === true);
+  const profile = {
+    ...input.profile,
+    arcs: input.profile.arcs.map((arc) => ({
+      ...arc,
+      participantRecordIds: uniqueParticipantIds(arc.participantRecordIds),
+    })),
+  };
+  const guarded = guardApprovedBookStates(previous, profile, input.allowApprovedBookRewrite === true);
   if (!guarded.ok) throw new MutationRejectedError([errorIssue("INVALID_CHANGE", guarded.message)]);
-  const fields = withCharacterDevelopment(record.fields, input.profile);
+  const fields = withCharacterDevelopment(record.fields, profile);
   const batch = await updateRecord(db, projectId, {
     recordId: record.id,
     expectedRevision: input.expectedRevision,
@@ -187,7 +195,7 @@ export async function saveCharacterDevelopment(
     unlockProtected: input.unlockProtected,
   });
   const saved = batch.outcomes.find((item) => item.recordId === record.id);
-  return { revision: saved?.newRevision ?? input.expectedRevision + 1, profile: input.profile };
+  return { revision: saved?.newRevision ?? input.expectedRevision + 1, profile };
 }
 
 function guardApprovedBookStates(
