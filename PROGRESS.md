@@ -8,6 +8,10 @@
 - Rollback: stop the current 2112 process and start the predecessor dist `.next-wp7d-character-release-deploy`, BUILD_ID `3pe-Gf_VG3RdAEh1t8_R8`, from commit `85746c02e3e1f051a0cead26cd22e17b4810ba80`. Do not overwrite `prisma/dev.db` for an application rollback. After any `reference_copy` rows exist, that older application cannot restore a portable backup that contains `reference_copy`; use the pre-copy SQLite snapshot. Storybook on port 6006 was left running.
 - This release does not complete A1-WP7 or A1, does not begin UI-07, does not implement WP7D-COPY-U1 through WP7D-COPY-U9, and does not advance the functional increment.
 
+## CHAR-CTX backlog amendment published (Dec 20, 2026)
+
+- After the WP7d release, the preserved CHAR-CTX-01 through CHAR-CTX-08 documentation amendment was appended to published Master Backlog v3.1. WP7D-COPY-U1 through WP7D-COPY-U9 remain. All 41 SL2 packages remain. Lineage is in `docs/development/CHAR-CTX-BACKLOG-LINEAGE.md`. This is documentation only. It does not authorize CHAR-CTX implementation, A2 or A3 advancement, or a functional increment change.
+
 ## A1-WP7d simple reference copying accepted (Dec 20, 2026)
 
 - The author accepted the bounded A1-WP7d simple reference-copying package. The acceptance record is `docs/development/increments/A1-WP7D-COPY-ACCEPTANCE.md`. Historical membership-only WP7d and WP7d remainder acceptance records stay unchanged.

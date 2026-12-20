@@ -155,3 +155,110 @@ These notes are requirements for a future authorized increment. They are not ver
 | WP7D-COPY-U7 | Group successful copy results by destination book. | SL2-028 presentation. |
 | WP7D-COPY-U8 | Support large reference collections, responsive layouts and keyboard navigation. | SL2-031 for large collections. SL2-028 for responsive layout. SL2-029 for keyboard navigation. |
 | WP7D-COPY-U9 | Align reference-copying presentation with the approved UI-07 design direction. | UI-07 remains the design-track owner and stays unauthorized. SL2-028 remains the functional design-system owner until that later authorization. |
+
+## Character identity, knowledge and narrative context
+
+Approved by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package, authorize implementation, schema changes, data migration, or an expansion of A1 or A2. It does not interrupt A1-WP7d. Runtime completion remains unverified.
+
+These requirements extend existing packages. They do not introduce a competing knowledge, chronology, or character-identity model. Locked ADRs stay in force. No locked ADR requires amendment for this recording. One implementation tension needs later author review: an approved series development plan is currently rendered as established profile context. ADR-022, ADR-037, and ADR-065 keep planning intention distinct from realized character state. Approving a plan does not by itself make intended later development current.
+
+### Ownership
+
+SL2-006 (P0, A) owns stable character identity, optional foundations, and identity variants (ADR-023, ADR-024, ADR-044, ADR-045, ADR-046, ADR-047). Parallel-world counterparts remain distinct identities. Ordinary progression stays the same identity.
+
+SL2-003 (P0, A/B) owns authority, claims, and the separation of planned, proposed, and established state (ADR-021, ADR-029, ADR-065). SL2-012 supplies planned-versus-written comparison.
+
+SL2-004 (P0, A/B) owns narrative-history and story-point resolution (ADR-020, ADR-032, ADR-051, ADR-072). SL2-011 owns cross-book chronology and historical states (ADR-056 through ADR-061). Event occurrence, manuscript depiction, and revelation stay independent (ADR-060). Reader knowledge follows selected draft and presentation cutoff, not fictional chronology (ADR-035). Publication order, series order, and fictional chronology stay independent (ADR-006).
+
+SL2-010 (P1, A/B) owns holder-specific knowledge acquisition, persistence, transfer, and retention (ADR-033, ADR-066, ADR-067, ADR-068). Knowledge does not transfer across variants. Series membership and reference availability are not knowledge (ADR-007).
+
+SL2-009 (P1, A/B) owns planned revelation order, mysteries, and reader-facing disclosure (ADR-034, ADR-069). SL2-015 (P0, A/B) applies those boundaries to assistant retrieval and spoiler isolation (ADR-070, ADR-096). The author retains unrestricted access. Reader, character, POV, and assistant contexts receive the applicable boundary.
+
+SL2-038 (P1, A/B) owns configurable profile definitions. SL2-040 (P1, B) hosts later character-development workspace inspection. SL2-014 remains dossier conversion. None of these packages creates a second identity or knowledge store.
+
+A1 remains series workspace and ownership. A2 remains character and reference foundations. A3 remains minimum narrative context and knowledge. These notes do not move any item into the current A1-WP7d release.
+
+### Requirements
+
+These notes are requirements for a future authorized increment. They are not verified.
+
+| ID | Priority | Requirement | Owning packages | Recommended placement |
+|---|---|---|---|---|
+| CHAR-CTX-01 | High | Story-point-aware knowledge and spoiler filtering across structured profiles, dossier prose, series plans, arcs, and contextual references. | SL2-010, SL2-003, SL2-004, SL2-015 | A3 |
+| CHAR-CTX-02 | High | Explicit cross-book knowledge scope, acquisition, persistence, and resolution. | SL2-010, SL2-004, SL2-011 | A3 |
+| CHAR-CTX-03 | High | Separate event chronology, character knowledge acquisition, manuscript presentation order, planned revelation order, and reader knowledge. | SL2-004, SL2-011, SL2-010, SL2-009, SL2-003 | A3 |
+| CHAR-CTX-04 | High | Controlled creation and management of parallel-world character identity variants. | SL2-006 | A2 remainder of SL2-006 |
+| CHAR-CTX-05 | High | Explicit separation of planned character development from resolved or established character state in views and assistant context. | SL2-003, SL2-012, SL2-006, SL2-040, SL2-015 | A3, after SL2-006 identity |
+| CHAR-CTX-06 | Medium | Individual field inheritance within grouped Foundation, Voice, and Behaviour sections. | SL2-006, SL2-038 | A2 remainder of SL2-006 |
+| CHAR-CTX-07 | Medium | Clear differentiation between unset character presence and inferred or default displayed presence. | SL2-006 | A2 remainder of SL2-006 |
+| CHAR-CTX-08 | Medium | Author-facing inspection of the foundational character baseline, including established, inherited, and overridden traits. | SL2-006, SL2-040 | A2 remainder of SL2-006; SL2-040 hosts later workspace inspection |
+
+### Dependencies
+
+- Stable character record IDs and explicit manuscript associations (SL2-006, ADR-047).
+- Series membership and scoped availability without treating either as knowledge or assistant permission (A1, ADR-007).
+- One shared narrative-context resolver for identity, history, chronology, presentation, and perspective (SL2-004, ADR-032, ADR-110).
+- Authority that never infers canon (SL2-003, ADR-029).
+- Assistant filtering before transmission (SL2-015, ADR-096).
+- CHAR-CTX-01, CHAR-CTX-02, CHAR-CTX-03, and CHAR-CTX-05 depend on CHAR-CTX-04 only where a variant identity is in view. Variant knowledge stays independent either way (ADR-023, ADR-066).
+
+### Acceptance criteria
+
+CHAR-CTX-01:
+
+- A selected story point filters character knowledge from structured profile fields, dossier prose, series plans, arcs, and contextual references.
+- Drafting, character, POV, reader, and assistant contexts omit later or unauthorized material. The author can still inspect the unrestricted record.
+- Filtering uses the existing narrative-point and knowledge resolvers. It does not add a second spoiler store.
+
+CHAR-CTX-02:
+
+- Knowledge records name holder, book scope, acquisition point, and whether the knowledge persists into later books.
+- Carry-forward is an explicit author record. Series membership, shared references, or appearance in another book do not create knowledge.
+- Resolution at a later-book story point uses that recorded persistence. It does not copy the source knowledge onto another identity.
+
+CHAR-CTX-03:
+
+- Event occurrence order, character acquisition point, manuscript presentation order, planned revelation order, and reader knowledge remain separately inspectable.
+- A flashback or delayed revelation does not rewrite occurrence order or grant reader knowledge from chronology alone (ADR-035, ADR-060).
+
+CHAR-CTX-04:
+
+- The author can create a parallel-world variant as a new stable character identity linked to an optional foundation.
+- Memories, relationships, knowledge, arcs, lived experiences, and canon approval stay independent on each variant (ADR-023).
+- Creation and later management are author-reviewed. Shared past is not inferred (ADR-024).
+
+CHAR-CTX-05:
+
+- Planned arcs, series plans, and intended later states stay labeled as plans in profile views and assistant context.
+- Resolved or established state uses approved, unplanned, story-point-applicable records only.
+- Saving or approving a plan does not mark the planned development complete (ADR-022, ADR-037, ADR-065).
+
+CHAR-CTX-06:
+
+- A variant can inherit, override, suppress, or extend one Foundation, Voice, or Behaviour field without inheriting the whole group (ADR-023, ADR-045).
+- Inherited, overridden, and local values keep provenance. Arcs, knowledge, lived experience, and capabilities still never inherit.
+
+CHAR-CTX-07:
+
+- Unset presence stays unset. The interface does not display an inferred or default presence as if the author had recorded it.
+- Unknown, absent, introduced, returning, and present stay distinct where those states are recorded (ADR-043).
+
+CHAR-CTX-08:
+
+- The author can inspect the foundational baseline and see which traits are established on this identity, inherited from the foundation, or overridden locally.
+- Inspection does not write, merge, or auto-approve traits.
+
+### Existing coverage and remaining gaps
+
+Current Living Character Profile support already keeps one dossier identity, additive `fields.characterDevelopment`, variant links with group-level `inheritedKeys`, independent variant knowledge, story-point state and knowledge resolution, drafting/editorial/planning writing modes, and cycle prevention. `storyOrder` does not use manuscript position as chronology. Help already states that a bible fact is not automatic character knowledge and that variants do not share knowledge, lived experience, capabilities, secrets, or arcs.
+
+Remaining gaps:
+
+- CHAR-CTX-01: writing context filters structured knowledge and omits dossier prose from the dialogue slice, but continuity and spoiler slices can still include unstructured dossier prose without story-point filtering. Approved series plans are included without a story-point check.
+- CHAR-CTX-02: `knowledgeWindowOpen` currently hides a knowledge item when its `bookProjectId` differs from the point's book. That prevents silent leakage and also leaves no explicit later-book persistence record.
+- CHAR-CTX-03: event order, scene anchors, and manuscript order exist as separate mechanisms. Planned revelation order and reader knowledge are not yet a complete character-facing separation across those five orders.
+- CHAR-CTX-04: a dossier can be linked to a foundation as a parallel-world counterpart. Controlled creation of a new variant identity, and later management of that identity, remain incomplete.
+- CHAR-CTX-05: planned knowledge and unplanned state resolution exist. Continuity context can still list planned milestones, and an approved series plan is labeled established profile. That labeling is the author-review tension named above.
+- CHAR-CTX-06: inheritance is selected for whole groups `foundation`, `voice`, and `behavior`. Book voice already fills blank override fields individually. Foundation and Behaviour do not yet inherit field by field.
+- CHAR-CTX-07: missing book presence is read and displayed as `present`.
+- CHAR-CTX-08: `inheritedTraits` can classify inherited and overridden group values. The character profile view does not yet present that baseline inspection.
