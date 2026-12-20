@@ -370,20 +370,25 @@ async function addBackupDependents(
   },
 ) {
   const projectIds = [...ctx.memberSet];
-  const [pins, cards, maps, placeRelations, recordRelations] = await Promise.all([
+  const [pins, cards, maps, boards, placeRelations, recordRelations] = await Promise.all([
     db.worldMapPin.findMany({
       where: { projectId: { in: projectIds } },
-      select: { id: true, projectId: true, recordId: true },
+      select: { id: true, projectId: true, recordId: true, mapId: true },
       orderBy: { id: "asc" },
     }),
     db.boardCard.findMany({
       where: { projectId: { in: projectIds } },
-      select: { id: true, projectId: true, recordId: true, imageId: true, kind: true },
+      select: { id: true, projectId: true, recordId: true, imageId: true, kind: true, boardId: true },
       orderBy: { id: "asc" },
     }),
     db.worldMap.findMany({
       where: { projectId: { in: projectIds } },
       select: { id: true, projectId: true, imageId: true, title: true },
+      orderBy: { id: "asc" },
+    }),
+    db.board.findMany({
+      where: { projectId: { in: projectIds } },
+      select: { id: true, title: true },
       orderBy: { id: "asc" },
     }),
     db.placeRelation.findMany({
@@ -398,6 +403,9 @@ async function addBackupDependents(
     }),
   ]);
 
+  const mapTitles = new Map(maps.map((map) => [map.id, map.title]));
+  const boardTitles = new Map(boards.map((board) => [board.id, board.title]));
+
   for (const pin of pins) {
     if (!pin.recordId) continue;
     await classifySeriesReference(db, ctx, {
@@ -407,6 +415,7 @@ async function addBackupDependents(
       recordId: pin.recordId,
       storedScope: ctx.recordsById.get(pin.recordId)?.worldScope ?? null,
       label: `Map pin ${pin.id}`,
+      containerTitle: mapTitles.get(pin.mapId) ?? pin.mapId,
     });
   }
 
@@ -419,6 +428,7 @@ async function addBackupDependents(
         recordId: card.recordId,
         storedScope: ctx.recordsById.get(card.recordId)?.worldScope ?? null,
         label: `Board card ${card.id}`,
+        containerTitle: boardTitles.get(card.boardId) ?? card.boardId,
       });
     }
     if (card.imageId) {
@@ -432,6 +442,7 @@ async function addBackupDependents(
         imageId: image.id,
         storedScope: ctx.recordsById.get(image.recordId)?.worldScope ?? null,
         label: `Board card ${card.id} image`,
+        containerTitle: boardTitles.get(card.boardId) ?? card.boardId,
       });
     }
   }
@@ -447,6 +458,7 @@ async function addBackupDependents(
       imageId: image.id,
       storedScope: ctx.recordsById.get(image.recordId)?.worldScope ?? null,
       label: `Map ${map.title}`,
+      containerTitle: map.title,
     });
   }
 
@@ -458,6 +470,7 @@ async function addBackupDependents(
       fromRecordId: relation.fromRecordId,
       toRecordId: relation.toRecordId,
       scope: relation.scope,
+      containerTitle: "Relationships",
     });
   }
   for (const relation of recordRelations) {
@@ -468,6 +481,7 @@ async function addBackupDependents(
       fromRecordId: relation.fromRecordId,
       toRecordId: relation.toRecordId,
       scope: relation.scope,
+      containerTitle: "Relationships",
     });
   }
 }
@@ -490,6 +504,7 @@ async function classifySeriesReference(
     imageId?: string;
     storedScope: string | null;
     label: string;
+    containerTitle?: string | null;
   },
 ) {
   const record = ctx.recordsById.get(input.recordId);
@@ -534,6 +549,7 @@ async function classifySeriesReference(
         currentAvailable,
         hypotheticalAvailable,
         trashed: Boolean(record.trashedAt),
+        containerTitle: input.containerTitle ?? null,
         explanation: `${input.label} cites ${record.title} in the same book. Same-project references stay valid after membership ends.`,
       }),
     );
@@ -557,6 +573,7 @@ async function classifySeriesReference(
         currentAvailable,
         hypotheticalAvailable,
         trashed: Boolean(record.trashedAt),
+        containerTitle: input.containerTitle ?? null,
         explanation: `${input.label} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} cites ${record.title} stored in ${ctx.titles.get(record.projectId) ?? record.projectId}. After membership ends, a version 2 portable backup would be unrestorable while this row remains.`,
       }),
     );
@@ -580,6 +597,7 @@ async function classifyRelation(
     fromRecordId: string;
     toRecordId: string;
     scope: string;
+    containerTitle?: string | null;
   },
 ) {
   const from = ctx.recordsById.get(input.fromRecordId);
@@ -608,6 +626,7 @@ async function classifyRelation(
         currentAvailable: current,
         hypotheticalAvailable: current,
         trashed: Boolean(from.trashedAt || to.trashedAt),
+        containerTitle: input.containerTitle ?? "Relationships",
         explanation: `Book-scoped relation ${input.dependentId} stays in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId}. Leaving the series does not rewrite it.`,
       }),
     );
@@ -656,6 +675,7 @@ async function classifyRelation(
         currentAvailable,
         hypotheticalAvailable,
         trashed: Boolean(from.trashedAt || to.trashedAt),
+        containerTitle: input.containerTitle ?? "Relationships",
         explanation: `Series-scoped relation ${input.dependentId} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} joins ${from.title} and ${to.title}. After membership ends, a version 2 portable backup would be unrestorable while this relation remains.`,
       }),
     );

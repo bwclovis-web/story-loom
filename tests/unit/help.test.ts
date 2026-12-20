@@ -38,4 +38,10 @@ describe("How to use help", () => {
   it("keeps destructive database commands out of the help", () => {
     expect(helpSource).not.toMatch(/db:reset|migrate reset/);
   });
+
+  it("cites the reviewed blocking-dependent removal controls", () => {
+    expect(helpSource).toContain("SERIES_DETACH.resolveHeading");
+    expect(helpSource).toContain("SERIES_DETACH.resolveConfirmApply");
+    expect(helpSource).toContain("SERIES_DETACH.keepChoice");
+  });
 });

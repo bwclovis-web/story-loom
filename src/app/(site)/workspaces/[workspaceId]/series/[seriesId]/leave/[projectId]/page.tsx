@@ -9,7 +9,7 @@ import { NotFoundError } from "@/server/services/errors";
 import { previewDetachFromSeries } from "@/server/services/seriesDetachPreviewService";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
 import { HOME, NAV, SERIES_DETACH, SERIES_ORDER } from "@/ui/labels";
-import { applySeriesDetachFormAction } from "../detach-actions";
+import { applySeriesDetachFormAction, applySeriesDetachResolveFormAction } from "../detach-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +62,12 @@ export default async function LeaveSeriesPreviewPage({
           <Banner tone="warn">{preview.issues[0]?.message ?? SERIES_DETACH.rejected}</Banner>
         ) : null}
         {preview.status === "ready" ? (
-          <SeriesDetachPreview preview={preview.preview} action={applySeriesDetachFormAction} result={result ?? null} />
+          <SeriesDetachPreview
+            preview={preview.preview}
+            action={applySeriesDetachFormAction}
+            resolveAction={applySeriesDetachResolveFormAction}
+            result={result ?? null}
+          />
         ) : null}
       </>
     );
