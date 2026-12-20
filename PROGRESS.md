@@ -1,5 +1,13 @@
 # Progress
 
+## A1-WP7d simple reference copying released (Dec 20, 2026)
+
+- The author confirmed the write pause and authorized the controlled local release of accepted A1-WP7d simple reference copying. Published commit `a2d823f1e542f65de00775aeee53768d828b42cf` is on local `main` and `origin/main`. Application and test source on that commit matches the accepted fingerprint `a21400d67affe4c0b6727644e5fcfc504b8886824a83e77a0bca8a213c9545d8` after newline normalization.
+- Fresh preservation backup: `backups/2026-12-20T16-44-56-618Z-a1-wp7d-copy-release`. SQLite snapshot `dev.db` SHA-256 `aa1fd1a3221019b6703c6924a885d3b47a22557eab46bb79294e947f446d2e17`, 311681024 bytes. Restore verification into `restore-check.db` matched the snapshot inventory. Backup mirror stayed disabled (`mirrorDir` null).
+- Port 2112 now serves production dist `.next-wp7d-copy-release-deploy`, BUILD_ID `MIgrTwEiMbZ_w7d3V_L3f`, against `prisma/dev.db` with `WORDLY_SERIES_MEMBERSHIP_READER=on`. Non-mutating smoke: home, World, and Copy references returned 200. Copy references states that opening the page writes nothing. No live copy was applied. Post-deploy inventory matched the pre-release inventory: 2 workspaces, 9 projects, 438 records, 95 trashed, 274 protected, 1291 revisions, 0 invalid hashes, 53 chapters, 146 scenes, 7 links, 97 images, 79 packages, 77 imports, 72 dictionary entries, 51 migrations. Source kinds remain autosave, change_package, markdown_import, restore, and ui. No `reference_copy` rows were written.
+- Rollback: stop the current 2112 process and start the predecessor dist `.next-wp7d-character-release-deploy`, BUILD_ID `3pe-Gf_VG3RdAEh1t8_R8`, from commit `85746c02e3e1f051a0cead26cd22e17b4810ba80`. Do not overwrite `prisma/dev.db` for an application rollback. After any `reference_copy` rows exist, that older application cannot restore a portable backup that contains `reference_copy`; use the pre-copy SQLite snapshot. Storybook on port 6006 was left running.
+- This release does not complete A1-WP7 or A1, does not begin UI-07, does not implement WP7D-COPY-U1 through WP7D-COPY-U9, and does not advance the functional increment.
+
 ## A1-WP7d simple reference copying accepted (Dec 20, 2026)
 
 - The author accepted the bounded A1-WP7d simple reference-copying package. The acceptance record is `docs/development/increments/A1-WP7D-COPY-ACCEPTANCE.md`. Historical membership-only WP7d and WP7d remainder acceptance records stay unchanged.

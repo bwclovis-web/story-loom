@@ -805,3 +805,7 @@ WP7D-COPY-U1 through WP7D-COPY-U9 remain deferred. Dedicated unshare-on-detach, 
 ### Remaining authorization
 
 The author authorized acceptance recording, coordinated integration, publication, and controlled local deployment of this accepted package. UI-07 remains unauthorized. The deferred copy-usability requirements stay unimplemented. The functional increment is not advanced. The temporary series membership reader switch stays. No schema migration or A1 closure is authorized.
+
+### Release verification
+
+The author confirmed the write pause and the accepted package was published and deployed on 2026-12-20. Published commit `a2d823f1e542f65de00775aeee53768d828b42cf`. Production dist `.next-wp7d-copy-release-deploy`, BUILD_ID `MIgrTwEiMbZ_w7d3V_L3f`. Fresh backup `backups/2026-12-20T16-44-56-618Z-a1-wp7d-copy-release`, snapshot SHA-256 `aa1fd1a3221019b6703c6924a885d3b47a22557eab46bb79294e947f446d2e17`. Post-deploy inventory matched the pre-release inventory. Non-mutating smoke included the Copy references route and did not apply a copy. Rollback predecessor: commit `85746c02e3e1f051a0cead26cd22e17b4810ba80`, dist `.next-wp7d-character-release-deploy`, BUILD_ID `3pe-Gf_VG3RdAEh1t8_R8`. After `reference_copy` rows exist, rollback to that older application needs the pre-copy SQLite snapshot. This release verification does not complete A1, begin UI-07, or advance the functional increment. CHAR-CTX documentation lineage is recorded separately in [CHAR-CTX-BACKLOG-LINEAGE.md](CHAR-CTX-BACKLOG-LINEAGE.md).
