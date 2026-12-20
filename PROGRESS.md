@@ -1,5 +1,13 @@
 # Progress
 
+## Combined WP7d and Character Profile Relationships release accepted (Dec 20, 2026)
+
+- The author accepted the verified combined WP7d reviewed-removal and Character Profile Relationships integration candidate. The acceptance record is `docs/development/increments/COMBINED-WP7D-CHARACTER-RELATIONSHIPS-ACCEPTANCE.md`. Historical Character Profile Relationships, membership-only WP7d, and WP7d remainder acceptance records stay unchanged.
+- Accepted integration commit `b54231da2754cd577527d11f49eab4671de73c38`. Verified isolated BUILD_ID `a1wJ5nF39W5F6kR31dZ6f`. Application source fingerprint `5db04884644978edd1616bad8f2f34d3f214a18b1c2c709dedd7a382ea9e5dd5`.
+- Combined verification reused: affected tests 8 files / 55 passed; full regression 236 files / 1291 passed; typecheck exit 0; isolated production build exit 0. Isolated browser checks covered both relationship participant workflows, reviewed dependent removal, subsequent detach, and version 2 restore.
+- Map-image association removal remains refused. Copying, dedicated unshare-on-detach, ownership transfer, WP7f, remaining WP8, reader-switch retirement, UI-07, and reference copying stay unauthorized.
+- No schema change. A1 and broader WP7d remain incomplete. The author authorized coordinated integration, publication, and controlled local deployment of this accepted combined release. This acceptance does not migrate the authoritative database or complete A1.
+
 ## A1-WP7d remainder reviewed removal accepted (Dec 20, 2026)
 
 - The author accepted the corrected bounded A1-WP7d reviewed-removal package. The acceptance record is `docs/development/increments/A1-WP7D-REMAINDER-ACCEPTANCE.md`. Historical membership-only WP7d acceptance stays unchanged.
