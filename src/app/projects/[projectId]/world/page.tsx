@@ -20,7 +20,7 @@ import { WorldRecentAccessed } from "@/components/world/WorldRecentAccessed";
 import { WorldRecordIcon } from "@/components/world/WorldDestinationIcon";
 import { Plus } from "lucide-react";
 import { WorldKindBrowse } from "@/components/world/WorldReferenceFilters";
-import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { stableStringify } from "@/domain/json";
 import { getDb } from "@/server/db";
 import { listProjectCoverHashes } from "@/server/services/coverService";

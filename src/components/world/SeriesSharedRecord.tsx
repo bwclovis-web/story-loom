@@ -20,8 +20,8 @@ import { WorldProfileSection } from "@/app/projects/[projectId]/records/[recordI
 import { CharacterDevelopmentSection } from "@/app/projects/[projectId]/records/[recordId]/CharacterDevelopmentSection";
 import type { JsonObject } from "@/domain/json";
 import { ReferenceWorkspace } from "@/components/world/ReferenceWorkspace";
-import { SectionNavigator } from "@/components/world/referenceWorkspace";
-import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+import { SectionNavigator } from "@/components/world/referenceWorkspaceUi";
+import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { getDb } from "@/server/db";
 import { listRecordImages, recordImagePublicPath } from "@/server/services/imageService";
 import { referenceTabVisibility } from "@/world/referenceTabs";

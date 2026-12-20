@@ -2,14 +2,14 @@
 
 Workstream: design.
 Package: UI-06 reference workspaces.
-Status: UI-06 reference workspaces accepted. Isolated integration, presentation corrections, WP7e reconciliation, and the final smoke check are complete.
+Status: UI-06 reference workspaces accepted. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, is accepted. Isolated integration, presentation corrections, WP7e reconciliation, and the final smoke check are complete.
 Baseline: `ff648fabdbe72e81a1a09da87eb78afce122288f` (`design/ui-06-baseline`).
 Verification baseline: `ff648fabdbe72e81a1a09da87eb78afce122288f` plus accepted repair `2050002eb13916f26c00a8c6a4b8cccfa2beed2e` (`origin/repair/sc-source-completeness`).
 Accepted functional baseline: `d6170eb168865492e2cf188f1d3bdee4301bf7c1` (`origin/main`).
 Date: 2026-12-19.
 Approving author: explicit author instruction for the first bounded UI-06 stage; later repair incorporation; later acceptance of the refined Storybook visual direction; later authorization to correct two outstanding defects and integrate on an isolated runtime; later acceptance of bounded A2 connectivity at `0cc8bb85b890fabaae06ce4e56cf0759bac181e6`; later authorization of bounded presentation corrections; later authorization of the final bounded presentation and acceptance correction pass; later acceptance of bounded WP7e at `d6170eb168865492e2cf188f1d3bdee4301bf7c1`; later approval of the bounded UI-06 implementation and visual direction subject to the reconciled-build smoke check; later formal UI-06 acceptance after that smoke check passed.
 
-Functional authority remains `docs/development/CURRENT-INCREMENT.md`. This record does not advance that increment, does not revoke A2 SL2-018 or any other functional package, and does not certify A-G01 through A-G16. The accepted design baseline remains `ff648fa`. The latest formally accepted functional baseline is `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. WP7e has landed on that baseline and is incorporated. This isolated combined candidate also incorporates accepted SL2-030-A from local `main` at `ebf6c6d3091b6bd04da34703ac4337621e1cdd33`. Combined typecheck and the isolated production build failed on this Windows checkout because `referenceWorkspace/` collides with `ReferenceWorkspace.tsx`. That combination is not a `main` update and is not combined-release acceptance. Production design documentation under `docs/design/production/` stays as recovered on the design baseline.
+Functional authority remains `docs/development/CURRENT-INCREMENT.md`. This record does not advance that increment, does not revoke A2 SL2-018 or any other functional package, and does not certify A-G01 through A-G16. The accepted design baseline remains `ff648fa`. The latest formally accepted functional baseline is `d6170eb168865492e2cf188f1d3bdee4301bf7c1`. WP7e has landed on that baseline and is incorporated. This isolated combined candidate also incorporates accepted SL2-030-A from local `main` at `ebf6c6d3091b6bd04da34703ac4337621e1cdd33`. The first combined typecheck and isolated production build failed on this Windows checkout because `referenceWorkspace/` collided with `ReferenceWorkspace.tsx`. The author then authorized a bounded module-path repair: the UI-06 directory is now `referenceWorkspaceUi`, and `ReferenceWorkspace.tsx` is unchanged. Corrected-candidate typecheck and isolated production build passed, BUILD_ID `mHLLRNtWElXilKjvA0q_d`. Accepted UI-06 presentation and behavior stay. The author later accepted that corrected combined release, including the Windows compatibility correction. Combined keyboard verification remains incomplete. The deferred non-integer population save defect stays open. An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`. Historical UI-06 acceptance wording stays unchanged. UI-07 remains unauthorized. Production design documentation under `docs/design/production/` stays as recovered on the design baseline.
 
 D0 remains open. PDS-01 through PDS-09 remain approved design direction. UI-02 remains accepted at `250ccb79cb61157913a0ddd7da5fe4a9f5315c65`. UI-03 remains accepted at `ea093a460ca7d5f02fec949fda5a45d1798cb510`. UI-04 core palettes remain accepted at `766c42cb2d8c0cc12a81b8acc96b700d478b0208`. UI-04b remains accepted at `3e9802db1394c0f2d92c166310be6ad5982cebc4`. UI-04c remains accepted at `142221281e87738f6567129e648211572077b58d`. UI-05 remains accepted. The A2 SL2-018 picker remains accepted at `de3cba76365062c7f42a2223616041562c389d7c`. Production design documentation recovery remains accepted. UI-06 is accepted. UI-07, UI-08, and UI-09 remain unauthorized. UI-08 retains the other eight approved appearances.
 
@@ -140,7 +140,9 @@ This acceptance does not begin UI-07, UI-08, or UI-09. It does not authorize pro
 
 ## Known limitations
 
+- Combined keyboard verification is incomplete. Tab and Escape automation did not move focus or close the create dialog.
 - The live Living World Profile save path still accepts a non-integer population amount. That defect is pre-existing, deferred, and needs separate functional authorization.
+- An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`.
 - Original visual references remain private local evidence. Synthetic Storybook compositions remain gallery evidence and must not become application default assets.
 - Proposed token contracts are not live aliases, defaults, or imported production code.
 - Outstanding ADR amendments remain unadopted.
@@ -150,7 +152,7 @@ This acceptance does not begin UI-07, UI-08, or UI-09. It does not authorize pro
 
 ## Stop gate
 
-UI-06 is accepted for the bounded reference-workspace package only. Do not begin UI-07, UI-08, or UI-09. Do not add new A2 connectivity or architectural changes. Do not migrate or deploy. Do not push or advance `main`. The accepted candidate may be committed and published on a dedicated UI-06 transfer branch for local integration. Do not open `prisma/dev.db`. Do not replace port 2112.
+UI-06 remains accepted for the bounded reference-workspace package. The corrected combined WP7e, SL2-030-A, and UI-06 release is accepted. Do not begin UI-07, UI-08, or UI-09. Do not add new A2 connectivity or architectural changes. Do not advance the functional increment. The author authorized integration, publication, and controlled local deployment of the accepted combined release. That authorization does not authorize UI-07 implementation.
 
 ## Rollback
 

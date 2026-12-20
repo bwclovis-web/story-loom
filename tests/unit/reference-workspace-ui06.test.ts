@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { numberDocumentHeadings } from "@/components/world/referenceWorkspace/sectionNumbering";
+import { numberDocumentHeadings } from "@/components/world/referenceWorkspaceUi/sectionNumbering";
 import {
   DEFAULT_SPLIT_RATIO,
   clampSplitRatio,
@@ -7,14 +7,14 @@ import {
   splitRatioFromPointer,
   splitPanesAreUsable,
   splitShouldFallback,
-} from "@/components/world/referenceWorkspace/splitRatio";
-import { visibleProfileFields } from "@/components/world/referenceWorkspace/profileFields";
+} from "@/components/world/referenceWorkspaceUi/splitRatio";
+import { visibleProfileFields } from "@/components/world/referenceWorkspaceUi/profileFields";
 import { emptyCharacterDevelopment } from "@/domain/characterDevelopment";
 import { emptyWorldProfile } from "@/domain/worldProfile";
 import { getBuiltinWorldProfileDefinition } from "@/world/worldProfileRegistry";
 import { CHARACTER_DEVELOPMENT, REFERENCE_FORM, WORLD_PROFILE } from "@/ui/labels";
 import { SAMPLE_CHARACTER_CARDS, SAMPLE_CHARACTER_PROFILE } from "@/storybook/referenceWorkspaceFixtures";
-import { resolveActiveHeadingId } from "@/components/world/referenceWorkspace/sectionScroll";
+import { resolveActiveHeadingId } from "@/components/world/referenceWorkspaceUi/sectionScroll";
 
 describe("UI-06 section numbering", () => {
   it("numbers nested headings without changing ids or text", () => {

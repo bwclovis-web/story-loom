@@ -14,9 +14,9 @@ import {
   useReferenceProfileEditRequest,
 } from "@/components/world/ReferenceProfileEditContext";
 import type { AuthorityStatus } from "@/domain/statuses";
-import { ReferenceSplitView } from "@/components/world/referenceWorkspace";
+import { ReferenceSplitView } from "@/components/world/referenceWorkspaceUi";
 import { CHARACTER_DEVELOPMENT, REFERENCE_FORM, WORLD, WORLD_PROFILE } from "@/ui/labels";
-import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import {
   referenceTabFromHash,
   referenceTabHref,

@@ -43,8 +43,8 @@ import {
   type WorldHistoryCatalog,
 } from "@/components/world/WorldProfileHistorySection";
 import { saveWorldProfileAction } from "@/app/projects/[projectId]/records/[recordId]/world-upgrade/actions";
-import { SectionNavigator } from "@/components/world/referenceWorkspace";
-import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+import { SectionNavigator } from "@/components/world/referenceWorkspaceUi";
+import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { cn } from "@/ui/cn";
 
 function cloneProfile(profile: WorldProfile): WorldProfile {

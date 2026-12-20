@@ -5,9 +5,9 @@ import {
   type CharacterDevelopment,
 } from "@/domain/characterDevelopment";
 import { emptyWorldProfile, type WorldProfile } from "@/domain/worldProfile";
-import type { ReferenceCollectionCardModel } from "@/components/world/referenceWorkspace/ReferenceCollectionCard";
-import type { ReferenceCollectionTableRow } from "@/components/world/referenceWorkspace/ReferenceCollectionTable";
-import type { ReferenceDocumentSection } from "@/components/world/referenceWorkspace/ReferenceDocument";
+import type { ReferenceCollectionCardModel } from "@/components/world/referenceWorkspaceUi/ReferenceCollectionCard";
+import type { ReferenceCollectionTableRow } from "@/components/world/referenceWorkspaceUi/ReferenceCollectionTable";
+import type { ReferenceDocumentSection } from "@/components/world/referenceWorkspaceUi/ReferenceDocument";
 import { SAMPLE_PROJECT_ID } from "@/storybook/fixtures";
 
 export const SAMPLE_REFERENCE_HREF = `/projects/${SAMPLE_PROJECT_ID}/records/rec_sample_catalogue`;

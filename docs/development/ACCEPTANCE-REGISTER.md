@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, was accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -686,3 +686,26 @@ The deferred non-integer population save defect remains open. WCAG conformance i
 ### Remaining authorization
 
 Author review of this isolated candidate. A Windows import-path repair, if wanted, needs separate authorization. No push, deploy, UI-07, or authoritative database write.
+
+## Combined WP7e, SL2-030-A, and UI-06 acceptance (2026-12-19)
+
+Status: accepted by the author on 2026-12-19. Reviewer: author. Scope: corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction. This section accepts that combined release. It does not complete A1, A2, SL2-018, or SL2-030. It does not begin UI-07. Historical WP7e, SL2-030-A, and UI-06 acceptance wording stays unchanged. The earlier combined-integration section remains the record of the failed first combined typecheck and build.
+
+The acceptance record is [increments/COMBINED-UI-06-SL2-030-A-ACCEPTANCE.md](increments/COMBINED-UI-06-SL2-030-A-ACCEPTANCE.md). HEAD before this acceptance commit is `1c6883a5b3972cfe93236583d471751b17120cf0`. The working-tree fingerprint is `215083ddc2b52db1e327cd7062d0acfefb98dc246d1ac8fa89601cf110520208`. The source fingerprint is `f3e73654d75b80df5988d009d240ed2c782d6b7e29b6c431cab0b4ef5a67f373`. The verified isolated BUILD_ID is `mHLLRNtWElXilKjvA0q_d`. The Windows repair renamed the UI-06 directory to `referenceWorkspaceUi` and left `ReferenceWorkspace.tsx` unchanged.
+
+| Check | Evidence |
+|---|---|
+| Candidate identity | HEAD, working-tree fingerprint, source fingerprint, and isolated BUILD_ID matched the accepted candidate before this recording. |
+| Windows compatibility correction | Directory rename plus import-path updates only. Git records `ReferenceWorkspace.tsx` and `referenceWorkspaceUi/` as distinct paths. |
+| Reused verification | Affected tests 14 files / 71 passed. Full regression 233 files / 1264 passed. Typecheck exit 0. Isolated build BUILD_ID `mHLLRNtWElXilKjvA0q_d`. |
+| Isolated browser checks | Combined release plan on disposable `local/verify/runtime.db` at `127.0.0.1:2138`. |
+| Historical records | WP7e, SL2-030-A, and UI-06 acceptance files were not rewritten. |
+| Schema | No Prisma schema or migration change against accepted local `main` `ebf6c6d3091b6bd04da34703ac4337621e1cdd33`. |
+
+### Known limitations
+
+Combined keyboard verification is incomplete: Tab and Escape automation did not move focus or close the create dialog. The deferred non-integer population save defect remains open. An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`. WCAG conformance is not certified. A1, A2, SL2-018, and SL2-030 remain incomplete.
+
+### Remaining authorization
+
+The author authorized integration, publication, and controlled local deployment of this accepted combined release. UI-07 remains unauthorized. The functional increment is not advanced. The temporary series membership reader switch stays. No authoritative manuscript write or schema migration is authorized.

@@ -15,8 +15,8 @@ import {
   type CharacterDevelopment,
   type ProfileSection,
 } from "@/domain/characterDevelopment";
-import { SectionNavigator } from "@/components/world/referenceWorkspace";
-import "@/components/world/referenceWorkspace/referenceWorkspace.css";
+import { SectionNavigator } from "@/components/world/referenceWorkspaceUi";
+import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { CHARACTER_DEVELOPMENT as LABELS } from "@/ui/labels";
 import { cn } from "@/ui/cn";
 
