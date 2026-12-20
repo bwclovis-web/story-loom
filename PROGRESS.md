@@ -1,5 +1,23 @@
 # Progress
 
+## A1-WP7d remainder reviewed removal accepted (Dec 20, 2026)
+
+- The author accepted the corrected bounded A1-WP7d reviewed-removal package. The acceptance record is `docs/development/increments/A1-WP7D-REMAINDER-ACCEPTANCE.md`. Historical membership-only WP7d acceptance stays unchanged.
+- Accepted candidate fingerprint `5ca7918c1708ee821f9f908f11d1e26f514378769f82ccc9ba2dffe2678cabcf`. Baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. Application source fingerprint `a1b18fdbc9a848cff4992123dae2661f405b621334755aeee5c246e6c1dc42b9`. Verified isolated BUILD_ID `dcEwxSrt1prsF_o5Nv1uX`.
+- Every blocking dependent defaults to Keep. A board card that cites both a record and an image is one Keep or Remove decision. Trusted keyboard Tab, arrow, and Space operate those radios. Pins, cards, and relationships are described as still present; Trash copy refers only to the cited reference. Internal identifiers stay under Technical details.
+- Map-image association removal remains refused because `WorldMap.imageId` is required. Copying, dedicated unshare-on-detach, ownership transfer, WP7f, remaining WP8, and reader-switch retirement stay unauthorized.
+- Isolated verification reused from the corrected candidate: affected tests 5 files / 36 passed; full regression 234 files / 1279 passed; typecheck exit 0; isolated production build exit 0. Isolated browser checks used disposable invented fixtures.
+- No schema change. A1 and broader WP7d remain incomplete. The author authorized acceptance recording, commit, and coordinated integration with the separately accepted Character Profile Relationships defect release. Combined integration stops at the coordinated release gate. This acceptance does not push, deploy, migrate, or begin UI-07.
+
+## A1-WP7d remainder: reviewed removal of blocking dependents (Dec 19, 2026)
+
+- The author authorized this bounded remainder slice on the accepted combined baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. Implementation is in the dedicated worktree `local/a1-wp7d-remainder`. This note does not accept the candidate, complete A1-WP7 or A1, or authorize copy, unshare-on-detach, ownership transfer, schema change, reader-switch retirement, WP7f, remaining WP8, commit, push, deploy, or migration.
+- The leave preview still writes nothing. Each blocking dependent now names the affected book, container, dependent type, and cited reference. Pins, cards, and relationships are not Trash items; the page says the dependent is still present and separately says whether the cited reference is in the Trash. Internal identifiers stay under Technical details. A board card that cites both a record and an image is one Keep or Remove decision; the server still requires every citation for that card. Every dependent defaults to Keep. Confirmed removal deletes only selected blocking pins, board cards, and series-scoped relations. Membership stays. After removal the preview refreshes. Membership-only detach remains a separate confirmation.
+- Final acceptance of the reviewed-removal candidate was withheld pending a bounded usability and keyboard correction. Trusted keyboard Tab, arrow, and Space operate the Keep/Remove radios and confirmation checkbox. Earlier Tab and Space failures came from untrusted browser-automation events. A grouped board-card Remove now submits every citation row for that card. The form no longer treats the grouped decision key as a preview identifier.
+- Map-image association removal is refused. `WorldMap.imageId` is required, so clearing it would delete the map, its pins, or need a schema change. The map, pins, and image stay.
+- Selected removals are validated against the current preview, workspace, and this operation. Invalid, duplicated, or manipulated identifiers write nothing. All selected removals succeed together or none are applied. A workspace backup is written and checked before and after the destructive write.
+- Copy, dedicated unshare-on-detach, ownership transfer, WP7f, remaining WP8, and A1 closure stay outstanding. UI-07 Storybook work is separately authorized. Shared Help, labels, and PROGRESS stay author-owned for merge.
+
 ## Combined UI-06 and SL2-030-A candidate (Dec 19, 2026)
 
 - This isolated candidate combines accepted SL2-030-A manuscript-independent project creation with accepted UI-06 reference workspaces. Neither package was reimplemented.

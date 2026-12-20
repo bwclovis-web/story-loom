@@ -865,9 +865,24 @@ export function HelpContent() {
             Same-book manuscript links, scene locations, Weave world references, facts, and reading pins stay valid.
             Cross-book pins, cards, map images, and series-scoped relations that cite another member are blocking,
             because detach would make a version 2 portable backup unrestorable while those rows remain. Detach is
-            refused while a blocking dependency remains. Series-shared references that siblings can open today are
-            availability changes. Those changes are shown and must be confirmed. They do not by themselves refuse
-            detach. Leave-shared cannot keep sibling availability after membership ends. Move-to-book is unavailable.
+            refused while a blocking dependency remains. Each blocking row names the dependent, the affected book, the
+            container, the dependent type, and the cited reference. Pins, cards, and relationships are not Trash items;
+            the page says the dependent is still present, and separately says whether the cited reference is in the
+            Trash. Internal identifiers stay under Technical details. A board card that cites both a record and an image
+            is one Keep or Remove decision.
+            Series-shared references that siblings can open today are availability changes. Those changes are shown and
+            must be confirmed. They do not by themselves refuse detach. Leave-shared cannot keep sibling availability
+            after membership ends. Move-to-book is unavailable.
+          </p>
+          <p>
+            Under <L>{SERIES_DETACH.resolveHeading}</L>, every blocking dependent starts as <L>{SERIES_DETACH.keepChoice}</L>.
+            A board card that cites both a record and an image is one decision. Choose <L>{SERIES_DETACH.removeChoice}</L> only
+            for a pin, card, or series-scoped relation you want gone.
+            Confirm <L>{SERIES_DETACH.resolveConfirmLabel}</L> and choose <L>{SERIES_DETACH.resolveConfirmApply}</L>.
+            That removes only the selected dependents. The cited records, images, maps, boards, and membership stay.
+            A map image cannot be removed on this page, because a map must keep its image. After a successful removal,
+            the preview refreshes and the book is still in the series. <L>{SERIES_DETACH.resolveCancel}</L> returns every
+            choice to Keep and writes nothing.
           </p>
           <p>
             If no blocking dependency remains, confirm <L>{SERIES_DETACH.confirmLabel}</L> and choose{" "}
@@ -875,7 +890,7 @@ export function HelpContent() {
             identity, manuscript, revisions, record ownership, stored scopes, and leftover series name. Other books keep
             their stored positions. The detached book remains openable as a standalone book. A stale confirmation, a
             changed availability consequence, or a backup that would become unrestorable writes nothing. Detach does not
-            copy, unshare, delete, or relocate anything.
+            copy, unshare, or relocate anything. Removal of a blocking dependent is a separate reviewed step.
           </p>
         </Sub>
       </Section>

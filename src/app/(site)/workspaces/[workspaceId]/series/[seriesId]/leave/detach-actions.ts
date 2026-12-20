@@ -2,10 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { seriesDetachPath } from "@/domain/seriesDetachPreview";
+import { selectedSeriesDetachItemIdsFromForm, seriesDetachPath } from "@/domain/seriesDetachPreview";
 import { seriesOrderPath } from "@/domain/seriesOrder";
 import { getDb } from "@/server/db";
 import { applyDetachFromSeries } from "@/server/services/seriesDetachApplyService";
+import {
+  applyReviewedDependentRemoval,
+  SERIES_DETACH_MAP_IMAGE_LIMITATION,
+} from "@/server/services/seriesDetachResolveService";
 
 export async function applySeriesDetachFormAction(formData: FormData): Promise<void> {
   const workspaceId = String(formData.get("workspaceId") ?? "");
@@ -31,5 +35,36 @@ export async function applySeriesDetachFormAction(formData: FormData): Promise<v
     redirect(`/projects/${projectId}`);
   }
   const code = result.issues[0]?.code ?? "rejected";
+  redirect(`${path}?result=${encodeURIComponent(code)}`);
+}
+
+export async function applySeriesDetachResolveFormAction(formData: FormData): Promise<void> {
+  const workspaceId = String(formData.get("workspaceId") ?? "");
+  const seriesId = String(formData.get("seriesId") ?? "");
+  const projectId = String(formData.get("projectId") ?? "");
+  const previewToken = String(formData.get("previewToken") ?? "");
+  const confirmed = formData.get("confirm") === "yes";
+  const path = seriesDetachPath(workspaceId, seriesId, projectId);
+  if (!confirmed) redirect(`${path}?result=resolve-confirm`);
+
+  const selectedItemIds = selectedSeriesDetachItemIdsFromForm(formData);
+  const result = await applyReviewedDependentRemoval(getDb(), {
+    workspaceId,
+    seriesId,
+    projectId,
+    previewToken,
+    confirmed,
+    selectedItemIds,
+  });
+
+  revalidatePath(path);
+  if (result.status === "applied") {
+    redirect(`${path}?result=removed`);
+  }
+  const issue = result.issues[0];
+  if (issue?.message === SERIES_DETACH_MAP_IMAGE_LIMITATION) {
+    redirect(`${path}?result=MAP_IMAGE`);
+  }
+  const code = issue?.code ?? "resolve-rejected";
   redirect(`${path}?result=${encodeURIComponent(code)}`);
 }

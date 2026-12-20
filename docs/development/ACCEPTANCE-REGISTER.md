@@ -1,6 +1,6 @@
 # Acceptance register
 
-Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, was accepted by the author on 2026-12-19. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
+Status: A0 complete and accepted by the author on 2026-12-17. Reviewer: author. Baseline: HEAD `94c60388408adda0dfa843b0160efb5979a2ff08` on `main`, plus the uncommitted A0.3b and A0.5 working tree that was later committed as `2cc2e5d89cdbed3681cdf3c3c2ba0fbac5fd3c48`. A1-WP1, A1-WP2, A1-WP8a, and A1-WP3 were accepted by the author on 2026-12-17. A1-WP4 Phase A was accepted by the author on 2026-12-18. The A1-WP4 version 2 portable backup consistency correction was accepted by the author on 2026-12-18. A1-WP4, including cutover Checkpoints A through K, was accepted by the author on 2026-12-18. A1-WP5, atomic series book ordering, was accepted by the author on 2026-12-18. A1-WP6, the Series workspace, library integration, and book navigation, was accepted by the author on 2026-12-18. A1-WP7a, Series creation and membership management, was accepted by the author on 2026-12-18. A1-WP7b, Series Trash, restoration, and protected deletion, was accepted by the author on 2026-12-18. A1-WP7c, the read-only Series detachment dependency preview, was accepted by the author on 2026-12-18. A1-WP7e, assignment, mapping, and template reconciliation, was accepted by the author on 2026-12-19. SL2-030-A, bounded manuscript-independent project creation, was accepted by the author on 2026-12-19. UI-06 reference workspaces were accepted by the author on 2026-12-19. The corrected combined WP7e, SL2-030-A, and UI-06 release, including the Windows compatibility correction, was accepted by the author on 2026-12-19. The corrected bounded A1-WP7d reviewed-removal package was accepted by the author on 2026-12-20. A1 is not complete. SL2-030 as a whole is not complete. A1-WP8 as a whole is not complete. A-G01 through A-G16 are not certified.
 
 | Gate | Requirement | Status |
 |---|---|---|
@@ -709,3 +709,28 @@ Combined keyboard verification is incomplete: Tab and Escape automation did not 
 ### Remaining authorization
 
 The author authorized integration, publication, and controlled local deployment of this accepted combined release. UI-07 remains unauthorized. The functional increment is not advanced. The temporary series membership reader switch stays. No authoritative manuscript write or schema migration is authorized.
+
+## A1-WP7d remainder reviewed-removal acceptance (2026-12-20)
+
+Status: accepted by the author on 2026-12-20. Reviewer: author. Scope: corrected bounded A1-WP7d reviewed removal of blocking dependents. This section accepts that slice only. Historical membership-only WP7d acceptance stays unchanged. This section does not complete the original broader WP7d scope, A1-WP7, or A1. It does not begin UI-07.
+
+The acceptance record is [increments/A1-WP7D-REMAINDER-ACCEPTANCE.md](increments/A1-WP7D-REMAINDER-ACCEPTANCE.md). HEAD before this acceptance commit is `f814d7d842366adc3dab26a007c90a50ec34dc6e`. The candidate fingerprint is `5ca7918c1708ee821f9f908f11d1e26f514378769f82ccc9ba2dffe2678cabcf`. The application source fingerprint is `a1b18fdbc9a848cff4992123dae2661f405b621334755aeee5c246e6c1dc42b9`. The verified isolated BUILD_ID is `dcEwxSrt1prsF_o5Nv1uX`.
+
+| Check | Evidence |
+|---|---|
+| Candidate identity | HEAD, candidate fingerprint, application source fingerprint, and isolated BUILD_ID matched the accepted candidate before this recording. |
+| Reviewed removal | Selected blocking pins, board cards, and series-scoped relations can be removed after explicit confirmation. Keep is the default. Membership-only detach stays a separate confirmation. |
+| Grouped board cards | A board card that cites both a record and an image is one Keep or Remove decision. Remove submits every citation row. The server still refuses a partial selection and deletes the card once. |
+| Keyboard | Trusted Tab, arrow, and Space operate the Keep/Remove radios and confirmation checkbox. Earlier Tab and Space failures came from untrusted browser-automation events. |
+| Map-image limitation | Map-image association removal is refused. `WorldMap.imageId` is required. The map, pins, and image stay. |
+| Reused verification | Affected tests 5 files / 36 passed. Full regression 234 files / 1279 passed. Typecheck exit 0. Isolated build BUILD_ID `dcEwxSrt1prsF_o5Nv1uX`. |
+| Isolated browser checks | Disposable invented fixtures under `local/a1-wp7d-remainder/local/verify/` at `127.0.0.1:2141` and `127.0.0.1:2142`. Trusted keyboard mixed removal, remaining grouped-card and relation removal, and version 2 restore succeeded. |
+| Schema | No Prisma schema or migration change against baseline `f814d7d842366adc3dab26a007c90a50ec34dc6e`. |
+
+### Known limitations
+
+Map-image association removal remains refused. Broader WP7d copying, dedicated unsharing, and ownership transfer remain outstanding. Combined keyboard verification from the previous combined release remains incomplete. The deferred non-integer population save defect remains open. An unrelated tracked collision remains between `tests/helpers.ts` and `tests/helpers/`. WCAG conformance is not certified. A1, A1-WP7, A2, SL2-018, and SL2-030 remain incomplete.
+
+### Remaining authorization
+
+The author authorized acceptance recording, commit, and coordinated integration of this accepted package with the separately accepted Character Profile Relationships defect release. UI-07 remains unauthorized. The character participant correction must stay. The functional increment is not advanced. The temporary series membership reader switch stays. Combined integration stops at the coordinated release gate. No push, deploy, authoritative manuscript write, or schema migration is authorized.

@@ -1637,7 +1637,7 @@ export const SERIES_DETACH = {
   preview: (title: string) => `Preview leaving this series: ${title}`,
   heading: "Preview leaving this series",
   lead: "This preview names what leaving the series would affect. Opening it writes nothing.",
-  writesNothing: "Until you confirm, membership, ownership, stored scopes, pins, cards, relations, and manuscript content stay as they are.",
+  writesNothing: "Until you confirm a removal or a detach, membership, ownership, stored scopes, pins, cards, relations, and manuscript content stay as they are.",
   bookLine: (book: string, series: string, position: number | null) =>
     `${book} is a member of ${series}${position == null ? ", with series position unset" : `, series position ${position}`}.`,
   scopeLine: "Stored scope and effective availability are listed separately. Availability is not ownership.",
@@ -1655,7 +1655,7 @@ export const SERIES_DETACH = {
   infoNone: "No informational consequence was listed.",
   choicesHeading: "Later resolution choices",
   choicesLead:
-    "Detach does not collect or apply a resolution choice. A later package may refuse, unshare, copy with a new identity and provenance, or remove a blocking dependent after review.",
+    "Detach does not collect or apply a resolution choice. This page can remove a selected blocking pin, card, or series-scoped relation after review. Copy, unshare, move-to-book, and leave-shared stay later or unavailable.",
   choiceLabel: (id: string, available: boolean) => {
     const names: Record<string, string> = {
       refuse: "Refuse",
@@ -1667,8 +1667,7 @@ export const SERIES_DETACH = {
     };
     return `${names[id] ?? id}${available ? "" : " (unavailable)"}`;
   },
-  itemTitle: (recordTitle: string | null, kind: string, dependentId: string | null) =>
-    `${recordTitle ?? kind}${dependentId ? ` · ${dependentId}` : ""}`,
+  itemTitle: (recordTitle: string | null, kind: string) => recordTitle ?? SERIES_DETACH.kindLabel(kind),
   itemMeta: (input: {
     homeTitle: string | null;
     viewingTitle: string | null;
@@ -1687,24 +1686,110 @@ export const SERIES_DETACH = {
         ? null
         : `After membership ends ${input.hypotheticalAvailable ? "available" : "unavailable"}`,
       input.direction === "none" ? null : input.direction,
-      input.trashed ? "Includes a trashed record" : null,
+      input.trashed ? "Cited reference is in the Trash" : "Cited reference is not in the Trash",
     ]
       .filter(Boolean)
       .join(". ") + ".",
+  itemFacts: (input: {
+    viewingTitle: string | null;
+    containerTitle: string | null;
+    kind: string;
+    recordTitle: string | null;
+  }) =>
+    [
+      input.viewingTitle ? `Affected book ${input.viewingTitle}` : null,
+      input.containerTitle ? `Container ${input.containerTitle}` : null,
+      `Type ${SERIES_DETACH.kindLabel(input.kind)}`,
+      input.recordTitle ? `Cited reference ${input.recordTitle}` : null,
+    ]
+      .filter(Boolean)
+      .join(". ") + ".",
+  dependentPresent: (kind: string) => {
+    if (kind === "world_map_pin") return "This map pin is still on the map. Pins are not Trash items.";
+    if (kind === "board_card" || kind === "board_card_image") {
+      return "This board card is still on the board. Cards are not Trash items.";
+    }
+    if (kind === "place_relation" || kind === "record_relation") {
+      return "This relationship is still stored. Relationships are not Trash items.";
+    }
+    if (kind === "world_map_image") return "This map still uses its image. Map images are not Trash items.";
+    return "This dependent is still present. Dependents of this kind are not Trash items.";
+  },
+  citedTrashStatus: (trashed: boolean) =>
+    trashed
+      ? "The cited reference is in the Trash."
+      : "The cited reference is not in the Trash.",
+  groupedCardNote:
+    "This board card is one physical card. It is listed once even when it cites both a record and an image. Choosing Remove deletes that card. The cited record and image stay. The server still checks every citation for the card.",
+  technicalSummary: "Technical details",
+  technicalIds: (input: {
+    itemId: string;
+    dependentId: string | null;
+    recordId: string | null;
+    kind: string;
+  }) =>
+    [
+      `Preview row ${input.itemId}`,
+      input.dependentId ? `Dependent id ${input.dependentId}` : null,
+      input.recordId ? `Cited record id ${input.recordId}` : null,
+      `Kind ${input.kind}`,
+    ]
+      .filter(Boolean)
+      .join(". ") + ".",
+  kindLabel: (kind: string) => {
+    const names: Record<string, string> = {
+      world_map_pin: "Map pin",
+      board_card: "Board card",
+      board_card_image: "Board image card",
+      world_map_image: "Map image",
+      place_relation: "Place relationship",
+      record_relation: "Record relationship",
+    };
+    return names[kind] ?? kind;
+  },
   back: "Return to series overview",
   rejected: "This leave preview is not available. Nothing was written.",
   schema: "This database does not have a complete series schema. This page will not migrate the database.",
   breadcrumb: "Breadcrumb",
-  blocked: "Detach is refused while a blocking dependency remains. Clear that dependency with the existing pin, card, map, or relation control, then preview again. Nothing was written.",
+  blocked:
+    "Detach is refused while a blocking dependency remains. Review each blocking dependent below. Keep is the default. Removal and leaving the series stay separate. Nothing was written.",
+  resolveHeading: "Review blocking dependents",
+  resolveLead:
+    "Each blocking dependent starts as Keep. A board card that cites both a record and an image is one decision. Choose Remove only for the pins, cards, or series-scoped relations you want gone. Confirming removal deletes only those selected dependents. The cited records, images, maps, boards, and series membership stay. After removal, this preview refreshes. Leaving the series still needs its own confirmation.",
+  keepChoice: "Keep",
+  removeChoice: "Remove",
+  keepDescription: "Leave this dependent as it is.",
+  removeDescription: "Delete only this blocking pin, card, or series-scoped relation. The cited record stays.",
+  mapImageLimitation:
+    "This map image cannot be removed here. A map must keep its image. Clearing that association would delete the map, its pins, or require a schema change. The map, its pins, and the image stay.",
+  consequencePin:
+    "Removing this pin takes the marker off the map. The map, its other pins, and the cited record stay. The book remains in the series.",
+  consequenceCard:
+    "Removing this card takes it off the board. The board, the cited record, and any image stay. The book remains in the series.",
+  consequenceRelation:
+    "Removing this series-scoped relationship deletes only that relationship. Both cited records stay. The book remains in the series.",
+  trashedNote:
+    "The cited reference is in the Trash. The dependent itself is still present. Removing the dependent does not restore or permanently delete that record.",
+  activeNote: "The cited reference is not in the Trash. The dependent itself is still present.",
+  resolveConfirmLabel: "Remove only the dependents I marked Remove",
+  resolveConfirmApply: "Remove selected dependents",
+  resolveCancel: "Keep all dependents",
+  resolveConfirmLead:
+    "Confirming removes only the dependents marked Remove. Unselected dependents stay. Membership stays. A stale preview, a changed dependent, or a backup that cannot be restored writes nothing.",
   confirmLabel: "Remove only this book's series membership",
   confirmApply: "Leave this series",
   confirmLead:
     "Confirming removes only this membership. Project identity, manuscript, revisions, record ownership, stored scopes, and other books' positions stay. Availability changes listed above will take effect. Former siblings will no longer open series-shared records that this membership made available.",
   resultDetached: "The confirmed book left this series. It remains openable as a standalone book. Only membership was removed.",
+  resultRemoved:
+    "The selected blocking dependents were removed. Membership is unchanged. Review the refreshed preview before leaving the series.",
   resultConfirm: "Confirm the detach before membership is removed. Nothing was written.",
+  resultResolveConfirm: "Confirm the selected removals before they are written. Nothing was written.",
   resultStale: "The series, books, stored scopes, dependents, or availability consequences changed after this preview. Nothing was written.",
   resultBlocked: "Detach is refused while a blocking dependency remains. Nothing was written.",
   resultRejected: "This detach was refused. Nothing was written.",
+  resultResolveRejected: "This removal was refused. Nothing was written.",
+  resultMapImage: "A map must keep its image. That association was not removed. Nothing was written.",
 } as const;
 
 export const SERIES_ORDER = {

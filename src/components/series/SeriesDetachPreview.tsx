@@ -3,8 +3,16 @@ import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpHint } from "@/components/HelpHint";
+import { SeriesDetachResolveForm } from "@/components/series/SeriesDetachResolveForm";
+import { SeriesDetachResultFocus } from "@/components/series/SeriesDetachResultFocus";
 import { seriesOrderPath } from "@/domain/seriesOrder";
-import type { SeriesDetachClass, SeriesDetachItem, SeriesDetachPreview as SeriesDetachPreviewModel } from "@/domain/seriesDetachPreview";
+import {
+  groupSeriesDetachBlockingDecisions,
+  isSeriesDetachBoardCardKind,
+  type SeriesDetachClass,
+  type SeriesDetachItem,
+  type SeriesDetachPreview as SeriesDetachPreviewModel,
+} from "@/domain/seriesDetachPreview";
 import { SERIES_DETACH } from "@/ui/labels";
 
 const SECTIONS: Array<{ className: SeriesDetachClass; headingId: string; heading: string; empty: string }> = [
@@ -32,15 +40,18 @@ const SECTIONS: Array<{ className: SeriesDetachClass; headingId: string; heading
 export function SeriesDetachPreview({
   preview,
   action,
+  resolveAction,
   result = null,
 }: {
   preview: SeriesDetachPreviewModel;
   action?: (formData: FormData) => Promise<void>;
+  resolveAction?: (formData: FormData) => Promise<void>;
   result?: string | null;
 }) {
   const blocking = preview.items.some((item) => item.class === "blocking");
   return (
     <div className="series-detach">
+      <SeriesDetachResultFocus result={result} />
       <ResultBanner result={result} />
       <HelpHint anchor="series-detach" topic="leaving a series">
         {SERIES_DETACH.lead}
@@ -74,6 +85,14 @@ export function SeriesDetachPreview({
             <h2 id={section.headingId}>{section.heading}</h2>
             {rows.length === 0 ? (
               <EmptyState>{section.empty}</EmptyState>
+            ) : section.className === "blocking" ? (
+              <ul>
+                {groupSeriesDetachBlockingDecisions(preview.items).map((decision) => (
+                  <li key={decision.key}>
+                    <BlockingDecision item={decision.primary} items={decision.items} />
+                  </li>
+                ))}
+              </ul>
             ) : (
               <ul>
                 {rows.map((row) => (
@@ -86,6 +105,16 @@ export function SeriesDetachPreview({
           </section>
         );
       })}
+      {blocking && resolveAction ? (
+        <SeriesDetachResolveForm
+          items={preview.items}
+          workspaceId={preview.workspaceId}
+          seriesId={preview.seriesId}
+          projectId={preview.leavingProjectId}
+          previewToken={preview.previewToken}
+          action={resolveAction}
+        />
+      ) : null}
       <section aria-labelledby="series-detach-choices">
         <h2 id="series-detach-choices">{SERIES_DETACH.choicesHeading}</h2>
         <p>{SERIES_DETACH.choicesLead}</p>
@@ -106,8 +135,12 @@ export function SeriesDetachPreview({
           <input type="hidden" name="projectId" value={preview.leavingProjectId} />
           <input type="hidden" name="previewToken" value={preview.previewToken} />
           <p>{SERIES_DETACH.confirmLead}</p>
-          <Checkbox name="confirm" value="yes" required label={SERIES_DETACH.confirmLabel} />
-          <Button type="submit">{SERIES_DETACH.confirmApply}</Button>
+          <div className="stack">
+            <Checkbox name="confirm" value="yes" required label={SERIES_DETACH.confirmLabel} />
+            <div className="row">
+              <Button type="submit">{SERIES_DETACH.confirmApply}</Button>
+            </div>
+          </div>
         </form>
       ) : null}
       <p className="row">
@@ -121,16 +154,87 @@ export function SeriesDetachPreview({
 
 function ResultBanner({ result }: { result: string | null }) {
   if (!result) return null;
-  if (result === "confirm" || result === "APPROVAL_MISSING") return <Banner tone="warn">{SERIES_DETACH.resultConfirm}</Banner>;
-  if (result === "STALE_PREVIEW") return <Banner tone="warn">{SERIES_DETACH.resultStale}</Banner>;
-  if (result === "DELETE_BLOCKED") return <Banner tone="warn">{SERIES_DETACH.resultBlocked}</Banner>;
-  return <Banner tone="warn">{SERIES_DETACH.resultRejected}</Banner>;
+  if (result === "removed") {
+    return (
+      <Banner tone="ok" id="series-detach-result" tabIndex={-1}>
+        {SERIES_DETACH.resultRemoved}
+      </Banner>
+    );
+  }
+  const message =
+    result === "confirm" || result === "APPROVAL_MISSING"
+      ? SERIES_DETACH.resultConfirm
+      : result === "resolve-confirm"
+        ? SERIES_DETACH.resultResolveConfirm
+        : result === "STALE_PREVIEW"
+          ? SERIES_DETACH.resultStale
+          : result === "DELETE_BLOCKED"
+            ? SERIES_DETACH.resultBlocked
+            : result === "MAP_IMAGE"
+              ? SERIES_DETACH.resultMapImage
+              : result === "resolve-rejected"
+                ? SERIES_DETACH.resultResolveRejected
+                : SERIES_DETACH.resultRejected;
+  return (
+    <Banner tone="warn" id="series-detach-result" tabIndex={-1}>
+      {message}
+    </Banner>
+  );
+}
+
+function BlockingDecision({ item, items }: { item: SeriesDetachItem; items: SeriesDetachItem[] }) {
+  const groupedCard = items.length > 1 && items.every((row) => isSeriesDetachBoardCardKind(row.kind));
+  const citedTitles = [...new Set(items.map((row) => row.recordTitle).filter(Boolean))].join(" / ");
+  const citedTrashed = items.some((row) => row.trashed);
+  return (
+    <>
+      <p>{SERIES_DETACH.itemTitle(citedTitles || item.recordTitle, groupedCard ? "board_card" : item.kind)}</p>
+      <p>
+        {SERIES_DETACH.itemFacts({
+          viewingTitle: item.viewingTitle,
+          containerTitle: item.containerTitle ?? null,
+          kind: groupedCard ? "board_card" : item.kind,
+          recordTitle: citedTitles || item.recordTitle,
+        })}
+      </p>
+      <p>{SERIES_DETACH.dependentPresent(item.kind)}</p>
+      <p>{SERIES_DETACH.citedTrashStatus(citedTrashed)}</p>
+      {groupedCard ? <p>{SERIES_DETACH.groupedCardNote}</p> : null}
+      <details>
+        <summary>{SERIES_DETACH.technicalSummary}</summary>
+        {items.map((row) => (
+          <p key={row.id} className="muted">
+            {SERIES_DETACH.technicalIds({
+              itemId: row.id,
+              dependentId: row.dependentId,
+              recordId: row.recordId,
+              kind: row.kind,
+            })}
+          </p>
+        ))}
+        <p className="muted">
+          {SERIES_DETACH.itemMeta({
+            homeTitle: item.homeTitle,
+            viewingTitle: item.viewingTitle,
+            storedScope: item.storedScope,
+            currentAvailable: item.currentAvailable,
+            hypotheticalAvailable: item.hypotheticalAvailable,
+            direction: item.direction,
+            trashed: citedTrashed,
+          })}
+        </p>
+        {items.map((row) => (
+          <p key={`${row.id}:explanation`}>{row.explanation}</p>
+        ))}
+      </details>
+    </>
+  );
 }
 
 function DetachItem({ item }: { item: SeriesDetachItem }) {
   return (
     <>
-      <p>{SERIES_DETACH.itemTitle(item.recordTitle, item.kind, item.dependentId)}</p>
+      <p>{SERIES_DETACH.itemTitle(item.recordTitle, item.kind)}</p>
       <p className="muted">
         {SERIES_DETACH.itemMeta({
           homeTitle: item.homeTitle,
