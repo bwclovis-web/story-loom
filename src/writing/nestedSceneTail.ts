@@ -162,3 +162,83 @@ export function docOffsetToChapter(offset: number, locked: readonly LockedRange[
   }
   return offset - removed;
 }
+
+export interface SceneBreakMarker {
+  /** Offset just after the scene-break line in the chapter text. */
+  at: number;
+  sceneId: string;
+  title: string;
+}
+
+/** Pair scene-break lines with linked scenes, in the same order the chapter editor nests them. */
+export function sceneBreakMarkers(doc: string, scenes: readonly NestedSceneInput[]): SceneBreakMarker[] {
+  const bodies = sceneEntries(scenes).filter((scene): scene is SceneEntry & { id: string } => Boolean(scene.id));
+  if (bodies.length === 0) return [];
+  const lines = doc.split("\n");
+  const breaks: number[] = [];
+  let offset = 0;
+  lines.forEach((line, index) => {
+    if (SCENE_BREAK.test(line)) breaks.push(offset + line.length);
+    offset += line.length + (index < lines.length - 1 ? 1 : 0);
+  });
+  const markers: SceneBreakMarker[] = [];
+  const place = (scene: SceneEntry & { id: string }, at: number) => {
+    markers.push({ at, sceneId: scene.id, title: scene.title ?? "" });
+  };
+  if (breaks.length === 0) {
+    for (const scene of bodies) place(scene, doc.length);
+    return markers;
+  }
+  breaks.forEach((at, index) => {
+    const scene = bodies[index];
+    if (scene) place(scene, at);
+  });
+  if (bodies.length > breaks.length) {
+    const at = breaks[breaks.length - 1]!;
+    for (const scene of bodies.slice(breaks.length)) place(scene, at);
+  }
+  return markers;
+}
+
+function sceneBodyBounds(doc: string, range: LockedRange): { start: number; end: number } | null {
+  if (!range.sceneId || range.end <= range.start) return null;
+  const chunk = doc.slice(range.start, range.end);
+  const lead = chunk.match(/^\n*/)?.[0].length ?? 0;
+  const rest = chunk.slice(lead);
+  const trail = rest.match(/\s*$/)?.[0].length ?? 0;
+  const start = range.start + lead;
+  const end = range.end - trail;
+  if (end <= start) return null;
+  return { start, end };
+}
+
+/**
+ * Which saved record holds a quotation in a composed chapter.
+ * Offsets are local to that record's body. A quote that crosses the chapter
+ * and a scene, or that sits only in the blank lines around a scene, is refused.
+ */
+export function passageOwner(
+  doc: string,
+  locked: readonly LockedRange[],
+  start: number,
+  end: number,
+  chapterId: string,
+): { recordId: string; localStart: number; localEnd: number } | null {
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > doc.length) return null;
+  const at = (offset: number): { recordId: string; local: number } | null => {
+    for (const range of locked) {
+      if (offset < range.start || offset >= range.end) continue;
+      const bounds = sceneBodyBounds(doc, range);
+      if (!bounds || offset < bounds.start || offset >= bounds.end || !range.sceneId) return null;
+      return { recordId: range.sceneId, local: offset - bounds.start };
+    }
+    return { recordId: chapterId, local: docOffsetToChapter(offset, locked) };
+  };
+  const left = at(start);
+  const right = at(end - 1);
+  if (!left || !right || left.recordId !== right.recordId) return null;
+  if (left.recordId === chapterId) {
+    return { recordId: chapterId, localStart: left.local, localEnd: docOffsetToChapter(end, locked) };
+  }
+  return { recordId: left.recordId, localStart: left.local, localEnd: right.local + 1 };
+}

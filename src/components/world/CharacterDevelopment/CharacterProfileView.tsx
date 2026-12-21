@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   BEHAVIOR_TEXT_KEYS,
   CAPABILITIES_TEXT_KEYS,
@@ -99,6 +99,17 @@ function labelOf(choices: CatalogChoice[], id: string | null | undefined): strin
   return choices.find((choice) => choice.id === id)?.label ?? id;
 }
 
+function ProfileRegion({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <details id={id} className="world-profile-group" tabIndex={-1}>
+      <summary>
+        <h3>{title}</h3>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 const TAB_LABELS: Record<ProfileSection, string> = {
   identity: LABELS.identityTab,
   psychology: LABELS.psychology,
@@ -171,10 +182,9 @@ export function CharacterProfileView({
         ];
         if (!facts.length && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
-          </section>
+          </ProfileRegion>
         );
       }
       case "psychology": {
@@ -208,8 +218,7 @@ export function CharacterProfileView({
           return null;
         }
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={psychFacts} showEmpty={showEmpty} resolution={resolution} />
             {archetypeLines.length || showEmpty ? (
               <div className="stack" style={{ marginTop: "0.75rem" }}>
@@ -239,7 +248,7 @@ export function CharacterProfileView({
                 </ul>
               </div>
             ) : null}
-          </section>
+          </ProfileRegion>
         );
       }
       case "voice": {
@@ -252,8 +261,7 @@ export function CharacterProfileView({
           .filter((block) => block.facts.some((f) => f.value) || showEmpty);
         if (!facts.some((f) => f.value) && !bookBlocks.length && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
             {bookBlocks.map(({ book, facts: bookFacts }) => (
               <div key={book.projectId} className="stack" style={{ marginTop: "0.75rem" }}>
@@ -261,27 +269,25 @@ export function CharacterProfileView({
                 <FactList facts={bookFacts} showEmpty={showEmpty} />
               </div>
             ))}
-          </section>
+          </ProfileRegion>
         );
       }
       case "behavior": {
         const facts = textFacts(BEHAVIOR_TEXT_KEYS, LABELS.behaviorFields, profile.behavior, showEmpty, "behavior");
         if (!facts.some((f) => f.value) && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
-          </section>
+          </ProfileRegion>
         );
       }
       case "lived": {
         const facts = textFacts(LIVED_EXPERIENCE_TEXT_KEYS, LABELS.livedFields, profile.livedExperience, showEmpty);
         if (!facts.some((f) => f.value) && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={facts} showEmpty={showEmpty} />
-          </section>
+          </ProfileRegion>
         );
       }
       case "capabilities": {
@@ -289,8 +295,7 @@ export function CharacterProfileView({
         const links = profile.capabilities.linkedRecordIds;
         if (!facts.some((f) => f.value) && !links.length && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             <FactList facts={facts} showEmpty={showEmpty} />
             {links.length || showEmpty ? (
               <div className="stack" style={{ marginTop: "0.75rem" }}>
@@ -310,7 +315,7 @@ export function CharacterProfileView({
                 )}
               </div>
             ) : null}
-          </section>
+          </ProfileRegion>
         );
       }
       case "relationships":
@@ -323,8 +328,7 @@ export function CharacterProfileView({
             : profile.arcs;
         if (!arcs.length && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             {arcs.length ? (
               <ul>
                 {arcs.map((arc) => (
@@ -340,7 +344,7 @@ export function CharacterProfileView({
             ) : (
               <p className="small muted">{LABELS.notSet}</p>
             )}
-          </section>
+          </ProfileRegion>
         );
       }
       case "continuity": {
@@ -348,8 +352,7 @@ export function CharacterProfileView({
         const changes = profile.stateChanges;
         if (!knowledge.length && !changes.length && !profile.bookStates.length && !showEmpty) return null;
         return (
-          <section key={section} className="world-profile-group" aria-labelledby={id}>
-            <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
+          <ProfileRegion key={section} id={id} title={TAB_LABELS[section]}>
             {knowledge.length ? (
               <div className="stack">
                 <strong className="small">Knowledge</strong>
@@ -377,7 +380,7 @@ export function CharacterProfileView({
                 </ul>
               </div>
             ) : null}
-          </section>
+          </ProfileRegion>
         );
       }
       default:

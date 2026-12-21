@@ -11,6 +11,7 @@ import {
   type DossierMarkdownArchive,
 } from "@/domain/characterDossierUpgrade";
 import { CHARACTER_MIGRATION_HOLD as LABELS } from "@/ui/labels";
+import { characterFieldLabel } from "./characterFieldLabel";
 
 export function MigrationHoldArchivePanel({
   projectId,
@@ -48,7 +49,7 @@ export function MigrationHoldArchivePanel({
             <article key={item.id} className="panel" style={{ padding: "0.75rem" }}>
               <header className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
                 <strong>
-                  {item.kind.replaceAll("_", " ")} · {item.heading || item.fieldPath}
+                  {item.kind.replaceAll("_", " ")} · {item.heading || characterFieldLabel(item.fieldPath)}
                 </strong>
                 <span className="small muted">
                   {item.decision === "deferred" ? LABELS.deferred : LABELS.retained}

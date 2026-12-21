@@ -28,8 +28,11 @@ import {
   composeChapterWithScenes,
   docOffsetToChapter,
   sceneBodiesFromDoc,
+  sceneBreakMarkers,
   type LockedRange,
+  type NestedSceneInput,
 } from "@/writing/nestedSceneTail";
+import { WRITE } from "@/ui/labels";
 
 export type EditorChrome = "live" | "raw";
 
@@ -66,6 +69,11 @@ export interface MarkdownEditorProps {
   onDomKeyDown?: (event: KeyboardEvent) => void;
   /** Fired when nested-scene locks are discarded or cleared by a rebuild. */
   onUnresolvedLocksChange?: (unresolved: readonly UnresolvedNestedLock[]) => void;
+  /**
+   * Linked scenes in book order. Their labels and scene-break markers open the
+   * scene. Omitted from the saved chapter.
+   */
+  sceneLinks?: readonly (NestedSceneInput & { href: string })[];
 }
 
 /** Marks a full-document replace so spell marks rebuild instead of mapping across a length mismatch. */
@@ -280,18 +288,26 @@ const sceneMark = Decoration.mark({
 });
 
 class NestedSceneLabelWidget extends WidgetType {
-  constructor(readonly title: string) {
+  constructor(
+    readonly title: string,
+    readonly href: string | null,
+  ) {
     super();
   }
   eq(other: NestedSceneLabelWidget) {
-    return this.title === other.title;
+    return this.title === other.title && this.href === other.href;
   }
   toDOM() {
-    const el = document.createElement("span");
+    const label = WRITE.nestedSceneLabel(this.title);
+    const el = this.href ? document.createElement("a") : document.createElement("span");
     el.className = "cm-nested-scene-label";
-    el.textContent = this.title.trim() ? `Scene · ${this.title.trim()}` : "Nested scene";
-    el.title = "Locked here. Edit this scene on its own page. It is not saved with the chapter.";
+    el.textContent = label;
+    el.title = this.href ? WRITE.nestedSceneOpenHint : WRITE.nestedSceneLabelHint;
     el.setAttribute("contenteditable", "false");
+    if (el instanceof HTMLAnchorElement && this.href) {
+      el.href = this.href;
+      el.draggable = false;
+    }
     return el;
   }
   ignoreEvent() {
@@ -299,31 +315,68 @@ class NestedSceneLabelWidget extends WidgetType {
   }
 }
 
-function sceneDecorations(ranges: readonly LockedRange[]) {
+type SceneLink = NestedSceneInput & { href: string };
+
+const setSceneLinks = StateEffect.define<readonly SceneLink[]>();
+
+const sceneLinksField = StateField.define<readonly SceneLink[]>({
+  create: () => [],
+  update(value, tr) {
+    for (const effect of tr.effects) if (effect.is(setSceneLinks)) return effect.value;
+    return value;
+  },
+});
+
+function sceneDecorations(doc: string, ranges: readonly LockedRange[], links: readonly SceneLink[]) {
   const builder = new RangeSetBuilder<Decoration>();
+  const hrefById = new Map(links.map((link) => [link.id, link.href]));
   const ordered = [...ranges].sort((a, b) => a.start - b.start || a.end - b.end);
   for (const range of ordered) {
     if (range.end <= range.start) continue;
+    const href = range.sceneId ? (hrefById.get(range.sceneId) ?? null) : null;
     builder.add(
       range.start,
       range.start,
       Decoration.widget({
-        widget: new NestedSceneLabelWidget(range.sceneTitle ?? ""),
+        widget: new NestedSceneLabelWidget(range.sceneTitle ?? "", href),
         side: -1,
         block: false,
       }),
     );
     builder.add(range.start, range.end, sceneMark);
   }
+  if (ordered.length === 0) {
+    for (const marker of sceneBreakMarkers(doc, links)) {
+      const href = hrefById.get(marker.sceneId);
+      if (!href) continue;
+      builder.add(
+        marker.at,
+        marker.at,
+        Decoration.widget({
+          widget: new NestedSceneLabelWidget(marker.title, href),
+          side: 1,
+          block: false,
+        }),
+      );
+    }
+  }
   return builder.finish();
 }
 
 const nestedSceneMarks = StateField.define({
   create(state) {
-    return sceneDecorations(state.field(lockedRangesField, false)?.ranges ?? []);
+    return sceneDecorations(
+      state.doc.toString(),
+      state.field(lockedRangesField, false)?.ranges ?? [],
+      state.field(sceneLinksField, false) ?? [],
+    );
   },
   update(_value, tr) {
-    return sceneDecorations(tr.state.field(lockedRangesField, false)?.ranges ?? []);
+    return sceneDecorations(
+      tr.state.doc.toString(),
+      tr.state.field(lockedRangesField, false)?.ranges ?? [],
+      tr.state.field(sceneLinksField, false) ?? [],
+    );
   },
   provide: (field) => EditorView.decorations.from(field),
 });
@@ -475,6 +528,7 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
     onSelectionChange,
     onDomKeyDown,
     onUnresolvedLocksChange,
+    sceneLinks = [],
   },
   ref,
 ) {
@@ -491,12 +545,14 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
   const onCodexOpenRef = useRef(onCodexOpen);
   const onUnresolvedRef = useRef(onUnresolvedLocksChange);
   const codexEntriesRef = useRef(codexEntries);
+  const sceneLinksRef = useRef(sceneLinks);
   onChangeRef.current = onChange;
   onSelectionRef.current = onSelectionChange;
   onKeyDownRef.current = onDomKeyDown;
   onCodexOpenRef.current = onCodexOpen;
   onUnresolvedRef.current = onUnresolvedLocksChange;
   codexEntriesRef.current = codexEntries;
+  sceneLinksRef.current = sceneLinks;
 
   useImperativeHandle(ref, () => {
     const live = () => surfaceRef.current;
@@ -569,6 +625,7 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
           ranges: sanitizeLockedRanges(lockedRanges, initialDoc.length),
           unresolved: [],
         })),
+        sceneLinksField,
         nestedSceneMarks,
         EditorView.baseTheme({
           ".cm-nested-scene": {
@@ -577,7 +634,7 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
           },
           ".cm-nested-scene-label": {
             display: "inline-block",
-            margin: "0.35em 0 0.15em",
+            margin: "0.35em 0.35em 0.15em 0",
             padding: "0.1em 0.45em",
             borderRadius: "3px",
             fontSize: "0.75em",
@@ -587,6 +644,11 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
             backgroundColor: "color-mix(in srgb, var(--color-accent) 22%, transparent)",
             border: "1px solid color-mix(in srgb, var(--color-accent) 35%, transparent)",
             userSelect: "none",
+          },
+          "a.cm-nested-scene-label": {
+            color: "var(--color-accent)",
+            textDecoration: "underline",
+            cursor: "pointer",
           },
         }),
         history(),
@@ -696,7 +758,10 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
     viewRef.current = view;
     surfaceRef.current = createSurface(view, host);
     view.dispatch({
-      effects: setSpellFlagsEffect.of(flagsInDoc(spellFlags, currentSpellFlag, lockedRanges)),
+      effects: [
+        setSpellFlagsEffect.of(flagsInDoc(spellFlags, currentSpellFlag, lockedRanges)),
+        setSceneLinks.of(sceneLinksRef.current),
+      ],
     });
 
     return () => {
@@ -715,6 +780,14 @@ export const MarkdownEditor = forwardRef<EditorSurface, MarkdownEditorProps>(fun
       effects: chromeCompartment.current.reconfigure(livePreviewExtension(chrome === "live")),
     });
   }, [chrome]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const current = view.state.field(sceneLinksField, false) ?? [];
+    if (current === sceneLinks) return;
+    view.dispatch({ effects: setSceneLinks.of(sceneLinks) });
+  }, [sceneLinks]);
 
   useEffect(() => {
     const view = viewRef.current;

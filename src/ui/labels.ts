@@ -835,6 +835,7 @@ export const WRITING = {
   noMatches: "No matches",
   documentCount: "Document",
   chapterCount: "This chapter",
+  chapterIncludesScenes: "includes linked scenes",
   sceneCount: "This scene",
   selectionCount: "Selection",
   bookCount: "Book",
@@ -993,6 +994,7 @@ export const WRITE = {
       : `${n} nested scenes are shown locked in this chapter. They are not chapter text — open a scene to edit it, or turn Nested scenes off.`,
   nestedSceneLabel: (title: string) => (title.trim() ? `Scene · ${title.trim()}` : "Nested scene"),
   nestedSceneLabelHint: "Locked here. Edit this scene on its own page. It is not saved with the chapter.",
+  nestedSceneOpenHint: "Open this scene. The passage stays locked in the chapter and is not saved with it.",
   nestedLocksUnresolved:
     "Some nested scene text is no longer marked as separate from this chapter. Those scenes are not protected from chapter edits until locks are rebuilt. This is an editor lock only — it is not the same as record protection on Save.",
   nestedLocksUnresolvedNamed: (titles: readonly string[]) =>
@@ -2153,6 +2155,7 @@ export const WORLD_PROFILE = {
   cancel: "Cancel",
   saving: "Saving…",
   sectionsNav: "Profile sections",
+  backToTop: "Back to top",
   definition: "Profile definition",
   definitionExplain: "Explain profile definition",
   definitionHelp:
@@ -4525,6 +4528,8 @@ export const ANALYZE = {
   showRequest: "Show what will be sent",
   showing: "Preparing the request…",
   send: "Send this request",
+  reviewThisChapter: "Review this chapter",
+  reviewThisChapterHint: "Sends this saved chapter and its linked scenes together. Unsaved typing is not included.",
   sending: "Sending…",
   recent: "Recent analyses",
   review: "Review suggestions",
@@ -4647,6 +4652,7 @@ export const CHARACTER_DEVELOPMENT = {
   emptyDetailsHint:
     "Record optional structured notes for this character—identity, voice, psychology, arcs, and story evidence. They stay separate from the dossier Markdown.",
   sectionsNav: "Profile sections",
+  backToTop: "Back to top",
   unlock: "Unlock this protected dossier for this save",
   confirmRewrite: "Rewrite approved book states",
   empty: "No psychology notes yet. Add only what helps the draft.",

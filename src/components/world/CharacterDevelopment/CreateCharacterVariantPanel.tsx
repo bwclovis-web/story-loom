@@ -16,6 +16,7 @@ import {
   localFieldDisplay,
   type FieldInheritanceEntry,
 } from "@/domain/characterInheritance";
+import { characterFieldGroupLabel, characterFieldLabel } from "./characterFieldLabel";
 import { createCharacterVariantAction } from "@/app/projects/[projectId]/records/[recordId]/characterDevelopmentActions";
 
 const COPY = {
@@ -118,18 +119,23 @@ export function CreateCharacterVariantPanel({
         <fieldset className="stack">
           <legend>{COPY.inherit}</legend>
           <p className="small muted">{COPY.inheritHint}</p>
-          {ELIGIBLE_FIELD_PATHS.map((field) => (
-            <Checkbox
-              key={field.path}
-              className="small"
-              checked={selected.includes(field.path)}
-              onChange={(event) =>
-                setSelected((current) =>
-                  event.target.checked ? [...current, field.path] : current.filter((item) => item !== field.path),
-                )
-              }
-              label={field.path}
-            />
+          {(["identity", "psychology", "voice", "behavior"] as const).map((group) => (
+            <details key={group} className="stack">
+              <summary>{characterFieldGroupLabel(group)}</summary>
+              {ELIGIBLE_FIELD_PATHS.filter((field) => field.group === group).map((field) => (
+                <Checkbox
+                  key={field.path}
+                  className="small"
+                  checked={selected.includes(field.path)}
+                  onChange={(event) =>
+                    setSelected((current) =>
+                      event.target.checked ? [...current, field.path] : current.filter((item) => item !== field.path),
+                    )
+                  }
+                  label={characterFieldLabel(field.path)}
+                />
+              ))}
+            </details>
           ))}
         </fieldset>
       ) : null}
@@ -140,7 +146,7 @@ export function CreateCharacterVariantPanel({
             <ul className="small">
               {reviewRows.map((row) => (
                 <li key={row.path}>
-                  {row.path}: {row.value || "(empty on foundation)"} · from {row.origin} ({row.originId})
+                  {characterFieldLabel(row.path)}: {row.value || "(empty on foundation)"} · from {row.origin} ({row.originId})
                 </li>
               ))}
             </ul>

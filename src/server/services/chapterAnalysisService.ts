@@ -21,11 +21,13 @@ import {
   resolveQuotation,
 } from "@/analyze/chapterAnalysisReview";
 import { buildChapterAnalysisRequest, type AnalysisCatalogItem } from "@/analyze/chapterAnalysisPrompt";
+import { compareBookOrder } from "@/domain/bookOrder";
 import { newId } from "@/domain/ids";
 import { sha256 } from "@/domain/json";
 import { errorIssue } from "@/domain/issues";
 import { isRecordType } from "@/domain/recordTypes";
 import { nameFormsOf } from "@/writing/crossRefs";
+import { composeChapterWithScenes, passageOwner, type LockedRange } from "@/writing/nestedSceneTail";
 import { orderWouldCycle, type OrderEdge } from "@/world/storyOrder";
 import type { Db, DbOrTx, Tx } from "../db";
 import { AssistantError, checkRequestLimits, estimatedUsage, usageSummary, type AssistantRuntime, type UsageSummary } from "./assistantService";
@@ -200,7 +202,62 @@ async function loadPinnedChapter(db: DbOrTx, projectId: string, chapterRecordId:
   return { chapter, draft, body: revision.body, title: revision.title };
 }
 
-async function catalogs(db: DbOrTx, projectId: string, chapterId: string) {
+type AnalysisScene = { id: string; title: string; body: string; revision: number };
+
+/** Chapter-only runs keep the original hash. Linked scenes are part of the pin when any exist. */
+export function chapterAnalysisSourceHash(
+  chapterId: string,
+  revision: number,
+  body: string,
+  scenes: readonly { id: string; revision: number; body: string }[],
+): string {
+  if (scenes.length === 0) return sha256(`${chapterId}\n${revision}\n${body}`);
+  const sceneBlock = scenes.map((scene) => `${scene.id}\n${scene.revision}\n${scene.body}`).join("\n\f\n");
+  return sha256(`${chapterId}\n${revision}\n${body}\n\fSCENES\n${sceneBlock}`);
+}
+
+async function loadAnalysisScenes(db: DbOrTx, projectId: string, chapterId: string): Promise<AnalysisScene[]> {
+  const rows = await db.record.findMany({
+    where: { projectId, parentRecordId: chapterId, type: "manuscript_scene", ...LIVE_RECORD },
+    select: { id: true, title: true, body: true, currentRevision: true, position: true, createdAt: true },
+  });
+  return rows
+    .sort((a, b) =>
+      compareBookOrder(
+        { id: a.id, position: a.position, createdAt: a.createdAt.toISOString() },
+        { id: b.id, position: b.position, createdAt: b.createdAt.toISOString() },
+      ),
+    )
+    .map((row) => ({ id: row.id, title: row.title, body: row.body, revision: row.currentRevision }));
+}
+
+function composedChapter(body: string, scenes: readonly AnalysisScene[]) {
+  return composeChapterWithScenes(
+    body,
+    scenes.map((scene) => ({ id: scene.id, title: scene.title, body: scene.body })),
+  );
+}
+
+/** Text the review page should use for passage context. Falls back to the chapter when the pin no longer matches. */
+export async function analysisReadingBody(
+  db: DbOrTx,
+  projectId: string,
+  chapterId: string,
+  pinnedRevision: number,
+  sourceHash: string,
+): Promise<string> {
+  const revision = await db.revision.findUnique({
+    where: { recordId_revisionNumber: { recordId: chapterId, revisionNumber: pinnedRevision } },
+    select: { body: true },
+  });
+  if (!revision) return "";
+  const scenes = await loadAnalysisScenes(db, projectId, chapterId);
+  const hash = chapterAnalysisSourceHash(chapterId, pinnedRevision, revision.body, scenes);
+  if (hash !== sourceHash) return revision.body;
+  return composedChapter(revision.body, scenes).doc;
+}
+
+async function catalogs(db: DbOrTx, projectId: string, chapterId: string, sceneIds: readonly string[] = []) {
   const records = await db.record.findMany({
     where: { projectId, ...LIVE_RECORD, type: { in: ["character_dossier", "worldbuilding"] } },
     select: { id: true, title: true, type: true, fields: true, currentRevision: true },
@@ -225,7 +282,7 @@ async function catalogs(db: DbOrTx, projectId: string, chapterId: string) {
     orderBy: { title: "asc" },
   });
   const beats = await db.weaveBeat.findMany({
-    where: { projectId, manuscriptRecordId: chapterId },
+    where: { projectId, manuscriptRecordId: { in: [chapterId, ...sceneIds] } },
     select: { id: true, title: true, body: true, manuscriptRecordId: true },
     orderBy: { title: "asc" },
   });
@@ -305,6 +362,7 @@ export function enrichAnalysisSuggestions(
     beats: Array<{ id: string; title: string; revision?: number }>;
   },
   categories: readonly AnalysisKind[] = ANALYSIS_KINDS,
+  locked: readonly LockedRange[] = [],
 ): AnalysisProposal {
   const allowed = new Set(categories);
   const kept = drafts.filter((item) => {
@@ -316,9 +374,13 @@ export function enrichAnalysisSuggestions(
     const resolved = resolveQuotation(body, item.excerpt, item.occurrence);
     const passageVerified = resolved.ok;
     const orderGap = item.kind === "chronology" ? chronologyGap(item.excerpt, item.earlierTitle, item.laterTitle) : null;
+    const boundaryGap =
+      resolved.ok && locked.length > 0 && !passageOwner(body, locked, resolved.start, resolved.end, chapter.id)
+        ? "This quotation crosses a chapter and a linked scene."
+        : null;
     const caution = interpretationCaution(item.kind, item.excerpt);
-    const blockedReason = !resolved.ok ? resolved.reason : orderGap ?? "";
-    const quoteValid = resolved.ok && !orderGap;
+    const blockedReason = !resolved.ok ? resolved.reason : orderGap ?? boundaryGap ?? "";
+    const quoteValid = resolved.ok && !orderGap && !boundaryGap;
     let candidates: AnalysisCandidate[] = [];
     if (quoteValid && (item.kind === "character_presence" || item.kind === "character_learning")) {
       candidates = nameHits(item.title, catalog.records, "character_dossier");
@@ -394,23 +456,31 @@ async function assembleChapterAnalysis(
       `"${pinned.chapter.title}" is at revision ${pinned.chapter.currentRevision}. Pin that revision, or analyze the revision you chose only after it is current.`,
     );
   }
+  const scenes = await loadAnalysisScenes(db, input.projectId, pinned.chapter.id);
+  const composed = composedChapter(pinned.body, scenes);
   const categories = chosenCategories(input.categories);
-  const catalog = await catalogs(db, input.projectId, pinned.chapter.id);
+  const catalog = await catalogs(
+    db,
+    input.projectId,
+    pinned.chapter.id,
+    scenes.map((scene) => scene.id),
+  );
   const request = buildChapterAnalysisRequest({
     projectTitle: project.title,
     draftLabel: pinned.draft.label,
     chapterId: pinned.chapter.id,
     chapterTitle: pinned.title,
     revision: input.pinnedRevision,
-    body: pinned.body,
+    body: composed.doc,
     characters: catalog.characters,
     places: catalog.places,
     facts: catalog.facts,
     events: catalog.events,
     beats: catalog.beats,
     categories,
+    includeScenes: scenes.some((scene) => scene.body.trim().length > 0),
   });
-  const sourceHash = sha256(`${pinned.chapter.id}\n${input.pinnedRevision}\n${pinned.body}`);
+  const sourceHash = chapterAnalysisSourceHash(pinned.chapter.id, input.pinnedRevision, pinned.body, scenes);
   const outputTokenAllowance = analysisOutputTokens(runtime.limits);
   const usage = runtime.configured ? await usageSummary(db, runtime.limits, now) : null;
   return { project, pinned, catalog, request, sourceHash, categories, outputTokenAllowance, usage };
@@ -486,7 +556,10 @@ export async function prepareChapterAnalysis(
   }
   const built = await assembleChapterAnalysis(db, runtime, input, now);
   if (input.expectedSourceHash && input.expectedSourceHash !== built.sourceHash) {
-    throw new AssistantError("STALE_SELECTION", "The chapter changed after you inspected the request. Show what will be sent again.");
+    throw new AssistantError(
+      "STALE_SELECTION",
+      "The chapter or a linked scene changed after you inspected the request. Show what will be sent again.",
+    );
   }
   const problem = limitProblem(runtime.limits, built.request.totalChars, built.usage, built.outputTokenAllowance);
   if (problem) {
@@ -579,13 +652,26 @@ export async function runChapterAnalysis(
         diagnostics = JSON.stringify({ providerCode: "malformed_output", responseId: responseId ?? null, problems: parsed.problems.slice(0, 8) });
       } else {
         const pinned = await loadPinnedChapter(db, row.projectId, row.chapterRecordId, row.pinnedRevision);
-        const catalog = await catalogs(db, row.projectId, row.chapterRecordId);
+        const scenes = await loadAnalysisScenes(db, row.projectId, row.chapterRecordId);
+        const pinHash = chapterAnalysisSourceHash(pinned.chapter.id, row.pinnedRevision, pinned.body, scenes);
+        if (pinHash !== row.sourceHash) {
+          errorCode = "stale";
+          errorMessage = "A linked scene changed while this chapter was being read. Nothing was written. Show the request again.";
+        } else {
+        const catalog = await catalogs(
+          db,
+          row.projectId,
+          row.chapterRecordId,
+          scenes.map((scene) => scene.id),
+        );
+        const composed = composedChapter(pinned.body, scenes);
         proposal = enrichAnalysisSuggestions(
           { id: row.chapterRecordId, title: pinned.title, pinnedRevision: row.pinnedRevision },
-          pinned.body,
+          composed.doc,
           parsed.suggestions,
           catalog,
           prep.categories,
+          composed.locked,
         );
         contentHash = sha256(JSON.stringify(proposal));
         status = "proposed";
@@ -593,6 +679,7 @@ export async function runChapterAnalysis(
         if (!usage) {
           usage = estimatedUsage(prep.requestChars, result.text.length);
           usageEstimated = true;
+        }
         }
       }
     }
@@ -740,18 +827,33 @@ export async function applyChapterAnalysis(
       select: { body: true },
     });
     if (!revision) throw rejected("The pinned revision is gone. Analyze the chapter again.");
-    if (sha256(`${chapter.id}\n${row.pinnedRevision}\n${revision.body}`) !== row.sourceHash) {
-      throw rejected("The pinned chapter text does not match this analysis. Analyze it again.");
+    const scenes = await loadAnalysisScenes(tx, projectId, chapter.id);
+    const chapterOnly = chapterAnalysisSourceHash(chapter.id, row.pinnedRevision, revision.body, []);
+    const withScenes = chapterAnalysisSourceHash(chapter.id, row.pinnedRevision, revision.body, scenes);
+    const wholeChapter = withScenes === row.sourceHash && chapterOnly !== row.sourceHash;
+    if (chapterOnly !== row.sourceHash && !wholeChapter) {
+      throw rejected("The pinned chapter or a linked scene changed after this analysis. Analyze it again.");
     }
+    const composed = wholeChapter ? composedChapter(revision.body, scenes) : { doc: revision.body, locked: [] as LockedRange[] };
+    const sceneById = new Map(scenes.map((scene) => [scene.id, scene]));
+    const owners = new Map<string, { recordId: string; revision: number; localStart: number; localEnd: number }>();
 
     const byKey = new Map(proposal.suggestions.map((item) => [item.key, item]));
     for (const item of proposal.suggestions) {
       const action = chosen(decisions, item.key);
       if (!isApply(action) || already.has(item.key)) continue;
       if (!item.quoteValid || !item.passage) throw rejected(`"${item.title}" does not quote the pinned revision. Skip it or analyze again.`);
-      if (revision.body.slice(item.passage.start, item.passage.end) !== item.passage.excerpt) {
+      if (composed.doc.slice(item.passage.start, item.passage.end) !== item.passage.excerpt) {
         throw rejected(`The quote for "${item.title}" is not at the pinned offsets.`);
       }
+      const owner = passageOwner(composed.doc, composed.locked, item.passage.start, item.passage.end, chapter.id);
+      if (!owner) throw rejected(`The quote for "${item.title}" does not stay inside one chapter or scene.`);
+      const source = owner.recordId === chapter.id ? revision.body : sceneById.get(owner.recordId)?.body;
+      const sourceRevision = owner.recordId === chapter.id ? row.pinnedRevision : sceneById.get(owner.recordId)?.revision;
+      if (source === undefined || sourceRevision === undefined || source.slice(owner.localStart, owner.localEnd) !== item.passage.excerpt) {
+        throw rejected(`The quote for "${item.title}" is not in the pinned chapter or scene.`);
+      }
+      owners.set(item.key, { recordId: owner.recordId, revision: sourceRevision, localStart: owner.localStart, localEnd: owner.localEnd });
       for (const dep of item.dependsOnKeys) {
         if (already.has(dep)) continue;
         if (!isApply(chosen(decisions, dep))) {
@@ -767,6 +869,14 @@ export async function applyChapterAnalysis(
         throw rejected(`"${item.title}" needs a record to edit.`);
       }
     }
+
+    const localItem = (item: AnalysisSuggestion): AnalysisSuggestion => {
+      const owner = owners.get(item.key);
+      if (!owner || !item.passage) return item;
+      return { ...item, passage: { ...item.passage, start: owner.localStart, end: owner.localEnd } };
+    };
+    const sourceRecord = (key: string) => owners.get(key)?.recordId ?? chapter.id;
+    const sourceRevision = (key: string) => owners.get(key)?.revision ?? row.pinnedRevision;
 
     const recordIds = new Map<string, string>();
     const eventIds = new Map<string, string>();
@@ -852,7 +962,7 @@ export async function applyChapterAnalysis(
               revision: 0,
             },
           });
-          await pinEventEvidence(tx, projectId, id, chapter.id, row.pinnedRevision, item);
+          await pinEventEvidence(tx, projectId, id, sourceRecord(item.key), sourceRevision(item.key), localItem(item));
         }
         eventIds.set(item.key, id);
       } else {
@@ -873,7 +983,7 @@ export async function applyChapterAnalysis(
             },
           });
         }
-        await pinEventEvidence(tx, projectId, event.id, chapter.id, row.pinnedRevision, item);
+        await pinEventEvidence(tx, projectId, event.id, sourceRecord(item.key), sourceRevision(item.key), localItem(item));
         eventIds.set(item.key, event.id);
       }
       already.add(item.key);
@@ -899,7 +1009,7 @@ export async function applyChapterAnalysis(
         const statement = item.kind === "character_presence"
           ? `Appears in "${chapter.title}".`
           : (decisions[item.key]?.note || item.note || item.title).slice(0, 2000);
-        await ensureFactEvidence(tx, projectId, runId, item.key, subjectId, statement, chapter.id, row.pinnedRevision, item, null, action);
+        await ensureFactEvidence(tx, projectId, runId, item.key, subjectId, statement, sourceRecord(item.key), sourceRevision(item.key), localItem(item), null, action);
         already.add(item.key);
       } else if (item.kind === "reference_evidence") {
         const factTarget = decisions[item.key]?.targetId || (item.match.status === "unique" ? item.match.candidates[0]?.id ?? null : null);
@@ -910,9 +1020,9 @@ export async function applyChapterAnalysis(
           item.key,
           action === "create" ? factTarget : null,
           (decisions[item.key]?.note || item.title).slice(0, 2000),
-          chapter.id,
-          row.pinnedRevision,
-          item,
+          sourceRecord(item.key),
+          sourceRevision(item.key),
+          localItem(item),
           action === "create" ? null : factTarget,
           action,
         );
@@ -920,24 +1030,26 @@ export async function applyChapterAnalysis(
       } else if (item.kind === "location") {
         const locationId = recordIds.get(item.key);
         if (!locationId) throw rejected(`"${item.title}" has no place to assign.`);
-        const existing = await tx.sceneLocation.findFirst({ where: { projectId, manuscriptRecordId: chapter.id, locationRecordId: locationId } });
+        const manuscriptId = sourceRecord(item.key);
+        const existing = await tx.sceneLocation.findFirst({ where: { projectId, manuscriptRecordId: manuscriptId, locationRecordId: locationId } });
         if (!existing) {
-          const primary = await tx.sceneLocation.findFirst({ where: { projectId, manuscriptRecordId: chapter.id, isPrimary: true } });
+          const primary = await tx.sceneLocation.findFirst({ where: { projectId, manuscriptRecordId: manuscriptId, isPrimary: true } });
           await tx.sceneLocation.create({
-            data: { id: stableId("scl", runId, item.key), projectId, manuscriptRecordId: chapter.id, locationRecordId: locationId, isPrimary: !primary, revision: 0 },
+            data: { id: stableId("scl", runId, item.key), projectId, manuscriptRecordId: manuscriptId, locationRecordId: locationId, isPrimary: !primary, revision: 0 },
           });
         }
         already.add(item.key);
       } else if (item.kind === "reader_revelation") {
         const eventId = await eventIdForTitle(item.title, item.dependsOnKeys[0]);
         if (!eventId) throw rejected(`"${item.title}" has no event to reveal.`);
-        const existing = await tx.storyEventScene.findFirst({ where: { eventId, manuscriptRecordId: chapter.id } });
+        const manuscriptId = sourceRecord(item.key);
+        const existing = await tx.storyEventScene.findFirst({ where: { eventId, manuscriptRecordId: manuscriptId } });
         if (!existing) {
-          await tx.storyEventScene.create({ data: { id: stableId("evs", runId, item.key), eventId, projectId, manuscriptRecordId: chapter.id } });
+          await tx.storyEventScene.create({ data: { id: stableId("evs", runId, item.key), eventId, projectId, manuscriptRecordId: manuscriptId } });
         }
         already.add(item.key);
       } else if (item.kind === "plot_beat") {
-        await ensureBeat(tx, projectId, runId, item, decisions, chapter.id, action);
+        await ensureBeat(tx, projectId, runId, item, decisions, sourceRecord(item.key), action);
         already.add(item.key);
       } else if (item.kind === "chronology") {
         if (!item.explicitOrder) throw rejected("Chronology was proposed without an explicit order in the text.");

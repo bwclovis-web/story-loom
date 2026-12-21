@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Atoms/Button";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { CHARACTER_DOSSIER_UPGRADE as LABELS } from "@/ui/labels";
+import { characterFieldLabel } from "./characterFieldLabel";
 
 type DecisionState = Record<string, { decision: UpgradeDecision; modifiedValue: string }>;
 
@@ -207,7 +208,7 @@ export function CharacterDossierUpgradeReview({
             <article key={item.id} className="panel" style={{ padding: "0.75rem" }}>
               <header className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
                 <strong>
-                  {LABELS.destination(item.destination)} → {item.fieldPath}
+                  {LABELS.destination(item.destination)} → {characterFieldLabel(item.fieldPath)}
                 </strong>
                 <span className="small muted">
                   {item.requiresHumanReview ? LABELS.needsReview : LABELS.ready} · {item.classificationConfidence}

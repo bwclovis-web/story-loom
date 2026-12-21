@@ -1,5 +1,17 @@
 # Progress
 
+## Profile section nav stays put (Dec 21, 2026)
+
+- On a long character or Living World profile, Profile sections stays beside the fields while the page scrolls, and Back to top returns to the start of the profile. Narrow windows keep the section list as a disclosure. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Character profile labels and collapsed sections (Dec 21, 2026)
+
+- Character profile sections, baseline groups, and variant field groups start collapsed. Field names use the written labels, such as Lines they avoid, instead of stored paths such as `voice.linesTheyAvoid`. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Chapter view: scene markers, whole-chapter word count, and review (Dec 21, 2026)
+
+- On a chapter, scene-break markers and nested scene labels open the linked scene. This chapter’s word count, the chapter progress target, the Outliner chapter row, and the style-check chapter bar include that chapter’s linked scenes. The book total still counts each scene once. Analyze chapter sends the saved chapter and its linked scenes together. A quotation in a scene is pinned to that scene. Chapters with no scenes keep the previous review pin. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
 ## Combined sensory, glossary, editorial vocabulary, calendar, Weave citations, and A3 Slice 1 accepted and published (Dec 21, 2026)
 
 - Combined candidate `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92` is accepted and published. Application commit `b94a7dd`. Publication commit `3e8e169`. Isolated BUILD_ID `riLCoDtCpwQ_crCUsTnQL`. Reused serial suite: 264 files / 1530 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. Disposable editorial migration and version 3 restore passed. Isolated checks covered glossary, calendar month view, sensory analysis, editorial vocabulary, Weave, and the World hub.

@@ -303,6 +303,14 @@ function buildOutlinerRows(
   for (const scene of outline.unplaced) {
     push(scene.id, scene.title, "manuscript_scene", null, null, null);
   }
+  const sceneWords = new Map<string, number>();
+  for (const row of rows) {
+    if (row.type !== "manuscript_scene" || !row.parentRecordId) continue;
+    sceneWords.set(row.parentRecordId, (sceneWords.get(row.parentRecordId) ?? 0) + row.words);
+  }
+  for (const row of rows) {
+    if (row.type === "manuscript_chapter") row.words += sceneWords.get(row.recordId) ?? 0;
+  }
   return rows;
 }
 

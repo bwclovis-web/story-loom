@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@/components/ui/Atoms/Button";
+import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 
 import Link from "next/link";
 import { ArrowLeft, Menu, SlidersHorizontal } from "lucide-react";
@@ -54,6 +54,7 @@ import { WordCounts } from "@/components/writing/WordCounts";
 import type { AuthorityStatus } from "@/domain/statuses";
 import { normalizeNewlines } from "@/proofread/anchors";
 import { composeChapterWithScenes, stripInlinedSceneBodies } from "@/writing/nestedSceneTail";
+import { countWords } from "@/writing/wordCount";
 import type { DictionaryWord } from "@/spelling/dictionary";
 import { WriteModeSwitch } from "@/components/writing/WriteModeSwitch";
 import { WriteProtectionRow } from "@/components/writing/WriteProtectionRow";
@@ -66,7 +67,7 @@ import {
 } from "@/components/writing/ManuscriptAnnotationPanels";
 import { NamedSnapshotsStrip, TakeSnapshotDialog, type NamedSnapshotItem } from "@/components/writing/NamedSnapshots";
 import type { MarginCommentView } from "@/server/services/manuscriptAnnotationService";
-import { ASSISTANT, MANUSCRIPT_SEARCH, MANUSCRIPT_STRUCTURE, NAV, RECORD, SHELL, tidySummary, WRITE, WRITING } from "@/ui/labels";
+import { ANALYZE, ASSISTANT, MANUSCRIPT_SEARCH, MANUSCRIPT_STRUCTURE, NAV, RECORD, SHELL, tidySummary, WRITE, WRITING } from "@/ui/labels";
 import type { WriteMode } from "@/writing/writeMode";
 import { invertEdit } from "@/writing/findReplace";
 import { minimalEdit, toggleInline } from "@/writing/markdownFormat";
@@ -188,6 +189,23 @@ export function WriteEditor(props: {
   const [sceneList, setSceneList] = useState(props.scenes ?? []);
   const [unresolvedNestedLocks, setUnresolvedNestedLocks] = useState<readonly UnresolvedNestedLock[]>([]);
   const nestedScenesForEditor = props.kind === "chapter" && showNestedScenes ? sceneList : [];
+  const sceneLinks = useMemo(
+    () =>
+      props.kind === "chapter"
+        ? sceneList.map((scene) => ({
+            id: scene.id,
+            title: scene.title,
+            body: scene.body,
+            href: `/projects/${encodeURIComponent(props.projectId)}/records/${encodeURIComponent(scene.id)}`,
+          }))
+        : [],
+    [props.kind, props.projectId, sceneList],
+  );
+  const linkedSceneWords = useMemo(
+    () => (props.kind === "chapter" ? sceneList.reduce((sum, scene) => sum + countWords(scene.body), 0) : 0),
+    [props.kind, sceneList],
+  );
+  const activeDraftKind = props.drafts?.find((draft) => draft.id === props.draftScopeId)?.kind ?? null;
   const composedChapter = useMemo(
     () => composeChapterWithScenes(savedText, nestedScenesForEditor),
     [savedText, nestedScenesForEditor],
@@ -1169,6 +1187,7 @@ export function WriteEditor(props: {
                 aria-describedby={writeMode === "focus" ? `${idPrefix}-focus-hint` : undefined}
                 initialDoc={composedChapter.doc}
                 lockedRanges={composedChapter.locked}
+                sceneLinks={sceneLinks}
                 editable={editable}
                 language={language}
                 chrome={editorChrome}
@@ -1186,8 +1205,28 @@ export function WriteEditor(props: {
               />
             </span>
             {props.kind === "chapter" && sceneList.length > 0 && !showNestedScenes ? (
-              <p className="small muted" style={{ marginTop: "0.35rem" }}>
-                {WRITE.nestedScenesCount(sceneList.length)}
+              <nav className="small" aria-label={WRITE.scenesTab} style={{ marginTop: "0.35rem" }}>
+                <span className="muted">{WRITE.nestedScenesCount(sceneList.length)}. </span>
+                {sceneList.map((scene, index) => (
+                  <span key={scene.id}>
+                    {index > 0 ? ", " : null}
+                    <Link href={`/projects/${encodeURIComponent(props.projectId)}/records/${encodeURIComponent(scene.id)}`}>
+                      {scene.title}
+                    </Link>
+                  </span>
+                ))}
+              </nav>
+            ) : null}
+            {props.kind === "chapter" && activeDraftKind === "zero_draft" ? (
+              <p className="small" style={{ marginTop: "0.5rem" }}>
+                <ButtonLink
+                  href={`/projects/${encodeURIComponent(props.projectId)}/analyze?chapter=${encodeURIComponent(props.recordId)}&revision=${knownRevision}`}
+                  variant="secondary"
+                  size="sm"
+                  title={ANALYZE.reviewThisChapterHint}
+                >
+                  {ANALYZE.reviewThisChapter}
+                </ButtonLink>
               </p>
             ) : null}
             <div className="row wrap" style={{ marginTop: "0.5rem", gap: "0.5rem", alignItems: "center" }}>
@@ -1311,6 +1350,7 @@ export function WriteEditor(props: {
                 isChapter
                 otherChaptersWords={props.otherChaptersWords}
                 documentLabel={documentLabel}
+                linkedSceneWords={linkedSceneWords}
               />
             }
             language={<SpellingLanguageSelect value={language} onChange={setLanguage} />}

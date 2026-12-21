@@ -1217,8 +1217,9 @@ export function HelpContent() {
           <L>{RECORD.saveAsRevision("N")}</L>. Saving works the same way. See <See anchor="write" />. On a chapter,
           turn on <L>{WRITE.nestedScenes}</L> to show each scene’s text after the next scene break (<L>---</L>,{" "}
           <L>***</L>, or <L>* * *</L>), in book order. Nested scene text is off by default so long chapters stay
-          quicker to edit, and it is never saved into the chapter. While it is on, those passages stay locked in
-          the chapter editor (labelled by scene title) — open the scene to edit, or turn{" "}
+          quicker to edit, and it is never saved into the chapter. The scene marker — the label when nested scenes
+          are on, and the break itself when they are off — opens that scene. While nested scenes are on, those
+          passages stay locked in the chapter editor (labelled by scene title) — open the scene to edit, or turn{" "}
           <L>{WRITE.nestedScenes}</L> off. Nested ranges are editor locks only (not record protection). If a lock
           can no longer be placed in the document, Story Loom warns, blocks saving until you rebuild locks from the
           live scene list, and does not silently attach the range to nearby chapter prose. Chapter prose stays
@@ -1443,8 +1444,9 @@ export function HelpContent() {
           </p>
           <ul>
             <li>
-              <L>{STYLE_CHECK.pacing}</L> — bar chart of chapter and scene word counts; a target mark appears when a
-              chapter has a word target (see <See anchor="writing-goals" />).
+              <L>{STYLE_CHECK.pacing}</L> — bar chart of chapter and scene word counts. A chapter bar includes that
+              chapter’s linked scenes. Each scene still has its own bar, so the columns are not a sum of the book. A
+              target mark appears when a chapter has a word target (see <See anchor="writing-goals" />).
             </li>
             <li>
               <L>{STYLE_CHECK.povSequence}</L> — chapters and scenes in book order with the saved{" "}
@@ -1593,7 +1595,8 @@ export function HelpContent() {
               Continuity. It is not edited here.
             </li>
             <li>
-              Word counts are from saved text. Sorting and filtering on this tab never change book order — use{" "}
+              Word counts are from saved text. A chapter’s count includes its linked scenes; each scene row still shows
+              that scene alone. Sorting and filtering on this tab never change book order — use{" "}
               <L>{BOOK_ORDER.heading}</L> under <L>{SHELL.moreActions}</L> or the corkboard for that (
               <See anchor="book-order" />).
             </li>
@@ -2233,7 +2236,9 @@ export function HelpContent() {
             What leaves the app is the application instructions, the user message, the catalogs you can expand before
             sending (character titles, place titles, accepted fact statements with how many passages are pinned,
             story-event titles with their time text, and plot beats already linked to this chapter), and the full text
-            of this pinned chapter. Other chapters&apos; prose is not included. Your Correct / Needs editing /
+            of this pinned chapter, including the saved text of its linked scenes in book order. A quotation in a
+            linked scene is checked against that scene and, if you apply it, is pinned to the scene rather than copied
+            into the chapter. Other chapters&apos; prose is not included. Your Correct / Needs editing /
             Unsupported / Duplicate marks stay in the app. They are not sent, and they do not change canon.
           </p>
           <p>
@@ -2745,7 +2750,10 @@ export function HelpContent() {
             On a character dossier, <L>{CHARACTER_DEVELOPMENT.heading}</L> adds optional structured notes beside the
             Markdown body you already have. Name, aliases, images, and relationship edges stay on their existing panels;
             the profile does not replace them. Leaving the profile blank changes nothing. The Character profile tab opens
-            as a readable view of saved notes (optional empties hidden until you choose{" "}
+            as a readable view of saved notes, with each section collapsed until you open it. On a wide window,{" "}
+            <L>{CHARACTER_DEVELOPMENT.sectionsNav}</L> stays beside the notes while you scroll. When the page is long,{" "}
+            <L>{CHARACTER_DEVELOPMENT.backToTop}</L> returns to the start of the profile. Field names use the written
+            labels. Optional empties stay hidden until you choose{" "}
             <L>{CHARACTER_DEVELOPMENT.showEmptyFields}</L>). On that tab the identity strip offers{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> (document editing stays under{" "}
             <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). The strip hides that edit action while the
@@ -3312,7 +3320,9 @@ export function HelpContent() {
               <L>{REFERENCE_FORM.tabProfile}</L> when this record type supports a Living World Profile, or{" "}
               <L>{REFERENCE_FORM.tabCharacterProfile}</L> on a character dossier. Types without a profile omit the tab.
               Both profile tabs open as a readable view of saved fields (empty optional fields hidden; Show empty fields
-              reveals them). The strip <L>{CHARACTER_DEVELOPMENT.editProfile}</L> /{" "}
+              reveals them). On a wide window, <L>{CHARACTER_DEVELOPMENT.sectionsNav}</L> stays beside those fields
+              while you scroll. When the page is long, <L>{CHARACTER_DEVELOPMENT.backToTop}</L> returns to the start of
+              the profile. The strip <L>{CHARACTER_DEVELOPMENT.editProfile}</L> /{" "}
               <L>{WORLD_PROFILE.editProfile}</L> action (or Add profile details in the panel) opens a draft form with
               Save profile and Cancel. Saving the profile never rewrites the Markdown body, and editing the document
               never changes the profile.
@@ -4007,7 +4017,9 @@ export function HelpContent() {
           <ul>
             <li>
               <L>{WRITING.documentCount}</L> (<L>{WRITING.chapterCount}</L> for a chapter, <L>{WRITING.sceneCount}</L>{" "}
-              for a scene): words in the text box now.
+              for a scene): words in the text box now. On a chapter, <L>{WRITING.chapterCount}</L> also includes the
+              saved words of its linked scenes ({WRITING.chapterIncludesScenes}). Those scene words are already in the
+              book total, so they are not added again.
             </li>
             <li>
               <L>{WRITING.selectionCount}</L>: words in the text you have selected.
