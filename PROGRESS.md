@@ -1,5 +1,9 @@
 # Progress
 
+## A1 remaining WP7d and WP7f recovery accepted and published (Dec 21, 2026)
+
+- The author accepted combined candidate `30096bcbe35ff0141d8aced239d142ee7ca363452f91fba069fe1e4623571072` and authorized GitHub publication. Application commit `38828f0`. Merge commit `fc3e526`. Dedicated unshare, reviewed remapping, Upgrade integrity, restore lineage validation, and former-home permanent-deletion refusal are published. Ownership transfer remains unauthorized. A1 remains incomplete. Production deployment requires separate authorization.
+
 ## Isolated A1 remaining WP7d and WP7f recovery-prerequisite integration candidate (Dec 21, 2026)
 
 - Isolated candidate in `local/integration-a1-wp7f` on branch `integration/a1-wp7f` from published baseline `9ae81e3195189e2f3b7a9fbd79fef533ace3aed7`. Accepted A1 remaining WP7d fingerprint `72f45fcbb5cfa9a02968559a1d1c30f77b7a2213043da6408ba4086105353ff3` and accepted WP7f recovery-prerequisite fingerprint `d599fee82fcc840c3f4a858bbe156eb637fe4dc07036bb7a1c761511d495ba58` are combined here. Published LWP, A2 inheritance, and A4-S1a behavior stay. This note does not accept the combined candidate, complete A1-WP7, A1-WP7f, or A1, authorize the ownership-transfer writer, merge into primary `main`, publish, or deploy.

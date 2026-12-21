@@ -946,3 +946,33 @@ The author accepted combined candidate `37a34b1ab9445d3b2a63b364c2e5cfc776dff24c
 Status: published to GitHub `main`. Reviewer: lead coordinator. This section records publication of the accepted combined candidate only. It does not complete LWP-EXP, A2, A4, A1, SL2-002, or SL2-006, and it does not deploy. A-G01 through A-G16 remain unverified.
 
 Combined-release publication commit: `d7e71014049f885d04be4e22382c13cbefb02794`. Application commit `6f640a6dad14ae9238927f58ee5404a047309ef2`. Merge commit `447996d6abb67d768277acfbc736426b3259070f`. Accepted application `src`/`tests` identity `82a6bb87bb136977153c13819bab5eebad9c05433ffa4695a09718c340dc2e08` was unchanged. Existing verification and disposable preserve-ID and remapped-ID recovery evidence were reused. Production 2112 was not restarted. The author database was not opened. A2-to-A3 ownership release is recorded in [increments/A3-A2-OWNERSHIP-RELEASE.md](increments/A3-A2-OWNERSHIP-RELEASE.md).
+
+## A3 Slice 0 acceptance (2026-12-21, t30u)
+
+Status: accepted. Reviewer: lead coordinator. This section accepts A3 Slice 0 only. It does not complete A3, CHAR-CTX, or SL2-004, and it does not merge, publish, or deploy. A-G01 through A-G16 remain unverified.
+
+The author accepted A3 Slice 0 candidate `5e34bfc862be151e52019909e7fe59471df4e46a25852d27e23973e93b66079b` in `local/spec-a3-narrative-context`. The acceptance record is [increments/A3-SLICE0-ACCEPTANCE.md](increments/A3-SLICE0-ACCEPTANCE.md). HEAD `9ae81e3195189e2f3b7a9fbd79fef533ace3aed7`. Isolated BUILD_ID `Noy9gEaeeYJzY0sJuXR-N`. Independently located full regression: 245 files, 1363 tests passed, exit 0. Production-mode refusal and success checks passed. Exact fingerprint confirmed. `CHARACTER_DEVELOPMENT_VERSION` remains 1. M2-R1, M2-R2, L3, and L5 remain resolved. L1, L2, L6, and L7 remain accepted non-blocking residuals. L4 remains deferred to coordinated Help integration. The author accepted typecheck exit 0. The retained typecheck log still records no exit code. Isolated integration against current published `main` is authorized. Slice 1 implementation remains unauthorized. Production deployment, production restart, and author-database access remain unauthorized.
+
+## A3 Slice 0 acceptance reconfirmation (2026-12-21, t35u)
+
+Status: accepted. Reviewer: lead coordinator. This section reconfirms A3 Slice 0 acceptance only. It does not complete A3, CHAR-CTX, or SL2-004, and it does not merge, publish, or deploy. A-G01 through A-G16 remain unverified.
+
+The author reconfirmed acceptance of A3 Slice 0 candidate `5e34bfc862be151e52019909e7fe59471df4e46a25852d27e23973e93b66079b` and accepted the independently verified 245 files / 1363 tests, typecheck, production build, and production-mode browser evidence. Residual dispositions stay. Isolated integration candidate `local/integration-a3-slice0` retains the accepted fingerprint on HEAD `9ae81e3195189e2f3b7a9fbd79fef533ace3aed7`. Unchanged Slice 0 evidence is reused. The retained typecheck log still records no exit code. Slice 1 implementation remains unauthorized. The prepared Slice 1 baseline is that isolated integration candidate. Production deployment, production restart, and author-database access remain unauthorized.
+
+## Governance reconciliation (2026-12-21, t46u)
+
+Status: documentation-only recording. Reviewer: lead coordinator. This section records later verified baselines and the already issued A4-S1b authorization. It does not accept any unaccepted candidate, does not publish, deploy, restart production, or open the author database. A-G01 through A-G16 remain unverified.
+
+Published repository baseline, verified on local `main` and `origin/main`: `9ae81e3195189e2f3b7a9fbd79fef533ace3aed7`. Combined-release publication commit remains `d7e71014049f885d04be4e22382c13cbefb02794`. Application commit `6f640a6dad14ae9238927f58ee5404a047309ef2` remains the accepted combined LWP, A2, and A4-S1a release. The earlier current-`main` sentence naming `71d8f2e458a41cbf8e663601cd8cda988771cd13` is historical.
+
+Deployed production identity, verified without restart: PID 37536, port 2112, HTTP 200, BUILD_ID `VzWQDDARb14LtZzX9hnFS`, dist `.next-lwp-a2-a4-release-deploy`. Rollback dist `.next-wp7d-copy-release-deploy` still contains BUILD_ID `MIgrTwEiMbZ_w7d3V_L3f`. The earlier deployed BUILD_ID `MIgrTwEiMbZ_w7d3V_L3f` is historical.
+
+The author authorized A4-S1b on 2026-12-21. Independent source review of candidate `c29757d1fd53637d571e6aabb9bdcf29857379a060aa1a59eb0695f9f271bf6a` found no Blocking or High findings. That candidate is source-reviewed and not accepted. Independent verification remains outstanding.
+
+These distinctions remain in force: source-reviewed is not verified; verified is not accepted; accepted is not integrated, published, or deployed. A3 Slice 0 remains accepted and not published. A1 remains incomplete.
+
+## A1 remaining WP7d and WP7f recovery acceptance and publication (2026-12-21, t53u)
+
+Status: accepted and published. Reviewer: lead coordinator. This section accepts and publishes the combined A1 remaining WP7d and WP7f recovery candidate only. It does not complete A1-WP7, A1-WP7f, or A1. Ownership transfer remains unauthorized. Production deployment requires separate authorization. A-G01 through A-G16 remain unverified.
+
+The author accepted combined candidate `30096bcbe35ff0141d8aced239d142ee7ca363452f91fba069fe1e4623571072` in `local/integration-a1-wp7f`. The acceptance record is [increments/A1-WP7D-WP7F-ACCEPTANCE.md](increments/A1-WP7D-WP7F-ACCEPTANCE.md). Isolated BUILD_ID `zsAQhKX7W5_tpC4YhVE4Z`. Reused serial suite: 246 files, 1391 tests passed, exit 0. Typecheck exit 0. Disposable preserve-ID and remapped-ID recovery passed. Isolated production-mode remap and unshare checks passed. Application commit `38828f0a321b1d85fc2e8e63f4336ff211e5044a`. Merge commit `fc3e5265327aff1ee2c7cbbe1a589a44ba4d3e58`. Production 2112 was not restarted. The author database was not opened.

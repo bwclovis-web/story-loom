@@ -63,6 +63,8 @@ Later reference-connectivity phases stay on packages that already exist: A3 hist
 
 On 2026-12-20 the author accepted A4 unified planning specification SHA-256 `d343c44f6b9a8d08edc0390484d02f3c0901093c3343bd396bb47668db2df9e1` and authorized A4-S1a only: membership-correct sibling Weave listing through `listSeriesBookProjects`. The author later accepted A4-S1a candidate `32e3ff3f9853ac4a4decc2df51af23f6a75aaf681d282b222d020cbe159555eb`. The author later authorized an isolated integration candidate containing that accepted A4-S1a package with accepted LWP first slice and A2 character identity. A4 and SL2-002 remain incomplete. Later A4 slices, setup/payoff writer changes, series-owned grids, and schema change remain unauthorized. That acceptance and isolated integration authorization do not merge, publish, or deploy the candidate.
 
+On 2026-12-21 the author authorized A4-S1b: membership-correct setup/payoff under the accepted A4 specification. Cross-book setup/payoff requires confirmed shared series membership through `listSeriesBookProjects`. Standalone within-book behavior and accepted A4-S1a functionality stay. Later A4 slices, WPE embellishments, the series planning host, and schema change remain unauthorized. The returned A4-S1b candidate is not accepted by this recording.
+
 ## Participant-aware relationship arcs
 
 Approved by the author on 2026-12-17 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. This section does not authorize implementation, schema changes, data migration, or an expansion of A1 or A2. Runtime completion remains unverified.
