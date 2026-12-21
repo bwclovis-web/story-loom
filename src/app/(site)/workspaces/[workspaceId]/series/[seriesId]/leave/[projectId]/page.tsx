@@ -9,7 +9,13 @@ import { NotFoundError } from "@/server/services/errors";
 import { previewDetachFromSeries } from "@/server/services/seriesDetachPreviewService";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
 import { HOME, NAV, SERIES_DETACH, SERIES_ORDER } from "@/ui/labels";
-import { applySeriesDetachFormAction, applySeriesDetachResolveFormAction } from "../detach-actions";
+import { previewDedicatedUnshare } from "@/server/services/assignmentService";
+import type { SeriesDetachPreview as SeriesDetachPreviewModel } from "@/domain/seriesDetachPreview";
+import {
+  applySeriesDetachFormAction,
+  applySeriesDetachResolveFormAction,
+  applySeriesUnshareFormAction,
+} from "../detach-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -62,10 +68,8 @@ export default async function LeaveSeriesPreviewPage({
           <Banner tone="warn">{preview.issues[0]?.message ?? SERIES_DETACH.rejected}</Banner>
         ) : null}
         {preview.status === "ready" ? (
-          <SeriesDetachPreview
+          <LeavePreviewReady
             preview={preview.preview}
-            action={applySeriesDetachFormAction}
-            resolveAction={applySeriesDetachResolveFormAction}
             result={result ?? null}
           />
         ) : null}
@@ -75,4 +79,29 @@ export default async function LeaveSeriesPreviewPage({
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
+}
+
+async function LeavePreviewReady({
+  preview,
+  result,
+}: {
+  preview: SeriesDetachPreviewModel;
+  result: string | null;
+}) {
+  const unshare = await previewDedicatedUnshare(getDb(), {
+    workspaceId: preview.workspaceId,
+    seriesId: preview.seriesId,
+    projectId: preview.leavingProjectId,
+    recordIds: [],
+  });
+  return (
+    <SeriesDetachPreview
+      preview={preview}
+      action={applySeriesDetachFormAction}
+      resolveAction={applySeriesDetachResolveFormAction}
+      unshareAction={applySeriesUnshareFormAction}
+      unsharePreview={unshare.status === "ready" ? unshare.preview : null}
+      result={result}
+    />
+  );
 }

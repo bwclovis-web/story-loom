@@ -1649,7 +1649,27 @@ export const REFERENCE_COPY = {
   draftNote: "Each copy starts as a draft. The source canon status stays on the source and is recorded in provenance.",
   scopeNote: "Each copy belongs to the destination book only. It is not shared with a series.",
   dependentsNote: "Existing links, pins, cards, and relationships stay on the original reference.",
-  remapNote: "This copy does not remap dependents or rewrite structured identifiers.",
+  remapNote:
+    "Copying does not remap dependents. After a live copy exists, reviewed remapping can move selected stored citations onto that copy.",
+  remapHeading: "Remap dependents onto a copy",
+  remapLead:
+    "After a live copy exists, selected stored citations can move from the source onto that copy. Keep on the source is the default. A series-scoped relation can remap only when the copy is shared with the whole series. Weave, facts, evidence, scene locations, and character-development JSON stay deferred.",
+  remapSourceLegend: "Source reference",
+  remapCopyLegend: "Live copy",
+  remapNoCopy: "No live copy of the selected source is available yet.",
+  remapPreviewAction: "Preview remapping",
+  remapSuccess: "The selected citations now point at the copy.",
+  remapConfirm: "Confirm remapping before it is written.",
+  remapRefused: "Remapping was refused. Nothing was written.",
+  remapKeep: "Keep on the source",
+  remapApplyChoice: "Remap to the copy",
+  remapConfirmLabel: "I confirm remapping the selected citations",
+  remapApply: "Remap selected citations",
+  remapDeferred: "This citation stays unchanged in this package.",
+  remapBlocked: "A selected citation cannot remap until the copy is eligible for that book.",
+  remapReviewHeading: "Reviewed remapping",
+  remapReviewLead: (source: string, copy: string) =>
+    `Remap selected stored citations from ${source} onto the live copy ${copy}. The source identity stays. Keep on the source is the default. Manuscript prose is not rewritten.`,
   success: "The selected references were copied.",
   refused: "Nothing was copied.",
   sourceRevision: (n: number) => `Source revision ${n}`,
@@ -1681,7 +1701,23 @@ export const SERIES_DETACH = {
   infoNone: "No informational consequence was listed.",
   choicesHeading: "Later resolution choices",
   choicesLead:
-    "Detach does not collect or apply a resolution choice. This page can remove a selected blocking pin, card, or series-scoped relation after review. Copy, unshare, move-to-book, and leave-shared stay later or unavailable.",
+    "Detach does not collect or apply a resolution choice. This page can remove a selected blocking pin, card, or series-scoped relation after review. Dedicated unshare is a separate reviewed step on this page. Copy and remapping stay on Copy references. Move-to-book and leave-shared stay unavailable.",
+  unshareHeading: "Reviewed unshare",
+  unshareLead:
+    "Unshare changes a home series reference to book scope. Membership stays. Sibling pins, cards, and relationships stay. Keep shared is the default. Unshare refuses when a remaining dependent would make a version 2 backup unrestorable.",
+  unshareKeep: "Keep shared",
+  unshareApplyChoice: "Unshare to this book",
+  unshareNone: "No stored dependent currently cites this reference.",
+  unshareBlocked:
+    "One or more selected references still have dependents that would make unshare unrestorable. Remove, copy, or remap those dependents first.",
+  unshareConfirmLabel: "I confirm unsharing the selected home references",
+  unshareApply: "Unshare selected references",
+  unshareSuccess: "The selected home references are now book-scoped. Membership is unchanged.",
+  unshareConfirm: "Confirm the unshare before it is written.",
+  unshareRefused: "Unshare was refused. Nothing was written.",
+  transferHeading: "Ownership transfer",
+  transferUnavailable:
+    "Identity-preserving ownership transfer stays unavailable. Version 2 recovery currently requires each revision Source.projectId to match the record home. Rewriting that historical provenance is not allowed, and leaving it unchanged would make the backup unrestorable.",
   choiceLabel: (id: string, available: boolean) => {
     const names: Record<string, string> = {
       refuse: "Refuse",
@@ -4295,6 +4331,8 @@ export const UPGRADE = {
   ungrouped: "Ungrouped chapters",
   worldHeading: "World record scope",
   worldIntro: "Each World reference can apply to this book, the whole series, or stay unassigned.",
+  unshareIntegrity:
+    "Changing a series-shared World reference to book scope is refused when another book still cites it on a map, board, or series-scoped relationship, because that would leave a portable backup unrestorable. Keep it shared, or resolve those dependents first. Upgrade does not silently remove, remap, or copy dependents.",
   worldNone: "Not assigned",
   preview: "Preview assignments",
   previewing: "Building preview...",

@@ -5,6 +5,7 @@ import { HELP_ROUTES, HELP_SCRIPTS, HELP_SECTIONS } from "@/help/outline";
 
 const root = path.resolve(__dirname, "../..");
 const helpSource = readFileSync(path.join(root, "src/help/HelpContent.tsx"), "utf8");
+const helpText = helpSource.replace(/\s+/g, " ");
 
 describe("How to use help", () => {
   it("has unique section anchors", () => {
@@ -43,5 +44,21 @@ describe("How to use help", () => {
     expect(helpSource).toContain("SERIES_DETACH.resolveHeading");
     expect(helpSource).toContain("SERIES_DETACH.resolveConfirmApply");
     expect(helpSource).toContain("SERIES_DETACH.keepChoice");
+  });
+
+  it("documents already-invalid detach blockers", () => {
+    expect(helpText).toContain("A citation that is already unrestorable is also blocking");
+    expect(helpText).toContain("An unavailable citation is not permission to ignore it.");
+  });
+
+  it("does not offer dedicated unshare as an Upgrade resolution for sibling citations", () => {
+    expect(helpText).toContain("reviewed removal, copy, or remapping");
+    expect(helpText).toContain("Dedicated unshare also refuses while those sibling dependents remain.");
+    expect(helpText).not.toContain("reviewed removal, copy, remapping, or dedicated");
+  });
+
+  it("documents deferred scene-location remapping", () => {
+    expect(helpText).toContain("scene locations, and character-development JSON stay deferred");
+    expect(helpText).toContain("A series-scoped relation can remap only when the copy is shared");
   });
 });

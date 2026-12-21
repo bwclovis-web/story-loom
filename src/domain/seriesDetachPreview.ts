@@ -148,7 +148,7 @@ export const SERIES_DETACH_FUTURE_CHOICES: SeriesDetachFutureChoice[] = [
     id: "unshare",
     available: true,
     explanation:
-      "A later reviewed change can set stored World scope away from series on the home record. Home identity stays. Sibling pins, cards, and relations are not deleted by unsharing.",
+      "A reviewed unshare can set stored World scope from series to book on a home reference owned by this book. Home identity stays. Sibling pins, cards, and relations are not deleted. Unshare refuses when those dependents would make a version 2 backup unrestorable.",
   },
   {
     id: "copy",
@@ -166,7 +166,7 @@ export const SERIES_DETACH_FUTURE_CHOICES: SeriesDetachFutureChoice[] = [
     id: "move_to_book",
     available: false,
     explanation:
-      "Move-to-book is unavailable. Home project identity is the ownership location, and relocating a record to another book is not authorized.",
+      "Move-to-book stays unavailable in this candidate. Identity-preserving ownership transfer cannot keep historical Source provenance and a restorable version 2 backup without rewriting Source.projectId.",
   },
   {
     id: "leave_shared",

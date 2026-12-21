@@ -69,6 +69,8 @@ A restore checks the whole file first and writes nothing if any check fails:
 - each dictionary entry belongs to the backed-up workspace, names a project in the backup (or none), and is a single valid word;
 - each image belongs to a reference record (not a chapter or scene) in the same project, has a name unique within
   that record, and its decoded data matches its size, its hash and the format it claims;
+- historical revision provenance matches the record's current home, unless a complete validated
+  `record.ownership_transfer` audit lineage reconstructs that historical home and ends at the current home;
 - a record with a `trashBatchId` also has `trashedAt`;
 - the backup was not written by a newer schema than this app;
 - when preserving IDs, none of them already exist in the target database;
@@ -103,6 +105,18 @@ Version 2 adds:
 A version 2 file accepts a series-scoped reference that lives in one project and points at a record in another when both projects have a membership in the same series in that file. The stored series name is not that check. A version 1 file still accepts that reference when the stored series names match after trim. Neither version turns a series name into membership on restore.
 
 Version 2 creation runs the same internal consistency check as restore before the file is returned or written. If that check fails, creation throws and no portable file is published. A full backup keeps the SQLite snapshot that was already written and reports that the portable backup was not published. A missing record and a membership-incompatible reference are reported separately. Historical rows stay in the database.
+
+## Ownership-transfer lineage
+
+Portable versions 1 and 2 already carry `auditEntries`. A dedicated audit action `record.ownership_transfer` can record a reviewed World-reference home change without a format-version bump and without rewriting historical `Source.projectId`. Ordinary audit actions, including `project.assign`, are not transfer lineage.
+
+Restore validates that payload before it allows a historical source/current-home difference. Sequence numbers, not timestamps or revision numbers alone, order successive transfers of the same record. Non-transfer workspaces keep the previous rule: every revision source belongs to the record's current project. Version 1 creation runs the same consistency check when transfer lineage is present, so it does not publish a transferred file that restore would refuse.
+
+The checksum still detects accidental damage. It does not prove that a portable file was not intentionally rewritten.
+
+## Older applications and ownership transfer
+
+An older application that still requires every revision `Source.projectId` to equal current `Record.projectId` will refuse a portable backup of a transferred workspace. That refusal is the compatibility behavior. Rolling back after a transfer needs the pre-transfer SQLite snapshot. A post-transfer portable backup is not a rollback path for that older application. Opening a live transferred SQLite file in an older application is unsupported if that application assumes source and home always match.
 
 The SQLite snapshot remains the complete copy of persisted data. Version 2 does not add `WeaveBuildRun` or proofread suggestion text. The sync bundle is a separate format and is unchanged.
 

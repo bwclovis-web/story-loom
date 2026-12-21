@@ -726,6 +726,13 @@ export function HelpContent() {
             nothing.
           </p>
           <p>
+            Changing a series-shared World reference to book scope is refused when another book still cites it on a map,
+            board, or series-scoped relationship, because that would leave a portable backup unrestorable. Keep the
+            reference shared, or resolve those dependents first with reviewed removal, copy, or remapping. Dedicated
+            unshare also refuses while those sibling dependents remain. Upgrade does not silently remove, remap, or copy
+            those dependents. Book designation and a leftover series name stay as they are.
+          </p>
+          <p>
             Upgrading does not change how change packages apply: stale revisions, protection and idempotency still
             refuse or accept packages the same way. See <See anchor="change-package-import" />.
           </p>
@@ -865,8 +872,10 @@ export function HelpContent() {
           <p>
             Same-book manuscript links, scene locations, Weave world references, facts, and reading pins stay valid.
             Cross-book pins, cards, map images, and series-scoped relations that cite another member are blocking,
-            because detach would make a version 2 portable backup unrestorable while those rows remain. Detach is
-            refused while a blocking dependency remains. Each blocking row names the dependent, the affected book, the
+            because detach would make a version 2 portable backup unrestorable while those rows remain. A citation that
+            is already unrestorable is also blocking, including a leftover sibling citation after a reference was
+            unshared. An unavailable citation is not permission to ignore it. Detach is refused while a blocking
+            dependency remains. Each blocking row names the dependent, the affected book, the
             container, the dependent type, and the cited reference. Pins, cards, and relationships are not Trash items;
             the page says the dependent is still present, and separately says whether the cited reference is in the
             Trash. Internal identifiers stay under Technical details. A board card that cites both a record and an image
@@ -891,7 +900,9 @@ export function HelpContent() {
             identity, manuscript, revisions, record ownership, stored scopes, and leftover series name. Other books keep
             their stored positions. The detached book remains openable as a standalone book. A stale confirmation, a
             changed availability consequence, or a backup that would become unrestorable writes nothing. Detach does not
-            copy, unshare, or relocate anything. Removal of a blocking dependent is a separate reviewed step.
+            copy, unshare, or relocate anything. Removal of a blocking dependent is a separate reviewed step. Dedicated
+            unshare is a separate reviewed step on this page and keeps membership. Keep shared is the default. Unshare
+            refuses when a remaining sibling dependent would make a version 2 backup unrestorable. Dependents stay.
           </p>
         </Sub>
       </Section>
@@ -2995,7 +3006,11 @@ export function HelpContent() {
             title. An alias collision is refused so authored aliases stay unchanged. Confirm{" "}
             <L>{REFERENCE_COPY.confirmLabel}</L> and choose <L>{REFERENCE_COPY.confirmApply}</L>.
             Protection is not inherited; you may choose <L>{REFERENCE_COPY.protectCopies}</L>. Manuscript chapters and
-            scenes are not copied. Dependency remapping stays a later reviewed operation.
+            scenes are not copied. After a live copy exists, reviewed remapping can move selected stored citations onto
+            that copy. Keep on the source is the default. Remapping stays inside this workspace and refuses a foreign or
+            unavailable reference without naming it. A series-scoped relation can remap only when the copy is shared
+            with the whole series. A book-scoped copy is refused for that relation. Weave, facts, evidence, scene
+            locations, and character-development JSON stay deferred.
           </p>
         </Sub>
 
@@ -4854,7 +4869,9 @@ export function HelpContent() {
             record; change that record&apos;s status first. A series can be deleted permanently only when it is in the
             Trash and has no memberships. A book that still belongs to a series cannot be deleted permanently. A
             workspace that still contains a series cannot be deleted permanently. The page names the blocking series or
-            membership.
+            membership. A book cannot be deleted permanently while a surviving reference still needs that book as
+            historical provenance or as a recorded home change. The page names those references. Moving the book to the
+            Trash does not remove that history.
           </p>
         </Sub>
       </Section>
@@ -4887,6 +4904,14 @@ export function HelpContent() {
             A version 2 download is refused when a series-scoped reference points at another project that does not share
             a confirmed series membership. The stored series name is not membership. Nothing in the workspace is deleted
             to make the download succeed. The SQLite snapshot from a full backup remains the complete copy.
+          </p>
+          <p>
+            Restore keeps each saved version&apos;s original provenance. If a reference later lives in another book, restore
+            accepts that difference only when the backup contains a complete, validated ownership-transfer history for
+            that reference. Workspaces without that history still require every saved version to belong to the
+            reference&apos;s current book. An older application that still requires that match will refuse a backup of a
+            transferred workspace. Use the SQLite snapshot from before the transfer to roll back to that older
+            application. The checksum detects accidental file damage; it does not prove the file was not rewritten.
           </p>
           <p>{BACKUP.seriesPortableNote}</p>
           <details>

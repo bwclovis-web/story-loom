@@ -2,6 +2,7 @@ import { errorIssue, type Issue } from "@/domain/issues";
 import { isRecordType, type RecordType } from "@/domain/recordTypes";
 import { writeFullBackup } from "../backupFiles";
 import type { Db, DbOrTx, Tx } from "../db";
+import { parseLiveTransferEvents } from "@/backup/ownershipTransferLineage";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { deleteRecordRowsInTx, deleteTrashedRecordsInTx, planTrashedRecordDeletion } from "./mutationService";
@@ -328,7 +329,110 @@ async function planDeletion(db: DbOrTx, target: DeleteTarget): Promise<DeletionP
       plan.issues.push(...(await planTrashedRecordDeletion(db, projectId, batchIds)).issues);
     }
   }
+  plan.issues.push(...(await transferProvenanceDeleteIssues(db, plan)));
   return plan;
+}
+
+/**
+ * Permanent deletion of a project currently removes that project's Source and
+ * audit rows. Refuse when a surviving record still needs those rows as
+ * historical provenance or ownership-transfer lineage.
+ */
+async function transferProvenanceDeleteIssues(db: DbOrTx, plan: DeletionPlan): Promise<Issue[]> {
+  const deletingProjectIds = new Set(plan.projectIds);
+  if (plan.workspaceIds.length) {
+    const workspaceProjects = await db.project.findMany({
+      where: { workspaceId: { in: plan.workspaceIds } },
+      select: { id: true },
+    });
+    for (const project of workspaceProjects) deletingProjectIds.add(project.id);
+  }
+  if (deletingProjectIds.size === 0) return [];
+
+  const deletingRecordIds = new Set<string>();
+  if (plan.recordBatches.size) {
+    const batches = [...plan.recordBatches.entries()];
+    const trashed = await db.record.findMany({
+      where: {
+        OR: batches.map(([projectId, batchIds]) => ({ projectId, trashBatchId: { in: batchIds } })),
+      },
+      select: { id: true },
+    });
+    for (const record of trashed) deletingRecordIds.add(record.id);
+  }
+  const recordsInDeletedProjects = await db.record.findMany({
+    where: { projectId: { in: [...deletingProjectIds] } },
+    select: { id: true },
+  });
+  for (const record of recordsInDeletedProjects) deletingRecordIds.add(record.id);
+
+  const survivingRecords = await db.record.findMany({
+    where: deletingRecordIds.size ? { id: { notIn: [...deletingRecordIds] } } : {},
+    select: { id: true, title: true, projectId: true },
+  });
+  if (survivingRecords.length === 0) return [];
+  const survivingById = new Map(survivingRecords.map((record) => [record.id, record]));
+
+  const issues: Issue[] = [];
+  const blocked = new Map<string, Set<string>>();
+  const note = (projectId: string, record: { id: string; title: string }) => {
+    const set = blocked.get(projectId) ?? new Set<string>();
+    set.add(`${record.title} (${record.id})`);
+    blocked.set(projectId, set);
+  };
+
+  const historicalSources = await db.revision.findMany({
+    where: {
+      recordId: { in: [...survivingById.keys()] },
+      source: { projectId: { in: [...deletingProjectIds] } },
+    },
+    select: { recordId: true, source: { select: { projectId: true } } },
+  });
+  for (const revision of historicalSources) {
+    const record = survivingById.get(revision.recordId);
+    if (record) note(revision.source.projectId, record);
+  }
+
+  const auditRows = await db.auditEntry.findMany({
+    select: { id: true, projectId: true, action: true, detailsJson: true },
+  });
+  for (const event of parseLiveTransferEvents(auditRows)) {
+    const surviving = event.recordId ? survivingById.get(event.recordId) : undefined;
+    if (event.recordId && !surviving) continue;
+    if (event.malformed) {
+      for (const projectId of event.namedProjectIds) {
+        if (!deletingProjectIds.has(projectId)) continue;
+        if (surviving) note(projectId, surviving);
+        else {
+          const set = blocked.get(projectId) ?? new Set<string>();
+          set.add("unreadable ownership-transfer lineage");
+          blocked.set(projectId, set);
+        }
+      }
+      continue;
+    }
+    if (!surviving) continue;
+    for (const projectId of event.namedProjectIds) {
+      if (deletingProjectIds.has(projectId)) note(projectId, surviving);
+    }
+  }
+
+  if (blocked.size === 0) return [];
+  const titles = await db.project.findMany({
+    where: { id: { in: [...blocked.keys()] } },
+    select: { id: true, title: true },
+  });
+  const titleById = new Map(titles.map((project) => [project.id, project.title]));
+  for (const [projectId, records] of blocked) {
+    const listed = [...records].sort().join(", ");
+    issues.push(
+      errorIssue(
+        "DELETE_BLOCKED",
+        `"${titleById.get(projectId) ?? projectId}" still holds historical provenance or ownership-transfer lineage for ${listed}. Permanent deletion would destroy that evidence. Nothing was deleted.`,
+      ),
+    );
+  }
+  return issues;
 }
 
 async function projectMembershipDeleteIssues(db: DbOrTx, projectId: string, title: string): Promise<Issue[]> {

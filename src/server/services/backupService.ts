@@ -28,6 +28,10 @@ import { validateDictionaryWord, wordKey } from "@/spelling/dictionary";
 import { parseBookTheme } from "@/writing/bookThemes";
 import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
+import {
+  backupContainsTransferLineage,
+  validateOwnershipTransferLineage,
+} from "@/backup/ownershipTransferLineage";
 import { remapRecordFields, remapSmartCollectionFilterJson } from "./backupIdRemap";
 import { NotFoundError } from "./errors";
 
@@ -3075,6 +3079,14 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
   if (!parsed.success) {
     throw new Error(`Workspace backup is not restorable. ${schemaFailure(parsed.error.issues)}`);
   }
+  // Version 1 restore already runs the consistency check. When transfer lineage
+  // is present, refuse to publish a version 1 file that restore would reject.
+  if (backupContainsTransferLineage(parsed.data.auditEntries)) {
+    const consistency = checkInternalConsistency(parsed.data);
+    if (hasErrors(consistency)) {
+      throw new Error(`Workspace backup is not restorable. ${consistencyFailure(consistency)}`);
+    }
+  }
   return parsed.data;
 }
 
@@ -3459,12 +3471,25 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       issues.push(integrity(`Record ${r.id} (${r.type}) cannot have a World scope.`));
     }
   });
+  const transferLineage = validateOwnershipTransferLineage(b);
+  issues.push(...transferLineage.issues);
+  /**
+   * Same-project citation, or a series-compatible citation of a World record
+   * whose ownership-transfer lineage has already been validated. Non-transfer
+   * records keep the current same-project rule.
+   */
+  const citedWorldRecordAvailable = (citingProjectId: string, recordId: string): boolean => {
+    if (!recordIds.has(recordId)) return false;
+    if (recordProject.get(recordId) === citingProjectId) return true;
+    return transferLineage.validatedRecordIds.has(recordId) && seriesCompatible(citingProjectId, recordId);
+  };
   recordLinksOf(b).forEach((l) => {
     needProject(l.projectId, `Reference link ${l.id}`);
-    for (const end of [l.fromRecordId, l.toRecordId]) {
-      if (!recordIds.has(end) || recordProject.get(end) !== l.projectId) {
-        issues.push(integrity(`Reference link ${l.id} references missing record ${end}.`));
-      }
+    if (!recordIds.has(l.fromRecordId) || recordProject.get(l.fromRecordId) !== l.projectId) {
+      issues.push(integrity(`Reference link ${l.id} references missing record ${l.fromRecordId}.`));
+    }
+    if (!citedWorldRecordAvailable(l.projectId, l.toRecordId)) {
+      issues.push(integrity(`Reference link ${l.id} references missing record ${l.toRecordId}.`));
     }
     const fromType = recordType.get(l.fromRecordId);
     const toType = recordType.get(l.toRecordId);
@@ -3495,7 +3520,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
   });
   readingPinsOf(b).forEach((p) => {
     needProject(p.projectId, `Reading pin ${p.id}`);
-    if (!recordIds.has(p.recordId) || recordProject.get(p.recordId) !== p.projectId) {
+    if (!citedWorldRecordAvailable(p.projectId, p.recordId)) {
       issues.push(integrity(`Reading pin ${p.id} references missing record ${p.recordId}.`));
     }
     const type = recordType.get(p.recordId);
@@ -3703,7 +3728,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       if (scope === "series") {
         const issue = seriesReferenceIssue(`Place relation ${r.id}`, r.projectId, end);
         if (issue) issues.push(issue);
-      } else if (recordProject.get(end) !== r.projectId || !recordIds.has(end)) {
+      } else if (!citedWorldRecordAvailable(r.projectId, end)) {
         issues.push(integrity(`Place relation ${r.id} references missing record ${end}.`));
       }
     }
@@ -3731,7 +3756,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       if (scope === "series") {
         const issue = seriesReferenceIssue(`Record relation ${r.id}`, r.projectId, end);
         if (issue) issues.push(issue);
-      } else if (recordProject.get(end) !== r.projectId || !recordIds.has(end)) {
+      } else if (!citedWorldRecordAvailable(r.projectId, end)) {
         issues.push(integrity(`Record relation ${r.id} references missing record ${end}.`));
       }
     }
@@ -3764,7 +3789,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (!recordIds.has(s.manuscriptRecordId) || recordProject.get(s.manuscriptRecordId) !== s.projectId) {
       issues.push(integrity(`Scene location ${s.id} references missing manuscript ${s.manuscriptRecordId}.`));
     }
-    if (!recordIds.has(s.locationRecordId) || recordProject.get(s.locationRecordId) !== s.projectId) {
+    if (!citedWorldRecordAvailable(s.projectId, s.locationRecordId)) {
       issues.push(integrity(`Scene location ${s.id} references missing location ${s.locationRecordId}.`));
     }
     const manuscriptType = recordType.get(s.manuscriptRecordId);
@@ -3809,7 +3834,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (!storyEventIds.has(row.eventId) || storyEventProject.get(row.eventId) !== row.projectId) {
       issues.push(integrity(`Story event location ${row.id} references missing event ${row.eventId}.`));
     }
-    if (!recordIds.has(row.locationRecordId) || recordProject.get(row.locationRecordId) !== row.projectId) {
+    if (!citedWorldRecordAvailable(row.projectId, row.locationRecordId)) {
       issues.push(integrity(`Story event location ${row.id} references missing record ${row.locationRecordId}.`));
     }
     const locationType = recordType.get(row.locationRecordId);
@@ -3968,7 +3993,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (!weaveBeatIds.has(ref.beatId) || weaveBeatProject.get(ref.beatId) !== ref.projectId) {
       issues.push(integrity(`Weave beat world ref ${ref.id} references missing beat ${ref.beatId}.`));
     }
-    if (!recordIds.has(ref.recordId) || recordProject.get(ref.recordId) !== ref.projectId) {
+    if (!citedWorldRecordAvailable(ref.projectId, ref.recordId)) {
       issues.push(integrity(`Weave beat world ref ${ref.id} references missing record ${ref.recordId}.`));
     } else {
       const type = recordType.get(ref.recordId);
@@ -4067,7 +4092,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
   const establishedFactIds = new Set(establishedFactsOf(b).map((x) => x.id));
   establishedFactsOf(b).forEach((f) => {
     needProject(f.projectId, `Established fact ${f.id}`);
-    if (!recordIds.has(f.subjectRecordId) || recordProject.get(f.subjectRecordId) !== f.projectId) {
+    if (!citedWorldRecordAvailable(f.projectId, f.subjectRecordId)) {
       issues.push(integrity(`Established fact ${f.id} references missing subject ${f.subjectRecordId}.`));
     }
   });
@@ -4088,7 +4113,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (!establishedFactIds.has(e.factId)) {
       issues.push(integrity(`Fact evidence ${e.id} references missing fact ${e.factId}.`));
     }
-    if (!recordIds.has(e.sourceRecordId) || recordProject.get(e.sourceRecordId) !== e.projectId) {
+    if (!citedWorldRecordAvailable(e.projectId, e.sourceRecordId)) {
       issues.push(integrity(`Fact evidence ${e.id} references missing source ${e.sourceRecordId}.`));
     }
     if (e.passageEnd < e.passageStart) {
@@ -4202,7 +4227,13 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       issues.push(integrity(`Revision ${rev.recordId}#${rev.revisionNumber} content does not match its stored hash.`));
     }
     const sourceProject = b.sources.find((s) => s.id === rev.sourceId)?.projectId;
-    if (sourceProject && sourceProject !== recordProject.get(rev.recordId)) {
+    const currentHome = recordProject.get(rev.recordId);
+    const reconstructedHome = transferLineage.historicalHome(rev.recordId, rev.revisionNumber);
+    if (sourceProject && reconstructedHome) {
+      if (sourceProject !== reconstructedHome) {
+        issues.push(integrity(`Revision ${rev.id} provenance belongs to another project.`));
+      }
+    } else if (sourceProject && currentHome && sourceProject !== currentHome) {
       issues.push(integrity(`Revision ${rev.id} provenance belongs to another project.`));
     }
     const list = revisionsByRecord.get(rev.recordId) ?? [];

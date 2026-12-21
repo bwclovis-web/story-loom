@@ -10,11 +10,12 @@ import {
   type WorldScope,
 } from "@/domain/assignments";
 import { newId } from "@/domain/ids";
-import { errorIssue, hasErrors, warningIssue, type Issue } from "@/domain/issues";
+import { errorIssue, hasErrors, type Issue } from "@/domain/issues";
 import { sha256, stableStringify, type JsonValue } from "@/domain/json";
 import { isWorldType, WORLD_TYPES } from "@/ui/world";
 import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
+import { createWorkspaceBackup } from "./backupService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { getProject, listSeriesBookProjects } from "./projectService";
 import { LIVE_PROJECT } from "./trashFilters";
@@ -97,6 +98,7 @@ interface LiveRows {
     bookName: string | null;
     draftKind: string | null;
     assignmentRevision: number;
+    workspaceId: string;
   };
   groups: Array<{ id: string; label: string; position: number; draftKind: string | null }>;
   chapters: Array<{ id: string; title: string; groupId: string | null }>;
@@ -113,6 +115,7 @@ async function loadLive(db: DbOrTx, projectId: string): Promise<LiveRows> {
       bookName: true,
       draftKind: true,
       assignmentRevision: true,
+      workspaceId: true,
     },
   });
   if (!project) throw new NotFoundError(`Project ${projectId} not found`);
@@ -395,7 +398,7 @@ export async function previewAssignments(db: DbOrTx, projectId: string, proposal
   const { plan, issues } = normalizeProposal(proposal, live);
   const current = currentPlan(live);
   const changes = summarizeChanges(current, plan);
-  issues.push(...(await unshareSiblingWarnings(db, projectId, current, plan)));
+  issues.push(...(await unshareRecoveryRefusals(db, projectId, current, plan)));
   return {
     projectId,
     assignmentRevision: live.project.assignmentRevision,
@@ -415,41 +418,85 @@ export async function previewAssignments(db: DbOrTx, projectId: string, proposal
 }
 
 /**
- * Non-blocking notices when unsharing a series reference that sibling books
- * still pin or card. Dependent maps/boards are kept; they show unavailable.
+ * Refuse Upgrade unshare when remaining citations would make a portable
+ * backup unrestorable. Dependents stay. Nothing is remapped, copied, or removed.
  */
-async function unshareSiblingWarnings(
+async function unshareRecoveryRefusals(
   db: DbOrTx,
   projectId: string,
   current: AssignmentPlan,
   plan: AssignmentPlan,
 ): Promise<Issue[]> {
-  const fromWorld = new Map(current.worldScopes.map((w) => [w.recordId, w.scope]));
-  const unsharedIds = plan.worldScopes
-    .filter((w) => fromWorld.get(w.recordId) === "series" && w.scope !== "series")
-    .map((w) => w.recordId);
+  const unsharedIds = unsharedRecordIds(current, plan);
   if (!unsharedIds.length) return [];
   const siblings = (await listSeriesBookProjects(db, projectId)).filter((book) => book.id !== projectId);
-  if (!siblings.length) return [];
   const siblingIds = siblings.map((book) => book.id);
-  const [pins, cards] = await Promise.all([
-    db.worldMapPin.findMany({
-      where: { projectId: { in: siblingIds }, recordId: { in: unsharedIds } },
-      select: { recordId: true },
+  const images = await db.recordImage.findMany({
+    where: { recordId: { in: unsharedIds } },
+    select: { id: true, recordId: true },
+  });
+  const imageIds = images.map((image) => image.id);
+  const [pins, cards, maps, placeFrom, recordFrom] = await Promise.all([
+    siblingIds.length
+      ? db.worldMapPin.findMany({
+          where: { projectId: { in: siblingIds }, recordId: { in: unsharedIds } },
+          select: { id: true, recordId: true },
+        })
+      : Promise.resolve([]),
+    siblingIds.length
+      ? db.boardCard.findMany({
+          where: {
+            projectId: { in: siblingIds },
+            OR: [{ recordId: { in: unsharedIds } }, ...(imageIds.length ? [{ imageId: { in: imageIds } }] : [])],
+          },
+          select: { id: true, recordId: true, imageId: true },
+        })
+      : Promise.resolve([]),
+    siblingIds.length && imageIds.length
+      ? db.worldMap.findMany({
+          where: { projectId: { in: siblingIds }, imageId: { in: imageIds } },
+          select: { id: true, imageId: true },
+        })
+      : Promise.resolve([]),
+    db.placeRelation.findMany({
+      where: { scope: "series", OR: [{ fromRecordId: { in: unsharedIds } }, { toRecordId: { in: unsharedIds } }] },
+      select: { id: true, fromRecordId: true, toRecordId: true },
     }),
-    db.boardCard.findMany({
-      where: { projectId: { in: siblingIds }, recordId: { in: unsharedIds } },
-      select: { recordId: true },
+    db.recordRelation.findMany({
+      where: { scope: "series", OR: [{ fromRecordId: { in: unsharedIds } }, { toRecordId: { in: unsharedIds } }] },
+      select: { id: true, fromRecordId: true, toRecordId: true },
     }),
   ]);
-  const referenced = new Set([...pins, ...cards].flatMap((row) => (row.recordId ? [row.recordId] : [])));
-  return [...referenced].map((recordId) =>
-    warningIssue(
-      "SCOPE_VIOLATION",
-      `Unsharing a series reference that other books still use on maps or boards. Those pins and cards stay and show as unavailable until you share it again or remove them.`,
+  const blocked = new Set<string>();
+  for (const pin of pins) if (pin.recordId) blocked.add(pin.recordId);
+  for (const card of cards) {
+    if (card.recordId && unsharedIds.includes(card.recordId)) blocked.add(card.recordId);
+    const image = images.find((row) => row.id === card.imageId);
+    if (image) blocked.add(image.recordId);
+  }
+  for (const map of maps) {
+    const image = images.find((row) => row.id === map.imageId);
+    if (image) blocked.add(image.recordId);
+  }
+  for (const relation of [...placeFrom, ...recordFrom]) {
+    if (unsharedIds.includes(relation.fromRecordId)) blocked.add(relation.fromRecordId);
+    if (unsharedIds.includes(relation.toRecordId)) blocked.add(relation.toRecordId);
+  }
+  if (!blocked.size) return [];
+  return [...blocked].sort().map((recordId) =>
+    errorIssue(
+      "BACKUP_INTEGRITY",
+      "Unsharing this series reference would leave a portable backup unrestorable while another book still cites it. Keep it shared, or resolve those dependents first with reviewed removal, copy, or remapping. Dedicated unshare also refuses while those sibling dependents remain. Nothing was written.",
       { recordId },
     ),
   );
+}
+
+function unsharedRecordIds(current: AssignmentPlan, plan: AssignmentPlan): string[] {
+  const fromWorld = new Map(current.worldScopes.map((w) => [w.recordId, w.scope]));
+  return plan.worldScopes
+    .filter((w) => fromWorld.get(w.recordId) === "series" && w.scope !== "series")
+    .map((w) => w.recordId);
 }
 
 /** Current assignments for the upgrade form (no proposal). */
@@ -513,6 +560,10 @@ async function applyInTx(
     };
   }
 
+  const current = currentPlan(live);
+  const unshareIssues = await unshareRecoveryRefusals(tx, projectId, current, normalized);
+  if (unshareIssues.length) return { status: "rejected", issues: unshareIssues };
+
   const token = previewToken(live, normalized);
   if (!previewTokenValue || token !== previewTokenValue) {
     return {
@@ -526,10 +577,14 @@ async function applyInTx(
     };
   }
 
-  const current = currentPlan(live);
   const changes = summarizeChanges(current, normalized);
   if (changes.noEffectiveChange || plansEqual(current, normalized)) {
     return { status: "already_applied", assignmentRevision: live.project.assignmentRevision, changes };
+  }
+
+  const unsharing = unsharedRecordIds(current, normalized).length > 0;
+  if (unsharing) {
+    await requireUpgradeRestorableBackup(tx, live.project.workspaceId, "before");
   }
 
   const keepGroupIds = new Set(normalized.groups.map((g) => g.id));
@@ -583,7 +638,7 @@ async function applyInTx(
   for (const w of live.world) {
     const next = worldNext.get(w.id) ?? null;
     if ((isWorldScope(w.worldScope) ? w.worldScope : null) !== next) {
-      await tx.record.update({ where: { id: w.id }, data: { worldScope: next } });
+      await writeRecordWorldScopeInTx(tx, w.id, next);
     }
   }
 
@@ -597,6 +652,10 @@ async function applyInTx(
       assignmentRevision: nextRevision,
     },
   });
+
+  if (unsharing) {
+    await requireUpgradeRestorableBackup(tx, live.project.workspaceId, "after");
+  }
 
   await writeAudit(tx, {
     projectId,
@@ -624,6 +683,38 @@ async function applyInTx(
   });
 
   return { status: "applied", assignmentRevision: nextRevision, changes };
+}
+
+/**
+ * Sole post-create writer of Record.worldScope. Dedicated unshare and Upgrade
+ * both go through this function so availability metadata stays assignment-owned.
+ */
+export async function writeRecordWorldScopeInTx(
+  tx: Tx,
+  recordId: string,
+  scope: WorldScope | null,
+): Promise<void> {
+  await tx.record.update({ where: { id: recordId }, data: { worldScope: scope } });
+}
+
+async function requireUpgradeRestorableBackup(tx: Tx, workspaceId: string, when: "before" | "after"): Promise<void> {
+  try {
+    const backup = await createWorkspaceBackup(tx, workspaceId);
+    if (backup.formatVersion !== 1 && backup.formatVersion !== 2) {
+      throw new Error("The workspace backup format is not restorable. Nothing was written.");
+    }
+  } catch (error) {
+    throw new MutationRejectedError([
+      errorIssue(
+        "BACKUP_INTEGRITY",
+        error instanceof Error
+          ? error.message
+          : when === "before"
+            ? "The workspace backup could not be created. Nothing was written."
+            : "This Upgrade unshare would leave a portable backup unrestorable. Nothing was written.",
+      ),
+    ]);
+  }
 }
 
 function summarizeAudit(plan: AssignmentPlan, changes: AssignmentChangeSummary): string {
@@ -680,3 +771,9 @@ export function worldScopeLabel(scope: string | null | undefined): string | null
 export function assertWorldType(type: string): boolean {
   return isWorldType(type);
 }
+
+export {
+  applyDedicatedUnshare,
+  previewDedicatedUnshare,
+  DEDICATED_UNSHARE_AUDIT,
+} from "./assignmentUnshareService";
