@@ -360,6 +360,67 @@ const CATEGORY_BASELINE_FIELDS: Record<WorldProfileCategoryId, readonly WorldPro
   ],
 };
 
+/**
+ * Optional built-in collections from LWP expansion §4.17. Definitions ship
+ * these empty; stored overlay collections stay on fields.worldProfile.
+ * No glossary-term collections.
+ */
+const NAMED_FEATURES_COLLECTION: WorldProfileCollectionDef = {
+  key: "namedFeatures",
+  label: "Named features",
+  description: "Optional named features of this place or region. Empty until items are saved.",
+  fields: [
+    profileField("name", "Name", "short_text", "Feature name."),
+    profileField("note", "Note", "long_text", "Optional note about the feature."),
+    profileRef("placeRef", "Place", "Optional citation of an existing place record. Part of remains the graph."),
+  ],
+};
+
+const OFFICES_COLLECTION: WorldProfileCollectionDef = {
+  key: "offices",
+  label: "Offices",
+  description: "Optional offices or titles. Empty until items are saved.",
+  fields: [
+    profileField("title", "Title", "short_text", "Office or title."),
+    profileRef("holderRef", "Holder", "Optional citation of the holder record. Member of remains the graph."),
+    profileField("note", "Note", "long_text", "Optional note about the office."),
+  ],
+};
+
+const ACCOUNTS_COLLECTION: WorldProfileCollectionDef = {
+  key: "accounts",
+  label: "Accounts",
+  description: "Optional sourced claims. Differing accounts are not automatically contradictions.",
+  fields: [
+    profileField("source", "Source", "short_text", "Who or what the account comes from."),
+    profileField("claim", "Claim", "long_text", "What that source claims."),
+  ],
+};
+
+const SAMPLE_LINES_COLLECTION: WorldProfileCollectionDef = {
+  key: "sampleLines",
+  label: "Sample lines",
+  description: "Optional sample utterances with glosses. These are not glossary-term identities.",
+  fields: [
+    {
+      ...profileField("line", "Line", "short_text", "Sample utterance."),
+      continuity: "descriptive",
+    },
+    {
+      ...profileField("gloss", "Gloss", "long_text", "Gloss or translation of the sample line."),
+      continuity: "descriptive",
+    },
+  ],
+};
+
+const CATEGORY_COLLECTIONS: Partial<Record<WorldProfileCategoryId, readonly WorldProfileCollectionDef[]>> = {
+  geography: [NAMED_FEATURES_COLLECTION],
+  locations: [NAMED_FEATURES_COLLECTION],
+  organizations: [OFFICES_COLLECTION],
+  history: [ACCOUNTS_COLLECTION],
+  languages: [SAMPLE_LINES_COLLECTION],
+};
+
 function builtinFlatFields(kind: WorldKindKey): WorldProfileFieldDef[] {
   return WORLD_KIND_FIELD_SPECS[kind].map((spec) => ({
     key: spec.key,
@@ -420,7 +481,7 @@ function builtinCategoryDefinition(categoryId: WorldProfileCategoryId): WorldPro
     description: category.description,
     categorySlug: categoryId,
     fields: [...fields],
-    collections: [],
+    collections: [...(CATEGORY_COLLECTIONS[categoryId] ?? [])],
     source: "builtin",
   };
 }

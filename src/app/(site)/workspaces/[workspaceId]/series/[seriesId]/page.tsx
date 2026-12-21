@@ -5,6 +5,7 @@ import { SeriesBookList } from "@/components/series/SeriesBookList";
 import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { seriesBookCreatePath } from "@/domain/seriesBookCreate";
 import { seriesJoinPath, seriesRenamePath } from "@/domain/seriesLifecycle";
 import { seriesTrashPath } from "@/domain/seriesTrash";
 import { seriesDetachPath } from "@/domain/seriesDetachPreview";
@@ -12,7 +13,7 @@ import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/services/errors";
 import { readSeriesWorkspace } from "@/server/services/seriesWorkspaceService";
-import { HOME, NAV, SERIES_DETACH, SERIES_LIFECYCLE, SERIES_ORDER, SERIES_TRASH } from "@/ui/labels";
+import { HOME, NAV, SERIES_BOOK_CREATE, SERIES_DETACH, SERIES_LIFECYCLE, SERIES_ORDER, SERIES_TRASH } from "@/ui/labels";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +100,9 @@ export default async function SeriesOrderPage({
         <p className="row">
           <ButtonLink href={seriesRenamePath(view.workspaceId, view.seriesId)} variant="secondary">
             {SERIES_LIFECYCLE.rename}
+          </ButtonLink>
+          <ButtonLink href={seriesBookCreatePath(view.workspaceId, view.seriesId)}>
+            {SERIES_BOOK_CREATE.action}
           </ButtonLink>
           <ButtonLink href={seriesJoinPath(view.workspaceId, view.seriesId)} variant="secondary">
             {SERIES_LIFECYCLE.join}

@@ -7,7 +7,9 @@ import { ManuscriptActions, WorkspaceActions } from "@/components/library/Librar
 import { helpHref } from "@/help/outline";
 import { clearCoverAction, renameProjectAction, renameWorkspaceAction, setCoverAction, trashWorkspaceAction } from "@/app/(site)/actions";
 import { trashProjectAction } from "@/app/projects/[projectId]/actions";
+import { seriesBookCreatePath } from "@/domain/seriesBookCreate";
 import { seriesConvertPath, seriesCreatePath } from "@/domain/seriesLifecycle";
+import { SERIES_BOOK_CREATE } from "@/ui/labels";
 import { seriesMappingPath } from "@/domain/seriesMappingPreview";
 import { seriesPositionLabel, visibleDesignation } from "@/domain/seriesWorkspace";
 import { HOME, SERIES_LIFECYCLE, SERIES_MAPPING, SERIES_WORKSPACE, SHELL, TRASH } from "@/ui/labels";
@@ -200,9 +202,11 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
             <SeriesGroup
               key={series.id}
               series={series}
+              workspaceId={workspace.id}
               workspaceName={workspace.name}
               projects={projects}
               example={example}
+              seriesReady={workspace.seriesReady === true}
             />
           ))}
           {workspace.standaloneIds.length > 0 ? (
@@ -246,14 +250,18 @@ function WorkspaceBlock({ workspace, example = false }: { workspace: LibraryWork
 
 function SeriesGroup({
   series,
+  workspaceId,
   workspaceName,
   projects,
   example,
+  seriesReady,
 }: {
   series: LibrarySeriesGroup;
+  workspaceId: string;
   workspaceName: string;
   projects: Map<string, LibraryProject>;
   example: boolean;
+  seriesReady: boolean;
 }) {
   return (
     <div className="mt-3">
@@ -262,6 +270,14 @@ function SeriesGroup({
           {series.name}
         </Link>
       </h4>
+      {seriesReady ? (
+        <p className="row">
+          <ButtonLink href={seriesBookCreatePath(workspaceId, series.id)}>
+            {SERIES_BOOK_CREATE.action}
+            <span className="sr-only">, {series.name}</span>
+          </ButtonLink>
+        </p>
+      ) : null}
       {series.memberIds.length === 0 ? <p className="library-empty">{SERIES_WORKSPACE.empty}</p> : null}
       <ul className="manuscript-list">
         {series.memberIds.map((id) => {

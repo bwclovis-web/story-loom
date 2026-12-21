@@ -458,7 +458,7 @@ export const WEAVE = {
   keyboardHint: "Arrow keys move between visible beats. Escape clears selection. Home fits all beats into view.",
   setupPayoff: "Setup and payoff",
   setupPayoffNote:
-    "Link an earlier setup beat to a later payoff. Links may span books in the same workspace so you can work backward from a reveal.",
+    "Link an earlier setup beat to a later payoff. Cross-book links need confirmed shared series membership. A standalone book keeps setup and payoff in that book.",
   setupBeat: "Setup beat",
   payoffBeat: "Payoff beat",
   chooseBeat: "Choose a beat…",
@@ -1594,6 +1594,58 @@ export const SERIES_LIFECYCLE = {
   resultRejected: "The series change was not saved. Nothing was written.",
   schema: "This database does not have a complete series schema. This page will not migrate the database.",
   breadcrumb: "Breadcrumb",
+} as const;
+
+export const SERIES_BOOK_CREATE = {
+  action: "New book",
+  heading: "New book",
+  lead: "Create one new book in this series. Join an existing book stays a separate action.",
+  seriesLabel: "Series",
+  titleLabel: "Project title",
+  designationLabel: "Book designation",
+  designationHint: "Optional. Designation is independent of series position.",
+  startLegend: "Starting workflow",
+  startHint: "This chooses where the new book opens. You can use Write, Weave, World, and Assistant afterwards.",
+  startWorld: "Build a world",
+  startWorldHint: "Begin with places, people, and the rules of the world. Add the manuscript when you are ready.",
+  startPlan: "Plan a story",
+  startPlanHint: "Begin with structure, scenes, and turning points. Add the manuscript when you are ready.",
+  startManuscript: "Write a manuscript",
+  startManuscriptHint: "Begin with a title and a starting template, then write in the manuscript.",
+  startSelected: "Selected",
+  templateLegend: "Starting template",
+  templateHint:
+    "Templates add invented starter records into this new book only. The Series template is not offered here, because this book is already being created in a confirmed series.",
+  templateNovel: "Novel",
+  templateFantasy: "Fantasy",
+  templateScienceFiction: "Science fiction",
+  templateMystery: "Mystery",
+  templateRomance: "Romance",
+  templateScreenplay: "Screenplay-style",
+  preview: "Review this book",
+  reviewHeading: "Review new book",
+  membership: (series: string) => `This book will join ${series} as a confirmed member.`,
+  positionUnset: "Series position stays unset.",
+  availabilityHeading: "Newly available series-shared references",
+  availabilityNone: "No series-shared reference becomes available to this new book.",
+  availabilityItem: (record: string, home: string) =>
+    `${record} stays stored in ${home}. After this change, this new book can open it as a series-shared reference.`,
+  confirmLabel: "I confirm creating this book in the series.",
+  confirmApply: "Confirm and create this book",
+  retryDesignation: "Retry the designation",
+  cancel: "Cancel",
+  openCreatedBook: "Open the created book",
+  resultStale: "The series, books, or stored scopes changed after this preview. Nothing was written. Review the book again.",
+  resultConfirm: "Confirm this series book before it is created.",
+  resultRejected: "The book was not created. Nothing was written.",
+  resultDesignationPending:
+    "The book was created and joined this series. The book designation was not saved. Open the created book or use Upgrade this project to finish the designation. Retry the designation on this same review retries that create request and does not create a second book.",
+  resultBackup: "This change would leave a workspace backup unrestorable. Nothing was written.",
+  resultReaderOff:
+    "Series membership reading is off. A book cannot be created inside a series until the membership reader is on.",
+  schema: "This database does not have a complete series schema. This page will not migrate the database.",
+  trash: "This series or workspace is in the Trash. Nothing was written.",
+  help: "A leftover series name, a matching title, or a template label does not create membership.",
 } as const;
 
 export const SERIES_TRASH = {

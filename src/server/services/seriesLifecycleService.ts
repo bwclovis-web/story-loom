@@ -32,6 +32,7 @@ export const SERIES_CREATE_AUDIT = "series.create";
 export const SERIES_RENAME_AUDIT = "series.rename";
 export const SERIES_JOIN_AUDIT = "series.membership.join";
 export const SERIES_CONVERT_AUDIT = "series.membership.convert";
+export const SERIES_BOOK_CREATE_AUDIT = "series.membership.create_book";
 
 export type SeriesLifecyclePreviewResult =
   | { status: "ready"; preview: SeriesLifecyclePreview }
@@ -573,4 +574,114 @@ async function consistencyFailures(db: DbOrTx, workspaceId: string, membership: 
 
 function rejected(issues: Issue[]): { status: "rejected"; issues: Issue[] } {
   return { status: "rejected", issues };
+}
+
+/**
+ * Confirmed membership for a newly created series book.
+ * Routes must use this lifecycle writer. Position stays unset.
+ * Does not change seriesName, bookName, scopes, records, or existing members.
+ */
+export async function writeConfirmedSeriesBookMembershipInTx(
+  tx: Tx,
+  input: {
+    workspaceId: string;
+    seriesId: string;
+    projectId: string;
+    requestId: string;
+    previewToken: string;
+    start: string;
+    actor?: string;
+  },
+): Promise<void> {
+  const beforeMembership = await currentMembership(tx, input.workspaceId);
+  const beforeFailures = await consistencyFailures(tx, input.workspaceId, beforeMembership);
+  await tx.seriesMembership.create({
+    data: {
+      projectId: input.projectId,
+      seriesId: input.seriesId,
+      workspaceId: input.workspaceId,
+      seriesPosition: null,
+    },
+  });
+  const afterMembership = await currentMembership(tx, input.workspaceId);
+  const afterFailures = await consistencyFailures(tx, input.workspaceId, afterMembership);
+  if (afterFailures.some((failure) => !beforeFailures.includes(failure))) {
+    throw new MutationRejectedError([
+      errorIssue("INVALID_REFERENCE", "This change would leave a portable backup unrestorable. Nothing was written."),
+    ]);
+  }
+  await writeAudit(tx, {
+    projectId: input.projectId,
+    action: SERIES_BOOK_CREATE_AUDIT,
+    actor: input.actor ?? "author",
+    summary: "Created a book in a series",
+    details: {
+      workspaceId: input.workspaceId,
+      seriesId: input.seriesId,
+      projectId: input.projectId,
+      seriesPosition: null,
+      previewToken: input.previewToken,
+      requestId: input.requestId,
+      start: input.start,
+    },
+  });
+}
+
+export async function portableMembershipWouldBreak(
+  db: DbOrTx,
+  workspaceId: string,
+  proposedProjectId: string,
+  proposedSeriesId: string,
+): Promise<boolean> {
+  const membership = await currentMembership(db, workspaceId);
+  const beforeFailures = await consistencyFailures(db, workspaceId, membership);
+  const proposed = new Map(membership);
+  proposed.set(proposedProjectId, proposedSeriesId);
+  const afterFailures = await consistencyFailures(db, workspaceId, proposed);
+  return afterFailures.some((failure) => !beforeFailures.includes(failure));
+}
+
+export async function newlyAvailableForProposedSeriesBook(
+  db: DbOrTx,
+  input: { workspaceId: string; seriesId: string; proposedTitle: string },
+): Promise<SeriesLifecycleAvailabilityChange[]> {
+  const membership = await currentMembership(db, input.workspaceId);
+  const projects = await db.project.findMany({
+    where: { workspaceId: input.workspaceId, trashedAt: null },
+    select: { id: true, title: true },
+  });
+  const titles = new Map(projects.map((project) => [project.id, project.title]));
+  const records = await db.record.findMany({
+    where: { project: { workspaceId: input.workspaceId }, trashedAt: null, worldScope: "series" },
+    select: { id: true, title: true, projectId: true, type: true },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+  });
+  const proposedId = "proposed-series-book";
+  const changes: SeriesLifecycleAvailabilityChange[] = [];
+  for (const record of records) {
+    if (!isWorldType(record.type)) continue;
+    if (membership.get(record.projectId) !== input.seriesId) continue;
+    changes.push({
+      recordId: record.id,
+      title: record.title,
+      homeProjectId: record.projectId,
+      homeTitle: titles.get(record.projectId) ?? record.projectId,
+      viewingProjectId: proposedId,
+      viewingTitle: input.proposedTitle,
+    });
+  }
+  return changes;
+}
+
+export async function refuseIfWorkspaceBackupUnrestorable(tx: Tx, workspaceId: string): Promise<void> {
+  try {
+    await createWorkspaceBackup(tx, workspaceId);
+  } catch (error) {
+    throw new MutationRejectedError([
+      errorIssue(
+        "BACKUP_INTEGRITY",
+        error instanceof Error ? error.message : "The workspace backup could not be created. Nothing was written.",
+      ),
+    ]);
+  }
 }

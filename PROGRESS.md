@@ -1,5 +1,11 @@
 # Progress
 
+## Combined Series, A4-S1b, LWP collections, and A3 Slice 0 candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/integration-combined-release` on branch `integration/combined-release` from published baseline `efaf36287bb51119ef8fd5025df0fabbfc7199c4`. This note does not accept the combined candidate, complete A1, A3, A4, SL2-001, SL2-030, or LWP-EXP, authorize Slice 1, change schema, merge into primary `main`, publish, or deploy.
+- Series **New book** creates one project and confirmed membership inside a live series. Cross-book setup→payoff writes require confirmed shared series membership. Optional Living World Profile collections sit on the named category definitions and start empty. A3 Slice 0 refuses writes that cannot preserve unknown nested knowledge fields.
+- Help, labels, and this progress note keep the published A1 remaining-WP7d and WP7f wording and add the Series, A4-S1b, LWP collection, and A3 Slice 0 wording together.
+
 ## A1 remaining WP7d and WP7f recovery accepted and published (Dec 21, 2026)
 
 - The author accepted combined candidate `30096bcbe35ff0141d8aced239d142ee7ca363452f91fba069fe1e4623571072` and authorized GitHub publication. Application commit `38828f0`. Merge commit `fc3e526`. Dedicated unshare, reviewed remapping, Upgrade integrity, restore lineage validation, and former-home permanent-deletion refusal are published. Ownership transfer remains unauthorized. A1 remains incomplete. Production deployment requires separate authorization.

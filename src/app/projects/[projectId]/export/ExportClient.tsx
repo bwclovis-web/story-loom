@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/Atoms/Button";
 import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { Select } from "@/components/ui/Atoms/Select";
+import { Banner } from "@/components/ui/Banner";
 
 import { useState, useTransition } from "react";
 import { ProtectionBadge, StatusBadge } from "@/components/Badges";
@@ -10,6 +11,7 @@ import { isManuscriptType, RECORD_TYPE_LABELS, RECORD_TYPES, type RecordType } f
 import type { AuthorityStatus } from "@/domain/statuses";
 import { EXPORT } from "@/ui/labels";
 import { exportBundleAction } from "../actions";
+import { CONTEXT_BUNDLE_UNEXPECTED_MESSAGE } from "./bundleActionResult";
 
 interface ExportableRecord {
   id: string;
@@ -47,6 +49,7 @@ export function ExportClient({
   const [redactCharacterSpoilers, setRedactCharacterSpoilers] = useState(false);
   const [bundle, setBundle] = useState("");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
   const toggle = (ids: string[], on: boolean) =>
@@ -59,13 +62,23 @@ export function ExportClient({
   const generate = () =>
     startTransition(async () => {
       setCopied(false);
-      setBundle(
-        await exportBundleAction(projectId, [...selected], [], includeSchema, {
+      setError("");
+      try {
+        const result = await exportBundleAction(projectId, [...selected], [], includeSchema, {
           characterMode,
           focusRecordId: focusRecordId || null,
           redactCharacterSpoilers,
-        }),
-      );
+        });
+        if (!result.ok) {
+          setBundle("");
+          setError(result.message);
+          return;
+        }
+        setBundle(result.bundle);
+      } catch {
+        setBundle("");
+        setError(CONTEXT_BUNDLE_UNEXPECTED_MESSAGE);
+      }
     });
 
   const download = () => {
@@ -152,6 +165,7 @@ export function ExportClient({
           label={EXPORT.redactSpoilers}
         />
         <Checkbox checked={includeSchema} onChange={(e) => setIncludeSchema(e.target.checked)} label={EXPORT.includeSchema} />
+        {error ? <Banner tone="error">{error}</Banner> : null}
         <div className="row">
           <Button onClick={generate} disabled={pending || selected.size === 0}>
             {EXPORT.generate(selected.size)}

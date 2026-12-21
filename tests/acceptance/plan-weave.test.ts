@@ -1,7 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
 import { createProject } from "@/server/services/projectService";
 import { createRecord } from "@/server/services/recordService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
+import { SERIES_MEMBERSHIP_READER_ENV } from "@/server/services/seriesReaderMode";
 import {
   addWeaveBeat,
   addWeaveBeatWorldRef,
@@ -31,6 +33,7 @@ describe("Plan Weave", () => {
     await seedProject(t.db);
   });
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await t.cleanup();
   });
 
@@ -105,7 +108,7 @@ describe("Plan Weave", () => {
     expect(view.beats[0]!.worldRefs.some((r) => r.recordId === IDS.world)).toBe(true);
   });
 
-  it("links setup in an earlier book to payoff in a later book in the same workspace", async () => {
+  it("links setup in an earlier member book to payoff in a later member book", async () => {
     await createProject(t.db, {
       id: "prj_test_book2",
       workspaceId: IDS.workspace,
@@ -119,6 +122,10 @@ describe("Plan Weave", () => {
       where: { id: "prj_test_book2" },
       data: { seriesName: "Salt Annals", bookName: "Book Two" },
     });
+    const series = await createSeries(t.db, { workspaceId: IDS.workspace, name: "Salt Annals" });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: IDS.project, seriesPosition: 1 });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: "prj_test_book2", seriesPosition: 2 });
+    vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
 
     const early = await createWeaveGrid(t.db, IDS.project, { title: "Book 1 plan", viewKind: "original" });
     const late = await createWeaveGrid(t.db, "prj_test_book2", { title: "Book 2 plan", viewKind: "original" });

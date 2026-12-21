@@ -2,6 +2,7 @@ import { isWorldScope, type WorldScope } from "@/domain/assignments";
 import { compareBookOrder, orderAfterMove } from "@/domain/bookOrder";
 import {
   CHARACTER_DEVELOPMENT_KEY,
+  characterDevelopmentStoredWriteProblems,
   characterDevelopmentWriteProblems,
 } from "@/domain/characterDevelopment";
 import {
@@ -75,6 +76,22 @@ function issuesForCharacterDevelopmentField(
   return characterDevelopmentWriteProblems(fields[CHARACTER_DEVELOPMENT_KEY]).map((problem) =>
     errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }),
   );
+}
+
+function issuesForStoredCharacterDevelopmentWrite(
+  storedFields: JsonObject,
+  change: { set?: JsonObject; unset?: string[] },
+  path: { path?: string; recordId?: string },
+): Issue[] {
+  const set = change.set ?? {};
+  const unset = change.unset ?? [];
+  const writing = CHARACTER_DEVELOPMENT_KEY in set;
+  const removing = unset.includes(CHARACTER_DEVELOPMENT_KEY);
+  if (!writing && !removing) return [];
+  return characterDevelopmentStoredWriteProblems(storedFields, {
+    overlay: writing ? set[CHARACTER_DEVELOPMENT_KEY] : undefined,
+    unset: removing,
+  }).map((problem) => errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }));
 }
 
 function issuesForDossierMarkdownArchiveField(
@@ -494,6 +511,9 @@ export async function planMutations(
         }
         Object.assign(after.fields, set);
         issues.push(...issuesForCharacterDevelopmentField(set, { ...at("changes.fields.set"), recordId: record.id }));
+        issues.push(
+          ...issuesForStoredCharacterDevelopmentWrite(before.fields, { set, unset }, { ...at("changes.fields"), recordId: record.id }),
+        );
         issues.push(...issuesForDossierMarkdownArchiveField(set, { ...at("changes.fields.set"), recordId: record.id }));
         issues.push(...issuesForTaxonomyField(after.fields, record.type, { ...at("changes.fields"), recordId: record.id }));
         issues.push(...issuesForWorldProfileField(after.fields, record.type, { ...at("changes.fields"), recordId: record.id }));

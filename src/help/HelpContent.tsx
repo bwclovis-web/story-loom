@@ -21,6 +21,7 @@ import {
   REFERENCE_META,
   SERIES,
   SERIES_LIFECYCLE,
+  SERIES_BOOK_CREATE,
   SERIES_TRASH,
   SERIES_DETACH,
   SERIES_MAPPING,
@@ -270,7 +271,8 @@ export function HelpContent() {
             On the library home, <L>{HOME.newProject}</L> asks for a <L>{HOME.startLegend}</L> and a title. The three
             starts appear as selectable cards with a short description of each opening choice. These starts are opening
             choices, not permanent project types. After any start, Write, Weave, World, and Assistant stay available. A
-            book designation is optional and stays on Upgrade this project.
+            book designation is optional and stays on Upgrade this project. When a workspace has a confirmed live series
+            and the Series schema is ready, that series group also shows <L>{SERIES_BOOK_CREATE.action}</L>.
           </p>
           <ul>
             <li>
@@ -802,7 +804,9 @@ export function HelpContent() {
             <code>/workspaces/…/series/…</code>. Live member books appear under the series. Those rows show compact
             designation and series position, and they do not repeat a designation that matches the book title. Books with
             no membership stay in the workspace list. A Standalone heading appears only when that workspace also has a
-            confirmed series. A stored series name with no membership does not create a series group.
+            confirmed series. A stored series name with no membership does not create a series group. When the Series
+            schema is ready, each live series group also shows <L>{SERIES_BOOK_CREATE.action}</L>, which opens the same
+            create path as the overview control.
           </p>
           <p>
             A live series with no live books still appears in the library and opens the overview. The overview shows
@@ -837,6 +841,31 @@ export function HelpContent() {
             they are. A stored series name does not join a book. A book that already belongs to a series is refused. A
             book or series in the Trash is refused. If the preview is stale, nothing is written. Mapping confirmation
             cannot overwrite a confirmed membership.
+          </p>
+        </Sub>
+
+        <Sub id="series-book-create">
+          <p>
+            <L>{SERIES_BOOK_CREATE.action}</L> on a live series overview, or on that series group in the library when the
+            Series schema is ready, opens
+            <code>/workspaces/…/series/…/books/new</code>. You choose Build a world, Plan a story, or Write a manuscript,
+            enter a project title, and optionally enter a book designation. Designation is independent of series
+            position. Series position stays unset. The Series template is not offered on this path. Join a standalone
+            book stays a separate action.
+          </p>
+          <p>
+            <L>{SERIES_BOOK_CREATE.preview}</L> shows the series, title, optional designation, starting workflow, and any
+            series-shared references that would become available. <L>{SERIES_BOOK_CREATE.confirmApply}</L> writes one new
+            project, the applicable start initialization, and one confirmed membership together. A leftover series name,
+            a matching title, or a template label does not create membership. Failed creation leaves no partial project
+            and no orphaned membership. A trashed series or workspace is refused.
+          </p>
+          <p>
+            An optional designation is saved after that create, through the existing Upgrade assignment writer. If the
+            book and membership were saved and the designation was not, the page says the book was created and that the
+            designation was not saved. <L>{SERIES_BOOK_CREATE.openCreatedBook}</L> opens the new book.
+            <L>{UPGRADE.heading}</L> can finish the designation. <L>{SERIES_BOOK_CREATE.retryDesignation}</L> on the same
+            review retries the designation for that same create request and keeps the one created book.
           </p>
         </Sub>
 
@@ -2208,9 +2237,10 @@ export function HelpContent() {
 
         <Sub id="weave-setup-payoff">
           <p>
-            <L>{WEAVE.setupPayoff}</L> links an earlier setup beat to a later payoff. Links may span books in the same
-            workspace so you can work backward from a reveal in a later book to a plant in an earlier one. Moving beats
-            does not create or change these links.
+            <L>{WEAVE.setupPayoff}</L> links an earlier setup beat to a later payoff. Cross-book links need confirmed
+            shared series membership so you can work backward from a reveal in a later member book to a plant in an
+            earlier one. A leftover series name does not authorize a cross-book link. A standalone book keeps setup and
+            payoff in that book. Moving beats does not create or change these links.
           </p>
         </Sub>
 
@@ -2687,7 +2717,9 @@ export function HelpContent() {
             tick only the fields this variant should inherit. Each eligible field can inherit, stay local, override,
             stay intentionally empty, suppress, extend, or reset to inheritance. Baseline inspection is read-only and
             shows the originating record, foundational baseline, and current effective value. Approved opening and closing notes for one book stay put when you edit another book,
-            unless you tick <L>{CHARACTER_DEVELOPMENT.confirmRewrite}</L>.
+            unless you tick <L>{CHARACTER_DEVELOPMENT.confirmRewrite}</L>. If a save, analysis apply, or export cannot
+            preserve unknown nested knowledge fields, that write or export is refused and the stored profile stays
+            unchanged.
           </p>
           <p>
             <L>{CHARACTER_DEVELOPMENT.extract}</L> and <L>{CHARACTER_DEVELOPMENT.review}</L> need the assistant key on
@@ -2749,7 +2781,11 @@ export function HelpContent() {
           <p>
             Built-in kind fields stay in Details and are not copied into the profile (for example place climate, magic
             source and limits). Category definitions reuse those flat fields and add only what Details does not own
-            (terrain, workings, costs, layout, and similar). Each profile field shows its{" "}
+            (terrain, workings, costs, layout, and similar). Geography and Locations category definitions also offer an
+            optional <L>{WORLD_PROFILE.collections}</L> list of named features. Organization, History, and Language
+            category definitions offer offices, accounts, and sample lines. Kind builtins do not add those collections.
+            Those collections start empty. The profile panel lists saved collection items. Those collections do not
+            change existing documents. Each profile field shows its{" "}
             <L>{WORLD_PROFILE.approval}</L> and <L>{WORLD_PROFILE.provenance}</L>: draft, proposed, or approved, and
             whether it came from you, an import, or extraction. Extracted or imported notes stay draft until you mark
             them approved. The same summary appears in the reference infobox and the inspector. Custom categories
