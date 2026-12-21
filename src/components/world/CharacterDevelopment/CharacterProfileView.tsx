@@ -15,6 +15,7 @@ import {
   type CharacterDevelopment,
   type ProfileSection,
 } from "@/domain/characterDevelopment";
+import type { InheritanceResolution } from "@/domain/characterInheritance";
 import { SectionNavigator } from "@/components/world/referenceWorkspaceUi";
 import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { CHARACTER_DEVELOPMENT as LABELS } from "@/ui/labels";
@@ -33,6 +34,7 @@ function textFacts(
   labels: { readonly [key: string]: string },
   values: object,
   showEmpty: boolean,
+  pathPrefix?: string,
 ): Fact[] {
   const record = values as Record<string, unknown>;
   return keys.flatMap((key) => {
@@ -41,7 +43,7 @@ function textFacts(
     if (!value && !showEmpty) return [];
     return [
       {
-        key,
+        key: pathPrefix ? `${pathPrefix}.${key}` : key,
         label: labels[key] ?? key,
         value,
         long: value ? isLong(value) : false,
@@ -50,27 +52,44 @@ function textFacts(
   });
 }
 
-function FactList({ facts, showEmpty }: { facts: Fact[]; showEmpty: boolean }) {
+function FactList({
+  facts,
+  showEmpty,
+  resolution = null,
+}: {
+  facts: Fact[];
+  showEmpty: boolean;
+  resolution?: InheritanceResolution | null;
+}) {
   const visible = showEmpty ? facts : facts.filter((fact) => fact.value);
   if (!visible.length) return null;
   return (
     <dl className="world-profile-facts">
-      {visible.map((fact) => (
-        <div key={fact.key} className={cn("world-profile-fact", fact.long && "world-profile-fact-long")}>
-          <dt>{fact.label}</dt>
-          <dd>
-            {fact.value ? (
-              fact.long ? (
-                <div className="world-profile-long-value">{fact.value}</div>
+      {visible.map((fact) => {
+        const inherited = resolution?.fields.find((field) => field.path === fact.key);
+        return (
+          <div key={fact.key} className={cn("world-profile-fact", fact.long && "world-profile-fact-long")}>
+            <dt>{fact.label}</dt>
+            <dd>
+              {fact.value ? (
+                fact.long ? (
+                  <div className="world-profile-long-value">{fact.value}</div>
+                ) : (
+                  fact.value
+                )
               ) : (
-                fact.value
-              )
-            ) : (
-              <span className="muted">{LABELS.notSet}</span>
-            )}
-          </dd>
-        </div>
-      ))}
+                <span className="muted">{LABELS.notSet}</span>
+              )}
+              {inherited?.state === "inherited" && inherited.originTitle ? (
+                <div className="small muted">
+                  Inherited from {inherited.originTitle}
+                  {inherited.originRecordId ? ` (${inherited.originRecordId})` : ""}
+                </div>
+              ) : null}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -98,6 +117,7 @@ export function CharacterProfileView({
   onToggleEmpty,
   catalog,
   projectId,
+  resolution = null,
 }: {
   profile: CharacterDevelopment;
   showEmpty: boolean;
@@ -108,6 +128,7 @@ export function CharacterProfileView({
     worldRefs: CatalogChoice[];
   };
   projectId: string;
+  resolution?: InheritanceResolution | null;
 }) {
   const importance = normalizeImportance(profile.importance);
   const sections = useMemo(
@@ -146,13 +167,13 @@ export function CharacterProfileView({
             : showEmpty
               ? [{ key: "narrativeRole", label: LABELS.narrativeRole, value: "" }]
               : []),
-          ...textFacts(FOUNDATION_TEXT_KEYS, LABELS.foundationFields, profile.foundation, showEmpty),
+          ...textFacts(FOUNDATION_TEXT_KEYS, LABELS.foundationFields, profile.foundation, showEmpty, "foundation"),
         ];
         if (!facts.length && !showEmpty) return null;
         return (
           <section key={section} className="world-profile-group" aria-labelledby={id}>
             <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
-            <FactList facts={facts} showEmpty={showEmpty} />
+            <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
           </section>
         );
       }
@@ -168,9 +189,9 @@ export function CharacterProfileView({
                 : raw.replaceAll("_", " ");
           const withWing =
             value && profile.psychology.wing != null ? `${value} · wing ${profile.psychology.wing}` : value;
-          psychFacts.push({ key: "enneagram", label: LABELS.enneagram, value: withWing });
+          psychFacts.push({ key: "psychology.enneagram", label: LABELS.enneagram, value: withWing });
         }
-        psychFacts.push(...textFacts(PSYCHOLOGY_TEXT_KEYS, LABELS.fields, profile.psychology, showEmpty));
+        psychFacts.push(...textFacts(PSYCHOLOGY_TEXT_KEYS, LABELS.fields, profile.psychology, showEmpty, "psychology"));
         const archetypeLines = profile.archetypes.map((item) => {
           const period = item.periodLabel ? ` (${item.periodLabel})` : "";
           return `${item.rank}: ${item.name}${period}${item.evolutionNote ? ` — ${item.evolutionNote}` : ""}`;
@@ -189,7 +210,7 @@ export function CharacterProfileView({
         return (
           <section key={section} className="world-profile-group" aria-labelledby={id}>
             <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
-            <FactList facts={psychFacts} showEmpty={showEmpty} />
+            <FactList facts={psychFacts} showEmpty={showEmpty} resolution={resolution} />
             {archetypeLines.length || showEmpty ? (
               <div className="stack" style={{ marginTop: "0.75rem" }}>
                 <strong className="small">{LABELS.archetypes}</strong>
@@ -222,7 +243,7 @@ export function CharacterProfileView({
         );
       }
       case "voice": {
-        const facts = textFacts(VOICE_TEXT_KEYS, LABELS.voiceFields, profile.voice, showEmpty);
+        const facts = textFacts(VOICE_TEXT_KEYS, LABELS.voiceFields, profile.voice, showEmpty, "voice");
         const bookBlocks = profile.bookVoices
           .map((book) => ({
             book,
@@ -233,7 +254,7 @@ export function CharacterProfileView({
         return (
           <section key={section} className="world-profile-group" aria-labelledby={id}>
             <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
-            <FactList facts={facts} showEmpty={showEmpty} />
+            <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
             {bookBlocks.map(({ book, facts: bookFacts }) => (
               <div key={book.projectId} className="stack" style={{ marginTop: "0.75rem" }}>
                 <strong className="small">{labelOf(catalog.books, book.projectId) ?? book.projectId}</strong>
@@ -244,12 +265,12 @@ export function CharacterProfileView({
         );
       }
       case "behavior": {
-        const facts = textFacts(BEHAVIOR_TEXT_KEYS, LABELS.behaviorFields, profile.behavior, showEmpty);
+        const facts = textFacts(BEHAVIOR_TEXT_KEYS, LABELS.behaviorFields, profile.behavior, showEmpty, "behavior");
         if (!facts.some((f) => f.value) && !showEmpty) return null;
         return (
           <section key={section} className="world-profile-group" aria-labelledby={id}>
             <h3 id={id} tabIndex={-1}>{TAB_LABELS[section]}</h3>
-            <FactList facts={facts} showEmpty={showEmpty} />
+            <FactList facts={facts} showEmpty={showEmpty} resolution={resolution} />
           </section>
         );
       }

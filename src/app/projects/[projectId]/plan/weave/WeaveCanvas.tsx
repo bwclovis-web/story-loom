@@ -186,6 +186,10 @@ export function WeaveCanvas({
   showChapterEmptyState?: boolean;
 }) {
   const continuityMap = useMemo(() => new Map(Object.entries(continuityByRecord)), [continuityByRecord]);
+  const siblingSeriesBeats = useMemo(
+    () => seriesBeats.filter((beat) => beat.projectId !== projectId),
+    [seriesBeats, projectId],
+  );
   const router = useRouter();
   const idPrefix = useId();
   const railId = `${idPrefix}-weave-rail`;
@@ -786,7 +790,7 @@ export function WeaveCanvas({
                 </div>
               </details>
             ) : null}
-            {seriesBeats.length ? (
+            {siblingSeriesBeats.length ? (
               <Button
                 type="button"
                 size="sm"
@@ -1018,32 +1022,26 @@ export function WeaveCanvas({
           />
         ) : null}
 
-        {showSeriesPanel ? (
+        {showSeriesPanel && siblingSeriesBeats.length ? (
           <section className="panel weave-series-panel" aria-labelledby={`${idPrefix}-series`}>
             <h2 id={`${idPrefix}-series`}>{WEAVE.seriesPanelHeading}</h2>
             <p className="small muted">{WEAVE.seriesPanelLead}</p>
-            {seriesBeats.filter((beat) => beat.projectId !== projectId).length === 0 ? (
-              <p className="small muted">{WEAVE.seriesPanelEmpty}</p>
-            ) : (
-              <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.35rem" }}>
-                {seriesBeats
-                  .filter((beat) => beat.projectId !== projectId)
-                  .map((beat) => (
-                    <li key={beat.id} className="row" style={{ flexWrap: "wrap", gap: "0.35rem", alignItems: "baseline" }}>
-                      <strong className="small">{beat.title}</strong>
-                      <span className="small muted">
-                        {beat.bookName || beat.projectTitle} · {beat.gridTitle}
-                      </span>
-                      <Link
-                        className="small"
-                        href={`/projects/${encodeURIComponent(beat.projectId)}/plan/weave/${encodeURIComponent(beat.gridId)}`}
-                      >
-                        {WEAVE.seriesOpenGrid}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            )}
+            <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.35rem" }}>
+              {siblingSeriesBeats.map((beat) => (
+                <li key={beat.id} className="row" style={{ flexWrap: "wrap", gap: "0.35rem", alignItems: "baseline" }}>
+                  <strong className="small">{beat.title}</strong>
+                  <span className="small muted">
+                    {beat.bookName || beat.projectTitle} · {beat.gridTitle}
+                  </span>
+                  <Link
+                    className="small"
+                    href={`/projects/${encodeURIComponent(beat.projectId)}/plan/weave/${encodeURIComponent(beat.gridId)}`}
+                  >
+                    {WEAVE.seriesOpenGrid}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 

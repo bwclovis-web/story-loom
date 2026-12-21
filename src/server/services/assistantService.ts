@@ -38,6 +38,8 @@ import { isAuthorityStatus, type AuthorityStatus } from "@/domain/statuses";
 import { hasSectionStatus, listSections, outermostSections, sectionPath, type DocSection } from "@/writing/sections";
 import type { SeriesHomeRef } from "@/world/seriesHome";
 import type { Db, DbOrTx } from "../db";
+import { resolveProfileForConsumers } from "./characterInheritanceService";
+import { inheritanceExportLines } from "@/domain/characterInheritance";
 import { withSeriesBookOrderFallback } from "@/domain/characterWritingContext";
 import { writeAudit } from "./auditService";
 import { loadFocusManuscript, narrativePointForManuscript } from "./characterWritingContextService";
@@ -262,6 +264,8 @@ export interface CharacterReferenceOptions {
   edges?: import("@/world/storyOrder").OrderEdge[];
   bookIds?: readonly string[];
   home?: SeriesHomeRef | null;
+  effectiveProfile?: import("@/domain/characterDevelopment").CharacterDevelopment;
+  inheritanceLines?: readonly string[];
 }
 
 /** What a selected reference contributes: its body and a task-specific character/world slice. */
@@ -277,8 +281,9 @@ export function referenceText(body: string, fieldsJson: string, opts?: Character
         mode === "drafting"
           ? (["character", "both"] as const)
           : (["character", "reader", "both"] as const);
-      const profile = opts.bookIds?.length ? withSeriesBookOrderFallback(read.profile, opts.bookIds) : read.profile;
-      return renderCharacterContextSlice({
+      const source = opts.effectiveProfile ?? read.profile;
+      const profile = opts.bookIds?.length ? withSeriesBookOrderFallback(source, opts.bookIds) : source;
+      const sliceText = renderCharacterContextSlice({
         title: opts.title ?? "",
         body,
         profile,
@@ -289,6 +294,7 @@ export function referenceText(body: string, fieldsJson: string, opts?: Character
         knowledgeHolders: holders,
         includePlannedKnowledge: allowFuture,
       });
+      return opts.inheritanceLines?.length ? `${sliceText}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : sliceText;
     }
   }
   const world = renderWorldReferenceForAssistant({
@@ -657,6 +663,7 @@ async function loadDocuments(
       body: string;
       fields: string;
       projectId: string;
+      protected: boolean;
     } | null = null;
     let home: SeriesHomeRef | null = null;
 
@@ -672,6 +679,7 @@ async function loadDocuments(
           body: local.body,
           fields: local.fields,
           projectId: local.projectId,
+          protected: local.protected,
         };
       }
     } else {
@@ -691,6 +699,7 @@ async function loadDocuments(
             body: raw.body,
             fields: raw.fields,
             projectId: raw.projectId,
+            protected: raw.protected,
           };
         }
       }
@@ -749,6 +758,17 @@ async function loadDocuments(
         }
       }
       if (!chosenSectionIds?.length && drafting) {
+        const inherited =
+          recordRow.type === "character_dossier"
+            ? await resolveProfileForConsumers(
+                db,
+                projectId,
+                recordRow.id,
+                readCharacterDevelopment(parseJsonObject(revision.fields)).profile,
+                revision.title,
+                recordRow.protected,
+              )
+            : null;
         const text = referenceText(revision.body, revision.fields, {
           title: revision.title,
           type: recordRow.type,
@@ -760,6 +780,8 @@ async function loadDocuments(
           edges,
           bookIds,
           home,
+          effectiveProfile: inherited?.profile,
+          inheritanceLines: inherited ? inheritanceExportLines(inherited.resolution) : [],
         });
         docs.push({
           recordId: recordRow.id,
@@ -797,6 +819,22 @@ async function loadDocuments(
             edges,
             bookIds,
             home,
+            ...(recordRow.type === "character_dossier"
+              ? await (async () => {
+                  const inherited = await resolveProfileForConsumers(
+                    db,
+                    projectId,
+                    recordRow.id,
+                    readCharacterDevelopment(parseJsonObject(revision.fields)).profile,
+                    revision.title,
+                    recordRow.protected,
+                  );
+                  return {
+                    effectiveProfile: inherited.profile,
+                    inheritanceLines: inheritanceExportLines(inherited.resolution),
+                  };
+                })()
+              : {}),
           })
         : revision.body;
     if (ref.kind === "passage") {

@@ -18,6 +18,8 @@ import { aliasesOf } from "@/writing/crossRefs";
 import { hasSectionStatus, listSections, sectionPath } from "@/writing/sections";
 import { buildManuscriptTree } from "@/ui/manuscriptTree";
 import type { Db, DbOrTx } from "../db";
+import { resolveProfileForConsumers } from "./characterInheritanceService";
+import { inheritanceExportLines } from "@/domain/characterInheritance";
 import { loadFocusManuscript, narrativePointForManuscript } from "./characterWritingContextService";
 import { listEstablishedFactsForSubject } from "./establishedFactService";
 import { listSeriesBookProjects } from "./projectService";
@@ -65,6 +67,8 @@ function referenceText(
     edges?: readonly OrderEdge[];
     bookIds?: readonly string[];
     home?: SeriesHomeRef | null;
+    effectiveProfile?: import("@/domain/characterDevelopment").CharacterDevelopment;
+    inheritanceLines?: readonly string[];
   },
 ): string {
   try {
@@ -73,8 +77,9 @@ function referenceText(
       const read = readCharacterDevelopment(fields);
       if (!developmentIsEmpty(read.profile)) {
         const drafting = opts?.scope === "chapter";
-        const profile = opts?.bookIds?.length ? withSeriesBookOrderFallback(read.profile, opts.bookIds) : read.profile;
-        return renderCharacterContextSlice({
+        const source = opts?.effectiveProfile ?? read.profile;
+        const profile = opts?.bookIds?.length ? withSeriesBookOrderFallback(source, opts.bookIds) : source;
+        const slice = renderCharacterContextSlice({
           title,
           body,
           profile,
@@ -85,6 +90,7 @@ function referenceText(
           knowledgeHolders: drafting ? ["character", "both"] : ["character", "reader", "both"],
           includePlannedKnowledge: false,
         });
+        return opts?.inheritanceLines?.length ? `${slice}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : slice;
       }
     }
     const world = renderWorldReferenceForAssistant({
@@ -418,6 +424,17 @@ async function readPassageTool(db: DbOrTx, ctx: RetrievalContext, args: Record<s
   const focus = await loadFocusManuscript(db, ctx.projectId, ctx.focusRecordId);
   const { point, edges, bookIds } = await narrativePointForManuscript(db, ctx.projectId, focus);
   const drafting = isDraftingRetrieval(ctx);
+  const inherited =
+    record.type === "character_dossier"
+      ? await resolveProfileForConsumers(
+          db,
+          ctx.projectId,
+          record.id,
+          readCharacterDevelopment(parseJsonObject(record.fields)).profile,
+          record.title,
+          record.protected,
+        )
+      : null;
   let text =
     contentClassOf(record.type) === "reference"
       ? referenceText(record.title, record.body, record.fields, record.type, {
@@ -428,6 +445,8 @@ async function readPassageTool(db: DbOrTx, ctx: RetrievalContext, args: Record<s
           edges,
           bookIds,
           home: available?.home ?? null,
+          effectiveProfile: inherited?.profile,
+          inheritanceLines: inherited ? inheritanceExportLines(inherited.resolution) : [],
         })
       : record.body;
   let kind: ContextKind = contentClassOf(record.type) === "reference" ? "reference" : "manuscript";

@@ -18,6 +18,7 @@ import { parseJsonObject } from "@/domain/json";
 import type { ApplicableStoryTime } from "@/domain/storyTimeAnchor";
 import type { OrderEdge } from "@/world/storyOrder";
 import type { Db, DbOrTx } from "../db";
+import { resolveProfileForConsumers } from "./characterInheritanceService";
 import { listCharacterProfiles } from "./characterDevelopmentService";
 import { listSeriesBookProjects } from "./projectService";
 import { resolveApplicableStoryTime } from "./storyTimeAnchorService";
@@ -230,7 +231,8 @@ export async function assembleCharacterWritingContexts(
   for (const id of ids) {
     const row = byId.get(id);
     if (!row || developmentIsEmpty(row.profile)) continue;
-    const effectiveProfile = withSeriesBookOrderFallback(row.profile, bookIds);
+    const inherited = await resolveProfileForConsumers(db, projectId, row.id, row.profile, row.title, row.record.protected);
+    const effectiveProfile = withSeriesBookOrderFallback(inherited.profile, bookIds);
     const text = renderCharacterContextSlice({
       title: row.title,
       body: row.body,
@@ -314,11 +316,12 @@ export async function characterContinuityFindingsForProject(
   for (const row of profiles) {
     if (allowed && !allowed.has(row.id)) continue;
     if (developmentIsEmpty(row.profile)) continue;
+    const inherited = await resolveProfileForConsumers(db, projectId, row.id, row.profile, row.title, row.record.protected);
     findings.push(
       ...collectCharacterContinuityFindings({
         characterRecordId: row.id,
         characterTitle: row.title,
-        profile: withSeriesBookOrderFallback(row.profile, bookIds),
+        profile: withSeriesBookOrderFallback(inherited.profile, bookIds),
         point,
         edges,
       }),

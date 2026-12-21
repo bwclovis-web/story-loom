@@ -1,5 +1,17 @@
 # Progress
 
+## Isolated LWP, A2, and A4-S1a integration candidate (Dec 20, 2026)
+
+- Isolated candidate in `local/integration-lwp-a2-a4` on branch `integration/lwp-a2-a4` from published baseline `9ebb6410ac06ec5f391aa839e6fdb756747db49c`. The author accepted combined candidate fingerprint `37a34b1ab9445d3b2a63b364c2e5cfc776dff24c36adbeb62cfe1651f5ac8865`. This note does not complete LWP-EXP, A2, or A4, merge into primary `main`, publish, or deploy.
+- Accepted Living World Profile first-slice candidate `bc4ec2ecba52552b17db4b1dc48d71d1731545322e6f9e02d8e023b5b179ddbb` expands optional non-character profile fields and category heading templates. Optional built-in collections stay deferred and empty.
+- Accepted A2 SL2-006 candidate `2ae4b213acb8f104cd034fa473652648a021a19f185dae232f437fb91234e1d4` supersedes `7f0c44df7056e643feb4940fd5da39365ccf420c5c8b8cb967108798ea8a2ee9` and adds independent character variants, field-level inheritance, and read-only baseline inspection. Human exports use resolved values. Machine recovery keeps stored inheritance state.
+- Accepted A4-S1a candidate `32e3ff3f9853ac4a4decc2df51af23f6a75aaf681d282b222d020cbe159555eb` lists sibling Weave beats through confirmed series membership. Help, labels, and this progress note keep that additive wording.
+
+## A4-S1a membership-correct sibling Weave listing candidate (Dec 20, 2026)
+
+- Isolated candidate in `local/spec-a4-unified-planning` on baseline `9ebb6410ac06ec5f391aa839e6fdb756747db49c`. This note does not accept the candidate, complete A4, authorize later A4 slices, change setup/payoff writes, add a Series Plan host, change schema, or advance the functional increment.
+- `listSeriesWeaveBeats` and the Weave series planning panel now follow confirmed series membership through `listSeriesBookProjects`. A standalone book lists only its own beats and does not show a sibling panel of other books. Workspace-only non-member books, leftover `seriesName` labels, trashed series, and trashed projects are excluded from sibling listing. Setup→payoff writes still span books in the same workspace.
+
 ## Governance and backlog reconciliation (Dec 20, 2026)
 
 - Starting baseline `b0ed26785934ac684283bb45c1669cc060e49550` was confirmed unchanged. Stale functional-baseline and acceptance-status references were corrected. CHAR-CTX-06 and CHAR-CTX-08 were raised to High priority and expanded to the full field-level inheritance and inspection contract. Direct series book creation was recorded under SL2-001 and SL2-030, including manuscript-first, planning-first, and world-first starts and atomic project creation with confirmed membership. Isolated UI-07 design exploration is distinguished from unauthorized production UI-07 implementation. All 41 SL2 packages, 134 ADRs, nine WP7D-COPY requirements, and eight CHAR-CTX requirements remain. This is documentation only. It does not authorize implementation, migration, production restart, or a functional-increment advance.

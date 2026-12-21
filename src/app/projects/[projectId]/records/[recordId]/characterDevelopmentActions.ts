@@ -6,7 +6,11 @@ import {
   acceptReviewNotes,
   loadCharacterDevelopment,
   saveCharacterDevelopment,
+  createCharacterVariant,
+  profileExportResolved,
 } from "@/server/services/characterDevelopmentService";
+import type { VariantRelationshipKind } from "@/domain/characterDevelopment";
+import type { FieldInheritanceEntry } from "@/domain/characterInheritance";
 import {
   markProfileChecked,
   readCharacterDevelopment,
@@ -33,6 +37,7 @@ export async function saveCharacterDevelopmentAction(
   profileJson: string,
   unlockProtected: boolean,
   allowApprovedBookRewrite: boolean,
+  pendingInheritanceDecision?: "accept" | "preserve_override" | "cancel",
 ): Promise<FormResult> {
   let parsed: unknown;
   try {
@@ -51,6 +56,7 @@ export async function saveCharacterDevelopmentAction(
       profile: read.profile,
       unlockProtected,
       allowApprovedBookRewrite,
+      pendingInheritanceDecision,
     });
     revalidatePath(`/projects/${projectId}/records/${recordId}`);
     revalidatePath(`/projects/${projectId}/world/development`);
@@ -132,6 +138,63 @@ export async function markCharacterProfileCheckedAction(
     });
     revalidatePath(`/projects/${projectId}/records/${recordId}`);
     return { ok: true, message: "Profile checked against this dossier version.", revision: saved.revision };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function exportCharacterProfileAction(
+  projectId: string,
+  recordId: string,
+): Promise<
+  FormResult & {
+    markdown?: string;
+    redactedMarkdown?: string;
+    humanJson?: string;
+  }
+> {
+  try {
+    const loaded = await loadCharacterDevelopment(getDb(), projectId, recordId);
+    const exported = await profileExportResolved(getDb(), projectId, loaded.record);
+    if (!exported) {
+      return { ok: false, message: "This character has no profile to export." };
+    }
+    return {
+      ok: true,
+      message: "Character profile export prepared.",
+      markdown: String(exported.markdown ?? ""),
+      redactedMarkdown: String(exported.redactedMarkdown ?? ""),
+      humanJson: JSON.stringify(
+        {
+          kind: exported.kind,
+          title: exported.title,
+          effectiveCharacterDevelopment: exported.effectiveCharacterDevelopment,
+          inheritance: exported.inheritance,
+        },
+        null,
+        2,
+      ),
+    };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function createCharacterVariantAction(
+  projectId: string,
+  input: {
+    title: string;
+    foundationRecordId?: string | null;
+    relationshipKind: VariantRelationshipKind;
+    relationshipLabel?: string;
+    fieldInheritance?: Record<string, FieldInheritanceEntry>;
+  },
+): Promise<FormResult & { recordId?: string }> {
+  try {
+    const created = await createCharacterVariant(getDb(), projectId, input);
+    revalidatePath(`/projects/${projectId}/world`);
+    revalidatePath(`/projects/${projectId}/records/${created.recordId}`);
+    return { ok: true, message: "Character variant created.", recordId: created.recordId, revision: created.revision };
   } catch (error) {
     return failure(error);
   }

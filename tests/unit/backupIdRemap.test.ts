@@ -50,6 +50,21 @@ describe("backupIdRemap", () => {
           knowledge: [{ id: "k1", bookProjectId: "prj_old", fromStoryEventId: "sev_old", establishedFactId: "fct_old", statement: "rec_old knew" }],
           bookVoices: [{ projectId: "prj_old", voice: { diction: "rec_old tone" } }],
           variantLinks: [{ foundationRecordId: "rec_old" }],
+          variant: {
+            foundationRecordId: "rec_old",
+            inheritedKeys: [],
+            relationshipKind: "parallel_world",
+            relationshipLabel: "shore counterpart",
+            fieldInheritance: { "foundation.pronouns": { state: "inherited" } },
+            inheritanceMode: "field",
+            acceptedInherited: {
+              "foundation.pronouns": {
+                value: "she/her",
+                originRecordId: "rec_old",
+                originTitle: "Mara Venn",
+              },
+            },
+          },
         },
       },
       map,
@@ -79,6 +94,16 @@ describe("backupIdRemap", () => {
     expect((char.knowledge as Array<Record<string, string>>)[0]!.statement).toBe("rec_old knew");
     expect((char.bookVoices as Array<{ projectId: string }>)[0]!.projectId).toBe("prj_new");
     expect((char.variantLinks as Array<{ foundationRecordId: string }>)[0]!.foundationRecordId).toBe("rec_new");
+    const variant = char.variant as {
+      foundationRecordId: string;
+      acceptedInherited: Record<string, { originRecordId: string; originTitle: string; value: string }>;
+      fieldInheritance: Record<string, { state: string }>;
+    };
+    expect(variant.foundationRecordId).toBe("rec_new");
+    expect(variant.acceptedInherited["foundation.pronouns"]!.originRecordId).toBe("rec_new");
+    expect(variant.acceptedInherited["foundation.pronouns"]!.originTitle).toBe("Mara Venn");
+    expect(variant.acceptedInherited["foundation.pronouns"]!.value).toBe("she/her");
+    expect(variant.fieldInheritance["foundation.pronouns"]!.state).toBe("inherited");
   });
 
   it("remaps SmartCollection draftId and linkedRecordId without dropping extras", () => {

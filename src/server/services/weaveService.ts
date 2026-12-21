@@ -14,13 +14,16 @@ import { worldbuildingKindFromFields } from "@/world/worldKinds";
 import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError, StaleRevisionError } from "./errors";
+import { listSeriesBookProjects } from "./projectService";
 
 /*
  * Plan Weave: Original plan, Zero-draft story map, and Author rewrite grids.
  * Beats may link to chapters/scenes and World records, and carry Keep/Cut/Move/
  * Combine/Rebuild decisions. Positions are weave-local: moving a beat never
  * calls moveInBook and never changes Record.position / parentRecordId.
- * Setup→payoff links may span projects in the same workspace (series).
+ * Sibling beat listing follows confirmed series membership through
+ * listSeriesBookProjects. Setup→payoff writes still span projects in the
+ * same workspace until a later authorized slice.
  * Applying a template creates an independent grid copy.
  *
  * layoutMode freeform | plot_grid is presentation only. Freeform uses x/y;
@@ -937,7 +940,12 @@ export async function listWeaveBeatsForManuscript(
   }));
 }
 
-/** Beats in other projects of the same workspace (for series setup/payoff pickers). */
+/**
+ * Beats from this book and confirmed series siblings.
+ * Sibling membership comes only from listSeriesBookProjects. A standalone
+ * book, a trashed series, or a leftover seriesName with no membership lists
+ * this book's beats only. The setup/payoff writer is unchanged.
+ */
 export async function listSeriesWeaveBeats(
   db: DbOrTx,
   projectId: string,
@@ -954,11 +962,13 @@ export async function listSeriesWeaveBeats(
 > {
   const project = await db.project.findFirst({
     where: { id: projectId, trashedAt: null },
-    select: { workspaceId: true },
+    select: { id: true },
   });
   if (!project) return [];
+  const siblings = await listSeriesBookProjects(db, projectId);
+  const projectIds = siblings.length > 0 ? siblings.map((book) => book.id) : [project.id];
   const beats = await db.weaveBeat.findMany({
-    where: { project: { workspaceId: project.workspaceId, trashedAt: null } },
+    where: { projectId: { in: projectIds }, project: { trashedAt: null } },
     orderBy: [{ projectId: "asc" }, { title: "asc" }, { id: "asc" }],
     include: {
       grid: { select: { id: true, title: true } },

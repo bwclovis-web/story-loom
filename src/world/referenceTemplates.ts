@@ -21,8 +21,51 @@ export const WORLD_KIND_KEYS = [
 
 export type WorldKindKey = (typeof WORLD_KIND_KEYS)[number];
 
+/** Category heading templates. Keys stay stable and independent of display labels. */
+export const WORLD_CATEGORY_TEMPLATE_KEYS = [
+  "category:geography",
+  "category:locations",
+  "category:magic",
+  "category:peoples",
+  "category:cultures",
+  "category:religion",
+  "category:organizations",
+  "category:languages",
+  "category:history",
+  "category:economy",
+  "category:technology",
+  "category:objects",
+  "category:law",
+] as const;
+
+/** Optional subcategory heading refinements. Used only when the author chooses them. */
+export const WORLD_SUBCATEGORY_TEMPLATE_KEYS = [
+  "geography:cities_and_settlements",
+  "organizations:guilds",
+  "magic:workings",
+  "languages:dialects",
+  "economy:professions",
+  "history:historical_events",
+  "technology:transportation",
+] as const;
+
+/** Heading templates for non-worldbuilding overlay types when taxonomy is unset. */
+export const WORLD_TYPE_TEMPLATE_KEYS = [
+  "rules_glossary",
+  "research_note",
+  "canon_decision",
+  "continuity_note",
+  "reference_note",
+] as const;
+
 /** Optional Markdown outlines for any World reference, including character dossiers. */
-export const REFERENCE_TEMPLATE_KEYS = ["character", ...WORLD_KIND_KEYS] as const;
+export const REFERENCE_TEMPLATE_KEYS = [
+  "character",
+  ...WORLD_KIND_KEYS,
+  ...WORLD_CATEGORY_TEMPLATE_KEYS,
+  ...WORLD_SUBCATEGORY_TEMPLATE_KEYS,
+  ...WORLD_TYPE_TEMPLATE_KEYS,
+] as const;
 
 export type ReferenceTemplateKey = (typeof REFERENCE_TEMPLATE_KEYS)[number];
 
@@ -96,6 +139,156 @@ export const REFERENCE_TEMPLATES: readonly ReferenceTemplate[] = [
     key: "language",
     label: "Language",
     sections: ["Overview", "Speakers", "Sound", "Grammar notes", "Writing", "Sample phrases", "Open questions"],
+  },
+  {
+    key: "category:geography",
+    label: "Geography",
+    sections: [
+      "Overview",
+      "Extent and terrain",
+      "Climate",
+      "Water and travel",
+      "Peoples and settlements",
+      "History",
+      "Open questions",
+    ],
+  },
+  {
+    key: "category:locations",
+    label: "Locations",
+    sections: ["Overview", "Layout", "Access", "Uses", "Atmosphere", "Notable features", "History", "Open questions"],
+  },
+  {
+    key: "category:magic",
+    label: "Magic category",
+    sections: ["Overview", "Source", "Rules", "Limits", "Costs", "Workings", "Practitioners", "Open questions"],
+  },
+  {
+    key: "category:peoples",
+    label: "Peoples",
+    sections: ["Overview", "Appearance and physiology", "Habitat", "Lifespan", "Society", "Variation", "Open questions"],
+  },
+  {
+    key: "category:cultures",
+    label: "Culture category",
+    sections: ["Overview", "People", "Values", "Customs", "Social structures", "Material life", "Open questions"],
+  },
+  {
+    key: "category:religion",
+    label: "Religion category",
+    sections: [
+      "Overview",
+      "Beliefs",
+      "Practices",
+      "Institutions",
+      "Sacred places",
+      "Relations with others",
+      "Open questions",
+    ],
+  },
+  {
+    key: "category:organizations",
+    label: "Organization category",
+    sections: ["Overview", "Purpose", "Structure", "Members", "Resources", "Influence", "Open questions"],
+  },
+  {
+    key: "category:languages",
+    label: "Language category",
+    sections: ["Overview", "Speakers", "Sound", "Grammar notes", "Writing", "Naming", "Sample phrases", "Open questions"],
+  },
+  {
+    key: "category:history",
+    label: "History",
+    sections: [
+      "Overview",
+      "Period and date",
+      "Participants",
+      "Causes",
+      "Course",
+      "Consequences",
+      "Disputed accounts",
+      "Open questions",
+    ],
+  },
+  {
+    key: "category:economy",
+    label: "Economy",
+    sections: ["Overview", "Exchange", "Trade", "Resources", "Livelihoods", "Pressures", "Open questions"],
+  },
+  {
+    key: "category:technology",
+    label: "Technology",
+    sections: ["Overview", "Purpose", "Operation", "Availability", "Limitations", "Open questions"],
+  },
+  {
+    key: "category:objects",
+    label: "Objects",
+    sections: ["Overview", "Appearance", "Origin", "Use", "Ownership", "History", "Significance", "Open questions"],
+  },
+  {
+    key: "category:law",
+    label: "Law",
+    sections: ["Overview", "Jurisdiction", "Provisions", "Enforcement", "Exceptions", "Affected groups", "Open questions"],
+  },
+  {
+    key: "geography:cities_and_settlements",
+    label: "Cities and settlements",
+    sections: ["Overview", "Situation", "Population", "Livelihoods", "Districts", "History", "Open questions"],
+  },
+  {
+    key: "organizations:guilds",
+    label: "Guilds",
+    sections: ["Overview", "Purpose", "Admission", "Training", "Credentials", "Open questions"],
+  },
+  {
+    key: "magic:workings",
+    label: "Workings",
+    sections: ["Overview", "Preconditions", "Performance", "Signs", "Failure", "Costs", "Open questions"],
+  },
+  {
+    key: "languages:dialects",
+    label: "Dialects",
+    sections: ["Overview", "Parent language", "Speakers", "Sound changes", "Expressions", "Examples", "Open questions"],
+  },
+  {
+    key: "economy:professions",
+    label: "Professions",
+    sections: ["Overview", "Duties", "Training", "Tools", "Standing", "Open questions"],
+  },
+  {
+    key: "history:historical_events",
+    label: "Historical events",
+    sections: ["Overview", "Date", "Place", "Participants", "Causes", "Consequences", "Open questions"],
+  },
+  {
+    key: "technology:transportation",
+    label: "Transportation",
+    sections: ["Overview", "Route", "Stops", "Journey", "Service", "Open questions"],
+  },
+  {
+    key: "rules_glossary",
+    label: "Rules and glossary",
+    sections: ["Overview", "Terms", "Usage", "Open questions"],
+  },
+  {
+    key: "research_note",
+    label: "Research note",
+    sections: ["Overview", "Sources", "Notes", "Open questions"],
+  },
+  {
+    key: "canon_decision",
+    label: "Canon decision",
+    sections: ["Overview", "Decision", "Reasons", "Open questions"],
+  },
+  {
+    key: "continuity_note",
+    label: "Continuity note",
+    sections: ["Overview", "Observation", "Evidence", "Open questions"],
+  },
+  {
+    key: "reference_note",
+    label: "Reference note",
+    sections: ["Overview", "Notes", "Open questions"],
   },
 ];
 

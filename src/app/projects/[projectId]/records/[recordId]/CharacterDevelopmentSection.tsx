@@ -10,6 +10,7 @@ import {
   loadSeriesDevelopment,
   visibleTraits,
 } from "@/server/services/characterDevelopmentService";
+import { resolveProfileForConsumers } from "@/server/services/characterInheritanceService";
 import { CHARACTER_DEVELOPMENT } from "@/ui/labels";
 import { seriesRecordHref } from "@/world/seriesHome";
 
@@ -99,6 +100,24 @@ export async function CharacterDevelopmentSection({
         initialProfile={loaded.profile}
         fieldAge={fieldAge}
         traits={visibleTraits(loaded.profile, loaded.foundation?.profile ?? null)}
+        resolution={loaded.resolution}
+        effectiveProfile={loaded.effectiveProfile}
+        foundationAvailable={loaded.foundationAvailable}
+        foundationProfiles={Object.fromEntries(
+          await Promise.all(
+            overview.characters.map(async (character) => {
+              const resolved = await resolveProfileForConsumers(
+                db,
+                projectId,
+                character.id,
+                character.profile,
+                character.title,
+                character.record.protected,
+              );
+              return [character.id, resolved.profile] as const;
+            }),
+          ),
+        )}
         staleMilestoneIds={staleMilestoneIds}
         archive={archiveRead.archive}
         archiveProblems={archiveRead.problems.map((problem) => problem.message)}

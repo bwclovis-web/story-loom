@@ -2083,8 +2083,9 @@ export function HelpContent() {
             that has one; choosing a name keeps that name. <L>{WEAVE.filterStatus}</L> uses the linked scene&apos;s draft
             status; <L>{WEAVE.filterContinuity}</L> keeps beats whose linked manuscript has open Story Health findings (or
             none). Beat cards show setup/payoff, World cites, draft status, and open continuity counts without writing.
-            <L>{WEAVE.seriesPanelToggle}</L> lists beats from sibling books (read-only; open that book&apos;s grid to
-            edit). One toolbar sits above the grid: Grid / Freeform, Threads visibility, decision filter,{" "}
+            <L>{WEAVE.seriesPanelToggle}</L> lists beats from confirmed sibling books in this series (read-only; open
+            that book&apos;s grid to edit). A standalone book does not list beats from other books. One toolbar sits
+            above the grid: Grid / Freeform, Threads visibility, decision filter,{" "}
             <L>{WEAVE.filterLinks}</L>, status and continuity filters, density, and gold <L>{WEAVE.addBeatPrimary}</L>.
             Compact scope chips show the project name as plain text; book switches among series siblings when more than
             one exists; plan switches the Write draft when drafts exist. On narrow screens the grid becomes a
@@ -2671,7 +2672,10 @@ export function HelpContent() {
             character knowledge stay distinct — a bible fact is not automatic character knowledge. Corrections and
             retcons supersede earlier state changes without deleting them. Identity variants (alternate timeline,
             parallel world, clone, reincarnation, or other) keep independent histories and only share traits you
-            explicitly inherit. Approved opening and closing notes for one book stay put when you edit another book,
+            explicitly inherit. Create character variant starts a new independent identity. Default inheritance is none;
+            tick only the fields this variant should inherit. Each eligible field can inherit, stay local, override,
+            stay intentionally empty, suppress, extend, or reset to inheritance. Baseline inspection is read-only and
+            shows the originating record, foundational baseline, and current effective value. Approved opening and closing notes for one book stay put when you edit another book,
             unless you tick <L>{CHARACTER_DEVELOPMENT.confirmRewrite}</L>.
           </p>
           <p>
@@ -3250,7 +3254,9 @@ export function HelpContent() {
         <Sub id="reference-outlines">
           <p>
             On a World reference, <L>{WORLD.outlineHeading}</L> offers eight optional outlines: Place, Religion, Culture,
-            Organization, Species, Magic system, Object, and Language. They are not new document types and they do not set{" "}
+            Organization, Species, Magic system, Object, and Language. Category and subcategory heading templates are also
+            offered for the World Hub categories and shipped subcategory sections. Each template keeps Overview first and
+            Open questions last. They are not new document types and they do not set{" "}
             <L>{WORLD_KIND.kindLabel}</L>. A place is still {RECORD_TYPE_LABELS.worldbuilding}; use structured fields if you
             want the record grouped as a place. See <See anchor="world-kinds" />.
           </p>

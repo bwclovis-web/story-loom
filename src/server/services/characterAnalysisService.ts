@@ -378,7 +378,7 @@ async function assembleContext(
       const text = renderCharacterContextSlice({
         title: loaded.record.title,
         body: loaded.record.body,
-        profile: loaded.profile,
+        profile: loaded.effectiveProfile,
         slice: "continuity",
         bookProjectId: point.bookProjectId,
         point,

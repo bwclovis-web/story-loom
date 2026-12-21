@@ -12,6 +12,8 @@ import {
 } from "@/domain/characterWritingContext";
 import { renderCharacterContextSlice } from "@/domain/characterDevelopment";
 import { readCharacterDevelopment, developmentIsEmpty } from "@/domain/characterDevelopment";
+import { resolveProfileForConsumers } from "./characterInheritanceService";
+import { inheritanceExportLines } from "@/domain/characterInheritance";
 import type { JsonObject } from "@/domain/json";
 import type { RecordView } from "@/domain/records";
 import { isManuscriptType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
@@ -702,15 +704,25 @@ export async function buildWorldBibleExportModel(
         viewingProjectId,
       });
       body = filterBodyForPolicy(body, fields, mode);
-    } else if (mode === "point" && available.record.type === "character_dossier") {
-      fields = redactCharacterFieldsForExport(fields, worldPolicy, {
-        point: point ?? undefined,
-        edges,
-      });
+    } else if (available.record.type === "character_dossier") {
+      if (mode === "point") {
+        fields = redactCharacterFieldsForExport(fields, worldPolicy, {
+          point: point ?? undefined,
+          edges,
+        });
+      }
       const read = readCharacterDevelopment(fields);
       if (!developmentIsEmpty(read.profile)) {
-        const effective = withSeriesBookOrderFallback(read.profile, bookIds);
-        characterSlice = renderCharacterContextSlice({
+        const inherited = await resolveProfileForConsumers(
+          db,
+          viewingProjectId,
+          available.record.id,
+          read.profile,
+          available.record.title,
+          available.record.protected,
+        );
+        const effective = withSeriesBookOrderFallback(inherited.profile, bookIds);
+        const slice = renderCharacterContextSlice({
           title: available.record.title,
           body: available.record.body,
           profile: effective,
@@ -721,8 +733,10 @@ export async function buildWorldBibleExportModel(
           knowledgeHolders: worldPolicy.knowledgeHolders,
           includePlannedKnowledge: false,
         });
-        body = "";
-      } else {
+        const inheritance = inheritanceExportLines(inherited.resolution);
+        characterSlice = inheritance.length ? `${slice}\n\n## Inheritance\n${inheritance.join("\n")}` : slice;
+        if (mode === "point") body = "";
+      } else if (mode === "point") {
         body = filterBodyForPolicy(body, fields, mode);
       }
     } else if (mode === "point") {
