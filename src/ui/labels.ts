@@ -442,7 +442,7 @@ export const WEAVE = {
   badgeWorld: (n: number) => `World ${n}`,
   seriesPanelHeading: "Series planning",
   seriesPanelLead:
-    "Beats from sibling books in this series. Read-only here — open that book’s Weave grid to edit. Setup→payoff may already span books.",
+    "Beats from confirmed sibling books in this series. Read-only here — open that book’s Weave grid to edit. A standalone book does not list beats from other books.",
   seriesPanelEmpty: "No beats from other books in this series yet.",
   seriesPanelToggle: "Show series beats",
   seriesPanelHide: "Hide series beats",

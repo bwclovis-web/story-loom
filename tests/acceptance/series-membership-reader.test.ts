@@ -400,7 +400,8 @@ describe("gated series membership reader", () => {
       await addWeaveBeat(t.db, standalone.id, aloneGrid.id, { title: "Alone beat", x: 2, y: 2 });
       enableReader();
       const beats = await listSeriesWeaveBeats(t.db, project.id);
-      expect(beats.map((beat) => beat.projectId).sort()).toEqual([project.id, standalone.id].sort());
+      expect(beats.map((beat) => beat.projectId)).toEqual([project.id]);
+      expect(beats.map((beat) => beat.projectId)).not.toContain(standalone.id);
     } finally {
       await t.cleanup();
     }

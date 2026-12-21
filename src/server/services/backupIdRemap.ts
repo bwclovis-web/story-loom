@@ -14,6 +14,7 @@ const RECORD_ID_KEYS = new Set([
   "chapterRecordId",
   "sceneRecordId",
   "foundationRecordId",
+  "originRecordId",
   "linkedRecordId",
   "relationshipRecordId",
   "referenceRecordId",

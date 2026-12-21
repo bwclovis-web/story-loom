@@ -45,8 +45,21 @@ import { AssistantError, type AssistantRuntime } from "./assistantService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { listSeriesBookProjects } from "./projectService";
 import { membershipReaderEnabled } from "./seriesReaderMode";
-import { getRecord, updateRecord } from "./recordService";
+import { createRecord, getRecord, updateRecord } from "./recordService";
+import {
+  inheritanceExportLines,
+  profileWithEffectiveInheritance,
+  proposeFieldInheritanceFromLegacy,
+  resolveCharacterInheritance,
+  snapshotAcceptedInherited,
+  usesFieldInheritance,
+  type FoundationChain,
+  type InheritanceResolution,
+} from "@/domain/characterInheritance";
+import type { VariantRelationshipKind } from "@/domain/characterDevelopment";
+import { emptyCharacterDevelopment } from "@/domain/characterDevelopment";
 import { getSeriesSharedRecord, listSeriesSharedRecords } from "./seriesBibleService";
+import { loadFoundationChain, resolveProfileForConsumers } from "./characterInheritanceService";
 import { LIVE_RECORD } from "./trashFilters";
 
 const ACTOR_NOTE = "author";
@@ -100,18 +113,35 @@ export async function loadCharacterDevelopment(db: DbOrTx, projectId: string, re
   profile: CharacterDevelopment;
   problems: Issue[];
   foundation: CharacterProfileRow | null;
+  foundationAvailable: boolean;
+  chain: FoundationChain;
+  resolution: InheritanceResolution;
+  effectiveProfile: CharacterDevelopment;
 }> {
   const record = await getCharacterRecord(db, projectId, recordId);
   const read = readCharacterDevelopment(record.fields);
   const foundationId = read.profile.variant?.foundationRecordId ?? null;
   const foundation = foundationId ? await findProfile(db, projectId, foundationId) : null;
+  const chain = await loadFoundationChain(db, projectId, read.profile);
+  const resolution = resolveCharacterInheritance({
+    recordId: record.id,
+    title: record.title,
+    profile: read.profile,
+    chain,
+    recordProtected: record.protected,
+  });
   return {
     record,
     profile: read.profile,
     problems: read.problems.map((problem) => errorIssue("INVALID_CHANGE", problem.message, { path: problem.path })),
     foundation,
+    foundationAvailable: !foundationId || chain.available,
+    chain,
+    resolution,
+    effectiveProfile: profileWithEffectiveInheritance(read.profile, resolution, chain),
   };
 }
+
 
 async function getCharacterRecord(db: DbOrTx, projectId: string, recordId: string): Promise<RecordView> {
   try {
@@ -141,6 +171,7 @@ export async function saveCharacterDevelopment(
     unlockProtected?: boolean;
     /** Required to replace this book's already approved opening or closing state. */
     allowApprovedBookRewrite?: boolean;
+    pendingInheritanceDecision?: "accept" | "preserve_override" | "cancel";
   },
 ): Promise<{ revision: number; profile: CharacterDevelopment }> {
   const record = await getRecord(db, projectId, input.recordId);
@@ -171,20 +202,73 @@ export async function saveCharacterDevelopment(
       throw new MutationRejectedError([errorIssue("INVALID_CHANGE", "A variant cannot inherit from itself or from a variant that leads back to it.")]);
     }
     const foundation = profiles.find((profile) => profile.id === input.profile.variant?.foundationRecordId);
-    if (!foundation || foundation.id === record.id) {
+    const previousFoundationId = readCharacterDevelopment(record.fields).profile.variant?.foundationRecordId ?? null;
+    const keepingUnavailable =
+      !!previousFoundationId && previousFoundationId === input.profile.variant.foundationRecordId && !foundation;
+    if ((!foundation && !keepingUnavailable) || input.profile.variant.foundationRecordId === record.id) {
       throw new MutationRejectedError([
         errorIssue("INVALID_REFERENCE", "The foundation dossier must be another character in this book or series."),
       ]);
     }
   }
   const previous = readCharacterDevelopment(record.fields).profile;
-  const profile = {
+  let profile = {
     ...input.profile,
     arcs: input.profile.arcs.map((arc) => ({
       ...arc,
       participantRecordIds: uniqueParticipantIds(arc.participantRecordIds),
     })),
   };
+  const chain = await loadFoundationChain(db, projectId, profile);
+  const resolution = resolveCharacterInheritance({
+    recordId: record.id,
+    title: record.title,
+    profile: {
+      ...profile,
+      variant: profile.variant
+        ? { ...profile.variant, acceptedInherited: previous.variant?.acceptedInherited ?? profile.variant.acceptedInherited }
+        : null,
+    },
+    chain,
+    recordProtected: record.protected,
+  });
+  if (resolution.pendingProtected.length) {
+    if (!input.pendingInheritanceDecision || input.pendingInheritanceDecision === "cancel") {
+      throw new MutationRejectedError([
+        errorIssue(
+          "INVALID_CHANGE",
+          "A protected inherited field changed. Accept the change, preserve a local override, or cancel.",
+        ),
+      ]);
+    }
+    if (input.pendingInheritanceDecision === "preserve_override" && profile.variant) {
+      const variant = profile.variant;
+      const fieldInheritance = { ...(variant.fieldInheritance ?? {}) };
+      for (const field of resolution.pendingProtected) {
+        fieldInheritance[field.path] = { state: "overridden" };
+        profile = writeLocalDisplay(profile, field.path, field.previousAcceptedDisplay ?? field.effectiveDisplay);
+      }
+      profile = { ...profile, variant: { ...variant, fieldInheritance, inheritanceMode: "field" } };
+    }
+  }
+  if (profile.variant && usesFieldInheritance(profile.variant) && chain.available) {
+    const latest = resolveCharacterInheritance({
+      recordId: record.id,
+      title: record.title,
+      profile,
+      chain,
+      recordProtected: record.protected,
+    });
+    profile = {
+      ...profile,
+      variant: {
+        ...profile.variant,
+        acceptedInherited: snapshotAcceptedInherited(latest),
+        acceptedFoundationRevision: chain.hops[0]?.revision ?? null,
+        inheritanceMode: "field",
+      },
+    };
+  }
   const guarded = guardApprovedBookStates(previous, profile, input.allowApprovedBookRewrite === true);
   if (!guarded.ok) throw new MutationRejectedError([errorIssue("INVALID_CHANGE", guarded.message)]);
   const fields = withCharacterDevelopment(record.fields, profile);
@@ -365,20 +449,178 @@ export async function developmentCuesForManuscript(db: DbOrTx, projectId: string
   return cuesForManuscript(characters, manuscriptRecordId, point, edges, projectId);
 }
 
-export function visibleTraits(profile: CharacterDevelopment, foundation: CharacterDevelopment | null) {
+export function visibleTraits(
+  profile: CharacterDevelopment,
+  foundation: CharacterDevelopment | null,
+): Array<{ key: string; source: "inherited" | "override"; value: string }> {
+  if (profile.variant && usesFieldInheritance(profile.variant)) {
+    const chain: FoundationChain = foundation
+      ? {
+          available: true,
+          unavailableReason: null,
+          hops: [{ recordId: profile.variant.foundationRecordId, title: "Foundation", profile: foundation, revision: 0 }],
+        }
+      : { available: false, unavailableReason: "missing", hops: [] };
+    return resolveCharacterInheritance({
+      recordId: "local",
+      title: "local",
+      profile,
+      chain,
+      recordProtected: false,
+    })
+      .fields.filter((field) => field.state === "inherited" || field.state === "overridden" || field.state === "extended")
+      .map((field) => ({
+        key: field.path,
+        source: field.state === "inherited" ? ("inherited" as const) : ("override" as const),
+        value: field.effectiveDisplay,
+      }));
+  }
   return inheritedTraits(profile, foundation);
 }
 
+/** Machine recovery export. Preserves the authoritative stored overlay. */
 export function profileExport(record: { title: string; fields: JsonObject }): JsonObject | null {
   const read = readCharacterDevelopment(record.fields);
   if (developmentIsEmpty(read.profile)) return null;
   const stored = record.fields[CHARACTER_DEVELOPMENT_KEY];
   return {
+    kind: "machine-recovery",
     title: record.title,
     [CHARACTER_DEVELOPMENT_KEY]: (stored && typeof stored === "object" ? stored : read.profile) as JsonObject,
-    markdown: characterProfileMarkdown(record.title, read.profile, "full"),
-    redactedMarkdown: characterProfileMarkdown(record.title, read.profile, "redacted"),
   };
+}
+
+/**
+ * Human-context projection of an already resolved profile.
+ * Effective field values stay. Recovery-only acceptedInherited snapshots and
+ * acceptedFoundationRevision are omitted so they cannot be read as current values.
+ */
+export function humanContextProfileProjection(profile: CharacterDevelopment): CharacterDevelopment {
+  const next = JSON.parse(JSON.stringify(profile)) as CharacterDevelopment;
+  if (next.variant) {
+    const variant = { ...next.variant };
+    delete variant.acceptedInherited;
+    delete variant.acceptedFoundationRevision;
+    next.variant = variant;
+  }
+  return next;
+}
+
+/** Human-context export. Markdown and JSON use the same effective inherited values. */
+export async function profileExportResolved(
+  db: DbOrTx,
+  projectId: string,
+  record: { id: string; title: string; fields: JsonObject; protected?: boolean },
+): Promise<JsonObject | null> {
+  const read = readCharacterDevelopment(record.fields);
+  if (developmentIsEmpty(read.profile)) return null;
+  const resolved = await resolveProfileForConsumers(db, projectId, record.id, read.profile, record.title, record.protected === true);
+  const lines = inheritanceExportLines(resolved.resolution);
+  const humanProfile = humanContextProfileProjection(resolved.profile);
+  return {
+    kind: "human-context",
+    title: record.title,
+    effectiveCharacterDevelopment: humanProfile as unknown as JsonObject,
+    inheritance: lines,
+    markdown: characterProfileMarkdown(record.title, humanProfile, "full", lines),
+    redactedMarkdown: characterProfileMarkdown(record.title, humanProfile, "redacted", lines),
+  };
+}
+
+function writeLocalDisplay(profile: CharacterDevelopment, path: string, display: string): CharacterDevelopment {
+  const next = JSON.parse(JSON.stringify(profile)) as CharacterDevelopment;
+  if (path === "importance") next.importance = (display || null) as CharacterDevelopment["importance"];
+  else if (path === "narrativeRole") next.narrativeRole = (display || null) as CharacterDevelopment["narrativeRole"];
+  else if (path === "psychology.enneagram") next.psychology.enneagram = (display || null) as CharacterDevelopment["psychology"]["enneagram"];
+  else if (path === "psychology.wing") next.psychology.wing = display ? (Number(display) as CharacterDevelopment["psychology"]["wing"]) : null;
+  else {
+    const [root, key] = path.split(".");
+    if (root === "foundation" && key) next.foundation = { ...next.foundation, [key]: display };
+    if (root === "voice" && key) next.voice = { ...next.voice, [key]: display };
+    if (root === "behavior" && key) next.behavior = { ...next.behavior, [key]: display };
+    if (root === "psychology" && key) (next.psychology as unknown as Record<string, unknown>)[key] = display;
+  }
+  return next;
+}
+
+export async function createCharacterVariant(
+  db: Db,
+  projectId: string,
+  input: {
+    title: string;
+    foundationRecordId?: string | null;
+    relationshipKind: VariantRelationshipKind;
+    relationshipLabel?: string;
+    fieldInheritance?: NonNullable<CharacterDevelopment["variant"]>["fieldInheritance"];
+  },
+): Promise<{ recordId: string; revision: number }> {
+  const title = input.title.trim();
+  if (!title) {
+    throw new MutationRejectedError([errorIssue("INVALID_CHANGE", "A variant needs a name.")]);
+  }
+  const profiles = await listCharacterProfiles(db, projectId);
+  const foundationId = input.foundationRecordId?.trim() || null;
+  if (foundationId) {
+    const foundation = profiles.find((profile) => profile.id === foundationId);
+    if (!foundation) {
+      throw new MutationRejectedError([
+        errorIssue("INVALID_REFERENCE", "The foundation dossier must be another character in this book or series."),
+      ]);
+    }
+  }
+  const profile = emptyCharacterDevelopment();
+  if (foundationId) {
+    profile.variant = {
+      foundationRecordId: foundationId,
+      inheritedKeys: [],
+      relationshipKind: input.relationshipKind,
+      relationshipLabel: input.relationshipLabel?.trim() ?? "",
+      fieldInheritance: input.fieldInheritance ?? {},
+      inheritanceMode: "field",
+    };
+    const cycleLinks = [
+      ...profiles.flatMap((row) =>
+        row.profile.variant ? [{ recordId: row.id, foundationRecordId: row.profile.variant.foundationRecordId }] : [],
+      ),
+      { recordId: "pending-variant", foundationRecordId: foundationId },
+    ];
+    if (variantWouldCycle(cycleLinks, "pending-variant", foundationId)) {
+      throw new MutationRejectedError([errorIssue("INVALID_CHANGE", "A variant cannot inherit from itself or from a variant that leads back to it.")]);
+    }
+    const chain = await loadFoundationChain(db, projectId, profile);
+    const resolution = resolveCharacterInheritance({
+      recordId: "pending-variant",
+      title,
+      profile,
+      chain,
+      recordProtected: false,
+    });
+    profile.variant = {
+      ...profile.variant,
+      acceptedInherited: snapshotAcceptedInherited(resolution),
+      acceptedFoundationRevision: chain.hops[0]?.revision ?? null,
+    };
+  }
+  const fields = withCharacterDevelopment({}, profile);
+  const created = await createRecord(db, projectId, {
+    type: "character_dossier",
+    title,
+    body: "",
+    fields,
+    authorityStatus: "draft",
+  });
+  const recordId = created.outcomes[0]?.recordId;
+  if (!recordId) {
+    throw new MutationRejectedError([errorIssue("INVALID_CHANGE", "The variant could not be created.")]);
+  }
+  return { recordId, revision: created.outcomes[0]?.newRevision ?? 1 };
+}
+
+export function previewLegacyInheritanceTransition(
+  profile: CharacterDevelopment,
+  foundation: CharacterDevelopment | null,
+) {
+  return proposeFieldInheritanceFromLegacy(profile, foundation);
 }
 
 export function characterReferenceContextText(input: {

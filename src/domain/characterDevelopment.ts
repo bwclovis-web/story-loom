@@ -105,7 +105,7 @@ export const NARRATIVE_ROLES = [
 ] as const;
 export type NarrativeRole = (typeof NARRATIVE_ROLES)[number];
 
-export const PRESENCE_STATES = ["present", "introduced", "returning", "absent"] as const;
+export const PRESENCE_STATES = ["unknown", "present", "introduced", "returning", "absent"] as const;
 export type PresenceState = (typeof PRESENCE_STATES)[number];
 
 export const ARC_TEMPLATES = [
@@ -433,7 +433,8 @@ export interface BookImportance {
   projectId: string;
   importance: ImportanceLevel | null;
   narrativeRole: NarrativeRole | null;
-  presence: PresenceState;
+  /** Null means the author has not recorded presence. Never coerce this to present. */
+  presence: PresenceState | null;
 }
 
 export interface MilestoneLink {
@@ -553,6 +554,15 @@ export interface VariantLink {
   /** How this identity relates to the foundation. Defaults to other for legacy rows. */
   relationshipKind: VariantRelationshipKind;
   relationshipLabel: string;
+  /**
+   * Field-level inheritance. Absent means legacy `inheritedKeys` behavior.
+   * An empty object means field-level mode with no opted-in fields.
+   */
+  fieldInheritance?: Record<string, { state: "inherited" | "local" | "overridden" | "intentionally_empty" | "suppressed" | "extended"; extension?: string }>;
+  inheritanceMode?: "legacy" | "field";
+  /** Last accepted inherited display values for protected or approved fields. */
+  acceptedInherited?: Record<string, { value: string; originRecordId: string; originTitle: string }>;
+  acceptedFoundationRevision?: number | null;
 }
 
 export interface ReviewNote {
@@ -1369,7 +1379,7 @@ function readBookImportance(raw: unknown): BookImportance[] {
         projectId,
         importance: normalizeImportance(row.importance),
         narrativeRole: oneOf(row.narrativeRole, NARRATIVE_ROLES),
-        presence: oneOf(row.presence, PRESENCE_STATES) ?? "present",
+        presence: oneOf(row.presence, PRESENCE_STATES),
       },
     ];
   });
@@ -1389,12 +1399,70 @@ function readVariant(raw: unknown, problems: ProfileProblem[]): VariantLink | nu
       message: "Only foundational traits can be inherited. Arcs, knowledge, and state history stay with each variant.",
     });
   }
+  const fieldInheritance = readOptionalFieldInheritance(row.fieldInheritance);
+  const acceptedInherited = readOptionalAcceptedInherited(row.acceptedInherited);
+  const acceptedFoundationRevision =
+    typeof row.acceptedFoundationRevision === "number" && Number.isFinite(row.acceptedFoundationRevision)
+      ? row.acceptedFoundationRevision
+      : row.acceptedFoundationRevision === null
+        ? null
+        : undefined;
   return {
     foundationRecordId,
     inheritedKeys,
     relationshipKind: oneOf(row.relationshipKind, VARIANT_RELATIONSHIP_KINDS) ?? "other",
     relationshipLabel: text(row.relationshipLabel),
+    ...(fieldInheritance !== undefined ? { fieldInheritance, inheritanceMode: "field" as const } : {}),
+    ...(acceptedInherited !== undefined ? { acceptedInherited } : {}),
+    ...(acceptedFoundationRevision !== undefined ? { acceptedFoundationRevision } : {}),
   };
+}
+
+function readOptionalFieldInheritance(
+  raw: unknown,
+): VariantLink["fieldInheritance"] | undefined {
+  if (raw === undefined) return undefined;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const allowed = new Set([
+    "importance",
+    "narrativeRole",
+    "archetypes",
+    "psychology.enneagram",
+    "psychology.wing",
+    ...FOUNDATION_TEXT_KEYS.map((key) => `foundation.${key}`),
+    ...VOICE_TEXT_KEYS.map((key) => `voice.${key}`),
+    ...BEHAVIOR_TEXT_KEYS.map((key) => `behavior.${key}`),
+    ...PSYCHOLOGY_TEXT_KEYS.map((key) => `psychology.${key}`),
+  ]);
+  const states = new Set(["inherited", "local", "overridden", "intentionally_empty", "suppressed", "extended"]);
+  const next: NonNullable<VariantLink["fieldInheritance"]> = {};
+  for (const [path, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!allowed.has(path) || !value || typeof value !== "object" || Array.isArray(value)) continue;
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.state !== "string" || !states.has(entry.state)) continue;
+    next[path] = {
+      state: entry.state as NonNullable<VariantLink["fieldInheritance"]>[string]["state"],
+      ...(typeof entry.extension === "string" && entry.extension.trim() ? { extension: entry.extension } : {}),
+    };
+  }
+  return next;
+}
+
+function readOptionalAcceptedInherited(raw: unknown): VariantLink["acceptedInherited"] | undefined {
+  if (raw === undefined) return undefined;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const next: NonNullable<VariantLink["acceptedInherited"]> = {};
+  for (const [path, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.value !== "string" || typeof entry.originRecordId !== "string") continue;
+    next[path] = {
+      value: entry.value,
+      originRecordId: entry.originRecordId,
+      originTitle: typeof entry.originTitle === "string" ? entry.originTitle : entry.originRecordId,
+    };
+  }
+  return next;
 }
 
 function readTextGroup<T extends string>(raw: unknown, keys: readonly T[], empty: Record<T, string>): Record<T, string> {
@@ -2714,8 +2782,12 @@ export function characterProfileMarkdown(
   title: string,
   profile: CharacterDevelopment,
   mode: ProfileExportMode = "redacted",
+  inheritanceLines: readonly string[] = [],
 ): string {
   const lines = [`# ${title}`, "", "Writing aid. Not a diagnosis, and not a rule the character must obey.", ""];
+  if (inheritanceLines.length) {
+    lines.push("## Inheritance", ...inheritanceLines, "");
+  }
   if (profile.importance) lines.push(`Importance: ${profile.importance}`);
   if (profile.narrativeRole) lines.push(`Narrative role: ${profile.narrativeRole.replaceAll("_", " ")}`);
   const seriesBits = SERIES_PLAN_TEXT_KEYS.flatMap((key) =>

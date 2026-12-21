@@ -31,13 +31,23 @@ describe("W5B category Living World Profiles", () => {
     expect(climate?.storage).toBe("flat");
     expect(geography.fields.some((field) => field.key === "climateSummary")).toBe(false);
     expect(geography.fields.map((field) => field.key)).toEqual(
-      expect.arrayContaining(["terrain", "boundaries", "waterways", "travelConstraints"]),
+      expect.arrayContaining([
+        "terrain",
+        "boundaries",
+        "waterways",
+        "travelConstraints",
+        "hazards",
+        "neighboringRegions",
+        "governingPower",
+      ]),
     );
+    expect(geography.fields.find((field) => field.key === "neighboringRegions")?.type).toBe("record_refs");
+    expect(geography.collections).toEqual([]);
 
     const locations = getBuiltinWorldProfileDefinition("category:locations")!;
     expect(locations.fields.find((field) => field.key === "climate")?.storage).toBe("flat");
     expect(locations.fields.map((field) => field.key)).toEqual(
-      expect.arrayContaining(["layout", "atmosphere", "access", "uses", "distinctiveFeatures"]),
+      expect.arrayContaining(["layout", "atmosphere", "access", "uses", "distinctiveFeatures", "occupants"]),
     );
   });
 
@@ -48,6 +58,16 @@ describe("W5B category Living World Profiles", () => {
     expect(magic.fields.find((field) => field.key === "costs")?.storage).toBe("profile");
     expect(magic.fields.find((field) => field.key === "workings")?.storage).toBe("profile");
     expect(magic.fields.find((field) => field.key === "exceptions")?.storage).toBe("profile");
+    expect(magic.fields.find((field) => field.key === "practitioners")?.type).toBe("record_refs");
+  });
+
+  it("adds profession coverage under economy without a new taxonomy category", () => {
+    const economy = getBuiltinWorldProfileDefinition("category:economy")!;
+    expect(economy.fields.map((field) => field.key)).toEqual(
+      expect.arrayContaining(["currencies", "trade", "resources", "professions", "economicPressures"]),
+    );
+    expect(getBuiltinWorldProfileDefinition("category:professions")).toBeNull();
+    expect(getBuiltinWorldProfileDefinition("category:creatures")).toBeNull();
   });
 
   it("keeps an explicit definition sticky when taxonomy gains a secondary category", () => {

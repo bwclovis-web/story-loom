@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpPopover } from "@/components/ui/HelpPopover";
 import { Select } from "@/components/ui/Select";
+import { RadioGroup } from "@/components/ui/RadioGroup";
 import { IssueList } from "@/components/IssueList";
 import { setUnsaved } from "@/components/shell/unsaved";
 import { useReferenceProfileEditRequest, useReferenceProfileEditState } from "@/components/world/ReferenceProfileEditContext";
@@ -18,6 +19,7 @@ import {
   ARC_TEMPLATES,
   BEHAVIOR_TEXT_KEYS,
   CAPABILITIES_TEXT_KEYS,
+  FOUNDATION_TEXT_KEYS,
   ENNEAGRAM_GUIDE,
   ENNEAGRAM_TYPES,
   fieldMetaOf,
@@ -44,7 +46,6 @@ import {
   adjacentWings,
   buildCharacterTimeline,
   characterProfileHasDisplayContent,
-  characterProfileMarkdown,
   compareCharacterStates,
   developmentIsEmpty,
   emptyBookState,
@@ -106,11 +107,20 @@ import { CHARACTER_DEVELOPMENT as LABELS, CHARACTER_DOSSIER_UPGRADE, CHARACTER_M
 import {
   acceptCharacterReviewAction,
   acceptCharacterSuggestionsAction,
+  exportCharacterProfileAction,
   markCharacterProfileCheckedAction,
   saveCharacterDevelopmentAction,
 } from "@/app/projects/[projectId]/records/[recordId]/characterDevelopmentActions";
 import { CharacterAnalysisWorkspace } from "./CharacterAnalysisWorkspace";
 import { CharacterProfileView } from "./CharacterProfileView";
+import { CharacterBaselineInspection } from "./CharacterBaselineInspection";
+import { CreateCharacterVariantPanel } from "./CreateCharacterVariantPanel";
+import { InheritanceFieldControls } from "./InheritanceFieldControls";
+import type { InheritanceResolution } from "@/domain/characterInheritance";
+import {
+  proposeFieldInheritanceFromLegacy,
+  usesFieldInheritance,
+} from "@/domain/characterInheritance";
 import { MigrationHoldArchivePanel } from "./MigrationHoldArchivePanel";
 import { cn } from "@/ui/cn";
 
@@ -248,6 +258,10 @@ export function CharacterDevelopmentPanel({
   archive = emptyDossierMarkdownArchive(),
   archiveProblems = [],
   readOnly = false,
+  resolution = null,
+  effectiveProfile,
+  foundationAvailable = true,
+  foundationProfiles = {},
 }: {
   projectId: string;
   recordId: string;
@@ -258,12 +272,17 @@ export function CharacterDevelopmentPanel({
   initialProfile: CharacterDevelopment;
   fieldAge: string;
   catalog: DevelopmentCatalog;
-  traits: InheritedTrait[];
+  traits: Array<{ key: string; source: InheritedTrait["source"]; value: string }>;
   staleMilestoneIds: string[];
   archive?: DossierMarkdownArchive;
   archiveProblems?: string[];
   readOnly?: boolean;
+  resolution?: InheritanceResolution | null;
+  effectiveProfile?: CharacterDevelopment;
+  foundationAvailable?: boolean;
+  foundationProfiles?: Record<string, CharacterDevelopment>;
 }) {
+  const [pendingDecision, setPendingDecision] = useState<"accept" | "preserve_override" | "cancel" | "">("");
   const headingId = useId();
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<ProfileMode>("view");
@@ -288,7 +307,8 @@ export function CharacterDevelopmentPanel({
   const freshness = profileFreshness(profile, expectedRevision);
   const forgotten = forgottenArcs(profile);
   const completeness = useMemo(() => profileCompleteness(profile), [profile]);
-  const hasContent = characterProfileHasDisplayContent(profile);
+  const displayProfile = effectiveProfile ?? profile;
+  const hasContent = characterProfileHasDisplayContent(displayProfile) || !!profile.variant;
   const dirty = editing && JSON.stringify(profile) !== savedSnapshot;
   useEffect(() => {
     if (editing) return;
@@ -372,6 +392,7 @@ export function CharacterDevelopmentPanel({
           JSON.stringify(profile),
           unlock,
           allowRewrite,
+          pendingDecision || undefined,
         ),
       );
       if (result.ok) {
@@ -421,11 +442,16 @@ export function CharacterDevelopmentPanel({
     }
   };
 
-  const download = (mode: "redacted" | "full") => {
-    const markdown = characterProfileMarkdown(title, profile, mode === "full" ? "full" : "redacted");
+  const download = async (mode: "redacted" | "full") => {
+    const exported = await exportCharacterProfileAction(projectId, recordId);
+    if (!exported.ok) {
+      setMessage(exported.issues?.[0]?.message ?? exported.message ?? "The profile could not be exported.");
+      return;
+    }
+    const markdown = mode === "full" ? exported.markdown ?? "" : exported.redactedMarkdown ?? "";
     const payload =
       mode === "full"
-        ? `${markdown}\n\n\`\`\`json\n${JSON.stringify(profile, null, 2)}\n\`\`\`\n`
+        ? `${markdown}\n\n\`\`\`json\n${exported.humanJson ?? "{}"}\n\`\`\`\n`
         : markdown;
     const blob = new Blob([payload], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
@@ -481,6 +507,13 @@ export function CharacterDevelopmentPanel({
           {CHARACTER_DOSSIER_UPGRADE.openUpgrade}
         </ButtonLink>
       )}
+      <CreateCharacterVariantPanel
+        projectId={projectId}
+        characters={catalog.characters}
+        foundationProfiles={foundationProfiles}
+        defaultFoundationId={recordId}
+        readOnly={readOnly}
+      />
       <Button type="button" variant="secondary" onClick={() => download("redacted")}>
         {LABELS.exportRedacted}
       </Button>
@@ -490,24 +523,40 @@ export function CharacterDevelopmentPanel({
     </div>
   );
 
-  const viewBody = !hasContent ? (
-    <div className="world-profile-empty">
-      <p>{LABELS.emptyDetails}</p>
-      <p className="small muted">{LABELS.emptyDetailsHint}</p>
-      {readOnly ? null : (
-        <Button ref={editButtonRef} type="button" onClick={startEdit}>
-          {LABELS.addProfileDetails}
-        </Button>
+  const viewBody = (
+    <>
+      {!hasContent ? (
+        <div className="world-profile-empty">
+          <p>{LABELS.emptyDetails}</p>
+          <p className="small muted">{LABELS.emptyDetailsHint}</p>
+          {readOnly ? null : (
+            <Button ref={editButtonRef} type="button" onClick={startEdit}>
+              {LABELS.addProfileDetails}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <>
+          {!foundationAvailable && profile.variant ? (
+            <Banner tone="error">Foundation unavailable. Local values stay. Inherited values are not shown.</Banner>
+          ) : null}
+          {resolution?.pendingProtected.length ? (
+            <Banner tone="error">
+              A protected inherited field changed. Review the old and proposed values, then accept, preserve a local override, or cancel.
+            </Banner>
+          ) : null}
+          <CharacterProfileView
+            profile={displayProfile}
+            showEmpty={showEmpty}
+            onToggleEmpty={() => setShowEmpty((open) => !open)}
+            catalog={catalog}
+            projectId={projectId}
+            resolution={resolution}
+          />
+        </>
       )}
-    </div>
-  ) : (
-    <CharacterProfileView
-      profile={profile}
-      showEmpty={showEmpty}
-      onToggleEmpty={() => setShowEmpty((open) => !open)}
-      catalog={catalog}
-      projectId={projectId}
-    />
+      {resolution ? <CharacterBaselineInspection resolution={resolution} /> : null}
+    </>
   );
 
   return (
@@ -775,7 +824,15 @@ export function CharacterDevelopmentPanel({
             <DevelopmentTimeline profile={profile} catalog={catalog} />
             <HistoricalStateViewer profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
             <KnowledgeFields profile={profile} catalog={catalog} projectId={projectId} onChange={setProfile} />
-            <HistoryFields profile={profile} catalog={catalog} projectId={projectId} recordId={recordId} onChange={setProfile} />
+            <HistoryFields
+              profile={profile}
+              catalog={catalog}
+              projectId={projectId}
+              recordId={recordId}
+              resolution={resolution}
+              foundationProfiles={foundationProfiles}
+              onChange={setProfile}
+            />
           </div>
         ) : null}
       </div>
@@ -992,6 +1049,29 @@ export function CharacterDevelopmentPanel({
 
       <div className="world-profile-edit-spacer" aria-hidden="true" />
       <div className="world-profile-save-bar">
+        {resolution?.pendingProtected.length ? (
+          <div className="stack">
+            <Banner tone="error">Protected inherited fields changed. Choose how to proceed before saving.</Banner>
+            <ul className="small">
+              {resolution.pendingProtected.map((field) => (
+                <li key={field.path}>
+                  {field.path}: {field.previousAcceptedDisplay || "(empty)"} → {field.proposedDisplay || "(empty)"}
+                </li>
+              ))}
+            </ul>
+            <RadioGroup
+              legend="Protected inheritance change"
+              name="pending-inheritance"
+              value={pendingDecision}
+              onValueChange={(value) => setPendingDecision(value as "accept" | "preserve_override" | "cancel")}
+              options={[
+                { value: "accept", label: "Accept the change" },
+                { value: "preserve_override", label: "Preserve an explicit local override" },
+                { value: "cancel", label: "Cancel the pending change" },
+              ]}
+            />
+          </div>
+        ) : null}
         {isProtected ? (
           <Checkbox className="small" checked={unlock} onChange={(event) => setUnlock(event.target.checked)} label={LABELS.unlock} />
         ) : null}
@@ -1670,7 +1750,7 @@ function PsychologyFields({
 }: {
   profile: CharacterDevelopment;
   onChange: (next: CharacterDevelopment) => void;
-  traits: InheritedTrait[];
+  traits: Array<{ key: string; source: InheritedTrait["source"]; value: string }>;
 }) {
   const psychology = profile.psychology;
   const type = psychology.enneagram;
@@ -2873,12 +2953,16 @@ function HistoryFields({
   catalog,
   projectId,
   recordId,
+  resolution,
+  foundationProfiles,
   onChange,
 }: {
   profile: CharacterDevelopment;
   catalog: DevelopmentCatalog;
   projectId: string;
   recordId: string;
+  resolution: InheritanceResolution | null;
+  foundationProfiles: Record<string, CharacterDevelopment>;
   onChange: (next: CharacterDevelopment) => void;
 }) {
   const [selectedBookId, setSelectedBookId] = useState(projectId);
@@ -2889,7 +2973,7 @@ function HistoryFields({
       projectId: selectedBookId,
       importance: book?.importance ?? null,
       narrativeRole: book?.narrativeRole ?? null,
-      presence: book?.presence ?? "present",
+      presence: book?.presence ?? null,
       ...patch,
     };
     onChange({
@@ -2924,7 +3008,17 @@ function HistoryFields({
       <div className="grid2">
         <label>
           {LABELS.presence}
-          <select value={book?.presence ?? "present"} onChange={(event) => patchImportance({ presence: event.target.value as "present" })}>
+          <select
+            value={book?.presence ?? ""}
+            onChange={(event) =>
+              patchImportance({
+                presence: (PRESENCE_STATES as readonly string[]).includes(event.target.value)
+                  ? (event.target.value as (typeof PRESENCE_STATES)[number])
+                  : null,
+              })
+            }
+          >
+            <option value="">Unset</option>
             {PRESENCE_STATES.map((presence) => (
               <option key={presence} value={presence}>
                 {presence}
@@ -3040,6 +3134,10 @@ function HistoryFields({
                       inheritedKeys: profile.variant?.inheritedKeys ?? [],
                       relationshipKind: profile.variant?.relationshipKind ?? "other",
                       relationshipLabel: profile.variant?.relationshipLabel ?? "",
+                      fieldInheritance: profile.variant?.fieldInheritance,
+                      inheritanceMode: profile.variant?.inheritanceMode,
+                      acceptedInherited: profile.variant?.acceptedInherited,
+                      acceptedFoundationRevision: profile.variant?.acceptedFoundationRevision,
                     }
                   : null,
               })
@@ -3086,24 +3184,97 @@ function HistoryFields({
                 }
               />
             </label>
-            {INHERITABLE_KEYS.map((key) => (
-              <Checkbox
-                key={key}
-                className="small"
-                checked={profile.variant?.inheritedKeys.includes(key) ?? false}
-                onChange={(event) => {
-                  const current = profile.variant?.inheritedKeys ?? [];
-                  const inheritedKeys = event.target.checked
-                    ? [...current, key as InheritableKey]
-                    : current.filter((item) => item !== key);
-                  onChange({
-                    ...profile,
-                    variant: profile.variant ? { ...profile.variant, inheritedKeys } : null,
-                  });
-                }}
-                label={key}
-              />
-            ))}
+            {profile.variant && !usesFieldInheritance(profile.variant) ? (
+              <>
+                <p className="small muted">
+                  This variant still uses group-level inheritance. Review the proposed field-level inheritance before it changes effective values.
+                </p>
+                {(() => {
+                  const foundation = foundationProfiles[profile.variant.foundationRecordId] ?? null;
+                  const proposal = proposeFieldInheritanceFromLegacy(profile, foundation);
+                  return (
+                    <div className="stack">
+                      <p className="small">Current effective behavior</p>
+                      <ul className="small">
+                        {proposal.current.map((trait) => (
+                          <li key={`${trait.key}-${trait.source}`}>
+                            {trait.key}: {trait.value} ({trait.source})
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="small">Proposed field-level inheritance</p>
+                      <ul className="small">
+                        {proposal.affected.map((row) => (
+                          <li key={row.path}>
+                            {row.path}: {row.current || "(empty)"} → {row.proposed || "(empty)"}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })()}
+                {INHERITABLE_KEYS.map((key) => (
+                  <Checkbox
+                    key={key}
+                    className="small"
+                    checked={profile.variant?.inheritedKeys.includes(key) ?? false}
+                    onChange={(event) => {
+                      const current = profile.variant?.inheritedKeys ?? [];
+                      const inheritedKeys = event.target.checked
+                        ? [...current, key as InheritableKey]
+                        : current.filter((item) => item !== key);
+                      onChange({
+                        ...profile,
+                        variant: profile.variant ? { ...profile.variant, inheritedKeys } : null,
+                      });
+                    }}
+                    label={key}
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    const foundation = profile.variant
+                      ? foundationProfiles[profile.variant.foundationRecordId] ?? null
+                      : null;
+                    const proposal = proposeFieldInheritanceFromLegacy(profile, foundation);
+                    onChange({
+                      ...profile,
+                      variant: profile.variant
+                        ? { ...profile.variant, fieldInheritance: proposal.proposed, inheritanceMode: "field" }
+                        : null,
+                    });
+                  }}
+                >
+                  Confirm field-level inheritance
+                </Button>
+              </>
+            ) : (
+              <details className="stack">
+                <summary>Field inheritance</summary>
+                <p className="small muted">Open a field to inherit, override, suppress, extend, or reset. Reset affects only that field.</p>
+                {[
+                  "importance",
+                  "narrativeRole",
+                  ...FOUNDATION_TEXT_KEYS.map((key) => `foundation.${key}`),
+                  "archetypes",
+                  ...PSYCHOLOGY_TEXT_KEYS.map((key) => `psychology.${key}`),
+                  "psychology.enneagram",
+                  "psychology.wing",
+                  ...VOICE_TEXT_KEYS.map((key) => `voice.${key}`),
+                  ...BEHAVIOR_TEXT_KEYS.map((key) => `behavior.${key}`),
+                ].map((path) => (
+                  <InheritanceFieldControls
+                    key={path}
+                    path={path}
+                    profile={profile}
+                    resolution={resolution}
+                    onChange={onChange}
+                  />
+                ))}
+              </details>
+            )}
           </>
         ) : null}
       </fieldset>

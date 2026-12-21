@@ -9,8 +9,8 @@ import {
 const place = referenceTemplate("place");
 
 describe("World original outlines", () => {
-  it("offers Character plus the eight worldbuilding outlines and no others", () => {
-    expect(REFERENCE_TEMPLATES.map((template) => template.label)).toEqual([
+  it("keeps Character plus the eight worldbuilding outlines, then adds category and type outlines", () => {
+    expect(REFERENCE_TEMPLATES.slice(0, 9).map((template) => template.label)).toEqual([
       "Character",
       "Place",
       "Religion",
@@ -21,6 +21,22 @@ describe("World original outlines", () => {
       "Object",
       "Language",
     ]);
+    expect(REFERENCE_TEMPLATES.map((template) => template.key)).toEqual(
+      expect.arrayContaining([
+        "category:geography",
+        "category:locations",
+        "category:organizations",
+        "category:peoples",
+        "category:magic",
+        "economy:professions",
+        "rules_glossary",
+      ]),
+    );
+    for (const template of REFERENCE_TEMPLATES) {
+      if (template.key === "character") continue;
+      expect(template.sections[0]).toBe("Overview");
+      expect(template.sections[template.sections.length - 1]).toBe("Open questions");
+    }
   });
 
   it("keeps freeform text, unknown headings, and status tags, and only appends missing headings", () => {
@@ -52,5 +68,17 @@ describe("World original outlines", () => {
     expect(mapping.proposedBody).toBe(scaffoldBody(referenceTemplate("language")));
     expect(mapping.fieldKeys).toEqual(["script"]);
     expect(mapping.freeformKept).toBe(false);
+  });
+
+  it("previews a category outline without rewriting existing prose or status tags", () => {
+    const geography = referenceTemplate("category:geography");
+    const body = "Salt flats, left as written.\n\n## Climate [APPROVED FRAMEWORK]\n\nDry summers.\n";
+    const mapping = reviewTemplateMapping(geography, body, ["climate"]);
+    expect(mapping.proposedBody.startsWith(body)).toBe(true);
+    expect(mapping.matched.map((item) => item.heading)).toEqual(["Climate [APPROVED FRAMEWORK]"]);
+    expect(mapping.missing).toContain("Overview");
+    expect(mapping.missing).toContain("Open questions");
+    expect(mapping.fieldKeys).toEqual(["climate"]);
+    expect(mapping.changesBody).toBe(true);
   });
 });

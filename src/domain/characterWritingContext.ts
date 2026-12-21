@@ -220,7 +220,13 @@ export function collectCharacterContinuityFindings(input: {
     });
   }
 
-  if (input.profile.variant?.foundationRecordId && input.profile.variant.inheritedKeys.length === 0) {
+  const variant = input.profile.variant;
+  const inheritsNothing =
+    !!variant?.foundationRecordId &&
+    (variant.fieldInheritance !== undefined
+      ? Object.keys(variant.fieldInheritance).length === 0
+      : variant.inheritedKeys.length === 0);
+  if (inheritsNothing && variant) {
     findings.push({
       key: `character_identity:${input.characterRecordId}:variant`,
       kind: "character_identity",
@@ -228,9 +234,9 @@ export function collectCharacterContinuityFindings(input: {
       title: input.characterTitle,
       detail: "Variant identity has a foundation but inherits no traits yet.",
       characterRecordId: input.characterRecordId,
-      applicableCanon: `Variant (${input.profile.variant.relationshipKind.replaceAll("_", " ")})`,
+      applicableCanon: `Variant (${variant.relationshipKind.replaceAll("_", " ")})`,
       explanation: "Alternate identities keep independent histories; inheritance is optional and explicit.",
-      evidence: input.profile.variant.foundationRecordId,
+      evidence: variant.foundationRecordId,
       suggestion: "Tick inherited traits when this variant should share baseline voice or identity.",
       storyLocation: input.point.bookProjectId ?? "series",
     });
