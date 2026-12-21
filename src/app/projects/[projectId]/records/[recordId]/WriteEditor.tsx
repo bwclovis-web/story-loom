@@ -128,6 +128,8 @@ export function WriteEditor(props: {
   initialStyleRange: { start: number; end: number } | null;
   /** Selects a sensory occurrence without opening the Style check panel. */
   initialSensoryRange?: { start: number; end: number } | null;
+  /** Selects a manuscript review finding without opening the Style check panel. */
+  initialMraRange?: { start: number; end: number } | null;
   otherChaptersWords: number | null;
   spellingLanguage: SpellingLanguage;
   spellChecker: SpellChecker;
@@ -368,15 +370,20 @@ export function WriteEditor(props: {
     `${text.length}:${selection.start}:${selection.end}`,
   );
   useLayoutEffect(() => {
-    const range = props.initialSensoryRange ?? props.initialStyleRange;
+    const range = props.initialMraRange ?? props.initialSensoryRange ?? props.initialStyleRange;
     if (!range) return;
     const ta = bodyRef.current;
     if (!ta) return;
-    const end = Math.min(styleRangeHighlightEnd(range.start, range.end), ta.value.length);
+    const end = Math.min(
+      props.initialSensoryRange && !props.initialMraRange
+        ? range.end
+        : styleRangeHighlightEnd(range.start, range.end),
+      ta.value.length,
+    );
     const start = Math.min(range.start, end);
     selectRange(ta, start, end);
     scrollTextareaToSelection(ta);
-  }, [props.initialSensoryRange, props.initialStyleRange]);
+  }, [props.initialMraRange, props.initialSensoryRange, props.initialStyleRange]);
   useEffect(() => {
     setUnsaved(unsavedKey, dirty);
     return () => setUnsaved(unsavedKey, false);

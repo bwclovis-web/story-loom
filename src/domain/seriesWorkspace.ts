@@ -63,6 +63,10 @@ export function projectWeaveHref(projectId: string): string {
   return `/projects/${encodeURIComponent(projectId)}/plan`;
 }
 
+export function projectWeaveGridHref(projectId: string, gridId: string): string {
+  return `/projects/${encodeURIComponent(projectId)}/plan/weave/${encodeURIComponent(gridId)}`;
+}
+
 export function projectWorldHref(projectId: string): string {
   return `/projects/${encodeURIComponent(projectId)}/world`;
 }

@@ -21,6 +21,7 @@ import {
   KIND_TEMPLATE,
   REFERENCE_META,
   SERIES,
+  SERIES_ORDER,
   SERIES_LIFECYCLE,
   SERIES_BOOK_CREATE,
   SERIES_TRASH,
@@ -58,6 +59,7 @@ import {
   SPELLING,
   SMART_COLLECTIONS,
   SENSORY_ANALYSIS,
+  MANUSCRIPT_REVIEW,
   STYLE_CHECK,
   EDITORIAL,
   TEXT_APPEARANCE,
@@ -201,7 +203,8 @@ export function HelpContent() {
               while you pause (<See anchor="protection" />).
             </li>
             <li>
-              <See anchor="manuscript-style-check" />, <See anchor="manuscript-sensory" />, <See anchor="writing-goals" />,{" "}
+              <See anchor="manuscript-style-check" />, <See anchor="manuscript-sensory" />, <See anchor="manuscript-review" />,{" "}
+              <See anchor="writing-goals" />,{" "}
               <See anchor="manuscript-annotations" />, and <See anchor="manuscript-outliner" />: style insights, sensory
               counts, goals, synopsis, corkboard, and the Outliner table.
             </li>
@@ -780,6 +783,23 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="series-plan-inspection">
+          <p>
+            On the same series overview, <strong>Series plan inspection</strong> lists the same live member books shown in
+            Books in this series and each member&apos;s existing Weave grids. It does not drop a book because stored
+            series names differ or because the membership reader is off. Each book keeps its own grids. Links open that
+            book&apos;s Weave library or a specific grid. Story Loom does not create grids from the overview and does not
+            add a separate series Plan route. Series position on that list is presentation only; it is not story
+            chronology.
+          </p>
+          <p>
+            When the series has no live books, plan inspection shows that empty explanation. A member book with no grids
+            shows the no-grids empty state instead. Open Weave on that book when you want to plan. When membership reading
+            is active, planning beat counts follow the same sibling listing used in book Weave. When it is not, each row
+            counts only that book&apos;s own beats. Counts do not claim chronology or promote canon.
+          </p>
+        </Sub>
+
         <Sub id="series-order">
           <p>
             After membership is confirmed, open <code>/workspaces/…/series/…</code> for that series to set series
@@ -818,7 +838,9 @@ export function HelpContent() {
           </p>
           <p>
             The overview lists each live member with its book designation, series position, and links to that
-            book&apos;s Write, Weave, World, and Assistant pages. Series order controls stay on the overview. A member
+            book&apos;s Write, Weave, World, and Assistant pages. Series plan inspection on the same page lists each
+            member&apos;s existing Weave grids with links into that book&apos;s plan. Series order controls stay on the
+            overview. A member
             project page shows the series name as the eyebrow and, where that page already has breadcrumbs, a series
             crumb back to the overview. Designation and series position appear after the page title. A designation that
             matches the book title is not repeated. A book with no membership shows the workspace name and has no series
@@ -1512,6 +1534,31 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="manuscript-review">
+          <p>
+            <L>{MANUSCRIPT_REVIEW.heading}</L> is on <L>{SHELL.write}</L> under project tools (
+            <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/review</code>. It never stores results and never
+            changes the manuscript. The page uses the same active draft as Write and reads saved chapter and scene text
+            only.
+          </p>
+          <p>
+            Measured statistics cover dialogue proportion and sentence rhythm. Heuristic findings cover echoed and
+            near-repeated words, repeated phrases, repeated sentence openings, and long sentences. These findings are
+            reported for inspection; nothing is rewritten automatically.
+          </p>
+          <p>
+            Each finding opens that chapter or scene and selects the passage without opening <L>{STYLE_CHECK.heading}</L>
+            . Offsets match the Markdown source of the pinned saved revision and saved-body identity. If you save again,
+            or a coalesced autosave rewrites the saved text in place, the old link is marked stale and those offsets are
+            not applied to the new text. Open <L>{MANUSCRIPT_REVIEW.heading}</L> again to recompute.
+          </p>
+          <p className="small muted">
+            This stays separate from <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>,{" "}
+            <L>{WRITE.proofread}</L>, and <L>{CONTINUITY.nav}</L>. It does not send manuscript text to an assistant.
+            Dialogue tags and speaker clarity are not judged yet.
+          </p>
+        </Sub>
+
         <Sub id="writing-goals">
           <p>
             <L>{WRITING_GOALS.heading}</L> stores optional word targets for the book and for individual chapters. Open it from{" "}
@@ -2162,6 +2209,16 @@ export function HelpContent() {
             <L>{WEAVE.decisionMove}</L>, <L>{WEAVE.decisionCombine}</L>, and <L>{WEAVE.decisionRebuild}</L>.
           </p>
           <p>
+            Every book Weave grid includes <L>{WEAVE.planInspectionHeading}</L>. It is read-only.{" "}
+            <L>{WEAVE.viewOriginal}</L> stays the intended plan. Manuscript links are the mapping, including extra
+            placements on the same beat. Selected-draft evidence is a passage pinned to a saved revision of a chapter
+            or scene on the Write draft you have selected. A zero-draft map and an author rewrite plan stay separate
+            grids and are not copied onto the original plan. <L>{WEAVE.planInspectionProgress}</L> counts mapped
+            original-plan beats, unmapped beats, open setup→payoff links, and planned events. Those counts do not
+            approve canon, write prose, or close a link. Manuscript order, series order, story chronology, knowledge
+            chronology, and planned revelation stay separate, and this inspection does not infer one from another.
+          </p>
+          <p>
             Each grid has two layouts. <L>{WEAVE.layoutFreeform}</L> is the original drag canvas: repositioning a beat
             never changes book order or a scene&apos;s chapter (see <See anchor="book-order" />).{" "}
             <L>{WEAVE.layoutPlotGrid}</L> shows scenes as rows grouped by collapsible chapters (for the current writing
@@ -2663,14 +2720,30 @@ export function HelpContent() {
             <L>{WORLD.timelineUnknownTime}</L>. The list under the board stays available from the keyboard.
           </p>
           <p>
+            <L>{WORLD.seriesChronology}</L>, opened from the story timeline, lists story events that already belong to
+            confirmed member books. Each row names the book that owns it. <L>{SERIES_ORDER.heading}</L> on that page is
+            the book&apos;s series position, not the order of the story. The list does not combine those books into one
+            event store, and it does not use series position or manuscript order as story chronology. A book with no
+            confirmed series membership, a series in the Trash, and a book in the Trash are left out. A{" "}
+            <L>{WORLD.plannedEvent}</L> stays marked. An event with no story time stays <L>{WORLD.timeUnknown}</L>. An
+            event without a full structured date stays <L>{WORLD.undatedEvent}</L>.
+          </p>
+          <p>
             Selecting an event shows its passages and revealing scenes in the right rail.{" "}
             <L>{WORLD.openSceneInWrite}</L> follows the link. <L>{WORLD.showOnMap}</L> appears when a linked place has
             a marker. If more than one map has that place, choose the map first. Selecting a place lists its events.
-            Filter the list by draft. A passage pinned to an older revision is marked{" "}
-            <L>{WORLD.evidenceStale}</L> after the source is saved again. The excerpt stays as it was pinned.
+            Filter the list by draft. You can also narrow the list by <L>{WORLD.timelineFilterPlanned}</L> (planned or
+            established), <L>{WORLD.timelineFilterTime}</L> (unknown time or time set), calendar{" "}
+            <L>{WORLD.timelineFilterEra}</L> when eras exist, and <L>{WORLD.timelineFilterLinked}</L> to a linked
+            character or place. These filters use events already loaded for the chosen draft. They do not change story
+            order, manuscript order, or reveal links. <L>{WORLD.timelineFilterClear}</L> resets the list filters. A
+            passage pinned to an older revision is marked <L>{WORLD.evidenceStale}</L> after the source is saved again.
+            The excerpt stays as it was pinned.
           </p>
           <p>
-            <L>{WORLD.timelineWarnings}</L> are notes, not contradictions the app will fix. An event whose title or
+            <L>{WORLD.timelineWarnings}</L> are notes, not contradictions the app will fix. The board and list name each
+            note (same date across places, reveal order, before birth, or <L>{WORLD.timelineAdvisoryDateOrder}</L> when a
+            structured date disagrees with <L>{WORLD.recordOrder}</L>). An event whose title or
             summary contains the word birth or born, with a full structured date, is that character&apos;s birth. Later
             dated events for the same character show <L>{WORLD.timelineAge("Name", "N")}</L>. A character linked to two
             different places on the same structured date is listed with <L>{WORLD.timelineSameDate("Name", "Place, Place")}</L>.
@@ -5368,8 +5441,9 @@ export function HelpContent() {
           </li>
           <li>
             <L>{PROOFREAD.heading}</L> checks spelling, grammar and punctuation only, in one record&apos;s saved text at a
-            time. <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>, and <L>{CONTINUITY.nav}</L> are
-            separate and do not change the manuscript. Suggestions are not kept after you leave the page.
+            time. <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>, <L>{MANUSCRIPT_REVIEW.heading}</L>, and{" "}
+            <L>{CONTINUITY.nav}</L> are separate and do not change the manuscript. Suggestions are not kept after you
+            leave the page.
           </li>
           <li>
             Spelling is checked in US or UK English only. The Story Loom checker and your dictionary apply to a record&apos;s

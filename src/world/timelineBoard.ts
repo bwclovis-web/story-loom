@@ -32,9 +32,9 @@ export interface TimelineBoardReveal {
 }
 
 export type TimelineWarning =
-  | { kind: "same_date"; character: string; places: string[] }
-  | { kind: "reveal_order"; earlierTitle: string; laterTitle: string }
-  | { kind: "before_birth"; character: string; birthTitle: string };
+  | { kind: "same_date"; eventId: string; character: string; places: string[] }
+  | { kind: "reveal_order"; earlierEventId: string; laterEventId: string; earlierTitle: string; laterTitle: string }
+  | { kind: "before_birth"; eventId: string; character: string; birthTitle: string };
 
 export interface TimelineMark {
   eventId: string;
@@ -219,7 +219,8 @@ function sameDateWarnings(events: readonly TimelineBoardEvent[], links: readonly
         places.set(link.recordId, link.title);
       }
       if (places.size < 2) continue;
-      warnings.push({ kind: "same_date", character: character.title, places: [...places.values()] });
+      const eventId = [...ids][0]!;
+      warnings.push({ kind: "same_date", eventId, character: character.title, places: [...places.values()] });
     }
   }
   return warnings;
@@ -237,7 +238,7 @@ function birthWarnings(events: readonly TimelineBoardEvent[], links: readonly Ti
     for (const event of events) {
       if (!ids.has(event.id) || event.id === earliest.eventId || event.dateKey == null) continue;
       if (event.dateKey < earliest.dateKey) {
-        warnings.push({ kind: "before_birth", character: character.title, birthTitle: earliest.title });
+        warnings.push({ kind: "before_birth", eventId: event.id, character: character.title, birthTitle: earliest.title });
       }
     }
   }
@@ -269,7 +270,13 @@ function revealWarnings(
         const id = `${earlier.id}:${later.id}`;
         if (seen.has(id)) continue;
         seen.add(id);
-        warnings.push({ kind: "reveal_order", earlierTitle: earlier.title, laterTitle: later.title });
+        warnings.push({
+          kind: "reveal_order",
+          earlierEventId: earlier.id,
+          laterEventId: later.id,
+          earlierTitle: earlier.title,
+          laterTitle: later.title,
+        });
       }
     }
   }

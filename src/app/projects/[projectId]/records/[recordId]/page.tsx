@@ -69,12 +69,17 @@ import { listWeaveBeatsForManuscript } from "@/server/services/weaveService";
 import { DesignationLine } from "@/components/series/DesignationLine";
 import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { manuscriptEyebrow } from "@/ui/library";
-import { RECORD, SENSORY_ANALYSIS, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
+import { MANUSCRIPT_REVIEW, RECORD, SENSORY_ANALYSIS, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
 import { buildManuscriptTree, manuscriptIdsInBookOrder } from "@/ui/manuscriptTree";
 import { buildReferenceInfobox } from "@/world/referenceInfobox";
 import { crossRefsFor, type RecordCrossRefs } from "@/writing/crossRefs";
 import { splitOptionsFromTree } from "@/writing/splitPeers";
 import { parseStyleRangeQuery, styleCheckNameTerms } from "@/writing/styleCheck";
+import {
+  manuscriptSavedBodyIdentity,
+  parseManuscriptRangeQuery,
+  resolveManuscriptOccurrenceSelection,
+} from "@/writing/manuscriptAnalysis";
 import {
   parseSensoryRangeQuery,
   resolveSensoryOccurrenceSelection,
@@ -104,6 +109,10 @@ export default async function RecordPage({
     sensoryEnd?: string;
     sensoryRevision?: string;
     sensoryBody?: string;
+    mraStart?: string;
+    mraEnd?: string;
+    mraRevision?: string;
+    mraBody?: string;
     canvas?: string;
     /** Reference workspace tab: document | profile | images | relationships | established */
     tab?: string;
@@ -272,6 +281,10 @@ export default async function RecordPage({
       revision: record.currentRevision,
       bodyIdentity: sensorySavedBodyIdentity(record.body),
     });
+    const manuscriptReviewNav = resolveManuscriptOccurrenceSelection(parseManuscriptRangeQuery(query), {
+      revision: record.currentRevision,
+      bodyIdentity: manuscriptSavedBodyIdentity(record.body),
+    });
     return (
       <>
         {chapterProgress ? (
@@ -284,6 +297,14 @@ export default async function RecordPage({
           {SENSORY_ANALYSIS.stale}{" "}
           <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/sensory`} variant="secondary" size="sm">
             {SENSORY_ANALYSIS.reopen}
+          </ButtonLink>
+        </Banner>
+      ) : null}
+      {manuscriptReviewNav.stale ? (
+        <Banner tone="warn">
+          {MANUSCRIPT_REVIEW.stale}{" "}
+          <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/review`} variant="secondary" size="sm">
+            {MANUSCRIPT_REVIEW.reopen}
           </ButtonLink>
         </Banner>
       ) : null}
@@ -305,6 +326,7 @@ export default async function RecordPage({
         initialFind={query.find?.trim() ? { query: query.find.trim(), matchCase: query.case === "1" } : null}
         initialStyleRange={parseStyleRangeQuery(query)}
         initialSensoryRange={sensoryNav.range}
+        initialMraRange={manuscriptReviewNav.range}
         otherChaptersWords={bookWords ? sumWordCounts(bookWords, record.id) : null}
         spellingLanguage={spellingLanguage}
         spellChecker={spellChecker}

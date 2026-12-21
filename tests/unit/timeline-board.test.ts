@@ -59,7 +59,12 @@ describe("timeline board", () => {
     expect(pact.ageYears).toBe(12);
     expect(pact.ageName).toBe("Mara");
     expect(board.marks.find((mark) => mark.eventId === "birth")!.ageYears).toBeNull();
-    expect(board.warnings).toContainEqual({ kind: "before_birth", character: "Mara", birthTitle: "Mara's birth" });
+    expect(board.warnings).toContainEqual({
+      kind: "before_birth",
+      eventId: "too-soon",
+      character: "Mara",
+      birthTitle: "Mara's birth",
+    });
   });
 
   it("warns when one character is in two places on the same date", () => {
@@ -73,7 +78,12 @@ describe("timeline board", () => {
       reveals: [],
       edges: [],
     });
-    expect(board.warnings).toContainEqual({ kind: "same_date", character: "Mara", places: ["The Quay", "The Keep"] });
+    expect(board.warnings).toContainEqual({
+      kind: "same_date",
+      eventId: "dawn",
+      character: "Mara",
+      places: ["The Quay", "The Keep"],
+    });
   });
 
   it("warns when a later event is revealed first unless a title says Flashback", () => {
@@ -88,7 +98,13 @@ describe("timeline board", () => {
       ],
       edges,
     });
-    expect(open.warnings).toContainEqual({ kind: "reveal_order", earlierTitle: "The oath", laterTitle: "The break" });
+    expect(open.warnings).toContainEqual({
+      kind: "reveal_order",
+      earlierEventId: "earlier",
+      laterEventId: "later",
+      earlierTitle: "The oath",
+      laterTitle: "The break",
+    });
 
     const tagged = buildTimelineBoard({
       events,

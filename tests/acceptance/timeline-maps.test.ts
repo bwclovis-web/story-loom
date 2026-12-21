@@ -94,6 +94,12 @@ describe("timeline board and map scale", () => {
         expect.objectContaining({ kind: "reveal_order", earlierTitle: "The oath", laterTitle: "Dawn" }),
       ]),
     );
+    expect(loaded.filterLinks.map((link) => link.id)).toEqual(
+      expect.arrayContaining([IDS.dossier, "rec_test_quay", "rec_test_keep"]),
+    );
+    const oathList = loaded.events.find((event) => event.id === oath.id);
+    expect(oathList?.linkFilterRecordIds).toContain(IDS.dossier);
+    expect(oathList?.dateWarnings).toEqual([]);
     expect(await t.db.record.count({ where: { id: IDS.dossier } })).toBe(1);
   });
 

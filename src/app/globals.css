@@ -3106,6 +3106,20 @@ label.map-source-choice { flex-direction: row; align-items: center; justify-cont
   background: var(--color-text-muted);
 }
 .map-pin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.series-chronology { display: grid; gap: 1.25rem; max-width: 46rem; }
+.series-chronology-book { display: grid; gap: 0.35rem; }
+.series-chronology-book h2 { font-size: 1.05rem; margin: 0; }
+.series-chronology-events { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.series-chronology-events > li { display: grid; gap: 0.35rem; justify-items: start; }
+.series-chronology-marks {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+.series-chronology-marks li { color: var(--color-text-muted); }
 .map-place-fields,
 .map-place-fields label,
 .context-body label,

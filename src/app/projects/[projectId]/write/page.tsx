@@ -28,7 +28,7 @@ import { countOpenReviewItems } from "@/server/services/reviewService";
 import { searchManuscript, type ManuscriptHit } from "@/server/services/searchService";
 import { listChapterWritingGoals } from "@/server/services/writingGoalService";
 import { buildWritingProgress } from "@/server/services/writingProgressService";
-import { CONTINUITY, EDITORIAL, MANUSCRIPT_REPLACE, MANUSCRIPT_SEARCH, NAV, SENSORY_ANALYSIS, SHELL, SMART_COLLECTIONS, STYLE_CHECK, WRITE, WRITING_GOALS } from "@/ui/labels";
+import { CONTINUITY, EDITORIAL, MANUSCRIPT_REPLACE, MANUSCRIPT_REVIEW, MANUSCRIPT_SEARCH, NAV, SENSORY_ANALYSIS, SHELL, SMART_COLLECTIONS, STYLE_CHECK, WRITE, WRITING_GOALS } from "@/ui/labels";
 import { DesignationLine } from "@/components/series/DesignationLine";
 import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { buildManuscriptTree } from "@/ui/manuscriptTree";
@@ -408,6 +408,7 @@ function ProjectTools({
         { href: `${base}/write/replace`, label: MANUSCRIPT_REPLACE.heading },
         { href: `${base}/write/style`, label: STYLE_CHECK.heading },
         { href: `${base}/write/sensory`, label: SENSORY_ANALYSIS.heading },
+        { href: `${base}/write/review`, label: MANUSCRIPT_REVIEW.heading },
         { href: `${base}/write/vocabulary`, label: EDITORIAL.heading },
         { href: `${base}/write/goals`, label: WRITING_GOALS.heading },
         { href: `${base}/write/collections`, label: SMART_COLLECTIONS.heading },

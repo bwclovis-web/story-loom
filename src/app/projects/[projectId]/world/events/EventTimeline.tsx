@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, useTransition, type KeyboardEvent } from "react";
 import { IssueList } from "@/components/IssueList";
 import { TimelineBoard } from "@/components/world/TimelineBoard";
 import { ContextRail, ContextRailToggle, useContextRail } from "@/components/shell/ContextRail";
@@ -14,8 +14,23 @@ import { ManuscriptRecordLinks, PinnedEvidenceLinks } from "@/components/writing
 import type { Issue } from "@/domain/issues";
 import type { StoryEventDetail, StoryMapChoice, StoryTimeline } from "@/server/services/storyEventService";
 import { WORLD, WRITE } from "@/ui/labels";
+import {
+  advisoriesForEvent,
+  advisoryCount,
+  filterTimelineBoard,
+  hasAdvisories,
+  timelineWarningKey,
+  timelineWarningKindLabel,
+  timelineWarningText,
+} from "@/world/timelineAdvisory";
 import { canvasReturnPath } from "@/world/canvasReturn";
 import { mapListHandlesKey } from "@/world/mapKeyboard";
+import {
+  DEFAULT_TIMELINE_LIST_FILTERS,
+  filterTimelineListEvents,
+  timelineListFiltersActive,
+  type TimelineListFilters,
+} from "@/world/timelineEventFilters";
 import {
   addStoryEventEvidenceAction,
   createStoryEventAction,
@@ -36,9 +51,32 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
   const railId = useId();
   const titleId = useId();
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [listFilters, setListFilters] = useState<TimelineListFilters>(DEFAULT_TIMELINE_LIST_FILTERS);
   const [pending, startTransition] = useTransition();
   const selected = timeline.selected;
   const base = `/projects/${encodeURIComponent(projectId)}/world/events`;
+  const filteredEvents = useMemo(
+    () => filterTimelineListEvents(timeline.events, listFilters),
+    [timeline.events, listFilters],
+  );
+  const visibleEventIds = useMemo(() => new Set(filteredEvents.map((event) => event.id)), [filteredEvents]);
+  const board = useMemo(() => filterTimelineBoard(timeline.board, visibleEventIds), [timeline.board, visibleEventIds]);
+  const advisoryTotal = useMemo(() => {
+    const keys = new Set<string>();
+    let count = 0;
+    for (const warning of board.warnings) {
+      const key = JSON.stringify(warning);
+      if (!keys.has(key)) {
+        keys.add(key);
+        count += 1;
+      }
+    }
+    for (const event of filteredEvents) {
+      count += event.dateWarnings.length;
+    }
+    return count;
+  }, [board.warnings, filteredEvents]);
+  const filtersActive = timelineListFiltersActive(listFilters);
 
   const openEvent = (eventId: string) => {
     const draft = timeline.draft === "all" ? "" : `&draft=${encodeURIComponent(timeline.draft)}`;
@@ -48,20 +86,20 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
 
   const onListKey = (event: KeyboardEvent<HTMLUListElement>) => {
     if (!mapListHandlesKey(event.target, event.currentTarget)) return;
-    const index = timeline.events.findIndex((item) => item.id === selected?.id);
+    const index = filteredEvents.findIndex((item) => item.id === selected?.id);
     const move = (next: number) => {
-      const item = timeline.events[next];
+      const item = filteredEvents[next];
       if (!item) return;
       event.preventDefault();
       openEvent(item.id);
     };
-    if (event.key === "ArrowDown") move(Math.min(timeline.events.length - 1, index < 0 ? 0 : index + 1));
+    if (event.key === "ArrowDown") move(Math.min(filteredEvents.length - 1, index < 0 ? 0 : index + 1));
     if (event.key === "ArrowUp") move(Math.max(0, index < 0 ? 0 : index - 1));
     if (event.key === "Home") move(0);
-    if (event.key === "End") move(timeline.events.length - 1);
+    if (event.key === "End") move(filteredEvents.length - 1);
     if (event.key === "Enter" && index >= 0) {
       event.preventDefault();
-      openEvent(timeline.events[index]!.id);
+      openEvent(filteredEvents[index]!.id);
     }
   };
 
@@ -91,6 +129,67 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
               ))}
             </select>
           </label>
+          <label className="world-toolbar-field">
+            {WORLD.timelineFilterPlanned}
+            <select
+              value={listFilters.planned}
+              onChange={(event) => setListFilters((current) => ({ ...current, planned: event.target.value as TimelineListFilters["planned"] }))}
+            >
+              <option value="all">{WORLD.timelineFilterPlannedAll}</option>
+              <option value="planned">{WORLD.timelineFilterPlannedOnly}</option>
+              <option value="established">{WORLD.timelineFilterEstablishedOnly}</option>
+            </select>
+          </label>
+          <label className="world-toolbar-field">
+            {WORLD.timelineFilterTime}
+            <select
+              value={listFilters.time}
+              onChange={(event) => setListFilters((current) => ({ ...current, time: event.target.value as TimelineListFilters["time"] }))}
+            >
+              <option value="all">{WORLD.timelineFilterTimeAll}</option>
+              <option value="unknown">{WORLD.timelineFilterTimeUnknown}</option>
+              <option value="dated">{WORLD.timelineFilterTimeDated}</option>
+            </select>
+          </label>
+          {timeline.calendar?.eras.length ? (
+            <label className="world-toolbar-field">
+              {WORLD.timelineFilterEra}
+              <select
+                value={listFilters.eraId}
+                onChange={(event) => setListFilters((current) => ({ ...current, eraId: event.target.value }))}
+              >
+                <option value="all">{WORLD.timelineFilterEraAll}</option>
+                {timeline.calendar.eras.map((era) => (
+                  <option key={era.id} value={era.id}>
+                    {era.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {timeline.filterLinks.length ? (
+            <label className="world-toolbar-field">
+              {WORLD.timelineFilterLinked}
+              <select
+                value={listFilters.linkRecordId}
+                onChange={(event) => setListFilters((current) => ({ ...current, linkRecordId: event.target.value }))}
+              >
+                <option value="all">{WORLD.timelineFilterLinkedAll}</option>
+                {timeline.filterLinks.map((link) => (
+                  <option key={link.id} value={link.id}>
+                    {link.kind === "character"
+                      ? WORLD.timelineFilterLinkedCharacter(link.title)
+                      : WORLD.timelineFilterLinkedPlace(link.title)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {filtersActive ? (
+            <Button type="button" variant="secondary" size="sm" onClick={() => setListFilters(DEFAULT_TIMELINE_LIST_FILTERS)}>
+              {WORLD.timelineFilterClear}
+            </Button>
+          ) : null}
           <ButtonLink variant="secondary" size="sm" href={`${base.replace("/events", "/calendar")}`}>
             {WORLD.worldCalendarOpen}
           </ButtonLink>
@@ -98,6 +197,11 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
             <ContextRailToggle rail={rail} controls={railId} />
           </div>
         </div>
+        {filtersActive && timeline.events.length > 0 ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            {WORLD.timelineFilterSummary(filteredEvents.length, timeline.events.length)}
+          </p>
+        ) : null}
         <p className="small muted" style={{ margin: 0 }}>{WORLD.storyEventNote}</p>
         <IssueList issues={issues} />
         <details className="overflow-disclosure world-new-event">
@@ -120,34 +224,64 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
           }
         />
         </details>
-        {timeline.events.length > 0 ? (
-          <TimelineBoard board={timeline.board} selectedId={selected?.id ?? null} onSelect={openEvent} />
+        {advisoryTotal > 0 ? (
+          <Banner tone="warn" title={WORLD.timelineWarnings}>
+            <p className="small">{WORLD.timelineAdvisorySummary(advisoryTotal)}</p>
+          </Banner>
+        ) : null}
+        {filteredEvents.length > 0 ? (
+          <TimelineBoard board={board} selectedId={selected?.id ?? null} onSelect={openEvent} />
         ) : null}
         {timeline.events.length === 0 ? (
           <p className="muted">{WORLD.noStoryEvents}</p>
+        ) : filteredEvents.length === 0 ? (
+          <p className="muted">{WORLD.timelineFilterEmpty}</p>
         ) : (
           <ul className="map-pin-list" role="listbox" aria-labelledby={listId} tabIndex={0} onKeyDown={onListKey}>
             <li className="sr-only" id={listId}>
               {WORLD.storyTimeline}
             </li>
-            {timeline.events.map((event) => (
-              <li key={event.id} role="presentation">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selected?.id === event.id}
-                  className={`map-pin-list-item${selected?.id === event.id ? " selected" : ""}`}
-                  onClick={() => openEvent(event.id)}
-                >
-                  <span>{event.title}</span>
-                  <span className="small muted">
-                    {event.planned ? `${WORLD.plannedEvent} · ` : ""}
-                    {event.structuredTime || event.timeLabel || WORLD.timeUnknown}
-                    {` · ${event.draftLabel}`}
-                  </span>
-                </button>
-              </li>
-            ))}
+            {filteredEvents.map((event) => {
+              const advisory = advisoriesForEvent(event.id, board.warnings, event.dateWarnings);
+              const notes = advisoryCount(advisory);
+              return (
+                <li key={event.id} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={selected?.id === event.id}
+                    className={`map-pin-list-item${selected?.id === event.id ? " selected" : ""}`}
+                    onClick={() => openEvent(event.id)}
+                  >
+                    <span>
+                      {event.title}
+                      {notes > 0 ? (
+                        <span className="small muted"> · {WORLD.timelineEventAdvisoryCount(notes)}</span>
+                      ) : null}
+                    </span>
+                    <span className="small muted">
+                      {event.planned ? `${WORLD.plannedEvent} · ` : ""}
+                      {event.structuredTime || event.timeLabel || WORLD.timeUnknown}
+                      {` · ${event.draftLabel}`}
+                    </span>
+                  </button>
+                  {hasAdvisories(advisory) ? (
+                    <ul className="timeline-event-advisories small muted">
+                      {advisory.boardWarnings.map((warning) => (
+                        <li key={timelineWarningKey(warning)}>
+                          <strong>{timelineWarningKindLabel(warning)}</strong>: {timelineWarningText(warning)}
+                        </li>
+                      ))}
+                      {advisory.dateWarnings.map((warning) => (
+                        <li key={warning.otherEventId}>
+                          <strong>{WORLD.timelineAdvisoryDateOrder}</strong>: {warning.message}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

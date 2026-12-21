@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { TimelineBoard as TimelineBoardModel, TimelineLaneKind, TimelineWarning } from "@/world/timelineBoard";
+import { Banner } from "@/components/ui/Banner";
+import type { TimelineBoard as TimelineBoardModel, TimelineLaneKind } from "@/world/timelineBoard";
 import { unassignedLaneId } from "@/world/timelineBoard";
+import { timelineWarningKey, timelineWarningKindLabel, timelineWarningText } from "@/world/timelineAdvisory";
 import { WORLD } from "@/ui/labels";
 
 const KINDS: { id: TimelineLaneKind; label: string }[] = [
@@ -60,12 +62,15 @@ export function TimelineBoard({
         </label>
       </div>
       {board.warnings.length > 0 ? (
-        <ul className="timeline-warnings">
-          <li className="sr-only">{WORLD.timelineWarnings}</li>
-          {board.warnings.map((warning) => (
-            <li key={warningKey(warning)}>{warningText(warning)}</li>
-          ))}
-        </ul>
+        <Banner tone="warn" title={WORLD.timelineWarnings}>
+          <ul className="timeline-warnings">
+            {board.warnings.map((warning) => (
+              <li key={timelineWarningKey(warning)}>
+                <strong>{timelineWarningKindLabel(warning)}</strong>: {timelineWarningText(warning)}
+              </li>
+            ))}
+          </ul>
+        </Banner>
       ) : null}
       {visibleLanes.length === 0 ? (
         <p className="small muted">{WORLD.timelineUnassigned}</p>
@@ -101,16 +106,4 @@ export function TimelineBoard({
       )}
     </section>
   );
-}
-
-function warningText(warning: TimelineWarning): string {
-  if (warning.kind === "same_date") return WORLD.timelineSameDate(warning.character, warning.places.join(", "));
-  if (warning.kind === "reveal_order") return WORLD.timelineRevealOrder(warning.laterTitle, warning.earlierTitle);
-  return WORLD.timelineBeforeBirth(warning.character, warning.birthTitle);
-}
-
-function warningKey(warning: TimelineWarning): string {
-  if (warning.kind === "same_date") return `date:${warning.character}:${warning.places.join("|")}`;
-  if (warning.kind === "reveal_order") return `reveal:${warning.earlierTitle}:${warning.laterTitle}`;
-  return `birth:${warning.character}:${warning.birthTitle}`;
 }
