@@ -1,5 +1,10 @@
 # Progress
 
+## Combined sensory, glossary, editorial vocabulary, calendar, Weave citations, and A3 Slice 1 accepted and published (Dec 21, 2026)
+
+- Combined candidate `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92` is accepted and published. Application commit `b94a7dd`. Isolated BUILD_ID `riLCoDtCpwQ_crCUsTnQL`. Reused serial suite: 264 files / 1530 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. Disposable editorial migration and version 3 restore passed. Isolated checks covered glossary, calendar month view, sensory analysis, editorial vocabulary, Weave, and the World hub.
+- Sensory analysis, structured glossary, editorial vocabulary, read-only calendar month and year views, A4-S2 Weave citations, and A3 Slice 1 read-only narrative context are published. A1, A3, A4, SL2-008, MRA, and TPCE remain incomplete. Ownership transfer remains unauthorized. Production deployment requires separate authorization. Deployment requires additive migration `20261221120000_editorial_vocabulary` and portable format version 3. Versions 1 and 2 stay readable.
+
 ## Combined candidate Weave picker glossary listing correction (Dec 21, 2026)
 
 - Isolated correction in `local/integration-next-release` on branch `integration/next-release`. The Weave picker now loads citation-eligible types through the existing reference picker action, so glossary terms stay available to search and the generic picker and stay off Weave citation listing. `addWeaveBeatWorldRef` still refuses a glossary term. This note does not accept the combined candidate, merge, publish, or deploy.
