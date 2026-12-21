@@ -65,6 +65,8 @@ On 2026-12-20 the author accepted A4 unified planning specification SHA-256 `d34
 
 On 2026-12-21 the author authorized A4-S1b: membership-correct setup/payoff under the accepted A4 specification. Cross-book setup/payoff requires confirmed shared series membership through `listSeriesBookProjects`. Standalone within-book behavior and accepted A4-S1a functionality stay. Later A4 slices, WPE embellishments, the series planning host, and schema change remain unauthorized. The returned A4-S1b candidate is not accepted by this recording.
 
+On 2026-12-21 A4-S1b membership-correct setup/payoff was accepted and published in combined candidate `788b300e6e28919f96b416e49ebfd3b737877db61741a9bef9fbc77e13902ae5`. A4 and SL2-002 remain incomplete. Later A4 slices remain unauthorized. Production deployment requires separate authorization.
+
 ## Participant-aware relationship arcs
 
 Approved by the author on 2026-12-17 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. This section does not authorize implementation, schema changes, data migration, or an expansion of A1 or A2. Runtime completion remains unverified.
@@ -292,7 +294,7 @@ Approved by the author on 2026-12-20 as a documentation-only refinement of backl
 
 SL2-001 (P0, A) owns first-class series identity and management (ADR-001, ADR-003, ADR-004, ADR-006, ADR-011). A book keeps its own Project ID. Series membership is confirmed membership, not a leftover `seriesName` label.
 
-SL2-030 (P2, A/B) owns onboarding and author-readiness workflows. Accepted SL2-030-A creates a standalone project from the library. Direct creation of a new book already inside an existing series is a remaining author workflow on that package and on SL2-001.
+SL2-030 (P2, A/B) owns onboarding and author-readiness workflows. Accepted SL2-030-A creates a standalone project from the library. Direct creation of a new book already inside an existing series is published in combined candidate `788b300e6e28919f96b416e49ebfd3b737877db61741a9bef9fbc77e13902ae5`. SL2-001 and SL2-030 remain incomplete.
 
 SL2-028 (P1, A/B) owns later navigation and design-system consistency for the series create-book control. Isolated UI-07 design exploration does not authorize production shell migration.
 
@@ -779,7 +781,7 @@ Current published cards store title, notes, decision, freeform position, thread,
 | Narrative purpose | Gap as a structured field. Notes can hold free text | Optional structured field later |
 | Emotional entry and exit states | Gap on the beat card. Character book plans already store emotional setbacks | Do not treat planned emotion as realized state |
 | Sensory and atmospheric planning | Gap on the beat card. MRA owns later manuscript sensory analysis | Planning notes stay distinct from analysis reports |
-| Setup/payoff associations | Implemented and published as `WeaveSetupPayoff`. Cross-book membership correction remains A4-S1b | Keep explicit links |
+| Setup/payoff associations | Implemented and published as `WeaveSetupPayoff`. Cross-book membership correction is published as A4-S1b | Keep explicit links |
 | Knowledge gained and reader revelations | Existing backlog / wait. Story events and A3 orders own this | Do not write knowledge fields from Weave |
 | Planned outcomes and realized outcomes | Partial. Decisions and manuscript links exist. A4-S4 inspection is specified | Never promote canon from planning |
 | Draft and revision status | Partial. Linked scene status and rewrite plans exist | Keep draft identity distinct |

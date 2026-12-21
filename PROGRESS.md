@@ -1,5 +1,10 @@
 # Progress
 
+## Combined Series, A4-S1b, LWP collections, and A3 Slice 0 accepted and published (Dec 21, 2026)
+
+- Combined candidate `788b300e6e28919f96b416e49ebfd3b737877db61741a9bef9fbc77e13902ae5` is accepted and published with the already published A1 remaining WP7d and WP7f release. Application commit `11e1452`. Merge commit `7ca6fa9`. Isolated BUILD_ID `BM9BNiDmU6jZuygUp9DfQ`. Serial suite: 254 files / 1437 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. Disposable combined recovery passed. Isolated browser checks covered Series New book, Offices collection display, Weave setup/payoff membership wording, Help, character profile, and context export.
+- Series **New book**, membership-correct setup/payoff, optional Living World Profile collections, and A3 Slice 0 preserve-or-refuse are published. A1, A3, A4, SL2-001, SL2-030, and LWP-EXP remain incomplete. Slice 1 remains unauthorized. Ownership transfer remains unauthorized. Production deployment requires separate authorization.
+
 ## Combined Series, A4-S1b, LWP collections, and A3 Slice 0 candidate (Dec 21, 2026)
 
 - Isolated candidate in `local/integration-combined-release` on branch `integration/combined-release` from published baseline `efaf36287bb51119ef8fd5025df0fabbfc7199c4`. This note does not accept the combined candidate, complete A1, A3, A4, SL2-001, SL2-030, or LWP-EXP, authorize Slice 1, change schema, merge into primary `main`, publish, or deploy.
