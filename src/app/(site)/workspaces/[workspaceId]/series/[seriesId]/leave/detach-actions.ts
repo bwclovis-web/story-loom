@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { selectedUnshareRecordIdsFromForm } from "@/domain/dedicatedUnshare";
 import { selectedSeriesDetachItemIdsFromForm, seriesDetachPath } from "@/domain/seriesDetachPreview";
 import { seriesOrderPath } from "@/domain/seriesOrder";
 import { getDb } from "@/server/db";
+import { applyDedicatedUnshare } from "@/server/services/assignmentService";
 import { applyDetachFromSeries } from "@/server/services/seriesDetachApplyService";
 import {
   applyReviewedDependentRemoval,
@@ -67,4 +69,30 @@ export async function applySeriesDetachResolveFormAction(formData: FormData): Pr
   }
   const code = issue?.code ?? "resolve-rejected";
   redirect(`${path}?result=${encodeURIComponent(code)}`);
+}
+
+export async function applySeriesUnshareFormAction(formData: FormData): Promise<void> {
+  const workspaceId = String(formData.get("workspaceId") ?? "");
+  const seriesId = String(formData.get("seriesId") ?? "");
+  const projectId = String(formData.get("projectId") ?? "");
+  const previewToken = String(formData.get("previewToken") ?? "");
+  const confirmed = formData.get("confirm") === "yes";
+  const path = seriesDetachPath(workspaceId, seriesId, projectId);
+  if (!confirmed) redirect(`${path}?result=unshare-confirm`);
+
+  const result = await applyDedicatedUnshare(getDb(), {
+    workspaceId,
+    seriesId,
+    projectId,
+    recordIds: selectedUnshareRecordIdsFromForm(formData),
+    previewToken,
+    confirmed,
+  });
+
+  revalidatePath(path);
+  if (result.status === "applied") {
+    redirect(`${path}?result=unshared`);
+  }
+  const code = result.issues[0]?.code ?? "unshare-rejected";
+  redirect(`${path}?result=${encodeURIComponent(`unshare-${code}`)}`);
 }

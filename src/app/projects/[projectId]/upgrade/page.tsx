@@ -32,6 +32,7 @@ export default async function UpgradeProjectPage({ params }: { params: Promise<{
               : UPGRADE.membershipStandalone}
           </p>
           <p className="hint">{SERIES_MAPPING.upgradeLead}</p>
+          <p className="hint">{UPGRADE.unshareIntegrity}</p>
           <p className="row">
             <ButtonLink href={seriesMappingPath(project.workspaceId)} variant="secondary">
               {SERIES_MAPPING.open}

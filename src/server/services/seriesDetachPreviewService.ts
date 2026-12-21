@@ -556,7 +556,7 @@ async function classifySeriesReference(
     return;
   }
 
-  if (currentlyOk && !afterOk) {
+  if (!currentlyOk || (currentlyOk && !afterOk)) {
     ctx.items.push(
       item({
         class: "blocking",
@@ -574,7 +574,9 @@ async function classifySeriesReference(
         hypotheticalAvailable,
         trashed: Boolean(record.trashedAt),
         containerTitle: input.containerTitle ?? null,
-        explanation: `${input.label} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} cites ${record.title} stored in ${ctx.titles.get(record.projectId) ?? record.projectId}. After membership ends, a version 2 portable backup would be unrestorable while this row remains.`,
+        explanation: !currentlyOk
+          ? `${input.label} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} already cites ${record.title} stored in ${ctx.titles.get(record.projectId) ?? record.projectId} in a way a version 2 portable backup cannot restore. An unavailable citation is not permission to ignore it. Detach stays refused while this row remains.`
+          : `${input.label} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} cites ${record.title} stored in ${ctx.titles.get(record.projectId) ?? record.projectId}. After membership ends, a version 2 portable backup would be unrestorable while this row remains.`,
       }),
     );
   }
@@ -658,7 +660,7 @@ async function classifyRelation(
       afterMembership: ctx.afterMembership,
     });
 
-  if (currentlyOk && !afterOk) {
+  if (!currentlyOk || (currentlyOk && !afterOk)) {
     ctx.items.push(
       item({
         class: "blocking",
@@ -676,7 +678,9 @@ async function classifyRelation(
         hypotheticalAvailable,
         trashed: Boolean(from.trashedAt || to.trashedAt),
         containerTitle: input.containerTitle ?? "Relationships",
-        explanation: `Series-scoped relation ${input.dependentId} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} joins ${from.title} and ${to.title}. After membership ends, a version 2 portable backup would be unrestorable while this relation remains.`,
+        explanation: !currentlyOk
+          ? `Series-scoped relation ${input.dependentId} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} already joins ${from.title} and ${to.title} in a way a version 2 portable backup cannot restore. An unavailable citation is not permission to ignore it. Detach stays refused while this relation remains.`
+          : `Series-scoped relation ${input.dependentId} in ${ctx.titles.get(input.owningProjectId) ?? input.owningProjectId} joins ${from.title} and ${to.title}. After membership ends, a version 2 portable backup would be unrestorable while this relation remains.`,
       }),
     );
   }

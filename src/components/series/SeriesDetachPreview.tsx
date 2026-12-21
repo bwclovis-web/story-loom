@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpHint } from "@/components/HelpHint";
 import { SeriesDetachResolveForm } from "@/components/series/SeriesDetachResolveForm";
 import { SeriesDetachResultFocus } from "@/components/series/SeriesDetachResultFocus";
+import { SeriesDetachUnshareForm } from "@/components/series/SeriesDetachUnshareForm";
+import type { DedicatedUnsharePreview } from "@/domain/dedicatedUnshare";
 import { seriesOrderPath } from "@/domain/seriesOrder";
 import {
   groupSeriesDetachBlockingDecisions,
@@ -41,11 +43,15 @@ export function SeriesDetachPreview({
   preview,
   action,
   resolveAction,
+  unshareAction,
+  unsharePreview = null,
   result = null,
 }: {
   preview: SeriesDetachPreviewModel;
   action?: (formData: FormData) => Promise<void>;
   resolveAction?: (formData: FormData) => Promise<void>;
+  unshareAction?: (formData: FormData) => Promise<void>;
+  unsharePreview?: DedicatedUnsharePreview | null;
   result?: string | null;
 }) {
   const blocking = preview.items.some((item) => item.class === "blocking");
@@ -115,6 +121,19 @@ export function SeriesDetachPreview({
           action={resolveAction}
         />
       ) : null}
+      {unsharePreview && unshareAction ? (
+        <SeriesDetachUnshareForm
+          preview={unsharePreview}
+          workspaceId={preview.workspaceId}
+          seriesId={preview.seriesId}
+          projectId={preview.leavingProjectId}
+          action={unshareAction}
+        />
+      ) : null}
+      <section aria-labelledby="series-detach-transfer">
+        <h2 id="series-detach-transfer">{SERIES_DETACH.transferHeading}</h2>
+        <p>{SERIES_DETACH.transferUnavailable}</p>
+      </section>
       <section aria-labelledby="series-detach-choices">
         <h2 id="series-detach-choices">{SERIES_DETACH.choicesHeading}</h2>
         <p>{SERIES_DETACH.choicesLead}</p>
@@ -161,11 +180,22 @@ function ResultBanner({ result }: { result: string | null }) {
       </Banner>
     );
   }
+  if (result === "unshared") {
+    return (
+      <Banner tone="ok" id="series-detach-result" tabIndex={-1}>
+        {SERIES_DETACH.unshareSuccess}
+      </Banner>
+    );
+  }
   const message =
     result === "confirm" || result === "APPROVAL_MISSING"
       ? SERIES_DETACH.resultConfirm
-      : result === "resolve-confirm"
-        ? SERIES_DETACH.resultResolveConfirm
+      : result === "unshare-confirm"
+        ? SERIES_DETACH.unshareConfirm
+        : result === "unshare-rejected" || result.startsWith("unshare-")
+          ? SERIES_DETACH.unshareRefused
+          : result === "resolve-confirm"
+            ? SERIES_DETACH.resultResolveConfirm
         : result === "STALE_PREVIEW"
           ? SERIES_DETACH.resultStale
           : result === "DELETE_BLOCKED"

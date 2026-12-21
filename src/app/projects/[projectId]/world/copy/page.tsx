@@ -12,7 +12,10 @@ import { previewReferenceCopy } from "@/server/services/referenceCopyService";
 import { listAvailableReferences } from "@/server/services/seriesBibleService";
 import { REFERENCE_COPY, WORLD } from "@/ui/labels";
 import { worldSurfaceCrumbs } from "@/ui/worldDestinations";
+import { ReferenceRemapForm } from "@/components/world/ReferenceRemapForm";
+import { listLiveReferenceCopies, previewReferenceRemap } from "@/server/services/referenceRemapService";
 import { applyReferenceCopyFormAction } from "./copy-actions";
+import { applyReferenceRemapFormAction } from "./remap-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +69,19 @@ export default async function CopyReferencesPage({
 
   const crumbs = worldSurfaceCrumbs(projectId, "references", REFERENCE_COPY.heading);
   const apply = applyReferenceCopyFormAction.bind(null, projectId);
+  const remapApply = applyReferenceRemapFormAction.bind(null, projectId);
+  const remapSourceId = many(query.remapSourceId)[0] ?? sourceIds[0] ?? "";
+  const remapCopyId = many(query.remapCopyId)[0] ?? "";
+  const remapCopies = remapSourceId ? await listLiveReferenceCopies(db, remapSourceId, project.workspaceId) : [];
+  const remapPreviewed =
+    query.remapPreview === "1" && remapSourceId && remapCopyId
+      ? await previewReferenceRemap(db, {
+          viewingProjectId: projectId,
+          sourceRecordId: remapSourceId,
+          copyRecordId: remapCopyId,
+          dependentIds: [],
+        })
+      : null;
 
   return (
     <>
@@ -77,6 +93,9 @@ export default async function CopyReferencesPage({
       />
       {query.result === "copied" ? <Banner tone="ok">{REFERENCE_COPY.success}</Banner> : null}
       {query.result === "refused" ? <Banner tone="error">{REFERENCE_COPY.refused}</Banner> : null}
+      {query.result === "remapped" ? <Banner tone="ok">{REFERENCE_COPY.remapSuccess}</Banner> : null}
+      {query.result === "remap-confirm" ? <Banner tone="warn">{REFERENCE_COPY.remapConfirm}</Banner> : null}
+      {query.result === "remap-refused" ? <Banner tone="error">{REFERENCE_COPY.remapRefused}</Banner> : null}
       <p>{REFERENCE_COPY.writesNothing}</p>
       <p>{REFERENCE_COPY.draftNote}</p>
       <p>{REFERENCE_COPY.scopeNote}</p>
@@ -203,6 +222,46 @@ export default async function CopyReferencesPage({
           )}
         </section>
       ) : null}
+      <section aria-labelledby="copy-remap-host">
+        <h2 id="copy-remap-host">{REFERENCE_COPY.remapHeading}</h2>
+        <p>{REFERENCE_COPY.remapLead}</p>
+        <form method="get" className="reference-copy-form">
+          <fieldset>
+            <legend>{REFERENCE_COPY.remapSourceLegend}</legend>
+            {sources.map((entry) => (
+              <Checkbox
+                key={`remap-source-${entry.record.id}`}
+                name="remapSourceId"
+                value={entry.record.id}
+                defaultChecked={remapSourceId === entry.record.id}
+                label={entry.record.title}
+              />
+            ))}
+          </fieldset>
+          {remapCopies.length ? (
+            <fieldset>
+              <legend>{REFERENCE_COPY.remapCopyLegend}</legend>
+              {remapCopies.map((copy) => (
+                <Checkbox
+                  key={copy.recordId}
+                  name="remapCopyId"
+                  value={copy.recordId}
+                  defaultChecked={remapCopyId === copy.recordId}
+                  label={copy.title}
+                />
+              ))}
+            </fieldset>
+          ) : (
+            <EmptyState>{REFERENCE_COPY.remapNoCopy}</EmptyState>
+          )}
+          <input type="hidden" name="remapPreview" value="1" />
+          <Button type="submit">{REFERENCE_COPY.remapPreviewAction}</Button>
+        </form>
+        {remapPreviewed?.status === "rejected" ? (
+          <Banner tone="error">{remapPreviewed.issues.map((issue) => issue.message).join(" ")}</Banner>
+        ) : null}
+        {remapPreviewed?.status === "ready" ? <ReferenceRemapForm preview={remapPreviewed.preview} action={remapApply} /> : null}
+      </section>
       <p>
         <ButtonLink variant="secondary" href={`/projects/${encodeURIComponent(projectId)}/world`}>
           {WORLD.references}

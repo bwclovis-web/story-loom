@@ -1,5 +1,40 @@
 # Progress
 
+## Isolated A1 remaining WP7d and WP7f recovery-prerequisite integration candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/integration-a1-wp7f` on branch `integration/a1-wp7f` from published baseline `9ae81e3195189e2f3b7a9fbd79fef533ace3aed7`. Accepted A1 remaining WP7d fingerprint `72f45fcbb5cfa9a02968559a1d1c30f77b7a2213043da6408ba4086105353ff3` and accepted WP7f recovery-prerequisite fingerprint `d599fee82fcc840c3f4a858bbe156eb637fe4dc07036bb7a1c761511d495ba58` are combined here. Published LWP, A2 inheritance, and A4-S1a behavior stay. This note does not accept the combined candidate, complete A1-WP7, A1-WP7f, or A1, authorize the ownership-transfer writer, merge into primary `main`, publish, or deploy.
+- Help, labels, and this progress note keep the accepted A1 remaining-WP7d wording and the accepted WP7f recovery wording. Dedicated unshare, reviewed remapping, Upgrade integrity, restore lineage validation, and former-home permanent-deletion refusal are documented together.
+
+## A1-WP7d Upgrade refusal-message correction (Dec 20, 2026)
+
+- The author authorized a narrow live refusal-message correction in `assignmentService.ts`. Candidate fingerprint `b356bf9b633c7661d0f1d21075e304120dfeea70cc48a81edfc4c9323934b99f` was not accepted. Work stays in `local/spec-a1-wp7d-remaining`. Ownership transfer remains unauthorized.
+- Upgrade preview and apply now refuse a sibling-citation unshare with reviewed removal, copy, or remapping guidance. The live message states that dedicated unshare also refuses while those sibling dependents remain. Help already used that wording.
+- Isolated targeted verification used disposable `createTestDb()` SQLite files only. Command: `pnpm exec vitest run --maxWorkers=1` on the unshare, Help, and assignment tests. Result: 3 files / 21 passed, exit 0. This worktree has no `prisma/dev.db`. Author data, port 2112, full suite, typecheck, and production build were not run.
+- This note does not accept the candidate, complete A1-WP7 or A1, authorize ownership transfer, schema change, UI-07, commit, push, deploy, or migration.
+
+## A1-WP7d H1 remap-preview and Help corrections (Dec 20, 2026)
+
+- The author withheld candidate fingerprint `b1654f8aa19921858380c90243769103bd20767ef6dfb7ea9d7ed55623515b8b` and authorized the H1 remap-preview correction plus three Medium Help corrections. Work stays in `local/spec-a1-wp7d-remaining`. Scene-location remap implementation and ownership transfer remain unauthorized.
+- Remap preview now marks a series-scoped place or record relation unavailable when the proposed copy is not series-shared, and explains that refusal. Book-scoped relations can still remap onto a book-scoped copy. Apply still rebuilds the preview, refuses a stale token, revalidates the series-scope rule, and rolls back on failure.
+- Help now documents already-invalid detach blockers, stops offering dedicated unshare as an Upgrade resolution when dedicated unshare also refuses that sibling-citation case, and records that scene-location remapping stays deferred.
+- Isolated targeted verification used disposable `createTestDb()` SQLite files only. Command: `pnpm exec vitest run --maxWorkers=1` on the remap, Help, and dedicated-unshare/remap unit tests. Result: 3 files / 38 passed, exit 0. This worktree has no `prisma/dev.db`. Author data, port 2112, full suite, typecheck, and production build were not run.
+- This note does not accept the candidate, complete A1-WP7 or A1, authorize ownership transfer, schema change, UI-07, commit, push, deploy, or migration.
+
+## A1-WP7d unshare, remap, and Upgrade integrity candidate corrections (Dec 20, 2026)
+
+- The author authorized bounded corrections to the dedicated unshare and remap candidate, and the P0 Upgrade integrity correction. Starting candidate fingerprint `536159bc4ffed222a4528b92fcc0f0eb3709efb936a0a76ed6c46b338c598bde`. Published baseline `8f49ea8065aee6a8727e1a2b0054f9c33e46e884`. Work stays in `local/spec-a1-wp7d-remaining`.
+- Remap preview and apply now validate the viewing workspace and book, refuse a foreign-workspace or unavailable source or copy without naming that reference, and discover dependents only inside the viewing workspace. Apply rebuilds the preview inside the transaction and revalidates each selected dependent against that workspace.
+- Upgrade unshare now refuses a change that would leave a sibling citation or series-scoped relationship unrestorable. Dependents stay. Valid Upgrade unshare still applies when no unrestorable dependent remains. Dedicated unshare writes `worldScope` through `assignmentService`.
+- Isolated targeted verification used disposable `createTestDb()` SQLite files only. Command: `pnpm exec vitest run --maxWorkers=1` on the dedicated unshare, remap, copy, assignment, detach, and help tests. Result: 12 files / 98 passed, exit 0. This worktree has no `prisma/dev.db`. Author data, port 2112, full suite, typecheck, production build, backup of author data, and migration were not run.
+- This note does not accept the candidate, complete A1-WP7 or A1, authorize ownership transfer, recovery-prerequisite implementation, schema change, UI-07, WP7D-COPY-U1 through WP7D-COPY-U9, commit, push, deploy, or migration.
+
+## A1-WP7f recovery-prerequisite candidate (Dec 20, 2026)
+
+- Isolated implementation of the accepted Option A recovery prerequisite is in `local/a1-wp7f-recovery-prerequisite` on baseline `8f49ea8065aee6a8727e1a2b0054f9c33e46e884`. This note does not accept the candidate, complete A1-WP7f, A1-WP7, or A1, or authorize the ownership-transfer writer.
+- Restore validates dedicated `record.ownership_transfer` audit lineage before allowing historical `Source.projectId` to differ from current `Record.projectId`. Non-transfer workspaces keep the previous source/home check. Historical source project identifiers are not rewritten.
+- Permanent deletion of a former or intermediate home is refused while a surviving record still needs that project's sources or transfer events. Trash of those books remains allowed.
+- Portable versions 1 and 2 stay readable. Older applications that still require source and home to match will refuse a transferred portable backup. Rollback uses the pre-transfer SQLite snapshot. The checksum does not prove a file was not intentionally rewritten.
+
 ## Isolated LWP, A2, and A4-S1a integration candidate (Dec 20, 2026)
 
 - Isolated candidate in `local/integration-lwp-a2-a4` on branch `integration/lwp-a2-a4` from published baseline `9ebb6410ac06ec5f391aa839e6fdb756747db49c`. The author accepted combined candidate fingerprint `37a34b1ab9445d3b2a63b364c2e5cfc776dff24c36adbeb62cfe1651f5ac8865`. This note does not complete LWP-EXP, A2, or A4, merge into primary `main`, publish, or deploy.
