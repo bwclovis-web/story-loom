@@ -14,6 +14,7 @@ This record accepts that combined candidate only. It does not complete A1, A3, A
 - Accepted fingerprint: `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92`
 - Isolated BUILD_ID: `riLCoDtCpwQ_crCUsTnQL`
 - Application commit: `b94a7dd4553297184c189720b4e60f1981724792`
+- Publication commit: `3e8e16937eb9d997d59aa9065cee4dee85dddceb`
 
 ## Verification
 

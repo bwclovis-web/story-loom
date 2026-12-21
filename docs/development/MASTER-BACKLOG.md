@@ -999,6 +999,6 @@ These notes remain unverified.
 
 ## Combined next-release publication (2026-12-21)
 
-Recorded after the author authorized acceptance, integration, and GitHub publication of the verified combined release. Application commit `b94a7dd4553297184c189720b4e60f1981724792`. Accepted fingerprint `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92`. This note does not complete SL2-008, MRA, TPCE, A3, A4, SL2-011, or SL2-019, does not certify A-G01 through A-G16, and does not deploy.
+Recorded after the author authorized acceptance, integration, and GitHub publication of the verified combined release. Application commit `b94a7dd4553297184c189720b4e60f1981724792`. Publication commit `3e8e16937eb9d997d59aa9065cee4dee85dddceb`. Accepted fingerprint `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92`. This note does not complete SL2-008, MRA, TPCE, A3, A4, SL2-011, or SL2-019, does not certify A-G01 through A-G16, and does not deploy.
 
 Published bounded slices: MRA-01/02/03 local sensory analysis; SL2-008 minimum Record-backed glossary; editorial vocabulary preferences with additive schema and portable format version 3; TPCE-S1a read-only calendar month and year views; A4-S2 Weave citation availability, restore, and detach compatibility; A3 Slice 1 read-only narrative-context resolver. Historical authorization sentences that implementation, schema change, or format bump remained unauthorized stay as the record of those earlier gates. Later slices, ownership transfer, and production deployment remain unauthorized.
