@@ -1,5 +1,9 @@
 # Progress
 
+## Feature-group candidate accepted (Dec 21, 2026)
+
+- Accepted fingerprint `cf857bc90d2e545cc684db08f690e38e3c026ae99cbe560139c9408b74a5cba5`. Application commit `e8b6f71db54d96f708f81188e2b67c430c0474fd`. Isolated BUILD_ID `f9qn41EZSweVhMQTUrXgv`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, and manuscript review are accepted. GitHub publication to `main` is withheld while the primary checkout has overlapping uncommitted work. This note does not deploy or restart production.
+
 ## Manuscript review first-delivery slice (MRA-04, MRA-05, MRA-06, MRA-09) candidate (Dec 21, 2026)
 
 - Isolated candidate in `local/impl-mra-first-delivery` on branch `impl/mra-first-delivery` from baseline `25857f782ae14c4d9eb2053e8279b1841158551c`. This note does not accept the candidate, complete MRA, merge, publish, or deploy.
