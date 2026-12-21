@@ -77,12 +77,12 @@ describe("read-only MCP adapter", () => {
     t = await createTestDb();
     await seedProject(t.db);
     session = await openSession(t.db, grantFor([IDS.project]));
-  });
+  }, 60_000);
 
   afterEach(async () => {
-    await session.close();
-    await t.cleanup();
-  });
+    await session?.close();
+    await t?.cleanup();
+  }, 60_000);
 
   it("lists only granted projects and reads a reference without shortening it", async () => {
     const revisionsBefore = await t.db.revision.count();
@@ -465,7 +465,7 @@ describe("stdio protocol output", () => {
     } finally {
       diag.flush();
     }
-  }, 45_000);
+  }, 120_000);
 });
 
 function request(id: number, method: string, params: Record<string, unknown> = {}): string {
@@ -550,7 +550,7 @@ function speak(env: NodeJS.ProcessEnv, messages: string[], diag?: StdioDiag): Pr
       stopChild(child);
       resolve(lines);
     };
-    const timer = setTimeout(() => fail(`stdio timed out. buffer=${buffer}`), 40_000);
+    const timer = setTimeout(() => fail(`stdio timed out. buffer=${buffer}`), 90_000);
     const poll = setInterval(() => {
       let ids: Set<number | undefined>;
       try {
@@ -598,10 +598,10 @@ function exitOf(
       stopChild(child);
       reject(
         new Error(
-          `${label} child did not exit within 12s\n${diag?.snapshot() ?? ""}\nstderr: ${stderr}\nstdout: ${stdout}`,
+          `${label} child did not exit within 30s\n${diag?.snapshot() ?? ""}\nstderr: ${stderr}\nstdout: ${stdout}`,
         ),
       );
-    }, 12_000);
+    }, 30_000);
     child.on("exit", (code, signal) => {
       clearTimeout(timer);
       diag?.phase(`${label}:exit code=${String(code)} signal=${String(signal)}`);

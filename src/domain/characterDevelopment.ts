@@ -3,7 +3,7 @@ import {
   CHARACTER_HEADING_MAP,
   parseMarkdownSections,
 } from "@/domain/characterHeadingExtraction";
-import type { JsonObject, JsonValue } from "@/domain/json";
+import { stableStringify, type JsonObject, type JsonValue } from "@/domain/json";
 import type { AuthorityStatus } from "@/domain/statuses";
 import { isAuthorityStatus } from "@/domain/statuses";
 import { orderRelation, type OrderEdge } from "@/world/storyOrder";
@@ -17,7 +17,8 @@ export { CHARACTER_HEADING_FIELD_MAP } from "@/domain/characterHeadingExtraction
  * Personality notes are writing aids, not diagnoses or behavioural rules.
  * Lived-experience notes are author-written writing context, not a diagnosis.
  * Version stays at 1; new keys are optional. Unknown top-level keys are kept
- * on save so a newer build's fields survive an older panel.
+ * on save so a newer build's fields survive an older panel. Unknown nested
+ * knowledge keys are copied forward on the same item id, or the write is refused.
  */
 
 export const CHARACTER_DEVELOPMENT_KEY = "characterDevelopment";
@@ -49,6 +50,35 @@ export const CHARACTER_DEVELOPMENT_KNOWN_KEYS = [
   "fieldMeta",
   "seriesPlan",
 ] as const;
+
+/** Nested knowledge keys this build reads and writes. Other keys stay on the same item id. */
+export const KNOWLEDGE_ITEM_KNOWN_KEYS = [
+  "id",
+  "kind",
+  "statement",
+  "approval",
+  "planned",
+  "bookProjectId",
+  "fromStoryEventId",
+  "untilStoryEventId",
+  "sceneRecordId",
+  "holder",
+  "aiVisibility",
+  "establishedFactId",
+  "provenance",
+] as const;
+
+export const CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE =
+  "This character development version is not supported. The stored profile was left unchanged.";
+export const CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE =
+  "Unknown nested knowledge fields could not be preserved. The stored profile was left unchanged.";
+
+export class CharacterDevelopmentPreserveError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CharacterDevelopmentPreserveError";
+  }
+}
 
 /** Panel sections for progressive disclosure. Changing importance never deletes filled data. */
 export const PROFILE_SECTIONS = [
@@ -1825,12 +1855,89 @@ export function variantWouldCycle(
   return false;
 }
 
+function storedKnowledgeId(value: unknown): string | null {
+  return typeof value === "string" && ID_PATTERN.test(value) ? value : null;
+}
+
+function unknownKnowledgeKeys(row: Record<string, unknown>): JsonObject {
+  const known = new Set<string>(KNOWLEDGE_ITEM_KNOWN_KEYS);
+  const extra: JsonObject = {};
+  for (const key of Object.keys(row)) {
+    if (!known.has(key)) extra[key] = row[key] as JsonValue;
+  }
+  return extra;
+}
+
+function knowledgeItemReadable(row: Record<string, unknown>): boolean {
+  return !!oneOf(row.kind, KNOWLEDGE_KINDS) && !!text(row.statement);
+}
+
+function refuseNestedPreserve(): never {
+  throw new CharacterDevelopmentPreserveError(CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE);
+}
+
+/**
+ * Copy unknown nested knowledge keys from previously stored items onto the
+ * reconstructed items with the same id. Refuse when a match cannot be guaranteed.
+ */
+function preserveUnknownKnowledgeKeys(previousKnowledge: unknown, nextKnowledge: JsonValue): JsonValue {
+  if (!Array.isArray(nextKnowledge)) return nextKnowledge;
+  if (previousKnowledge === undefined || previousKnowledge === null) return nextKnowledge;
+  if (!Array.isArray(previousKnowledge)) {
+    refuseNestedPreserve();
+  }
+
+  const previousById = new Map<string, Record<string, unknown>>();
+  for (const item of previousKnowledge) {
+    const row = asRecord(item);
+    if (!row) {
+      refuseNestedPreserve();
+    }
+    const extras = unknownKnowledgeKeys(row);
+    const hasUnknown = Object.keys(extras).length > 0;
+    const id = storedKnowledgeId(row.id);
+    if (!id) {
+      if (hasUnknown) refuseNestedPreserve();
+      continue;
+    }
+    if (previousById.has(id)) {
+      if (hasUnknown || Object.keys(unknownKnowledgeKeys(previousById.get(id)!)).length > 0) {
+        refuseNestedPreserve();
+      }
+    }
+    if (hasUnknown && !knowledgeItemReadable(row)) refuseNestedPreserve();
+    previousById.set(id, row);
+  }
+
+  const seenNextIds = new Set<string>();
+  return nextKnowledge.map((item) => {
+    const row = asRecord(item);
+    if (!row) return item;
+    const id = storedKnowledgeId(row.id);
+    if (!id) return item;
+    if (seenNextIds.has(id)) {
+      const previous = previousById.get(id);
+      if (previous && Object.keys(unknownKnowledgeKeys(previous)).length > 0) refuseNestedPreserve();
+    }
+    seenNextIds.add(id);
+    const previous = previousById.get(id);
+    if (!previous) return item;
+    const extras = unknownKnowledgeKeys(previous);
+    if (!Object.keys(extras).length) return item;
+    return { ...(row as JsonObject), ...extras };
+  }) as JsonValue;
+}
+
 /**
  * Copy every other field key through, and replace only the development object.
  * Unknown top-level keys already stored on the development object are kept so
- * an older build cannot strip a newer key by saving.
+ * an older build cannot strip a newer key by saving. Unknown nested knowledge
+ * keys are copied forward on the same item id, or the rewrite is refused.
  */
 export function withCharacterDevelopment(fields: JsonObject, profile: CharacterDevelopment): JsonObject {
+  if (unsupportedCharacterDevelopmentVersion(fields)) {
+    throw new CharacterDevelopmentPreserveError(CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE);
+  }
   const known = toJson(profile);
   const previous = asRecord(fields[CHARACTER_DEVELOPMENT_KEY]);
   const merged: JsonObject = { ...known };
@@ -1839,12 +1946,113 @@ export function withCharacterDevelopment(fields: JsonObject, profile: CharacterD
     for (const key of Object.keys(previous)) {
       if (!knownSet.has(key) && !(key in known)) merged[key] = previous[key] as JsonValue;
     }
+    if ("knowledge" in merged) {
+      merged.knowledge = preserveUnknownKnowledgeKeys(previous.knowledge, merged.knowledge);
+    }
   }
   return { ...fields, [CHARACTER_DEVELOPMENT_KEY]: merged };
 }
 
 function toJson(profile: CharacterDevelopment): JsonObject {
   return JSON.parse(JSON.stringify(profile)) as JsonObject;
+}
+
+function storedOverlayHasUnknownKnowledgeKeys(fields: Readonly<Record<string, unknown>>): boolean {
+  const previous = asRecord(fields[CHARACTER_DEVELOPMENT_KEY]);
+  if (!previous || !Array.isArray(previous.knowledge)) return false;
+  return previous.knowledge.some((item) => {
+    const row = asRecord(item);
+    return !!row && Object.keys(unknownKnowledgeKeys(row)).length > 0;
+  });
+}
+
+function incomingKnowledgeById(incomingKnowledge: unknown): Map<string, Record<string, unknown>> | null {
+  if (!Array.isArray(incomingKnowledge)) return null;
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const item of incomingKnowledge) {
+    const row = asRecord(item);
+    if (!row) return null;
+    const id = storedKnowledgeId(row.id);
+    if (!id) continue;
+    if (byId.has(id)) return null;
+    byId.set(id, row);
+  }
+  return byId;
+}
+
+/**
+ * Stored-overlay preserve-or-refuse check for a change-package or record write.
+ * Does not merge stored and incoming values. Incoming writes must already carry
+ * every stored unknown nested knowledge key on the same item id, or the write
+ * is refused so the stored overlay stays unchanged.
+ */
+export function characterDevelopmentStoredWriteProblems(
+  storedFields: Readonly<Record<string, unknown>>,
+  incoming: { overlay?: unknown; unset?: boolean },
+): ProfileProblem[] {
+  if (!incoming.unset && incoming.overlay === undefined) return [];
+  if (unsupportedCharacterDevelopmentVersion(storedFields)) {
+    return [{ path: "version", message: CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE }];
+  }
+  if (incoming.unset) {
+    if (storedOverlayHasUnknownKnowledgeKeys(storedFields)) {
+      return [{ path: CHARACTER_DEVELOPMENT_KEY, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+    }
+    return [];
+  }
+
+  const previous = asRecord(storedFields[CHARACTER_DEVELOPMENT_KEY]);
+  if (!previous) return [];
+  const previousKnowledge = previous.knowledge;
+  if (previousKnowledge === undefined || previousKnowledge === null) return [];
+  if (!Array.isArray(previousKnowledge)) {
+    return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+  }
+
+  const incomingOverlay = asRecord(incoming.overlay);
+  if (!incomingOverlay) {
+    return storedOverlayHasUnknownKnowledgeKeys(storedFields)
+      ? [{ path: CHARACTER_DEVELOPMENT_KEY, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }]
+      : [];
+  }
+  const incomingById = incomingKnowledgeById(incomingOverlay.knowledge);
+  if (!incomingById) {
+    return storedOverlayHasUnknownKnowledgeKeys(storedFields)
+      ? [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }]
+      : [];
+  }
+
+  const seenStoredIds = new Set<string>();
+  for (const item of previousKnowledge) {
+    const row = asRecord(item);
+    if (!row) {
+      return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+    }
+    const extras = unknownKnowledgeKeys(row);
+    const hasUnknown = Object.keys(extras).length > 0;
+    const id = storedKnowledgeId(row.id);
+    if (!id) {
+      if (hasUnknown) return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+      continue;
+    }
+    if (seenStoredIds.has(id) && (hasUnknown || incomingById.has(id))) {
+      return [{ path: `knowledge.${id}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+    }
+    seenStoredIds.add(id);
+    if (!hasUnknown) continue;
+    if (!knowledgeItemReadable(row)) {
+      return [{ path: `knowledge.${id}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+    }
+    const next = incomingById.get(id);
+    if (!next) continue;
+    const nextExtras = unknownKnowledgeKeys(next);
+    for (const key of Object.keys(extras)) {
+      if (!(key in nextExtras) || stableStringify(nextExtras[key]) !== stableStringify(extras[key])) {
+        return [{ path: `knowledge.${id}.${key}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+      }
+    }
+  }
+  return [];
 }
 
 /** Problems that block writing a development object from a change package or save. */

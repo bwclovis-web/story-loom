@@ -28,7 +28,7 @@ describe("LWP expansion first slice", () => {
       expect.arrayContaining(["goal", "headquarters", "leadershipStructure", "membership", "founding", "secretAims"]),
     );
     expect(organizations.fields.every((field) => field.optional !== false)).toBe(true);
-    expect(organizations.collections).toEqual([]);
+    expect(organizations.collections.map((collection) => collection.key)).toEqual(["offices"]);
 
     const peoples = getBuiltinWorldProfileDefinition("category:peoples")!;
     expect(peoples.fields.map((field) => field.key)).toEqual(

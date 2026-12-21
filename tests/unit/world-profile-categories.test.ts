@@ -42,7 +42,7 @@ describe("W5B category Living World Profiles", () => {
       ]),
     );
     expect(geography.fields.find((field) => field.key === "neighboringRegions")?.type).toBe("record_refs");
-    expect(geography.collections).toEqual([]);
+    expect(geography.collections.map((collection) => collection.key)).toEqual(["namedFeatures"]);
 
     const locations = getBuiltinWorldProfileDefinition("category:locations")!;
     expect(locations.fields.find((field) => field.key === "climate")?.storage).toBe("flat");

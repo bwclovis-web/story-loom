@@ -1,5 +1,7 @@
 import {
   CHARACTER_DEVELOPMENT_KEY,
+  CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE,
+  CharacterDevelopmentPreserveError,
   emptyBookState,
   emptyLivedExperience,
   forgottenArcs,
@@ -7,6 +9,7 @@ import {
   readCharacterDevelopment,
   resolveCharacterState,
   resolveKnowledgeAtPoint,
+  unsupportedCharacterDevelopmentVersion,
   withCharacterDevelopment,
   type CharacterDevelopment,
   type ContextSlice,
@@ -313,6 +316,9 @@ export function redactCharacterFieldsForExport(
   const copy: JsonObject = { ...fields };
   delete copy[DOSSIER_MARKDOWN_ARCHIVE_KEY];
   if (!(CHARACTER_DEVELOPMENT_KEY in copy)) return copy;
+  if (unsupportedCharacterDevelopmentVersion(copy)) {
+    throw new CharacterDevelopmentPreserveError(CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE);
+  }
   const read = readCharacterDevelopment(copy);
   const point = scope?.point ?? null;
   const edges = scope?.edges ?? [];

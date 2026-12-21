@@ -2,7 +2,7 @@ import { newId } from "@/domain/ids";
 import { MANUSCRIPT_TYPES } from "@/domain/recordTypes";
 import type { ProjectSummary } from "@/ui/navigation";
 import { countWords } from "@/writing/wordCount";
-import type { Db, DbOrTx } from "../db";
+import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { errorIssue } from "@/domain/issues";
 import { MutationRejectedError, NotFoundError } from "./errors";
@@ -20,23 +20,29 @@ export async function createProject(
   db: Db,
   input: { workspaceId: string; title: string; id?: string; actor?: string },
 ) {
+  return db.$transaction((tx) => createProjectInTx(tx, input));
+}
+
+/** Same Project row and audit as createProject, inside an existing transaction. */
+export async function createProjectInTx(
+  tx: Tx,
+  input: { workspaceId: string; title: string; id?: string; actor?: string },
+) {
   const title = input.title.trim();
   if (!title) throw new Error("Project title is required");
-  return db.$transaction(async (tx) => {
-    const workspace = await tx.workspace.findFirst({ where: { id: input.workspaceId, trashedAt: null } });
-    if (!workspace) throw new NotFoundError(`Workspace ${input.workspaceId} not found`);
-    const project = await tx.project.create({
-      data: { id: input.id ?? newId("prj"), workspaceId: workspace.id, title },
-    });
-    await writeAudit(tx, {
-      projectId: project.id,
-      action: "project.create",
-      actor: input.actor ?? "author",
-      summary: `Created project "${title}"`,
-      details: { projectId: project.id, workspaceId: workspace.id },
-    });
-    return project;
+  const workspace = await tx.workspace.findFirst({ where: { id: input.workspaceId, trashedAt: null } });
+  if (!workspace) throw new NotFoundError(`Workspace ${input.workspaceId} not found`);
+  const project = await tx.project.create({
+    data: { id: input.id ?? newId("prj"), workspaceId: workspace.id, title },
   });
+  await writeAudit(tx, {
+    projectId: project.id,
+    action: "project.create",
+    actor: input.actor ?? "author",
+    summary: `Created project "${title}"`,
+    details: { projectId: project.id, workspaceId: workspace.id },
+  });
+  return project;
 }
 
 /** Workspaces and projects outside the Trash. */

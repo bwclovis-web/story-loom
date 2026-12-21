@@ -125,6 +125,9 @@ describe("library series groups", () => {
     expect(html).not.toContain("Leftover Name");
     expect(html).toContain(SERIES_LIFECYCLE.create);
     expect(html).toContain("/workspaces/wsp_lib/series/new");
+    expect(html).toContain("New book");
+    expect(html).toContain("/workspaces/wsp_lib/series/ser_live/books/new");
+    expect(html).toContain("/workspaces/wsp_lib/series/ser_empty/books/new");
     expect(html).toContain("/workspaces/wsp_lib/series/convert?projectId=prj_alone");
   });
 });

@@ -22,8 +22,9 @@ import { listSeriesBookProjects } from "./projectService";
  * Combine/Rebuild decisions. Positions are weave-local: moving a beat never
  * calls moveInBook and never changes Record.position / parentRecordId.
  * Sibling beat listing follows confirmed series membership through
- * listSeriesBookProjects. Setup→payoff writes still span projects in the
- * same workspace until a later authorized slice.
+ * listSeriesBookProjects. Cross-book setup→payoff writes require confirmed
+ * shared series membership through that same resolver. Standalone books keep
+ * within-book setup→payoff. Leftover seriesName is not membership authority.
  * Applying a template creates an independent grid copy.
  *
  * layoutMode freeform | plot_grid is presentation only. Freeform uses x/y;
@@ -205,6 +206,30 @@ export interface WeaveTemplateView {
 
 function rejected(message: string, recordId?: string): MutationRejectedError {
   return new MutationRejectedError([errorIssue("INVALID_REFERENCE", message, recordId ? { recordId } : {})]);
+}
+
+/**
+ * Books whose beats this project may join with setup→payoff.
+ * Confirmed membership comes only from listSeriesBookProjects. A standalone
+ * book, a trashed series, or leftover seriesName with the membership reader
+ * on may use this book's beats only.
+ */
+async function setupPayoffProjectIds(db: DbOrTx, projectId: string): Promise<Set<string>> {
+  const siblings = await listSeriesBookProjects(db, projectId);
+  if (siblings.length > 0) return new Set(siblings.map((book) => book.id));
+  return new Set([projectId]);
+}
+
+function assertSetupPayoffMembership(
+  allowed: Set<string>,
+  fromProjectId: string,
+  toProjectId: string,
+): void {
+  if (allowed.has(fromProjectId) && allowed.has(toProjectId)) return;
+  if (fromProjectId !== toProjectId) {
+    throw rejected("Cross-book setup and payoff requires confirmed shared series membership.");
+  }
+  throw rejected("Setup and payoff must stay in this book unless both books share confirmed series membership.");
 }
 
 function decisionLabel(decision: string): string {
@@ -825,8 +850,9 @@ export async function addWeaveSetupPayoff(
     if (!from || from.project.trashedAt) throw rejected("Setup beat not found.", input.fromBeatId);
     if (!to || to.project.trashedAt) throw rejected("Payoff beat not found.", input.toBeatId);
     if (from.project.workspaceId !== project.workspaceId || to.project.workspaceId !== project.workspaceId) {
-      throw rejected("Setup and payoff must be in the same workspace (series).");
+      throw rejected("Setup and payoff must be in the same workspace.");
     }
+    assertSetupPayoffMembership(await setupPayoffProjectIds(tx, projectId), from.projectId, to.projectId);
     const existing = await tx.weaveSetupPayoff.findUnique({
       where: { fromBeatId_toBeatId: { fromBeatId: from.id, toBeatId: to.id } },
     });
@@ -877,9 +903,18 @@ export async function removeWeaveSetupPayoff(db: Db, projectId: string, relation
     if (!project) throw new NotFoundError(`Project ${projectId} not found`);
     const row = await tx.weaveSetupPayoff.findFirst({
       where: { id: relationId, workspaceId: project.workspaceId },
-      include: { fromBeat: { select: { title: true } }, toBeat: { select: { title: true } } },
+      include: {
+        fromBeat: { select: { title: true, projectId: true } },
+        toBeat: { select: { title: true, projectId: true } },
+      },
     });
-    if (!row) throw rejected("That setup→payoff link is not in this series workspace.");
+    if (!row) throw rejected("That setup→payoff link is not in this workspace.");
+    const allowed = await setupPayoffProjectIds(tx, projectId);
+    const touchesThisBook = row.fromBeat.projectId === projectId || row.toBeat.projectId === projectId;
+    const bothAllowed = allowed.has(row.fromBeat.projectId) && allowed.has(row.toBeat.projectId);
+    if (!touchesThisBook && !bothAllowed) {
+      throw rejected("That setup→payoff link is not available to this book.");
+    }
     await tx.weaveSetupPayoff.delete({ where: { id: relationId } });
     await writeAudit(tx, {
       projectId,
@@ -944,7 +979,7 @@ export async function listWeaveBeatsForManuscript(
  * Beats from this book and confirmed series siblings.
  * Sibling membership comes only from listSeriesBookProjects. A standalone
  * book, a trashed series, or a leftover seriesName with no membership lists
- * this book's beats only. The setup/payoff writer is unchanged.
+ * this book's beats only. Setup→payoff writes use the same membership set.
  */
 export async function listSeriesWeaveBeats(
   db: DbOrTx,

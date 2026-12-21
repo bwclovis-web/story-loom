@@ -1,3 +1,4 @@
+import { CharacterDevelopmentPreserveError } from "@/domain/characterDevelopment";
 import { getDb } from "@/server/db";
 import { resolveExportDraftId } from "@/server/draftSelection";
 import { getDraftDefaults, listManuscriptDrafts } from "@/server/services/draftService";
@@ -54,6 +55,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ proj
     });
   } catch (error) {
     if (error instanceof NotFoundError) return new Response(error.message, { status: 404 });
+    if (error instanceof CharacterDevelopmentPreserveError) {
+      return new Response(error.message, { status: 409 });
+    }
     throw error;
   }
 }

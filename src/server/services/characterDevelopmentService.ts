@@ -2,6 +2,7 @@ import { checkSize, describeSizeProblem } from "@/assistant/prompt";
 import type { AssistantProvider, OutputSchema } from "@/assistant/provider";
 import {
   CHARACTER_DEVELOPMENT_KEY,
+  CharacterDevelopmentPreserveError,
   applyProfileSuggestions,
   characterContextText,
   characterProfileMarkdown,
@@ -271,7 +272,15 @@ export async function saveCharacterDevelopment(
   }
   const guarded = guardApprovedBookStates(previous, profile, input.allowApprovedBookRewrite === true);
   if (!guarded.ok) throw new MutationRejectedError([errorIssue("INVALID_CHANGE", guarded.message)]);
-  const fields = withCharacterDevelopment(record.fields, profile);
+  let fields: JsonObject;
+  try {
+    fields = withCharacterDevelopment(record.fields, profile);
+  } catch (error) {
+    if (error instanceof CharacterDevelopmentPreserveError) {
+      throw new MutationRejectedError([errorIssue("INVALID_CHANGE", error.message)]);
+    }
+    throw error;
+  }
   const batch = await updateRecord(db, projectId, {
     recordId: record.id,
     expectedRevision: input.expectedRevision,

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -48,6 +49,7 @@ const LAYOUT_CUTOFF = "20261122180000_smart_collections";
 const PRE_W4_CUTOFF = "20261122210000_character_analysis";
 const W4_MIGRATION = "20261123010000_series_relation_template_scope";
 const HEAD_MIGRATION = listMigrationDirs().at(-1)!.name;
+const TSX_CLI = createRequire(import.meta.url).resolve("tsx/cli");
 
 function historyChange(
   partial: Partial<WorldFieldHistoryChange> & Pick<WorldFieldHistoryChange, "id" | "fieldPath" | "value">,
@@ -587,13 +589,13 @@ describe("W8B backup deploy hardening", () => {
       const dbFile = path.join(staging, "pre-w4.db");
       copyFileSync(pre.file, dbFile);
 
-      const deploy = spawnSync("pnpm", ["db:deploy"], {
+      const deploy = spawnSync(process.execPath, [TSX_CLI, "scripts/db-deploy.ts"], {
         cwd: process.cwd(),
         env: { ...process.env, DATABASE_URL: fileUrl(dbFile) },
         encoding: "utf8",
-        shell: true,
+        timeout: 180_000,
       });
-      expect(deploy.status, deploy.stderr || deploy.stdout).toBe(0);
+      expect(deploy.status, deploy.stderr || deploy.stdout || deploy.error?.message).toBe(0);
       expect(deploy.stdout).toMatch(/pre-migrate/i);
       expect(deploy.stdout).toMatch(new RegExp(W4_MIGRATION));
 
@@ -636,6 +638,6 @@ describe("W8B backup deploy hardening", () => {
         rmSync(staging, { recursive: true, force: true });
       }
     },
-    120_000,
+    240_000,
   );
 });

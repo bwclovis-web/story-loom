@@ -39,15 +39,19 @@ import {
 export type { CharacterAnalysisRunView };
 import {
   CHARACTER_DEVELOPMENT_KEY,
+  CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE,
+  CharacterDevelopmentPreserveError,
   applyProfileSuggestions,
   renderCharacterContextSlice,
   reviewNotesFromObservations,
+  unsupportedCharacterDevelopmentVersion,
   type CharacterDevelopment,
   type ProfileSuggestion,
   type ReviewObservation,
   withCharacterDevelopment,
 } from "@/domain/characterDevelopment";
 import { newId } from "@/domain/ids";
+import { errorIssue, type Issue } from "@/domain/issues";
 import { sha256, type JsonObject } from "@/domain/json";
 import type { Db, DbOrTx } from "../db";
 import {
@@ -1047,6 +1051,81 @@ function findingToReviewObservation(finding: CharacterAnalysisFinding, editedVal
   };
 }
 
+const EARLIER_CHARACTERS_APPLIED_NOTE =
+  "Earlier characters in this analysis were already saved as draft notes.";
+
+function profileAfterPendingFindings(
+  profile: CharacterDevelopment,
+  pendingFindings: CharacterAnalysisFinding[],
+  decisions: FindingDecisions,
+): CharacterDevelopment {
+  const suggestions: ProfileSuggestion[] = [];
+  const observations: ReviewObservation[] = [];
+  for (const finding of pendingFindings) {
+    const decision = decisions[finding.id] ?? emptyDecision();
+    if (decision.action === "intentional") {
+      observations.push({
+        check: "personality",
+        summary: `Marked intentional: ${finding.observation}`,
+        evidence: finding.supportingEvidence.join(" "),
+        uncertainty: finding.uncertaintyNote,
+        suggestion: decision.reason || "Author marked this as intentional.",
+      });
+      continue;
+    }
+    if (!finding.sourceVerified) continue;
+    const edited = decision.editedValue;
+    const suggestion = findingToProfileSuggestion(finding, edited);
+    if (suggestion) suggestions.push(suggestion);
+    const observation = findingToReviewObservation(finding, edited || decision.editedNote);
+    if (observation) observations.push(observation);
+  }
+  let next = profile;
+  if (suggestions.length) {
+    next = applyProfileSuggestions(next, suggestions, (prefix) => newId("rec").replace(/^rec_/, `${prefix}_`));
+  }
+  if (observations.length) {
+    next = {
+      ...next,
+      reviewNotes: [
+        ...next.reviewNotes,
+        ...reviewNotesFromObservations(observations, (prefix) => newId("rec").replace(/^rec_/, `${prefix}_`)),
+      ],
+    };
+  }
+  return next;
+}
+
+async function rejectCharacterAnalysisApply(
+  db: Db,
+  projectId: string,
+  runId: string,
+  decisions: FindingDecisions,
+  packageIds: string[],
+  issues: Issue[],
+  earlierApplied: boolean,
+): Promise<{ outcome: ApplyOutcome; run: CharacterAnalysisRunView }> {
+  const base = issues[0]?.message ?? "Apply was rejected.";
+  const message = earlierApplied ? `${base} ${EARLIER_CHARACTERS_APPLIED_NOTE}` : base;
+  const reported = issues.length
+    ? issues.map((issue, index) => (index === 0 ? { ...issue, message } : issue))
+    : [errorIssue("INVALID_CHANGE", message)];
+  await db.characterAnalysisRun.update({
+    where: { id: runId },
+    data: {
+      status: "proposed",
+      decisionsJson: JSON.stringify(decisions),
+      appliedPackageIdsJson: JSON.stringify(packageIds),
+      errorCode: "apply_rejected",
+      errorMessage: message,
+    },
+  });
+  return {
+    outcome: { status: "rejected", issues: reported },
+    run: await getCharacterAnalysis(db, projectId, runId),
+  };
+}
+
 export async function applyCharacterAnalysisDecisions(
   db: Db,
   projectId: string,
@@ -1079,43 +1158,89 @@ export async function applyCharacterAnalysisDecisions(
 
   const packageIds: string[] = parseStringArray(row.appliedPackageIdsJson);
   let lastOutcome: ApplyOutcome | null = null;
+  const earlierApplied = () => packageIds.length > 0;
 
   for (const [characterId, characterFindings] of byCharacter) {
     const pendingFindings = characterFindings.filter((finding) => !decisions[finding.id]?.appliedPackageId);
     if (!pendingFindings.length) continue;
     const loaded = await loadCharacterDevelopment(db, projectId, characterId);
-    const homeProjectId = loaded.record.projectId;
-    let profile: CharacterDevelopment = loaded.profile;
-    const suggestions: ProfileSuggestion[] = [];
-    const observations: ReviewObservation[] = [];
-    for (const finding of pendingFindings) {
-      const decision = decisions[finding.id] ?? emptyDecision();
-      if (decision.action === "intentional") {
-        observations.push({
-          check: "personality",
-          summary: `Marked intentional: ${finding.observation}`,
-          evidence: finding.supportingEvidence.join(" "),
-          uncertainty: finding.uncertaintyNote,
-          suggestion: decision.reason || "Author marked this as intentional.",
-        });
-        continue;
+    if (unsupportedCharacterDevelopmentVersion(loaded.record.fields)) {
+      return rejectCharacterAnalysisApply(
+        db,
+        projectId,
+        runId,
+        decisions,
+        packageIds,
+        [
+          errorIssue("INVALID_CHANGE", CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE, {
+            path: "version",
+            recordId: characterId,
+          }),
+        ],
+        earlierApplied(),
+      );
+    }
+    try {
+      withCharacterDevelopment(
+        loaded.record.fields as JsonObject,
+        profileAfterPendingFindings(loaded.profile, pendingFindings, decisions),
+      );
+    } catch (error) {
+      if (error instanceof CharacterDevelopmentPreserveError) {
+        return rejectCharacterAnalysisApply(
+          db,
+          projectId,
+          runId,
+          decisions,
+          packageIds,
+          [errorIssue("INVALID_CHANGE", error.message, { recordId: characterId })],
+          earlierApplied(),
+        );
       }
-      if (!finding.sourceVerified) continue;
-      const edited = decision.editedValue;
-      const suggestion = findingToProfileSuggestion(finding, edited);
-      if (suggestion) suggestions.push(suggestion);
-      const observation = findingToReviewObservation(finding, edited || decision.editedNote);
-      if (observation) observations.push(observation);
+      throw error;
     }
-    if (suggestions.length) profile = applyProfileSuggestions(profile, suggestions, (prefix) => newId("rec").replace(/^rec_/, `${prefix}_`));
-    if (observations.length) {
-      profile = {
-        ...profile,
-        reviewNotes: [...profile.reviewNotes, ...reviewNotesFromObservations(observations, (prefix) => newId("rec").replace(/^rec_/, `${prefix}_`))],
-      };
-    }
+  }
 
-    const fields = withCharacterDevelopment(loaded.record.fields as JsonObject, profile);
+  for (const [characterId, characterFindings] of byCharacter) {
+    const pendingFindings = characterFindings.filter((finding) => !decisions[finding.id]?.appliedPackageId);
+    if (!pendingFindings.length) continue;
+    const loaded = await loadCharacterDevelopment(db, projectId, characterId);
+    if (unsupportedCharacterDevelopmentVersion(loaded.record.fields)) {
+      return rejectCharacterAnalysisApply(
+        db,
+        projectId,
+        runId,
+        decisions,
+        packageIds,
+        [
+          errorIssue("INVALID_CHANGE", CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE, {
+            path: "version",
+            recordId: characterId,
+          }),
+        ],
+        earlierApplied(),
+      );
+    }
+    const homeProjectId = loaded.record.projectId;
+    const profile = profileAfterPendingFindings(loaded.profile, pendingFindings, decisions);
+
+    let fields: JsonObject;
+    try {
+      fields = withCharacterDevelopment(loaded.record.fields as JsonObject, profile);
+    } catch (error) {
+      if (error instanceof CharacterDevelopmentPreserveError) {
+        return rejectCharacterAnalysisApply(
+          db,
+          projectId,
+          runId,
+          decisions,
+          packageIds,
+          [errorIssue("INVALID_CHANGE", error.message, { recordId: characterId })],
+          earlierApplied(),
+        );
+      }
+      throw error;
+    }
     const packageId = newId("pkg");
     const pkg: ChangePackageV1 = {
       format: CHANGE_PACKAGE_FORMAT,
@@ -1150,17 +1275,15 @@ export async function applyCharacterAnalysisDecisions(
     await db.characterAnalysisRun.update({ where: { id: runId }, data: { status: "applying" } });
     lastOutcome = await applyChangePackage(db, pkg, { projectId: homeProjectId }, { confirmProtected: options.confirmProtected });
     if (lastOutcome.status === "rejected") {
-      await db.characterAnalysisRun.update({
-        where: { id: runId },
-        data: {
-          status: "proposed",
-          decisionsJson: JSON.stringify(decisions),
-          appliedPackageIdsJson: JSON.stringify(packageIds),
-          errorCode: "apply_rejected",
-          errorMessage: lastOutcome.issues[0]?.message ?? "Apply was rejected.",
-        },
-      });
-      return { outcome: lastOutcome, run: await getCharacterAnalysis(db, projectId, runId) };
+      return rejectCharacterAnalysisApply(
+        db,
+        projectId,
+        runId,
+        decisions,
+        packageIds,
+        lastOutcome.issues,
+        earlierApplied(),
+      );
     }
     packageIds.push(packageId);
     for (const finding of pendingFindings) {

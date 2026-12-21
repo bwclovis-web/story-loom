@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { WritingContextMode } from "@/domain/characterWritingContext";
+import {
+  exportBundleFailure,
+  type ExportBundleResult,
+} from "./export/bundleActionResult";
 import { isWorldScope } from "@/domain/assignments";
 import { isRecordType, type RecordType } from "@/domain/recordTypes";
 import { isAuthorityStatus } from "@/domain/statuses";
@@ -342,17 +346,21 @@ export async function exportBundleAction(
     focusRecordId?: string | null;
     redactCharacterSpoilers?: boolean;
   },
-): Promise<string> {
-  const bundle = await exportContextBundle(getDb(), projectId, {
-    recordIds: recordIds.length ? recordIds : undefined,
-    types: types.length ? types.filter((t): t is RecordType => isRecordType(t)) : undefined,
-    includeSchema,
-    characterMode: options?.characterMode,
-    focusRecordId: options?.focusRecordId || null,
-    allowFuturePlans: options?.characterMode === "planning",
-    redactCharacterSpoilers: options?.redactCharacterSpoilers === true,
-  });
-  return JSON.stringify(bundle, null, 2);
+): Promise<ExportBundleResult> {
+  try {
+    const bundle = await exportContextBundle(getDb(), projectId, {
+      recordIds: recordIds.length ? recordIds : undefined,
+      types: types.length ? types.filter((t): t is RecordType => isRecordType(t)) : undefined,
+      includeSchema,
+      characterMode: options?.characterMode,
+      focusRecordId: options?.focusRecordId || null,
+      allowFuturePlans: options?.characterMode === "planning",
+      redactCharacterSpoilers: options?.redactCharacterSpoilers === true,
+    });
+    return { ok: true, bundle: JSON.stringify(bundle, null, 2) };
+  } catch (error) {
+    return exportBundleFailure(error);
+  }
 }
 
 export async function previewMarkdownAction(projectId: string, files: MarkdownFile[]): Promise<MarkdownImportPreview> {

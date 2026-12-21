@@ -6,12 +6,7 @@ import { createSeries, createSeriesMembership } from "@/server/services/seriesId
 import { SERIES_MEMBERSHIP_READER_ENV } from "@/server/services/seriesReaderMode";
 import { applySeriesTrash, previewTrashSeries } from "@/server/services/seriesTrashService";
 import { trashProject } from "@/server/services/trashService";
-import {
-  addWeaveBeat,
-  addWeaveSetupPayoff,
-  createWeaveGrid,
-  listSeriesWeaveBeats,
-} from "@/server/services/weaveService";
+import { addWeaveBeat, createWeaveGrid, listSeriesWeaveBeats } from "@/server/services/weaveService";
 import { createTestDb } from "../helpers";
 
 afterEach(() => {
@@ -152,7 +147,7 @@ describe("A4-S1a membership-aware sibling Weave listing", () => {
     }
   });
 
-  it("leaves the workspace setup/payoff writer unchanged", async () => {
+  it("keeps leftover seriesName from listing sibling beats", async () => {
     const t = await createTestDb();
     try {
       const workspace = await createWorkspace(t.db, { name: "Writer Press" });
@@ -167,20 +162,12 @@ describe("A4-S1a membership-aware sibling Weave listing", () => {
         data: { seriesName: "Shared leftover", bookName: "Two" },
       });
       const setup = await addBeat(t.db, first.id, "Hidden key");
-      const payoff = await addBeat(t.db, second.id, "Door opens");
+      await addBeat(t.db, second.id, "Door opens");
 
       enableReader();
       expect(await listSeriesBookProjects(t.db, first.id)).toEqual([]);
       expect((await listSeriesWeaveBeats(t.db, first.id)).map((beat) => beat.projectId)).toEqual([first.id]);
-
-      const link = await addWeaveSetupPayoff(t.db, second.id, {
-        fromBeatId: setup.beat.id,
-        toBeatId: payoff.beat.id,
-        note: "Workspace writer still spans books.",
-      });
-      expect(link.fromProjectId).toBe(first.id);
-      expect(link.toProjectId).toBe(second.id);
-      expect(await t.db.weaveSetupPayoff.count()).toBe(1);
+      expect((await listSeriesWeaveBeats(t.db, first.id)).map((beat) => beat.id)).toEqual([setup.beat.id]);
     } finally {
       await t.cleanup();
     }
