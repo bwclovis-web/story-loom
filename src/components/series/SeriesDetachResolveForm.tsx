@@ -59,6 +59,7 @@ export function SeriesDetachResolveForm({
             const item = decision.primary;
             const removable = decision.items.every((row) => isSeriesDetachRemovableKind(row.kind));
             const mapImage = item.kind === SERIES_DETACH_MAP_IMAGE_KIND;
+            const weaveCitation = item.kind === "weave_world_ref";
             const groupedCard = decision.items.length > 1 && decision.items.every((row) => isSeriesDetachBoardCardKind(row.kind));
             const citedTitles = [...new Set(decision.items.map((row) => row.recordTitle).filter(Boolean))].join(" / ");
             const citedTrashed = decision.items.some((row) => row.trashed);
@@ -79,6 +80,7 @@ export function SeriesDetachResolveForm({
                 <p>{consequenceFor(item.kind)}</p>
                 {groupedCard ? <p>{SERIES_DETACH.groupedCardNote}</p> : null}
                 {mapImage ? <p>{SERIES_DETACH.mapImageLimitation}</p> : null}
+                {weaveCitation ? <p>{SERIES_DETACH.weaveCitationLimitation}</p> : null}
                 <TechnicalDetails decision={decision} />
                 {removable ? (
                   <>
@@ -107,7 +109,12 @@ export function SeriesDetachResolveForm({
                   </>
                 ) : (
                   <p>
-                    {SERIES_DETACH.keepChoice}. {mapImage ? SERIES_DETACH.mapImageLimitation : SERIES_DETACH.keepDescription}
+                    {SERIES_DETACH.keepChoice}.{" "}
+                    {mapImage
+                      ? SERIES_DETACH.mapImageLimitation
+                      : weaveCitation
+                        ? SERIES_DETACH.weaveCitationLimitation
+                        : SERIES_DETACH.keepDescription}
                   </p>
                 )}
               </li>
@@ -164,5 +171,6 @@ function consequenceFor(kind: string): string {
   if (kind === "board_card" || kind === "board_card_image") return SERIES_DETACH.consequenceCard;
   if (kind === "place_relation" || kind === "record_relation") return SERIES_DETACH.consequenceRelation;
   if (kind === SERIES_DETACH_MAP_IMAGE_KIND) return SERIES_DETACH.mapImageLimitation;
+  if (kind === "weave_world_ref") return SERIES_DETACH.weaveCitationLimitation;
   return SERIES_DETACH.keepDescription;
 }

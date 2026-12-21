@@ -106,6 +106,23 @@ describe("backupIdRemap", () => {
     expect(variant.fieldInheritance["foundation.pronouns"]!.state).toBe("inherited");
   });
 
+  it("remaps glossaryTerm association and citation identities", () => {
+    const fields = remapRecordFields(
+      {
+        glossaryTerm: {
+          version: 1,
+          definition: "A quay bell.",
+          citations: ["rec_old"],
+          associations: [{ kind: "cultural", recordId: "rec_old" }],
+        },
+      },
+      map,
+    );
+    const term = fields.glossaryTerm as { citations: string[]; associations: Array<{ recordId: string }> };
+    expect(term.citations).toEqual(["rec_new"]);
+    expect(term.associations[0]?.recordId).toBe("rec_new");
+  });
+
   it("remaps SmartCollection draftId and linkedRecordId without dropping extras", () => {
     const json = remapSmartCollectionFilterJson(
       JSON.stringify({

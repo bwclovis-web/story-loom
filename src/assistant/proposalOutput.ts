@@ -29,10 +29,9 @@ import { AUTHORITY_STATUSES } from "@/domain/statuses";
 
 export const PROPOSAL_SCHEMA_NAME = "wordly_change_proposal";
 
-export const REFERENCE_RECORD_TYPES = STANDALONE_REFERENCE_TYPES as Exclude<
-  RecordType,
-  "manuscript_chapter" | "manuscript_scene" | "scene_note"
->[];
+export const REFERENCE_RECORD_TYPES = STANDALONE_REFERENCE_TYPES.filter(
+  (type) => type !== "glossary_term",
+) as Exclude<RecordType, "manuscript_chapter" | "manuscript_scene" | "scene_note" | "glossary_term">[];
 
 /** Statuses a new record may start with; "superseded" needs an existing record. */
 const CREATE_STATUSES = AUTHORITY_STATUSES.filter((s) => s !== "superseded");

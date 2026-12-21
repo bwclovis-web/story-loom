@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/Atoms/Checkbox";
 import type { Issue } from "@/domain/issues";
 import { errorIssue } from "@/domain/issues";
 import type { WeaveBuildDecisions, WeaveBuildRunView } from "@/server/services/weaveBuildFromDraftService";
-import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
 import { WEAVE } from "@/ui/labels";
 import { applyWeaveBuildAction, saveWeaveBuildDecisionsAction } from "./actions";
 

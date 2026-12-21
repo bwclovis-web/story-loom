@@ -329,7 +329,7 @@ async function requireEnds(tx: Tx, projectId: string, manuscriptRecordId: string
   if (!isManuscriptType(manuscript.type)) {
     throw rejected("Only a chapter or a scene can have a scene location.", manuscriptRecordId);
   }
-  if (!isRecordType(location.type) || !isLinkableReferenceType(location.type)) {
+  if (!isRecordType(location.type) || !isLinkableReferenceType(location.type) || location.type === "glossary_term") {
     const label = isRecordType(location.type) ? RECORD_TYPE_LABELS[location.type] : location.type;
     throw rejected(`A ${label} cannot be used as a location.`, locationRecordId);
   }

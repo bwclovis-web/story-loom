@@ -10,7 +10,7 @@ import {
 describe("world destination registry", () => {
   it("lists each surface once, in the four groups", () => {
     const keys = WORLD_DESTINATION_GROUPS.flatMap((group) => group.keys);
-    expect(keys).toEqual(["references", "relationships", "development", "maps", "boards", "continuity", "events", "calendar", "names"]);
+    expect(keys).toEqual(["references", "glossary", "relationships", "development", "maps", "boards", "continuity", "events", "calendar", "names"]);
     expect(new Set(keys).size).toBe(WORLD_DESTINATIONS.length);
     expect(WORLD_DESTINATION_GROUPS.map((group) => group.heading)).toEqual([
       "Lore & Codex",
@@ -25,6 +25,7 @@ describe("world destination registry", () => {
     expect(worldDestinationHref("a/b", "maps")).toBe("/projects/a%2Fb/world/maps");
     expect(worldDestinationHref("prj", "boards")).toBe("/projects/prj/world/boards");
     expect(worldDestinationHref("prj", "events")).toBe("/projects/prj/world/events");
+    expect(worldDestinationHref("prj", "glossary")).toBe("/projects/prj/world/glossary");
     expect(worldDestinationHref("prj", "calendar")).toBe("/projects/prj/world/calendar");
     expect(worldDestinationHref("prj", "relationships")).toBe("/projects/prj/world/relationships");
     expect(worldDestinationHref("prj", "development")).toBe("/projects/prj/world/development");
@@ -39,6 +40,8 @@ describe("world destination registry", () => {
     expect(matchWorldDestination("/projects/prj/world/maps/map_1")).toEqual({ key: "maps", exact: false });
     expect(matchWorldDestination("/projects/prj/world/boards/board_1")).toEqual({ key: "boards", exact: false });
     expect(matchWorldDestination("/projects/prj/world/events")).toEqual({ key: "events", exact: true });
+    expect(matchWorldDestination("/projects/prj/world/glossary")).toEqual({ key: "glossary", exact: true });
+    expect(matchWorldDestination("/projects/prj/world/glossary/rec_1")).toEqual({ key: "glossary", exact: false });
     expect(matchWorldDestination("/projects/prj/world/nope")).toBeNull();
   });
 

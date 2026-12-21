@@ -1,4 +1,4 @@
-import { CHARACTER_DEVELOPMENT, CONTINUITY, SHELL, WORLD } from "@/ui/labels";
+import { CHARACTER_DEVELOPMENT, CONTINUITY, GLOSSARY, SHELL, WORLD } from "@/ui/labels";
 import { parseProjectPath } from "@/ui/navigation";
 
 /**
@@ -9,6 +9,7 @@ import { parseProjectPath } from "@/ui/navigation";
 
 export type WorldDestinationKey =
   | "references"
+  | "glossary"
   | "relationships"
   | "maps"
   | "boards"
@@ -42,6 +43,13 @@ const DESTINATIONS: readonly WorldDestination[] = [
     segment: "",
     label: WORLD.references,
     hint: WORLD.referencesHint,
+  },
+  {
+    key: "glossary",
+    group: "lore",
+    segment: "glossary",
+    label: GLOSSARY.heading,
+    hint: GLOSSARY.navHint,
   },
   {
     key: "relationships",
@@ -104,7 +112,7 @@ const DESTINATIONS: readonly WorldDestination[] = [
 export const WORLD_DESTINATIONS: readonly WorldDestination[] = DESTINATIONS;
 
 export const WORLD_DESTINATION_GROUPS: readonly WorldDestinationGroup[] = [
-  { id: "lore", heading: WORLD.loreAndCodex, keys: ["references", "relationships", "development"] },
+  { id: "lore", heading: WORLD.loreAndCodex, keys: ["references", "glossary", "relationships", "development"] },
   { id: "visual", heading: WORLD.visualSpaces, keys: ["maps", "boards"] },
   { id: "time", heading: WORLD.timeAndContinuity, keys: ["continuity", "events", "calendar"] },
   { id: "tools", heading: WORLD.toolsHeading, keys: ["names"] },

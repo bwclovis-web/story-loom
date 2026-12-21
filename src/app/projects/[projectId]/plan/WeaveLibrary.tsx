@@ -12,7 +12,7 @@ import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { HelpPopover } from "@/components/ui/HelpPopover";
 import { ANALYZE, NAV, SHELL, WEAVE, WORLD } from "@/ui/labels";
 import { weaveLibraryEntries, type WeaveLibraryGrid } from "@/ui/weaveLibrary";
-import type { WeaveViewKind } from "@/server/services/weaveService";
+import type { WeaveViewKind } from "@/domain/weave";
 import type { SpellingLanguage } from "@/writing/spelling";
 import { NewRecordForm } from "../NewRecordForm";
 import { CreateWeaveGridForm } from "./weave/CreateWeaveGridForm";

@@ -2,6 +2,7 @@ import { compareBookOrder } from "@/domain/bookOrder";
 import { errorIssue } from "@/domain/issues";
 import { parseJsonObject, stableStringify, type JsonObject } from "@/domain/json";
 import { toRecordView, toRevisionView, type RecordView, type RevisionView } from "@/domain/records";
+import { canCreateManuscriptReferenceLink, canUseGlossaryTermOnUnsupportedRelationship } from "@/domain/referenceCapabilities";
 import { isLinkableReferenceType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
 import { isAuthorityStatus, type AuthorityStatus } from "@/domain/statuses";
 import type { RecordNavEntry } from "@/ui/navigation";
@@ -69,6 +70,13 @@ export async function createRecord(
     worldScope?: "book" | "series" | null;
   },
 ): Promise<AppliedBatch> {
+  if (input.type === "glossary_term") {
+    throw new MutationRejectedError([
+      errorIssue("INVALID_CHANGE", "Create glossary terms from the glossary, not a generic record form.", {
+        path: "type",
+      }),
+    ]);
+  }
   return applyMutations(
     db,
     uiContext(projectId),
@@ -407,7 +415,7 @@ export async function listReferenceChoices(db: DbOrTx, projectId: string): Promi
     select: { id: true, title: true, type: true, authorityStatus: true },
   });
   return rows.flatMap((r) =>
-    isRecordType(r.type) && isLinkableReferenceType(r.type) && isAuthorityStatus(r.authorityStatus)
+    isRecordType(r.type) && canCreateManuscriptReferenceLink(r.type) && isAuthorityStatus(r.authorityStatus)
       ? [{ id: r.id, title: r.title, type: r.type, authorityStatus: r.authorityStatus }]
       : [],
   );
@@ -427,7 +435,9 @@ export async function listCodexEntries(db: DbOrTx, projectId: string): Promise<C
     select: { id: true, title: true, type: true, fields: true },
   });
   const local = rows.flatMap((row) => {
-    if (!isRecordType(row.type) || !isLinkableReferenceType(row.type)) return [];
+    if (!isRecordType(row.type) || !isLinkableReferenceType(row.type) || !canUseGlossaryTermOnUnsupportedRelationship(row.type)) {
+      return [];
+    }
     let fields: Record<string, unknown> = {};
     try {
       const parsed = JSON.parse(row.fields) as unknown;
@@ -440,7 +450,13 @@ export async function listCodexEntries(db: DbOrTx, projectId: string): Promise<C
   const seen = new Set(local.map((entry) => entry.id));
   const shared = await listSeriesSharedRecords(db, projectId);
   for (const item of shared) {
-    if (seen.has(item.record.id) || !isLinkableReferenceType(item.record.type)) continue;
+    if (
+      seen.has(item.record.id) ||
+      !isLinkableReferenceType(item.record.type) ||
+      !canUseGlossaryTermOnUnsupportedRelationship(item.record.type)
+    ) {
+      continue;
+    }
     seen.add(item.record.id);
     local.push({ id: item.record.id, title: item.record.title, aliases: aliasesOf(item.record.fields) });
   }
@@ -457,8 +473,10 @@ export interface WorldIndexEntry {
 export async function listWorldIndex(db: DbOrTx, projectId: string): Promise<WorldIndexEntry[]> {
   const [local, shared] = await Promise.all([listRecords(db, projectId), listSeriesSharedRecords(db, projectId)]);
   return [
-    ...local.filter((record) => isWorldType(record.type)).map((record) => ({ record, home: null })),
-    ...shared.filter((item) => isWorldType(item.record.type)).map((item) => ({ record: item.record, home: item.home })),
+    ...local.filter((record) => isWorldType(record.type) && record.type !== "glossary_term").map((record) => ({ record, home: null })),
+    ...shared
+      .filter((item) => isWorldType(item.record.type) && item.record.type !== "glossary_term")
+      .map((item) => ({ record: item.record, home: item.home })),
   ];
 }
 

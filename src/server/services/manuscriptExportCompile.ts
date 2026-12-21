@@ -101,7 +101,7 @@ export async function buildManuscriptExportContext(
   ]);
   const glossaryAppendix = options.betaReader?.glossaryAppendix
     ? glossaryRows
-        .filter((row) => !isManuscriptType(row.type))
+        .filter((row) => !isManuscriptType(row.type) && row.type !== "glossary_term")
         .map((row) => ({ title: row.title, body: shortReferenceBody(row.body) }))
         .filter((row) => row.body.trim().length > 0)
     : undefined;

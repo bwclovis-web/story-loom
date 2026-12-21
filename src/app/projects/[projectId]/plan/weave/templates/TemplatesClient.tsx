@@ -5,12 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { IssueList } from "@/components/IssueList";
 import type { Issue } from "@/domain/issues";
-import {
-  WEAVE_VIEW_KINDS,
-  WEAVE_VIEW_LABELS,
-  type WeaveTemplateView,
-  type WeaveViewKind,
-} from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
+import type { WeaveTemplateView } from "@/server/services/weaveService";
 import { WEAVE } from "@/ui/labels";
 import {
   applyWeaveTemplateAction,

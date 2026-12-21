@@ -1,4 +1,5 @@
 import {
+  BookMarked,
   BookOpen,
   Calendar,
   CalendarDays,
@@ -20,6 +21,7 @@ import type { WorldDestinationKey } from "@/ui/worldDestinations";
 
 const DESTINATION_ICONS: Record<WorldDestinationKey, LucideIcon> = {
   references: BookOpen,
+  glossary: BookMarked,
   relationships: Waypoints,
   maps: Map,
   boards: LayoutGrid,

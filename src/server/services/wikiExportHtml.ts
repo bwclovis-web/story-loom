@@ -257,7 +257,7 @@ export function buildWikiPageHtml(
   const { record } = bundle;
   const typeLabel = RECORD_TYPE_LABELS[record.type as RecordType] ?? record.type;
   let infoboxHtml = "";
-  if (isLinkableReferenceType(record.type as RecordType)) {
+  if (isLinkableReferenceType(record.type as RecordType) && record.type !== "glossary_term") {
     const model = buildReferenceInfobox({
       projectId: "",
       record,

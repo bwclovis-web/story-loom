@@ -837,3 +837,162 @@ These notes remain unverified.
 - Confirmed series membership and reference availability stay authoritative.
 - First-class obligations and new persistence models stay deferred.
 - Narravell redesign remains frozen.
+
+## Temporal Planning and Calendar Expansion
+
+Recorded on 2026-12-21 as a documentation-only refinement of backlog v3.1, authorized by t73u. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. It records a functional enhancement initiative for the existing StoryEvent, WorldCalendar, manuscript story-time, continuity, backup, and assistant-timeline architecture. Runtime completion remains unverified.
+
+This recording does not by itself authorize schema change, dependency change, data migration, a competing timeline worktree, Narravell redesign, or unfinished A3 knowledge writes. Locked ADRs stay. t73u separately authorized completing this recording and proceeding with the earliest independently implementable calendar and timeline enhancement when no genuine architectural decision remains.
+
+Coverage evidence is source-level on published `main` `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. Application commit `11e14524dbf2cb0f9956c6b20d7a522a15cedb12`. Timeline and calendar application source is unchanged from original audit HEAD `9ae81e3` to that published baseline. Source support is not a runtime pass. The author database was not opened.
+
+### Ownership
+
+Reuse existing authoritative StoryEvent architecture. Do not create a competing timeline event store.
+
+- SL2-011 (P1, A/B) owns cross-book chronology and historical states (ADR-056 through ADR-061). TPCE chronology embellishments stay on this package. ADR-062, ADR-063, and ADR-064 remain locked Part 5 architecture; this recording does not widen SL2-011 to absorb them.
+- SL2-004 (P0, A/B) owns narrative histories and shared context resolution (ADR-020, ADR-031, ADR-032, ADR-051). Parallel histories wait here.
+- SL2-019 (P2, B) owns calendar and story-point pickers. Calendar views and pickers stay here. ADR-063 custom calendars stay with that package and SL2-011 as already recorded.
+- SL2-003 owns authority and planned-versus-established separation (ADR-061, ADR-065).
+- SL2-012 owns planned-versus-written comparison.
+- SL2-002 and A4 own Weave. Chronological views are not a Weave chronology (ADR-006, ADR-022).
+- SL2-009, SL2-010, SL2-015, and A3 own revelation, knowledge, and spoiler isolation (ADR-033, ADR-035). TPCE must not write knowledge fields.
+- SL2-001 owns confirmed series membership (ADR-006, ADR-007). Availability is not knowledge.
+- SL2-006 owns character identity and variants. Alternate-timeline counterparts stay identity, not a second event history.
+- SL2-007 owns backup, restore, and later persistence. WP7f currently owns backup/restore files.
+- SL2-005 owns manuscript lifecycle surfaces that host story-time anchors.
+- SL2-024 and SL2-025 own later movement and journey visualization. Travel-time findings must not invent those packages early.
+- SL2-028 and SL2-029 own presentation consistency and keyboard access.
+- SL2-038 owns configurable profile definitions. Event profiles, if later authorized, would reuse that pattern without moving World profile ownership.
+
+Manuscript order, series order, story chronology, knowledge chronology, and planned revelation stay distinct. Never infer chronology from manuscript or series order.
+
+### Coverage classification
+
+| ID | Requirement | Coverage | Embellish rather than rebuild | Owner and ADRs |
+|---|---|---|---|---|
+| TPCE-01 | Timeline presentation and multiple lanes | Partially implemented | Existing event list, draft filter, keyboard list, and character/faction/location board | SL2-011, SL2-028, SL2-029; ADR-056 |
+| TPCE-02 | Calendar views | Partially implemented | Existing calendar definition, festival labels, weekday math, and map-pin era filter. Month/year views are the earliest no-schema embellishment | SL2-019, SL2-011; ADR-063 |
+| TPCE-03 | Custom calendar definitions | Implemented and published as one calendar per project | Months, eras, weekdays, intercalaries, leap rules, festivals | SL2-011, SL2-019; ADR-063 |
+| TPCE-04 | Exact, approximate, and relative dates | Partially implemented | Empty time stays unknown. Free-text time and complete structured dates exist. Order edges supply relative before/after | SL2-011; ADR-057 |
+| TPCE-05 | Event durations and ranges | Genuine functional gap | Point events and manuscript `at`/`before`/`after` anchors exist. No event end or duration | SL2-011; ADR-059 |
+| TPCE-06 | Epochs, eras, and historical periods | Partially implemented | Calendar eras, offsets, and countdown eras exist. Named historical periods distinct from eras do not | SL2-011; ADR-063 |
+| TPCE-07 | Alternative calendar systems and synchronization | Partially implemented | One custom calendar per project. No second calendar, conversion, or synchronization | SL2-011, SL2-019; ADR-063 |
+| TPCE-08 | Recurring events, seasons, festivals, and celestial cycles | Partially implemented | Festival spans label dates. Recurrence, seasons, and celestial cycles are absent | SL2-011; ADR-056, ADR-063 |
+| TPCE-09 | Character-specific chronology and age calculations | Partially implemented | Character lanes, keyword birth heuristic, whole-year ages, before-birth warnings, Historical State Viewer | SL2-011, SL2-006; ADR-056, ADR-057 |
+| TPCE-10 | Parallel realities and alternate timelines | Existing backlog / deferred | No NarrativeHistory store. Variants are identity, not event histories. Draft scope is editorial | SL2-004, SL2-006; ADR-019, ADR-031, ADR-058 |
+| TPCE-11 | Series-wide and book-specific chronology | Partially implemented | Events and calendars are book-local. Series order stays independent. No series timeline host | SL2-011, SL2-001, SL2-004; ADR-006, ADR-007, ADR-056 |
+| TPCE-12 | Event dependencies and causality | Partially implemented | Earlier/later constraints and cycle refusal exist. Simultaneous and causal links do not | SL2-011; ADR-057, ADR-062 |
+| TPCE-13 | Travel-time consistency | Partially implemented | Same-date different-place warnings exist. No travel duration or route | SL2-011, SL2-024, SL2-025; ADR-062 |
+| TPCE-14 | Planned versus realized events | Partially implemented | `planned` flag, evidence kinds, and drafting omissions exist. No timeline comparison view | SL2-012, SL2-003, SL2-011; ADR-061, ADR-022 |
+| TPCE-15 | Weave and manuscript integration | Partially implemented | Reveal links, manuscript anchors, evidence, and Write navigation exist. No Weave-to-event association | SL2-011, SL2-002, SL2-005; ADR-022, ADR-060 |
+| TPCE-16 | Character knowledge and reader revelation | Partially implemented | Reveal links and assistant reveal queries exist. Knowledge remains on character/world resolvers. A3 remainder waits | SL2-009, SL2-010, SL2-004, SL2-015; ADR-033, ADR-035, ADR-060 |
+| TPCE-17 | Structured event profiles | Genuine functional gap | Title, summary, time, places, scenes, evidence, and order exist. No event profile overlay | SL2-011, SL2-038; ADR-056 |
+| TPCE-18 | Filtering, saved views, and timeline comparison | Partially implemented | Draft and lane filters exist. Saved views and chronology comparison do not | SL2-011, SL2-019; ADR-056 |
+| TPCE-19 | Continuity warnings and advisory findings | Partially implemented | `timeline_order`, `timeline_cycle`, board warnings, and date-versus-order notes exist. Findings never auto-repair | SL2-011; ADR-062 |
+| TPCE-20 | Revision history and temporal change previews | Partially implemented | Concurrency revision, audit, and pinned evidence exist. Event Revision history and calendar-save preview do not | SL2-007, SL2-011; ADR-017, ADR-064 |
+| TPCE-21 | Timeline and calendar exports | Partially implemented | Workspace backup carries current rows. No dedicated chronology export | SL2-007, SL2-011 |
+| TPCE-22 | Recovery compatibility for current event and calendar rows | Partially implemented | Format v1/v2 optional arrays and ID remap exist. New fields would need a later format decision | SL2-007; ADR-064 |
+| TPCE-23 | Assistant-context integration | Partially implemented | Read-only place, reveal, before-manuscript, and chapter-sequence tools exist. Structured dates and A3 spoiler isolation are incomplete | SL2-015, SL2-011, SL2-004; ADR-032, ADR-070 |
+| TPCE-24 | Event lifecycle, Trash, and dependency protection | Genuine functional gap | No author delete or Trash for events. Project permanent deletion removes them. Calendar save clears all structured dates | SL2-007, SL2-011; ADR-064 |
+| TPCE-25 | Preserve five-order separation and A3/A4 boundaries | Existing architectural requirement | Source and Help already distinguish the five orders. Later TPCE work must keep that separation and must not duplicate A3 or A4 | SL2-004, SL2-011, SL2-002, SL2-009, SL2-010; ADR-006, ADR-035, ADR-060 |
+
+### Existing capability inventory
+
+Published main already provides:
+
+- Authoritative `StoryEvent` identity with planned flag, draft scope, free-text time, and optional complete structured dates.
+- Explicit earlier/later order, cycle refusal, and unresolved pairs.
+- Reveal links distinct from occurrence and from manuscript story-time anchors.
+- Revision-pinned evidence with stale marking.
+- One custom calendar per project, including eras, festivals, intercalaries, weekdays, and leap rules.
+- Timeline board lanes for characters, factions, and locations, with advisory warnings and heuristic ages.
+- Continuity findings for reveal-order differences and constraint cycles.
+- Assistant read-only timeline queries.
+- Backup and restore of current calendar and event graphs.
+- Character and world story-point resolution that reuses event IDs and order edges.
+
+Living World Profile `calendar_date` fields are adjacent date storage, not a second event store.
+
+### Genuine gaps
+
+- Durations, ranges, and interval boundaries.
+- Precision and structured relative dates.
+- Recurrence and distinct occurrences.
+- Multiple calendars and explicit conversion.
+- Narrative histories.
+- Series-wide chronology and cross-book event applicability.
+- Causal links distinct from temporal order.
+- Travel-time model.
+- Structured event profiles.
+- Saved views and timeline comparison.
+- Event revision history, calendar-save preview, and event Trash.
+- Dedicated chronology export.
+- Dedicated SL2-019 calendar and story-point pickers.
+
+### Architectural dependencies
+
+- Locked Part 5 ADRs stay. No ADR amendment is proposed by this recording.
+- A3 owns unfinished knowledge, revelation, and spoiler semantics. TPCE must not invent those semantics.
+- A4 owns remaining Weave slices. TPCE must not expand Weave persistence.
+- A1 membership stays the sibling key. Series chronology listing, if later authorized, must use `listSeriesBookProjects`.
+- A2 identity stays the character key. Age and lanes must cite stable record IDs.
+- SL2-007 / WP7f own recovery. New persisted fields need a later format and restore contract.
+- SL2-019 stays the picker package. A month view is not a new SL2 package.
+
+### Persistence and recovery implications
+
+Current persisted temporal model:
+
+- One `WorldCalendar` per project, with child definition rows.
+- `StoryEvent` point dates and free-text time.
+- Join rows for locations, scenes, order, and evidence.
+- `ManuscriptStoryAnchor` per manuscript record.
+- Backup formats v1 and v2 already carry these optional arrays.
+
+No new persistence is required for read-only presentation, filtering, calendar month/year views computed from existing definitions, Markdown chronology export, or clearer display of existing warnings.
+
+New persistence would be required for durations, precision, relative structured dates, recurrence, multiple calendars, histories, series-scoped events, causal links, travel times, event profiles, saved views, event Trash, and event Revision history.
+
+### Recommended bounded implementation slices
+
+These slices remain sequencing notes. Later slices stay unauthorized until separately named.
+
+1. **TPCE-S0 documentation recording.** This section.
+2. **TPCE-S1a read-only calendar month/year view.** Compute a month or year view from the existing `WorldCalendar` and `calendarYearSlots`. No schema, no writes, no export-route work, no series merge, no calendar-save change.
+3. **TPCE-S1b timeline list filters and warning display.** Filters on already loaded fields, plus clearer display of existing advisory warnings. Independent of S1a.
+4. **TPCE-S1c Markdown chronology export.** Later, and only after export-route ownership is confirmed.
+5. **TPCE-S2 calendar-save preview.** Show which events would lose structured dates before save. Preservation of still-valid dates needs an author decision.
+6. **TPCE-S3 series read-only chronology listing.** After confirmed membership listing, show sibling book events without merging stores or inferring order from series position.
+7. **TPCE-S4 persistence specification.** Durations, precision, recurrence, multi-calendar conversion, event Trash, and recovery. Schema unauthorized until accepted.
+8. **TPCE-S5 A3-dependent knowledge/revelation views.** Wait for accepted A3 contracts.
+9. **TPCE-S6 histories, travel-time, and journey visualization.** Wait for SL2-004 histories and SL2-024/SL2-025.
+
+Do not, in an earliest slice: add duration columns, write knowledge fields, create histories, share calendars across books, delete events, or change backup format.
+
+### Later open questions
+
+These questions stay open. They do not block TPCE-S1a.
+
+1. Whether calendar save should keep clearing all structured dates, preview only, or preserve still-valid dates.
+2. Whether story events should enter Trash, and what dependency preview is required.
+3. Whether one calendar per project remains sufficient, or multiple calendars and conversion are in TPCE scope.
+4. Whether series-wide chronology is a read-only listing of book events or a later shared-event model under SL2-011.
+5. Whether approximate dates stay free text, or structured precision is required.
+6. Whether birth/age should remain a keyword heuristic or become an explicit event role.
+7. Whether dedicated chronology export is in a first implementation slice.
+8. How later TPCE Help and labels will be lead-reconciled.
+9. Whether TPCE stays a later B-priority embellishment of SL2-011 / SL2-019, or receives a nearer functional priority without adding an SL2 package.
+
+### Acceptance notes
+
+These notes remain unverified.
+
+- Existing StoryEvent and WorldCalendar stores stay authoritative.
+- No competing timeline event store is introduced.
+- Five-order separation stays.
+- Manuscript and series order never become fictional chronology.
+- Warnings stay advisory.
+- A3 knowledge and revelation semantics are not invented.
+- A4 Weave ownership stays.
+- Narravell redesign remains frozen.

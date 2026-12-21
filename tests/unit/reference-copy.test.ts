@@ -51,5 +51,7 @@ describe("reference copy domain", () => {
     expect(isCopyableWorldReferenceType("worldbuilding")).toBe(true);
     expect(isCopyableWorldReferenceType("manuscript_chapter")).toBe(false);
     expect(isCopyableWorldReferenceType("manuscript_scene")).toBe(false);
+    expect(isCopyableWorldReferenceType("glossary_term")).toBe(false);
+    expect(isCopyableWorldReferenceType("rules_glossary")).toBe(true);
   });
 });

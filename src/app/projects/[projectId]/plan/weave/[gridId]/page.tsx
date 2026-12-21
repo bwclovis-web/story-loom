@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ProjectPageHeader } from "@/components/library/ProjectPageHeader";
-import { isLinkableReferenceType, isManuscriptType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
+import { isManuscriptType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
 import { getDb } from "@/server/db";
 import { readWriteDraftCookie, resolveWriteDraftId } from "@/server/draftSelection";
 import { listManuscriptDrafts } from "@/server/services/draftService";
@@ -64,10 +64,6 @@ export default async function WeaveGridPage({
   const manuscriptChoices = records
     .filter((r) => isManuscriptType(r.type) && r.type !== "scene_note")
     .map((r) => ({ id: r.id, title: r.title, typeLabel: RECORD_TYPE_LABELS[r.type] }));
-  const worldChoices = records
-    .filter((r) => isLinkableReferenceType(r.type))
-    .map((r) => ({ id: r.id, title: r.title, typeLabel: RECORD_TYPE_LABELS[r.type] }));
-
   const tree = buildManuscriptTree(nav);
   const manuscriptChapters: PlotGridChapter[] = [];
   let sceneIndex = 0;
@@ -172,7 +168,6 @@ export default async function WeaveGridPage({
           manuscriptChoices={manuscriptChoices}
           manuscriptChapters={manuscriptChapters}
           otherDraftRowByRecordId={otherDraftRowByRecordId}
-          worldChoices={worldChoices}
           seriesBeats={seriesBeats}
           continuityByRecord={continuityByRecord}
           hideLayoutToggle

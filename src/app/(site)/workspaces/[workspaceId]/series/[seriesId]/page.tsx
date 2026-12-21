@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HelpHint } from "@/components/HelpHint";
+import { EditorialSeriesPanel } from "@/components/series/EditorialSeriesPanel";
 import { SeriesBookList } from "@/components/series/SeriesBookList";
 import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
@@ -81,6 +82,7 @@ export default async function SeriesOrderPage({
           <h2 id="series-order-books">{SERIES_ORDER.booksHeading}</h2>
           <SeriesBookList workspaceId={view.workspaceId} seriesId={view.seriesId} members={view.members} />
         </section>
+        <EditorialSeriesPanel db={getDb()} workspaceId={view.workspaceId} seriesId={view.seriesId} />
         {view.members.length > 0 ? (
           <section aria-labelledby="series-detach-previews">
             <h2 id="series-detach-previews">{SERIES_DETACH.heading}</h2>

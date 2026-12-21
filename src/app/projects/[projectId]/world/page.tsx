@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CanonBadge } from "@/components/Badges";
 import { LandingHeader } from "@/components/library/LandingHeader";
 import { OverflowDisclosure } from "@/components/shell/OverflowDisclosure";
@@ -145,6 +145,9 @@ export default async function WorldPage({
     flat[key] = Array.isArray(value) ? value[0] : value;
   }
   let query = parseWorldHubQuery(flat);
+  if (query.type === "glossary_term") {
+    redirect(`/projects/${encodeURIComponent(projectId)}/world/glossary`);
+  }
   const collectionId = flat.collection?.trim() || null;
   const db = getDb();
   const base = `/projects/${encodeURIComponent(projectId)}`;
@@ -156,7 +159,7 @@ export default async function WorldPage({
       ? searchProjectRecords(db, {
           projectId,
           query: query.q,
-          types: [...WORLD_TYPES],
+          types: WORLD_TYPES.filter((type) => type !== "glossary_term"),
           includeManuscript: false,
           includeSeriesBible: true,
         })
@@ -183,6 +186,9 @@ export default async function WorldPage({
   if (activeCollection && !discoveryActive && !query.q) {
     query = worldHubQueryFromCollectionFilter(activeCollection.filter);
     restoredCollectionView = Boolean(activeCollection.filter.view);
+  }
+  if (query.type === "glossary_term") {
+    redirect(`/projects/${encodeURIComponent(projectId)}/world/glossary`);
   }
   // Explicit URL view wins; then a collection’s saved view; then cookie; then Cards.
   if (urlView) {
@@ -282,7 +288,7 @@ export default async function WorldPage({
     ? `${base}/world/new?category=${encodeURIComponent(query.category)}${
         query.subcategory ? `&subcategory=${encodeURIComponent(query.subcategory)}` : ""
       }`
-    : query.type
+    : query.type && query.type !== "glossary_term"
       ? `${base}/world/new?type=${encodeURIComponent(query.type)}`
       : `${base}/world/new`;
   const categoryForCreate = query.category ? getTaxonomyCategory(query.category) : null;

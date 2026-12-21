@@ -1,15 +1,26 @@
 import { WorldToolHeader } from "@/components/world/WorldToolHeader";
 import { getDb } from "@/server/db";
-import { loadWorldCalendar } from "@/server/services/worldCalendarService";
+import { calendarDefs, loadWorldCalendar } from "@/server/services/worldCalendarService";
 import { WORLD } from "@/ui/labels";
 import { worldSurfaceCrumbs } from "@/ui/worldDestinations";
+import { parseCalendarBrowseQuery } from "@/world/calendarView";
+import { WorldCalendarBrowse } from "./WorldCalendarBrowse";
 import { WorldCalendarForm } from "./WorldCalendarForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function WorldCalendarPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function WorldCalendarPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ projectId: string }>;
+  searchParams: Promise<{ view?: string; era?: string; year?: string; slot?: string }>;
+}) {
   const { projectId } = await params;
+  const query = await searchParams;
   const calendar = await loadWorldCalendar(getDb(), projectId);
+  const defs = calendarDefs(calendar);
+  const selection = parseCalendarBrowseQuery(query, defs);
   return (
     <>
       <WorldToolHeader
@@ -18,6 +29,7 @@ export default async function WorldCalendarPage({ params }: { params: Promise<{ 
         title={WORLD.worldCalendar}
         lead={WORLD.worldCalendarLead}
       />
+      <WorldCalendarBrowse projectId={projectId} calendar={calendar} defs={defs} selection={selection} />
       <WorldCalendarForm projectId={projectId} calendar={calendar} />
     </>
   );

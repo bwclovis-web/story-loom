@@ -103,7 +103,7 @@ export async function addReadingPin(
     const available = await resolveAvailableReference(tx, projectId, recordId);
     if (!available) throw rejected(`Record ${recordId} does not exist in this project.`, recordId);
     const record = available.record;
-    if (!isLinkableReferenceType(record.type)) {
+    if (!isLinkableReferenceType(record.type) || record.type === "glossary_term") {
       const label = isRecordType(record.type) ? RECORD_TYPE_LABELS[record.type] : record.type;
       throw rejected(`A ${label} cannot be pinned as reading context.`, recordId);
     }

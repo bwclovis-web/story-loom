@@ -113,6 +113,19 @@ export function RestoreClient() {
               <Link href={`/projects/${p.id}`}>{p.title}</Link>{" "}
             </span>
           ))}
+          {outcome.unresolvedEditorialCitations.length > 0 ? (
+            <div>
+              {BACKUP.unresolvedEditorialCitations}
+              <ul>
+                {outcome.unresolvedEditorialCitations.map((row) => (
+                  <li key={`${row.kind}-${row.id}`}>
+                    {row.kind} {row.id}
+                    {row.preferenceId ? ` citing ${row.preferenceId}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </Banner>
       ) : null}
       {outcome && !outcome.ok ? (

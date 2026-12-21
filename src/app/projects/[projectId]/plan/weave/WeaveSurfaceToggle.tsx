@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/Atoms/Button";
-import { WEAVE_SURFACES, type WeaveSurface } from "@/server/services/weaveService";
+import { WEAVE_SURFACES, type WeaveSurface } from "@/domain/weave";
 import { WEAVE } from "@/ui/labels";
 import { setWeavePreferredSurfaceAction } from "./actions";
 

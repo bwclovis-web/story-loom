@@ -1,4 +1,5 @@
-import { isLinkableReferenceType, isManuscriptType, type RecordType } from "@/domain/recordTypes";
+import { canCreateManuscriptReferenceLink } from "@/domain/referenceCapabilities";
+import { isManuscriptType, type RecordType } from "@/domain/recordTypes";
 import { isRecordRelationEndpoint } from "@/world/recordRelations";
 import { worldbuildingKindFromFields } from "@/world/worldKinds";
 
@@ -48,7 +49,7 @@ export function linkingTargetIneligibleReason(input: {
   if (input.operation === "explicit-link") {
     if (!canCreateSimpleReferenceLink(input.source.type, input.source.fields)) return "source-cannot-link";
     if (isManuscriptType(input.source.type)) {
-      if (!isLinkableReferenceType(input.target.type)) return "manuscript-target";
+      if (!canCreateManuscriptReferenceLink(input.target.type)) return "manuscript-target";
       if (input.target.home || input.target.projectId !== input.viewingProjectId) return "manuscript-same-project";
       return null;
     }

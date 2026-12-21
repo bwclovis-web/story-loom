@@ -215,7 +215,7 @@ describe("legacy fixture: unsafe packages are refused", () => {
     expect(codes(await applyChangePackage(t.db, text(L.files.unsupportedVersion), target))).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     const fixture = json<WorkspaceBackupV1>(L.files.fullBackup);
-    const future = await validateWorkspaceBackup(t.db, { ...fixture, formatVersion: 3 }, { idStrategy: "remap" });
+    const future = await validateWorkspaceBackup(t.db, { ...fixture, formatVersion: 4 }, { idStrategy: "remap" });
     expect(future.issues.map((i) => i.code)).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     const { checksum: _c, ...body } = fixture;

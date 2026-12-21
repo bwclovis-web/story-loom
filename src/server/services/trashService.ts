@@ -7,6 +7,12 @@ import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { deleteRecordRowsInTx, deleteTrashedRecordsInTx, planTrashedRecordDeletion } from "./mutationService";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
+import {
+  deleteProjectOwnedEditorialRowsInTx,
+  deleteSeriesOwnedEditorialRowsInTx,
+  deleteWorkspaceEditorialStoreInTx,
+  previewSeriesEditorialDeletion,
+} from "./editorialVocabularyService";
 import { LIVE_PROJECT } from "./trashFilters";
 
 /*
@@ -513,6 +519,7 @@ async function deleteProjectRowsInTx(tx: Tx, projectId: string) {
     records.map((r) => r.id),
   );
   await tx.dictionaryEntry.deleteMany({ where: { projectId } });
+  await deleteProjectOwnedEditorialRowsInTx(tx, projectId);
   await tx.changePackage.deleteMany({ where: { projectId } });
   await tx.auditEntry.deleteMany({ where: { projectId } });
   await tx.source.deleteMany({ where: { projectId } });
@@ -613,6 +620,7 @@ async function deleteWorkspaceRowsInTx(tx: Tx, workspaceId: string) {
   const projects = await tx.project.findMany({ where: { workspaceId }, select: { id: true } });
   for (const p of projects) await deleteProjectRowsInTx(tx, p.id);
   await tx.dictionaryEntry.deleteMany({ where: { workspaceId } });
+  await deleteWorkspaceEditorialStoreInTx(tx, workspaceId);
   await tx.workspace.delete({ where: { id: workspaceId } });
 }
 
@@ -663,6 +671,7 @@ export async function deleteFromTrash(db: Db, target: DeleteTarget, options: Del
           counts.projects += 1;
         }
         for (const seriesId of plan.seriesIds) {
+          await deleteSeriesOwnedEditorialRowsInTx(tx, seriesId);
           await tx.series.delete({ where: { id: seriesId } });
           counts.series += 1;
         }

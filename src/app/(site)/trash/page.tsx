@@ -5,6 +5,8 @@ import { Banner } from "@/components/ui/Banner";
 import { RECORD_TYPE_LABELS } from "@/domain/recordTypes";
 import { getDb } from "@/server/db";
 import { listTrash, describeDeleteCounts } from "@/server/services/trashService";
+import { previewSeriesEditorialDeletion } from "@/server/services/editorialVocabularyService";
+import { EDITORIAL } from "@/ui/labels";
 import { seriesRestorePath } from "@/domain/seriesTrash";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { NAV, SERIES_TRASH, SHELL, TRASH } from "@/ui/labels";
@@ -52,7 +54,13 @@ function BackupNote() {
 
 export default async function TrashPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const query = await searchParams;
-  const trash = await listTrash(getDb());
+  const db = getDb();
+  const trash = await listTrash(db);
+  const editorialPreviews = new Map(
+    await Promise.all(
+      trash.series.map(async (series) => [series.id, await previewSeriesEditorialDeletion(db, series.id)] as const),
+    ),
+  );
   const isEmpty = !trash.workspaces.length && !trash.projects.length && !trash.series.length && !trash.records.length;
 
   return (
@@ -121,6 +129,37 @@ export default async function TrashPage({ searchParams }: { searchParams: Promis
                   ) : (
                     <p className="small">{SERIES_TRASH.deleteEmpty}</p>
                   )}
+                  {(() => {
+                    const preview = editorialPreviews.get(series.id);
+                    if (!preview || (preview.seriesOwned.length === 0 && preview.survivingCitations.length === 0)) {
+                      return null;
+                    }
+                    return (
+                      <div className="small">
+                        <p>{EDITORIAL.deletionPreview}</p>
+                        {preview.seriesOwned.length > 0 ? (
+                          <>
+                            <p>{EDITORIAL.deletionOwned}</p>
+                            <ul>
+                              {preview.seriesOwned.map((row) => (
+                                <li key={`${row.kind}-${row.id}`}>{row.label}</li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : null}
+                        {preview.survivingCitations.length > 0 ? (
+                          <>
+                            <p>{EDITORIAL.deletionSurviving}</p>
+                            <ul>
+                              {preview.survivingCitations.map((row) => (
+                                <li key={`${row.kind}-${row.id}`}>{row.label}</li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="trash-actions">
                   <ButtonLink href={seriesRestorePath(series.id)} variant="secondary" size="sm">

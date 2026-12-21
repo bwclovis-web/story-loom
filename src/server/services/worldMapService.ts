@@ -339,7 +339,7 @@ export async function createWorldMap(
     const availableImage = await resolveAvailableImage(tx, projectId, input.imageId);
     if (!availableImage) throw rejected("That image is not available in this project.");
     const host = await resolveAvailableReference(tx, projectId, availableImage.recordId);
-    if (!host || !isLinkableReferenceType(host.record.type)) {
+    if (!host || !isLinkableReferenceType(host.record.type) || host.record.type === "glossary_term") {
       throw rejected("Maps use an image from a reference document.");
     }
     return persistMap(
@@ -784,7 +784,7 @@ async function resolvePinLinks(tx: Tx, projectId: string, mapId: string, input: 
   if (recordId) {
     const available = await resolveAvailableReference(tx, projectId, recordId);
     if (!available) throw rejected("That place is not available in this book.", recordId);
-    if (!isLinkableReferenceType(available.record.type)) {
+    if (!isLinkableReferenceType(available.record.type) || available.record.type === "glossary_term") {
       throw rejected("Only reference records can be pinned on a map.", recordId);
     }
     recordTitle = available.record.title;

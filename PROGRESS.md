@@ -1,5 +1,37 @@
 # Progress
 
+## Combined candidate Weave picker glossary listing correction (Dec 21, 2026)
+
+- Isolated correction in `local/integration-next-release` on branch `integration/next-release`. The Weave picker now loads citation-eligible types through the existing reference picker action, so glossary terms stay available to search and the generic picker and stay off Weave citation listing. `addWeaveBeatWorldRef` still refuses a glossary term. This note does not accept the combined candidate, merge, publish, or deploy.
+
+## Manuscript sensory analysis candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/spec-mra-sensory` on branch `spec/mra-sensory` from baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. This note does not accept the candidate, complete MRA, change schema, merge, publish, or deploy.
+- **Sensory analysis** is a local read-only report on saved chapters and scenes for the active Write draft. It counts sight, sound, smell, taste, touch, temperature, internal sensation, and proprioception, with density and manuscript, chapter, and scene distribution. Occurrence links pin the saved revision and saved-body identity. A later save, or a coalesced autosave that rewrites the saved text in place, marks the link stale and does not apply old offsets. Sensory navigation selects the passage without opening Style check. Author-defined categories stay deferred. Results are approximate lexical classification, not defects, and there is no sensory quota.
+
+## TPCE-S1a read-only calendar month and year view (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-tpce` on branch `impl/tpce` from published baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. The World calendar page now shows read-only year and month views computed from the existing `WorldCalendar` and `calendarYearSlots`. The views do not write dates, change story-event order, or follow manuscript order.
+- No schema change, duration columns, knowledge writes, event Trash, competing event store, or backup-format change. Calendar save still clears structured dates. Help and labels document the new views. This note does not accept the candidate, complete TPCE, SL2-011, or SL2-019, merge, publish, or deploy.
+- Review correction: Month view lists days in order when no weekdays are named, and does not invent a seven-day week. Named weekdays still follow `weekStartOffset`. A missing or invalid year opens year 1, the calendar form sample year.
+
+## SL2-008 minimum structured glossary candidate (Dec 21, 2026)
+
+- Isolated implementation in `local/impl-sl2-008-glossary` on branch `impl/sl2-008-glossary` from baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. Dedicated glossary create, edit, approve, trash, and restore write `glossary_term` records through `mutationService`. Search, filters, and alphabetical navigation live on the World glossary host. This note does not accept the candidate, complete SL2-008, A-G11, A5, or B2, change SQLite schema, merge, publish, or deploy.
+- Glossary terms stay out of generic create forms, Markdown import, generic copy, assistant proposals, new manuscript links, and the beta-reader appendix. `isLinkableReferenceType` remains true for `glossary_term`. Backup, restore, sync, and change-package enums know the new type. Restore remaps `fields.glossaryTerm` citations or refuses before writing, and refuses unauthorized glossary relationship rows.
+- Help describes glossary terms on the dedicated glossary host, not as World hub document types or generic create/import types. Restore refuses a missing, non-object, or unsupported `fields.glossaryTerm` payload before writing. Approve and Trash on the glossary form show a refused action in the existing error banner.
+- World hub document-type filters omit glossary terms. A World hub or New reference request for `type=glossary_term` opens the dedicated glossary host.
+
+## Editorial vocabulary minimum useful release candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-editorial-vocabulary` on branch `impl/editorial-vocabulary` from published baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. This note does not accept the candidate, migrate the author database, publish, or deploy.
+- Authors can record project and confirmed-series avoid and preferred lists, exceptions, dismissals, and overuse thresholds. The Write tools occurrence report scans saved chapter and scene bodies and never rewrites prose. Portable format version 3 carries editorial arrays. Versions 1 and 2 stay readable and restore empty editorial lists when those arrays are absent.
+- Series deletion preview names series-owned editorial rows and surviving book citations. Restore reports unresolved editorial citations. A partial Series schema refuses series-level editorial vocabulary and does not fall back to the stored series name.
+
+## A4-S2 restore, detach, and Weave picker candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-a4-s2` on branch `impl/a4-s2` from baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. Version 2 restore accepts a Weave citation of a series-shared World record when the citing book and the record home share confirmed series membership. Same-book citations stay valid. Invalid, missing, book-scoped sibling, detached, or unconfirmed citations still refuse restore and write nothing. Detach preview classifies sibling Weave citations as blocking and same-book Weave citations as remaining valid. Leave-page labels say a blocking Weave citation stays until it is removed on Weave, Keep is the default, and this page does not delete Weave citations. Weave preview rows name the grid and beat when those titles exist. Weave cites records available to the current book through the accepted shared picker and `resolveAvailableReference`. No schema change. This note does not accept the candidate, complete A4, authorize A4-S3 through A4-S6, authorize ownership transfer, merge, publish, or deploy.
+
 ## Combined Series, A4-S1b, LWP collections, and A3 Slice 0 accepted and published (Dec 21, 2026)
 
 - Combined candidate `788b300e6e28919f96b416e49ebfd3b737877db61741a9bef9fbc77e13902ae5` is accepted and published with the already published A1 remaining WP7d and WP7f release. Application commit `11e1452`. Merge commit `7ca6fa9`. Isolated BUILD_ID `BM9BNiDmU6jZuygUp9DfQ`. Serial suite: 254 files / 1437 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. Disposable combined recovery passed. Isolated browser checks covered Series New book, Offices collection display, Weave setup/payoff membership wording, Help, character profile, and context export.

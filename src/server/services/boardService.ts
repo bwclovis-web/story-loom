@@ -375,7 +375,7 @@ export async function addRecordCard(
     await requireBoard(tx, projectId, boardId);
     const available = await resolveAvailableReference(tx, projectId, input.recordId);
     if (!available) throw rejected("That record is not available in this book.", input.recordId);
-    if (!isLinkableReferenceType(available.record.type)) {
+    if (!isLinkableReferenceType(available.record.type) || available.record.type === "glossary_term") {
       throw rejected("Only reference records can be placed on a board.", input.recordId);
     }
     const z = await nextZ(tx, boardId);

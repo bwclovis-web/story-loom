@@ -1,6 +1,7 @@
 import { newId } from "@/domain/ids";
 import { errorIssue } from "@/domain/issues";
-import { isLinkableReferenceType, isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
+import { canCreateManuscriptReferenceLink } from "@/domain/referenceCapabilities";
+import { isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
 import { isAuthorityStatus, type AuthorityStatus } from "@/domain/statuses";
 import { isUniqueConstraintError, type Db, type DbOrTx, type Tx } from "../db";
 import { writeAudit } from "./auditService";
@@ -109,7 +110,7 @@ async function linkInTx(tx: Tx, projectId: string, fromRecordId: string, toRecor
   if (!isManuscriptType(from.type)) {
     throw rejected("Only manuscript chapters and scenes can have linked references.", fromRecordId);
   }
-  if (!isRecordType(to.type) || !isLinkableReferenceType(to.type)) {
+  if (!isRecordType(to.type) || !canCreateManuscriptReferenceLink(to.type)) {
     const label = isRecordType(to.type) ? RECORD_TYPE_LABELS[to.type] : to.type;
     throw rejected(`A ${label} cannot be linked as a reference.`, toRecordId);
   }

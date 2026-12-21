@@ -195,7 +195,7 @@ export async function proposeExtractedFacts(
       where: { id: input.subjectRecordId, projectId, trashedAt: null },
       select: { id: true, title: true, type: true },
     });
-    if (!subject || !isRecordType(subject.type) || !isLinkableReferenceType(subject.type)) {
+    if (!subject || !isRecordType(subject.type) || !isLinkableReferenceType(subject.type) || subject.type === "glossary_term") {
       throw rejected("Facts belong on a reference record.", input.subjectRecordId);
     }
     const created: string[] = [];
@@ -545,7 +545,7 @@ export async function extractCandidateFactsFromSubject(
     where: { id: subjectRecordId, projectId, trashedAt: null },
     select: { id: true, title: true, type: true, body: true, fields: true },
   });
-  if (!subject || !isRecordType(subject.type) || !isLinkableReferenceType(subject.type)) {
+  if (!subject || !isRecordType(subject.type) || !isLinkableReferenceType(subject.type) || subject.type === "glossary_term") {
     throw rejected("Facts belong on a reference record.", subjectRecordId);
   }
   const statements: string[] = [];

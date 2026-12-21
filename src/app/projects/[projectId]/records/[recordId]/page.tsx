@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ProjectPageHeader } from "@/components/library/ProjectPageHeader";
+import { Banner } from "@/components/ui/Banner";
+import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { SeriesSharedRecord } from "@/components/world/SeriesSharedRecord";
 import { WritingProgressStrip } from "@/components/writing/WritingProgressStrip";
 import { ContentClassBadge, ProtectionBadge, RevisionBadge, StatusBadge } from "@/components/Badges";
@@ -67,12 +69,17 @@ import { listWeaveBeatsForManuscript } from "@/server/services/weaveService";
 import { DesignationLine } from "@/components/series/DesignationLine";
 import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { manuscriptEyebrow } from "@/ui/library";
-import { RECORD, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
+import { RECORD, SENSORY_ANALYSIS, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
 import { buildManuscriptTree, manuscriptIdsInBookOrder } from "@/ui/manuscriptTree";
 import { buildReferenceInfobox } from "@/world/referenceInfobox";
 import { crossRefsFor, type RecordCrossRefs } from "@/writing/crossRefs";
 import { splitOptionsFromTree } from "@/writing/splitPeers";
 import { parseStyleRangeQuery, styleCheckNameTerms } from "@/writing/styleCheck";
+import {
+  parseSensoryRangeQuery,
+  resolveSensoryOccurrenceSelection,
+  sensorySavedBodyIdentity,
+} from "@/writing/sensoryAnalysis";
 import { CrossRefsPanel } from "@/components/CrossRefsPanel";
 import { CompareSection, HistorySection, ProtectionSection, StatusSection, TrashSection, type InsideRecord } from "./RecordSections";
 import { ReferenceView } from "./ReferenceView";
@@ -93,6 +100,10 @@ export default async function RecordPage({
     case?: string;
     styleStart?: string;
     styleEnd?: string;
+    sensoryStart?: string;
+    sensoryEnd?: string;
+    sensoryRevision?: string;
+    sensoryBody?: string;
     canvas?: string;
     /** Reference workspace tab: document | profile | images | relationships | established */
     tab?: string;
@@ -107,9 +118,15 @@ export default async function RecordPage({
     if (e instanceof NotFoundError) return null;
     throw e;
   });
+  if (owned?.type === "glossary_term") {
+    redirect(`/projects/${encodeURIComponent(projectId)}/world/glossary/${encodeURIComponent(recordId)}`);
+  }
   if (!owned) {
     const shared = await getSeriesSharedRecord(db, projectId, recordId);
     if (!shared) notFound();
+    if (shared.record.type === "glossary_term") {
+      redirect(`/projects/${encodeURIComponent(projectId)}/world/glossary/${encodeURIComponent(recordId)}`);
+    }
     const crossEditing = query.edit === "cross";
     const [kindTemplates, spellingLanguage, spellChecker, dictionaryWords, explicitLinks] = await Promise.all([
       listWorldKindTemplates(db, shared.home.projectId),
@@ -251,6 +268,10 @@ export default async function RecordPage({
             });
           })()
         : null;
+    const sensoryNav = resolveSensoryOccurrenceSelection(parseSensoryRangeQuery(query), {
+      revision: record.currentRevision,
+      bodyIdentity: sensorySavedBodyIdentity(record.body),
+    });
     return (
       <>
         {chapterProgress ? (
@@ -258,6 +279,14 @@ export default async function RecordPage({
             <WritingProgressStrip projectId={projectId} progress={chapterProgress} showChapter compact />
           </div>
         ) : null}
+      {sensoryNav.stale ? (
+        <Banner tone="warn">
+          {SENSORY_ANALYSIS.stale}{" "}
+          <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/sensory`} variant="secondary" size="sm">
+            {SENSORY_ANALYSIS.reopen}
+          </ButtonLink>
+        </Banner>
+      ) : null}
       <WriteEditor
         key={record.id}
         projectId={projectId}
@@ -275,6 +304,7 @@ export default async function RecordPage({
         canvasBack={canvasBack}
         initialFind={query.find?.trim() ? { query: query.find.trim(), matchCase: query.case === "1" } : null}
         initialStyleRange={parseStyleRangeQuery(query)}
+        initialSensoryRange={sensoryNav.range}
         otherChaptersWords={bookWords ? sumWordCounts(bookWords, record.id) : null}
         spellingLanguage={spellingLanguage}
         spellChecker={spellChecker}

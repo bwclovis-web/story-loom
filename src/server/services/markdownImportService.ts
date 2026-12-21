@@ -30,7 +30,7 @@ import {
  * Imports never create or modify manuscript chapters.
  */
 
-export const IMPORTABLE_TYPES: readonly RecordType[] = STANDALONE_REFERENCE_TYPES;
+export const IMPORTABLE_TYPES: readonly RecordType[] = STANDALONE_REFERENCE_TYPES.filter((type) => type !== "glossary_term");
 const MARKDOWN_EXTENSIONS = /\.(md|markdown)$/i;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_FILES = 200;

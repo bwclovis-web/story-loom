@@ -1,4 +1,5 @@
 import { CHARACTER_DEVELOPMENT_KEY } from "@/domain/characterDevelopment";
+import { GLOSSARY_TERM_KEY, remapGlossaryTermFields } from "@/domain/glossaryTerm";
 import type { JsonObject, JsonValue } from "@/domain/json";
 import { WORLD_PROFILE_KEY } from "@/domain/worldProfile";
 
@@ -82,6 +83,9 @@ export function remapRecordFields(fields: JsonObject, map: ReadonlyMap<string, s
   const character = out[CHARACTER_DEVELOPMENT_KEY];
   if (character && typeof character === "object" && !Array.isArray(character)) {
     out[CHARACTER_DEVELOPMENT_KEY] = remapDeep(character, map);
+  }
+  if (GLOSSARY_TERM_KEY in out) {
+    return remapGlossaryTermFields(out, map);
   }
   return out;
 }

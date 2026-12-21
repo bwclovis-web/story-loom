@@ -57,8 +57,28 @@ describe("How to use help", () => {
     expect(helpText).not.toContain("reviewed removal, copy, remapping, or dedicated");
   });
 
+  it("keeps glossary terms off World hub document-type lists", () => {
+    expect(helpSource).toContain('t !== "glossary_term"');
+    expect(helpText).toContain("Glossary terms live on");
+    expect(helpText).toContain("not as hub document types");
+    expect(helpText).toContain("Glossary terms are created on");
+    expect(helpText).toContain("not from those generic create or import choices");
+  });
+
   it("documents deferred scene-location remapping", () => {
     expect(helpText).toContain("scene locations, and character-development JSON stay deferred");
     expect(helpText).toContain("A series-scoped relation can remap only when the copy is shared");
+  });
+
+  it("documents Weave picker citations and series-compatible restore", () => {
+    expect(helpSource).toContain("REFERENCE_PICKER.open");
+    expect(helpText).toContain("including a series-shared reference whose home is another confirmed member");
+    expect(helpText).toContain("Glossary terms stay on");
+    expect(helpText).toContain("are not listed or cited on");
+    expect(helpText).toContain("Restore accepts a Weave citation of a series-shared World record");
+    expect(helpText).toContain("Weave citations of another member are blocking");
+    expect(helpText).toContain("A blocking Weave citation is removed on that");
+    expect(helpText).toContain("This leave page does not delete Weave citations");
+    expect(helpText).toContain("Each blocking row names the dependent, the affected book, the container, the dependent type, and the cited reference");
   });
 });

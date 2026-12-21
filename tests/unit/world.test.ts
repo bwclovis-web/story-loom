@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { RecordNavEntry } from "@/ui/navigation";
-import { categoryLabel, filterWorldTitles, isWorldType, WORLD_TYPES, worldCounts, worldHref } from "@/ui/world";
+import {
+  categoryLabel,
+  filterWorldTitles,
+  isWorldHubType,
+  isWorldType,
+  WORLD_HUB_TYPES,
+  WORLD_TYPES,
+  worldCounts,
+  worldHref,
+} from "@/ui/world";
 
 const entry = (
   id: string,
@@ -32,6 +41,7 @@ describe("world categories", () => {
       "character_dossier",
       "worldbuilding",
       "rules_glossary",
+      "glossary_term",
       "research_note",
       "canon_decision",
       "continuity_note",
@@ -41,6 +51,7 @@ describe("world categories", () => {
       "Characters",
       "Worldbuilding",
       "Rules & glossary",
+      "Glossary terms",
       "Research notes",
       "Decisions",
       "Continuity notes",
@@ -49,6 +60,11 @@ describe("world categories", () => {
     expect(isWorldType("chapter_outline")).toBe(false);
     expect(isWorldType("places")).toBe(false);
     expect(isWorldType(null)).toBe(false);
+    expect(WORLD_TYPES).toContain("glossary_term");
+    expect(WORLD_HUB_TYPES).not.toContain("glossary_term");
+    expect(isWorldHubType("glossary_term")).toBe(false);
+    expect(isWorldHubType("worldbuilding")).toBe(true);
+    expect(WORLD_HUB_TYPES).toEqual(WORLD_TYPES.filter((type) => type !== "glossary_term"));
   });
 
   it("counts only World records, including empty categories", () => {
@@ -58,6 +74,7 @@ describe("world categories", () => {
         character_dossier: 1,
         worldbuilding: 1,
         rules_glossary: 0,
+        glossary_term: 0,
         research_note: 0,
         canon_decision: 1,
         continuity_note: 0,

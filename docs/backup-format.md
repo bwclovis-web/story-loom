@@ -1,4 +1,4 @@
-# Workspace backup format (`wordly.workspace-backup`, v1 and v2)
+# Workspace backup format (`wordly.workspace-backup`, v1, v2, and v3)
 
 A complete copy of one workspace, produced by **Backup & restore** in the app,
 `GET /backup/<workspaceId>`, or `pnpm db:backup`. Schema:
@@ -11,7 +11,7 @@ A complete copy of one workspace, produced by **Backup & restore** in the app,
 | `workspace`, `projects` | IDs, names, creation times, and `trashedAt` when it is in the Trash (optional; absent means not in the Trash). Optional Series/Book/Draft fields on a project (`seriesName`, `bookName`, `draftKind`, `assignmentRevision`) are written only when set; older backups omit them and restore as unassigned. Optional `defaultReadingDraftId` / `defaultExportDraftId` point at manuscript drafts; omitted when unset |
 | `manuscriptGroups` | Named chapter groups for optional manuscript assignments: `id`, `projectId`, `label`, `position`, `draftKind`, `createdAt`. Optional: backups made before assignments existed omit it and restore with no groups |
 | `manuscriptDrafts` | Same-project Zero draft / Author manuscript trees: `id`, `projectId`, `kind`, `label`, `completedAt`, `createdAt`. Optional: older backups omit it and restore with no drafts (legacy single manuscript) |
-| `records` | Current content, type, canon status (`authorityStatus`), superseded-by link, protection flag, current revision, and `parentRecordId` (the chapter of a scene, or the chapter or scene of a scene note; optional, and treated as none in backups made before scenes existed), and `position` (book order of a chapter or scene the author has moved; omitted otherwise, and such records follow positioned ones in creation order), and optional `groupId` / `worldScope` (Series/Book/Draft assignments; omitted when unassigned), and optional `draftId` (manuscript draft; omitted when unassigned). A record in the Trash also has `trashedAt` and `trashBatchId` (the records moved together, restored together); both are omitted otherwise |
+| `records` | Current content, type, canon status (`authorityStatus`), superseded-by link, protection flag, current revision, and `parentRecordId` (the chapter of a scene, or the chapter or scene of a scene note; optional, and treated as none in backups made before scenes existed), and `position` (book order of a chapter or scene the author has moved; omitted otherwise, and such records follow positioned ones in creation order), and optional `groupId` / `worldScope` (Series/Book/Draft assignments; omitted when unassigned), and optional `draftId` (manuscript draft; omitted when unassigned). A record in the Trash also has `trashedAt` and `trashBatchId` (the records moved together, restored together); both are omitted otherwise. `glossary_term` records travel in this array with `fields.glossaryTerm`. An application older than the first build that knows `glossary_term` cannot restore a portable backup that contains that type |
 | `revisions` | Every revision's full snapshot, content hash, and the provenance source that created it |
 | `sources` | Provenance: kind (ui / change_package / markdown_import / docx_import / scrivener_import / api / restore / autosave / reference_copy), actor, conversation label, URL, package ID, original filename. A `reference_copy` source stores the source project, source record, exact source revision, original canon status, destination project, and copy time in the conversation label. Format versions 1 and 2 both carry these source rows. Restore still rejects unknown source kinds. An application older than the first build that accepts `reference_copy` cannot restore a portable backup that contains that kind. Format version stays 1 or 2; this does not add a schema column. A sync bundle does not carry source kinds or copy provenance. The SQLite snapshot in a full backup keeps the `Source` rows. |
 | `changePackages` | Applied package identity: (`projectId`, `packageId`), content hash, the exact raw JSON, and the stored result |
@@ -63,6 +63,7 @@ A restore checks the whole file first and writes nothing if any check fails:
 - unique IDs; every reference resolves within the backup (project, record, source, superseded-by, parent, link ends, image record);
 - every scene has a chapter as parent, every scene note has a chapter or scene in the same project, and every
   reference link goes from a chapter or scene to a reference record, with no pair repeated;
+- glossary term records restore with the other records. Restore refuses unauthorized glossary relationship rows before writing, including manuscript links, reading pins, Weave citations, map pins and hosts, board cards, scene and story-event locations, place and record relations, and established facts. New-workspace restore remaps `fields.glossaryTerm` association and citation identities, or refuses before writing;
 - every record has revisions 1..current with no gaps, each revision matches its
   content hash, and each record's current content equals its latest revision;
 - each package's raw JSON still hashes to its stored content hash; each imported file matches its hash;
@@ -105,6 +106,21 @@ Version 2 adds:
 A version 2 file accepts a series-scoped reference that lives in one project and points at a record in another when both projects have a membership in the same series in that file. The stored series name is not that check. A version 1 file still accepts that reference when the stored series names match after trim. Neither version turns a series name into membership on restore.
 
 Version 2 creation runs the same internal consistency check as restore before the file is returned or written. If that check fails, creation throws and no portable file is published. A full backup keeps the SQLite snapshot that was already written and reports that the portable backup was not published. A missing record and a membership-incompatible reference are reported separately. Historical rows stay in the database.
+
+## Editorial vocabulary
+
+When the editorial vocabulary store has rows, the writer publishes format version 3. Version 3 keeps Series identity from version 2 and adds:
+
+| Field | What it preserves |
+| --- | --- |
+| `editorialVocabularyStore` | Workspace store version, or `null` when the workspace has editorial rows without a store metadata row |
+| `editorialPreferences` | Avoid or preferred phrases, match mode, exclusive `projectId` or `seriesId`, optional links |
+| `editorialExceptions` | Durable exceptions, accepted usages, and dialogue exemptions, including unresolved citations |
+| `editorialDismissals` | Revision-pinned finding dismissals, including unresolved citations |
+| `editorialThresholds` | Global and per-term overuse thresholds |
+| `counts.editorialPreferences`, `counts.editorialExceptions`, `counts.editorialDismissals`, `counts.editorialThresholds` | Required on version 3 |
+
+Versions 1 and 2 stay readable. A version 1 or version 2 restore on this application restores empty editorial lists when those arrays are absent. Version 3 restore refuses a missing or partial editorial schema before any write and does not create the tables. Restore does not migrate the database. Older applications refuse a version 3 file before writing. Restore refuses a missing or unremappable required owning `projectId` or `seriesId` and writes nothing. Optional unresolved citations are preserved and reported in the restore outcome.
 
 ## Ownership-transfer lineage
 

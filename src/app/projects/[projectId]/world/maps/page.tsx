@@ -36,7 +36,7 @@ export default async function WorldMapsPage({ params }: { params: Promise<{ proj
   }));
   const available = await listAvailableReferences(db, projectId, { linkableOnly: true });
   const images: Array<{ id: string; label: string; previewUrl: string }> = [];
-  for (const entry of available) {
+  for (const entry of available.filter((item) => item.record.type !== "glossary_term")) {
     const homeProjectId = entry.home?.projectId ?? projectId;
     const imgs = await listRecordImages(db, homeProjectId, entry.record.id);
     const homeSuffix = entry.home ? ` (${SERIES.homeBadge(seriesBookLabel(entry.home))})` : "";
@@ -70,7 +70,7 @@ export default async function WorldMapsPage({ params }: { params: Promise<{ proj
         maps={maps}
         images={images}
         hosts={available
-          .filter((entry) => !entry.isShared)
+          .filter((entry) => !entry.isShared && entry.record.type !== "glossary_term")
           .map((entry) => ({
             id: entry.record.id,
             title: entry.record.title,

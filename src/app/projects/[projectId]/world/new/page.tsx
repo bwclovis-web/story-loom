@@ -6,7 +6,8 @@ import { listAvailableWorldCategories } from "@/server/services/worldCategorySer
 import { listAvailableWorldKindTemplates } from "@/server/services/worldKindTemplateService";
 import { getSpellingLanguage } from "@/server/spelling";
 import { REFERENCE_FORM } from "@/ui/labels";
-import { isWorldType } from "@/ui/world";
+import { redirect } from "next/navigation";
+import { isWorldHubType } from "@/ui/world";
 import { worldSurfaceCrumbs } from "@/ui/worldDestinations";
 import type { CustomTaxonomyCategoryOption } from "@/world/customCategories";
 import { defaultRecordTypeForCategory } from "@/world/hubDiscovery";
@@ -28,6 +29,9 @@ export default async function NewReferencePage({
 }) {
   const { projectId } = await params;
   const query = await searchParams;
+  if (query.type === "glossary_term") {
+    redirect(`/projects/${encodeURIComponent(projectId)}/world/glossary/new`);
+  }
   const spellingLanguage = await getSpellingLanguage();
   const category = clean(query.category);
   const subcategory = category ? clean(query.subcategory) : null;
@@ -56,7 +60,7 @@ export default async function NewReferencePage({
       id: definition.id,
       label: definition.label,
     }));
-  const defaultType = isWorldType(query.type) ? query.type : defaultRecordTypeForCategory(category);
+  const defaultType = isWorldHubType(query.type) ? query.type : defaultRecordTypeForCategory(category);
   const crumbs = worldSurfaceCrumbs(projectId, "references", REFERENCE_FORM.newTitle);
 
   return (

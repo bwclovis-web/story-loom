@@ -126,6 +126,8 @@ export function WriteEditor(props: {
   /** Opens Find with this text, from a manuscript search result. */
   initialFind: { query: string; matchCase: boolean } | null;
   initialStyleRange: { start: number; end: number } | null;
+  /** Selects a sensory occurrence without opening the Style check panel. */
+  initialSensoryRange?: { start: number; end: number } | null;
   otherChaptersWords: number | null;
   spellingLanguage: SpellingLanguage;
   spellChecker: SpellChecker;
@@ -366,7 +368,7 @@ export function WriteEditor(props: {
     `${text.length}:${selection.start}:${selection.end}`,
   );
   useLayoutEffect(() => {
-    const range = props.initialStyleRange;
+    const range = props.initialSensoryRange ?? props.initialStyleRange;
     if (!range) return;
     const ta = bodyRef.current;
     if (!ta) return;
@@ -374,7 +376,7 @@ export function WriteEditor(props: {
     const start = Math.min(range.start, end);
     selectRange(ta, start, end);
     scrollTextareaToSelection(ta);
-  }, [props.initialStyleRange]);
+  }, [props.initialSensoryRange, props.initialStyleRange]);
   useEffect(() => {
     setUnsaved(unsavedKey, dirty);
     return () => setUnsaved(unsavedKey, false);

@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/Atoms/Select";
 import { RadioGroup } from "@/components/ui/RadioGroup";
 import { TextField } from "@/components/ui/TextField";
 import type { Issue } from "@/domain/issues";
-import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
 import { WEAVE } from "@/ui/labels";
 import { adoptWeaveStructuresAction } from "./actions";
 import { featuredWeavePresets, StructurePresetOptions } from "./StructurePresetOptions";

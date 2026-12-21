@@ -319,6 +319,16 @@ async function buildPreview(
     afterMembership,
   });
 
+  await addWeaveWorldRefDependents(db, {
+    items,
+    leavingId: input.leaving.id,
+    memberSet,
+    titles,
+    recordsById,
+    currentMembership,
+    afterMembership,
+  });
+
   await addInformational(db, {
     items,
     leaving: input.leaving,
@@ -697,7 +707,7 @@ async function addSameProjectDependents(
   },
 ) {
   const leavingTitle = ctx.titles.get(ctx.leavingId) ?? ctx.leavingId;
-  const [links, sceneLocations, eventLocations, weaveRefs, facts, evidence, readingPins] = await Promise.all([
+  const [links, sceneLocations, eventLocations, facts, evidence, readingPins] = await Promise.all([
     db.recordLink.findMany({
       where: { projectId: ctx.leavingId },
       select: { id: true, toRecordId: true },
@@ -711,11 +721,6 @@ async function addSameProjectDependents(
     db.storyEventLocation.findMany({
       where: { projectId: ctx.leavingId },
       select: { id: true, locationRecordId: true },
-      orderBy: { id: "asc" },
-    }),
-    db.weaveBeatWorldRef.findMany({
-      where: { projectId: ctx.leavingId },
-      select: { id: true, recordId: true },
       orderBy: { id: "asc" },
     }),
     db.establishedFact.findMany({
@@ -749,7 +754,6 @@ async function addSameProjectDependents(
       recordId: row.locationRecordId,
       label: "Story-event location",
     })),
-    ...weaveRefs.map((row) => ({ kind: "weave_world_ref", id: row.id, recordId: row.recordId, label: "Weave world reference" })),
     ...facts.map((row) => ({ kind: "established_fact", id: row.id, recordId: row.subjectRecordId, label: "Established fact" })),
     ...evidence.map((row) => ({ kind: "fact_evidence", id: row.id, recordId: row.sourceRecordId, label: "Fact evidence" })),
     ...readingPins.map((row) => ({ kind: "reading_pin", id: row.id, recordId: row.recordId, label: "Reading pin" })),
@@ -788,6 +792,100 @@ async function addSameProjectDependents(
           : `${row.label} ${row.id} cites ${record.title} stored in another book. Version 2 backup already requires this dependent to stay in the same project. It is not classified as a detach blocker.`,
       }),
     );
+  }
+}
+
+async function addWeaveWorldRefDependents(
+  db: DbOrTx,
+  ctx: {
+    items: SeriesDetachItem[];
+    leavingId: string;
+    memberSet: Set<string>;
+    titles: Map<string, string>;
+    recordsById: Map<string, RecordRow>;
+    currentMembership: Map<string, string>;
+    afterMembership: Map<string, string>;
+  },
+) {
+  const refs = await db.weaveBeatWorldRef.findMany({
+    where: { projectId: { in: [...ctx.memberSet] } },
+    select: {
+      id: true,
+      projectId: true,
+      recordId: true,
+      beat: { select: { title: true, grid: { select: { title: true } } } },
+    },
+    orderBy: { id: "asc" },
+  });
+
+  for (const ref of refs) {
+    const record = ctx.recordsById.get(ref.recordId);
+    if (!record) continue;
+    const currentlyOk = seriesCompatible(ref.projectId, record, ctx.currentMembership);
+    const afterOk = seriesCompatible(ref.projectId, record, ctx.afterMembership);
+    const sameProject = record.projectId === ref.projectId;
+    const direction = directionOf(ctx.leavingId, ref.projectId, record.projectId);
+    if (!sameProject && direction === "none") continue;
+
+    const currentAvailable = await currentReferenceAvailable(db, ref.projectId, record.id);
+    const hypotheticalAvailable = hypotheticalReferenceAvailable({
+      viewingProjectId: ref.projectId,
+      record,
+      leavingProjectId: ctx.leavingId,
+      afterMembership: ctx.afterMembership,
+    });
+    const viewingTitle = ctx.titles.get(ref.projectId) ?? ref.projectId;
+    const homeTitle = ctx.titles.get(record.projectId) ?? record.projectId;
+    const containerTitle = weaveContainerTitle(ref.beat);
+
+    if (sameProject) {
+      ctx.items.push(
+        item({
+          class: "remaining_valid",
+          kind: "weave_world_ref",
+          direction: "local",
+          recordId: record.id,
+          recordTitle: record.title,
+          dependentId: ref.id,
+          homeProjectId: record.projectId,
+          homeTitle,
+          viewingProjectId: ref.projectId,
+          viewingTitle,
+          storedScope: record.worldScope,
+          currentAvailable,
+          hypotheticalAvailable,
+          trashed: Boolean(record.trashedAt),
+          containerTitle,
+          explanation: `Weave world reference ${ref.id} cites ${record.title} in ${viewingTitle}. Same-project Weave citations stay valid and are not detach blockers.`,
+        }),
+      );
+      continue;
+    }
+
+    if (!currentlyOk || (currentlyOk && !afterOk)) {
+      ctx.items.push(
+        item({
+          class: "blocking",
+          kind: "weave_world_ref",
+          direction,
+          recordId: record.id,
+          recordTitle: record.title,
+          dependentId: ref.id,
+          homeProjectId: record.projectId,
+          homeTitle,
+          viewingProjectId: ref.projectId,
+          viewingTitle,
+          storedScope: record.worldScope,
+          currentAvailable,
+          hypotheticalAvailable,
+          trashed: Boolean(record.trashedAt),
+          containerTitle,
+          explanation: !currentlyOk
+            ? `Weave world reference ${ref.id} in ${viewingTitle} already cites ${record.title} stored in ${homeTitle} in a way a version 2 portable backup cannot restore. An unavailable citation is not permission to ignore it. Detach stays refused while this row remains.`
+            : `Weave world reference ${ref.id} in ${viewingTitle} cites ${record.title} stored in ${homeTitle}. After membership ends, a version 2 portable backup would be unrestorable while this row remains.`,
+        }),
+      );
+    }
   }
 }
 
@@ -1045,6 +1143,14 @@ function hypotheticalImageAvailable(input: {
     leavingProjectId: input.leavingProjectId,
     afterMembership: input.afterMembership,
   });
+}
+
+function weaveContainerTitle(beat: { title: string; grid: { title: string } } | null | undefined): string | null {
+  const gridTitle = beat?.grid.title.trim() ?? "";
+  const beatTitle = beat?.title.trim() ?? "";
+  if (gridTitle && beatTitle) return `${gridTitle} / ${beatTitle}`;
+  if (gridTitle) return gridTitle;
+  return null;
 }
 
 function seriesCompatible(owningProjectId: string, record: RecordRow, membership: Map<string, string>): boolean {

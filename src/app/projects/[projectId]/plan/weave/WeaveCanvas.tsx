@@ -30,11 +30,13 @@ import {
   WEAVE_DECISIONS,
   WEAVE_DECISION_LABELS,
   WEAVE_LAYOUT_LABELS,
-  type WeaveBeatView,
-  type WeaveGridView,
   type WeaveLayoutMode,
-  type WeaveSetupPayoffView,
-  type WeaveThreadView,
+} from "@/domain/weave";
+import type {
+  WeaveBeatView,
+  WeaveGridView,
+  WeaveSetupPayoffView,
+  WeaveThreadView,
 } from "@/server/services/weaveService";
 import { previewRewriteSourceAction } from "@/app/projects/[projectId]/drafts/actions";
 import { WeaveBeatBadges } from "@/components/weave/WeaveBeatBadges";
@@ -48,6 +50,7 @@ import {
 } from "@/weave/beatCardSignals";
 import { CreateSceneFromBeat } from "./CreateSceneFromBeat";
 import { PlanChaptersFlow } from "./PlanChaptersFlow";
+import { WeaveWorldRefPicker } from "./WeaveWorldRefPicker";
 import {
   addWeaveBeatAction,
   addWeaveBeatWorldRefAction,
@@ -106,12 +109,6 @@ export interface ManuscriptChoice {
   typeLabel: string;
 }
 
-export interface WorldChoice {
-  id: string;
-  title: string;
-  typeLabel: string;
-}
-
 export interface SeriesBeatChoice {
   id: string;
   title: string;
@@ -159,7 +156,6 @@ export function WeaveCanvas({
   manuscriptChoices,
   manuscriptChapters,
   otherDraftRowByRecordId = {},
-  worldChoices,
   seriesBeats,
   continuityByRecord = {},
   hideLayoutToggle = false,
@@ -177,7 +173,6 @@ export function WeaveCanvas({
   manuscriptChapters: PlotGridChapter[];
   /** manuscript record id → visible row id, when the beat is linked on the rewrite pair. */
   otherDraftRowByRecordId?: Record<string, string>;
-  worldChoices: WorldChoice[];
   seriesBeats: SeriesBeatChoice[];
   continuityByRecord?: Record<string, number>;
   /** Surface toggle lives above the canvas — hide the legacy Grid/Freeform switch. */
@@ -1511,7 +1506,7 @@ export function WeaveCanvas({
                   <li key={ref.id} className="row" style={{ justifyContent: "space-between", gap: "0.35rem" }}>
                     <span>
                       {ref.unavailable ? (
-                        `${ref.title} (Trash)`
+                        `${ref.title} (${WEAVE.worldUnavailable})`
                       ) : (
                         <Link href={`/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(ref.recordId)}`}>
                           {ref.title}
@@ -1546,15 +1541,12 @@ export function WeaveCanvas({
                   </li>
                 ))}
               </ul>
-              {!selected.worldRefs.length ? <p className="rail-empty">{WEAVE.chooseWorld}</p> : null}
-              <select
-                defaultValue=""
+              {!selected.worldRefs.length ? <p className="rail-empty">{WEAVE.noWorldRefs}</p> : null}
+              <WeaveWorldRefPicker
+                projectId={projectId}
+                linkedIds={selected.worldRefs.map((ref) => ref.recordId)}
                 disabled={pending}
-                aria-label={WEAVE.chooseWorld}
-                onChange={(e) => {
-                  const recordId = e.target.value;
-                  e.target.value = "";
-                  if (!recordId) return;
+                onChoose={(recordId) => {
                   startTransition(async () => {
                     const result = await addWeaveBeatWorldRefAction(projectId, grid.id, selected.id, recordId);
                     if (!result.ok) setIssues(result.issues);
@@ -1564,14 +1556,7 @@ export function WeaveCanvas({
                     }
                   });
                 }}
-              >
-                <option value="">{WEAVE.chooseWorld}</option>
-                {worldChoices.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} ({c.typeLabel})
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="rail-section">

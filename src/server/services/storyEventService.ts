@@ -337,7 +337,7 @@ export async function loadStoryTimeline(
       : null,
     drafts: drafts.map((item) => ({ id: item.id, title: item.label })),
     locationChoices: locations.flatMap((record) => {
-      if (!isRecordType(record.type) || !isLinkableReferenceType(record.type)) return [];
+      if (!isRecordType(record.type) || !isLinkableReferenceType(record.type) || record.type === "glossary_term") return [];
       return [{ id: record.id, title: record.title }];
     }),
     sceneChoices: scenes.map((record) => ({ id: record.id, title: record.title })),
@@ -668,7 +668,7 @@ async function requireLocation(tx: Tx, projectId: string, recordId: string) {
     where: { id: recordId, projectId, trashedAt: null },
     select: { id: true, type: true, title: true },
   });
-  if (!record || !isRecordType(record.type) || !isLinkableReferenceType(record.type)) {
+  if (!record || !isRecordType(record.type) || !isLinkableReferenceType(record.type) || record.type === "glossary_term") {
     throw rejected("Choose a reference in this project.");
   }
   return record;

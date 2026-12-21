@@ -56,7 +56,7 @@ export function NewRecordForm({
               setFieldsValid(true);
             }}
           >
-            {RECORD_TYPES.filter((t) => !requiresParent(t)).map((t) => (
+            {RECORD_TYPES.filter((t) => !requiresParent(t) && t !== "glossary_term").map((t) => (
               <option key={t} value={t}>
                 {RECORD_TYPE_LABELS[t]}
               </option>

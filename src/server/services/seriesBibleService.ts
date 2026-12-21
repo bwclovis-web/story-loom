@@ -28,6 +28,7 @@ export const SERIES_REFERENCE_TYPES = [
   "character_dossier",
   "worldbuilding",
   "rules_glossary",
+  "glossary_term",
   "research_note",
   "canon_decision",
   "continuity_note",

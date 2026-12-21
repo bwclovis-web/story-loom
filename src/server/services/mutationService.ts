@@ -18,6 +18,13 @@ import {
   WORLD_MARKDOWN_ARCHIVE_KEY,
   worldMarkdownArchiveWriteProblems,
 } from "@/domain/worldProfileUpgrade";
+import {
+  GLOSSARY_TERM_KEY,
+  glossaryTermApprovalProblems,
+  glossaryTermOnUnsupportedTypeProblems,
+  glossaryTermWriteProblems,
+  isGlossaryTermType,
+} from "@/domain/glossaryTerm";
 import { newId } from "@/domain/ids";
 import { errorIssue, warningIssue, type Issue } from "@/domain/issues";
 import { stableStringify, type JsonObject } from "@/domain/json";
@@ -148,6 +155,41 @@ function issuesForWorldMarkdownArchiveField(
   return worldMarkdownArchiveWriteProblems(fields[WORLD_MARKDOWN_ARCHIVE_KEY]).map((problem) =>
     errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }),
   );
+}
+
+function issuesForGlossaryTermField(
+  fields: JsonObject,
+  type: RecordType,
+  authorityStatus: string,
+  path: { path?: string; recordId?: string },
+): Issue[] {
+  const issues: Issue[] = [];
+  for (const problem of glossaryTermOnUnsupportedTypeProblems(type, fields)) {
+    issues.push(errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }));
+  }
+  if (isGlossaryTermType(type) && !(GLOSSARY_TERM_KEY in fields)) {
+    issues.push(
+      errorIssue("INVALID_CHANGE", "A glossary term requires validated glossary fields.", {
+        ...path,
+        path: GLOSSARY_TERM_KEY,
+      }),
+    );
+    return issues;
+  }
+  if (!(GLOSSARY_TERM_KEY in fields)) return issues;
+  issues.push(
+    ...glossaryTermWriteProblems(fields[GLOSSARY_TERM_KEY]).map((problem) =>
+      errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }),
+    ),
+  );
+  if (isGlossaryTermType(type)) {
+    issues.push(
+      ...glossaryTermApprovalProblems(fields, authorityStatus).map((problem) =>
+        errorIssue("INVALID_CHANGE", problem.message, { ...path, path: problem.path }),
+      ),
+    );
+  }
+  return issues;
 }
 
 /** Pure taxonomy metadata edits do not alter cited prose or canon claims. */
@@ -395,6 +437,7 @@ export async function planMutations(
       issues.push(...issuesForTaxonomyField(m.fields, m.type, { ...at("fields"), recordId }));
       issues.push(...issuesForWorldProfileField(m.fields, m.type, { ...at("fields"), recordId }));
       issues.push(...issuesForWorldMarkdownArchiveField(m.fields, { ...at("fields"), recordId }));
+      issues.push(...issuesForGlossaryTermField(m.fields, m.type, m.authorityStatus, { ...at("fields"), recordId }));
       if (m.draftId && !draftsInProject.has(m.draftId)) {
         issues.push(errorIssue("INVALID_CHANGE", `Draft ${m.draftId} does not exist in this project.`, at("draftId")));
       }
@@ -518,6 +561,19 @@ export async function planMutations(
         issues.push(...issuesForTaxonomyField(after.fields, record.type, { ...at("changes.fields"), recordId: record.id }));
         issues.push(...issuesForWorldProfileField(after.fields, record.type, { ...at("changes.fields"), recordId: record.id }));
         issues.push(...issuesForWorldMarkdownArchiveField(after.fields, { ...at("changes.fields"), recordId: record.id }));
+        issues.push(
+          ...issuesForGlossaryTermField(after.fields, record.type, m.authorityStatus ?? after.authorityStatus, {
+            ...at("changes.fields"),
+            recordId: record.id,
+          }),
+        );
+      } else if (isGlossaryTermType(record.type)) {
+        issues.push(
+          ...issuesForGlossaryTermField(after.fields, record.type, m.authorityStatus ?? after.authorityStatus, {
+            ...at("fields"),
+            recordId: record.id,
+          }),
+        );
       }
       if (m.authorityStatus !== undefined) {
         after.authorityStatus = m.authorityStatus;
@@ -557,6 +613,15 @@ export async function planMutations(
         }
         after.supersededByRecordId = null;
       }
+    }
+
+    if (isGlossaryTermType(record.type)) {
+      issues.push(
+        ...issuesForGlossaryTermField(after.fields, record.type, after.authorityStatus, {
+          ...at("fields"),
+          recordId: record.id,
+        }),
+      );
     }
 
     if (snapshotHash(before) === snapshotHash(after)) {

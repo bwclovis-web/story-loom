@@ -187,7 +187,7 @@ export function buildReferenceInspectorModel(input: {
     relations: input.relations,
     manuscriptLinks: input.manuscriptLinks,
     placements: input.placements,
-    supportsEstablished: isLinkableReferenceType(input.type),
+    supportsEstablished: isLinkableReferenceType(input.type) && input.type !== "glossary_term",
     supportsRecordRelations: supportsRecordRelations(input.type, input.fields),
     worldKindLabel: input.type === "worldbuilding" ? worldKindDisplayFromFields(input.fields ?? {}) : undefined,
     developmentLines,

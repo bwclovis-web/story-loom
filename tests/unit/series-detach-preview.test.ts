@@ -9,6 +9,7 @@ import {
   SERIES_DETACH_PREVIEW_KIND,
   type SeriesDetachItem,
 } from "@/domain/seriesDetachPreview";
+import { SERIES_DETACH } from "@/ui/labels";
 
 describe("series detach preview domain", () => {
   it("builds a nested leave path and a stable token", () => {
@@ -41,6 +42,17 @@ describe("series detach preview domain", () => {
     expect(isSeriesDetachRemovableKind("place_relation")).toBe(true);
     expect(isSeriesDetachRemovableKind("record_relation")).toBe(true);
     expect(isSeriesDetachRemovableKind(SERIES_DETACH_MAP_IMAGE_KIND)).toBe(false);
+    expect(isSeriesDetachRemovableKind("weave_world_ref")).toBe(false);
+  });
+
+  it("tells the author that a blocking Weave citation stays until it is removed on Weave", () => {
+    expect(SERIES_DETACH.resolveLead).toContain("Keep is the default");
+    expect(SERIES_DETACH.resolveLead).toContain("A blocking Weave citation stays until it is removed on that book's Weave grid");
+    expect(SERIES_DETACH.resolveLead).toContain("This page does not delete Weave citations");
+    expect(SERIES_DETACH.dependentPresent("weave_world_ref")).toContain("This page does not delete Weave citations");
+    expect(SERIES_DETACH.weaveCitationLimitation).toContain("Keep is the default");
+    expect(SERIES_DETACH.weaveCitationLimitation).toContain("Remove the citation on that book's Weave grid");
+    expect(SERIES_DETACH.dependentPresent("weave_world_ref")).not.toBe(SERIES_DETACH.dependentPresent("unknown_kind"));
   });
 
   it("groups both classifications of one physical board card into one decision", () => {

@@ -364,7 +364,7 @@ describe("portable series recovery", () => {
         expect(await counts(target.db)).toEqual(before);
       }
 
-      const future = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 3 }, { idStrategy: "preserve" });
+      const future = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 4 }, { idStrategy: "preserve" });
       expect(future.issues.map((issue) => issue.code)).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
       const stamped = await validateWorkspaceBackup(
         target.db,

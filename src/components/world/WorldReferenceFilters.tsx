@@ -8,7 +8,7 @@ import {
 } from "@/world/worldKinds";
 import {
   WORLD_CATEGORY_LABELS,
-  WORLD_TYPES,
+  WORLD_HUB_TYPES,
   worldHref,
   type WorldCounts,
   type WorldType,
@@ -47,7 +47,7 @@ export function WorldReferenceFilters({
               <span className="nav-count">{counts.all}</span>
             </Link>
           </li>
-          {WORLD_TYPES.map((documentType) => {
+          {WORLD_HUB_TYPES.map((documentType) => {
             const selected = type === documentType;
             const exact = selected && !kind && !searching;
             const nested = selected && (!!kind || searching);

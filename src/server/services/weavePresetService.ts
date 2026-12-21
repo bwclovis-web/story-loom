@@ -162,7 +162,7 @@ export async function createSceneFromWeaveBeat(
   const beat = await db.weaveBeat.findFirst({
     where: { id: beatId, projectId },
     include: {
-      worldRefs: { include: { record: { select: { id: true, type: true, trashedAt: true } } } },
+      worldRefs: { include: { record: { select: { id: true, type: true, trashedAt: true, projectId: true } } } },
     },
   });
   if (!beat) throw new NotFoundError(`Weave beat ${beatId} not found`);
@@ -190,6 +190,8 @@ export async function createSceneFromWeaveBeat(
   for (const ref of beat.worldRefs) {
     if (ref.record.trashedAt) continue;
     if (!isRecordType(ref.record.type) || !isLinkableReferenceType(ref.record.type)) continue;
+    // Manuscript RecordLink writes stay same-book. A sibling-home citation stays on the beat.
+    if (ref.record.projectId !== projectId) continue;
     try {
       await linkReference(db, projectId, sceneId, ref.recordId);
     } catch (error) {

@@ -15,6 +15,42 @@ import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError, StaleRevisionError } from "./errors";
 import { listSeriesBookProjects } from "./projectService";
+import { resolveAvailableReference } from "./seriesBibleService";
+import {
+  WEAVE_DECISIONS,
+  WEAVE_DECISION_LABELS,
+  WEAVE_LAYOUT_LABELS,
+  WEAVE_LAYOUT_MODES,
+  WEAVE_SURFACES,
+  WEAVE_VIEW_KINDS,
+  WEAVE_VIEW_LABELS,
+  isWeaveDecision,
+  isWeaveLayoutMode,
+  isWeaveSurface,
+  isWeaveViewKind,
+  type WeaveDecision,
+  type WeaveLayoutMode,
+  type WeaveSurface,
+  type WeaveViewKind,
+} from "@/domain/weave";
+
+export {
+  WEAVE_DECISIONS,
+  WEAVE_DECISION_LABELS,
+  WEAVE_LAYOUT_LABELS,
+  WEAVE_LAYOUT_MODES,
+  WEAVE_SURFACES,
+  WEAVE_VIEW_KINDS,
+  WEAVE_VIEW_LABELS,
+  isWeaveDecision,
+  isWeaveLayoutMode,
+  isWeaveSurface,
+  isWeaveViewKind,
+  type WeaveDecision,
+  type WeaveLayoutMode,
+  type WeaveSurface,
+  type WeaveViewKind,
+};
 
 /*
  * Plan Weave: Original plan, Zero-draft story map, and Author rewrite grids.
@@ -25,6 +61,8 @@ import { listSeriesBookProjects } from "./projectService";
  * listSeriesBookProjects. Cross-book setup→payoff writes require confirmed
  * shared series membership through that same resolver. Standalone books keep
  * within-book setup→payoff. Leftover seriesName is not membership authority.
+ * World citations use resolveAvailableReference. A beat stores Record.id and
+ * the citing book's projectId. Unavailable citations stay visible.
  * Applying a template creates an independent grid copy.
  *
  * layoutMode freeform | plot_grid is presentation only. Freeform uses x/y;
@@ -33,53 +71,6 @@ import { listSeriesBookProjects } from "./projectService";
  */
 
 const UI_ACTOR = "author";
-
-export const WEAVE_VIEW_KINDS = ["original", "zero_draft_map", "author_rewrite"] as const;
-export type WeaveViewKind = (typeof WEAVE_VIEW_KINDS)[number];
-
-export const WEAVE_VIEW_LABELS: Record<WeaveViewKind, string> = {
-  original: "Original plan",
-  zero_draft_map: "Zero-draft story map",
-  author_rewrite: "Author rewrite plan",
-};
-
-export const WEAVE_LAYOUT_MODES = ["freeform", "plot_grid"] as const;
-export type WeaveLayoutMode = (typeof WEAVE_LAYOUT_MODES)[number];
-
-export const WEAVE_LAYOUT_LABELS: Record<WeaveLayoutMode, string> = {
-  freeform: "Freeform canvas",
-  plot_grid: "Plot grid",
-};
-
-export const WEAVE_DECISIONS = ["keep", "cut", "move", "combine", "rebuild"] as const;
-export type WeaveDecision = (typeof WEAVE_DECISIONS)[number];
-
-export const WEAVE_DECISION_LABELS: Record<WeaveDecision, string> = {
-  keep: "Keep events",
-  cut: "Cut",
-  move: "Move",
-  combine: "Combine",
-  rebuild: "Rebuild",
-};
-
-export function isWeaveViewKind(v: string): v is WeaveViewKind {
-  return (WEAVE_VIEW_KINDS as readonly string[]).includes(v);
-}
-
-export function isWeaveLayoutMode(v: string): v is WeaveLayoutMode {
-  return (WEAVE_LAYOUT_MODES as readonly string[]).includes(v);
-}
-
-export function isWeaveDecision(v: string): v is WeaveDecision {
-  return (WEAVE_DECISIONS as readonly string[]).includes(v);
-}
-
-export const WEAVE_SURFACES = ["beat_sheet", "story_grid", "chapter_grid", "freeform"] as const;
-export type WeaveSurface = (typeof WEAVE_SURFACES)[number];
-
-export function isWeaveSurface(v: string): v is WeaveSurface {
-  return (WEAVE_SURFACES as readonly string[]).includes(v);
-}
 
 /** Null preferredSurface keeps the pre-structure default derived from layoutMode. */
 export function resolveWeaveSurface(grid: {
@@ -483,9 +474,32 @@ export async function getWeaveGrid(db: DbOrTx, projectId: string, gridId: string
       position: t.position,
       createdAt: t.createdAt,
     })),
-    beats: grid.beats.map(beatViewOf),
+    beats: await Promise.all(grid.beats.map((beat) => beatViewWithAvailability(db, projectId, beat))),
     setupPayoffs: [...setupMap.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()),
   };
+}
+
+async function beatViewWithAvailability(
+  db: DbOrTx,
+  projectId: string,
+  beat: Parameters<typeof beatViewOf>[0],
+): Promise<WeaveBeatView> {
+  const view = beatViewOf(beat);
+  view.worldRefs = await Promise.all(
+    view.worldRefs.map(async (ref) => {
+      const available = await resolveAvailableReference(db, projectId, ref.recordId);
+      if (!available) return { ...ref, unavailable: true };
+      return {
+        ...ref,
+        title: available.record.title,
+        type: available.record.type,
+        typeLabel: RECORD_TYPE_LABELS[available.record.type],
+        worldKind: available.record.type === "worldbuilding" ? worldKindOf(JSON.stringify(available.record.fields)) : null,
+        unavailable: false,
+      };
+    }),
+  );
+  return view;
 }
 
 export async function createWeaveGrid(
@@ -776,13 +790,15 @@ export async function addWeaveBeatWorldRef(
     await requireGrid(tx, projectId, gridId);
     const beat = await tx.weaveBeat.findFirst({ where: { id: beatId, gridId, projectId } });
     if (!beat) throw rejected("That beat is not on this Weave grid.");
-    const record = await tx.record.findFirst({
-      where: { id: recordId, projectId, trashedAt: null },
-      select: { id: true, title: true, type: true },
-    });
-    if (!record || !isRecordType(record.type) || !isLinkableReferenceType(record.type)) {
-      throw rejected("Only World or other reference records can be cited on a beat.", recordId);
+    const available = await resolveAvailableReference(tx, projectId, recordId);
+    if (
+      !available ||
+      !isLinkableReferenceType(available.record.type) ||
+      available.record.type === "glossary_term"
+    ) {
+      throw rejected("Only World or other reference records available to this book can be cited on a beat.", recordId);
     }
+    const record = { id: available.record.id, title: available.record.title, type: available.record.type };
     const existing = await tx.weaveBeatWorldRef.findUnique({
       where: { beatId_recordId: { beatId, recordId } },
     });

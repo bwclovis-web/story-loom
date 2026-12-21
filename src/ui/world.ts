@@ -30,6 +30,7 @@ export const WORLD_CATEGORY_LABELS: Record<WorldType, string> = {
   character_dossier: "Characters",
   worldbuilding: "Worldbuilding",
   rules_glossary: "Rules & glossary",
+  glossary_term: "Glossary terms",
   research_note: "Research notes",
   canon_decision: "Decisions",
   continuity_note: "Continuity notes",
@@ -38,8 +39,15 @@ export const WORLD_CATEGORY_LABELS: Record<WorldType, string> = {
 
 export const WORLD_TYPES: readonly WorldType[] = RECORD_GROUPS.world;
 
+/** Hub listing and generic-create types. Glossary terms stay on the dedicated glossary host. */
+export const WORLD_HUB_TYPES: readonly WorldType[] = WORLD_TYPES.filter((type) => type !== "glossary_term");
+
 export function isWorldType(value: string | null | undefined): value is WorldType {
   return !!value && (WORLD_TYPES as readonly string[]).includes(value);
+}
+
+export function isWorldHubType(value: string | null | undefined): value is WorldType {
+  return !!value && (WORLD_HUB_TYPES as readonly string[]).includes(value);
 }
 
 /** Category label for a World type, or the type's own label for anything else. */

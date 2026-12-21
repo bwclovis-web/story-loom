@@ -28,6 +28,7 @@ export function referenceTabVisibility(
   const established =
     isRecordType(type) &&
     isLinkableReferenceType(type) &&
+    type !== "glossary_term" &&
     options.hasEstablishedFacts !== false;
   return { profile, established };
 }

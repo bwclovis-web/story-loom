@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Atoms/Button";
 import { Select } from "@/components/ui/Atoms/Select";
 import { TextField } from "@/components/ui/TextField";
 import type { Issue } from "@/domain/issues";
-import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
 import { HOME, WEAVE } from "@/ui/labels";
 import { createWeaveGridAction } from "./actions";
 

@@ -1,6 +1,6 @@
 import { AUTHORITY_STATUSES } from "@/domain/statuses";
 import { WORLD } from "@/ui/labels";
-import { WORLD_CATEGORY_LABELS, WORLD_TYPES, worldHref, type WorldType } from "@/ui/world";
+import { WORLD_CATEGORY_LABELS, WORLD_HUB_TYPES, worldHref, type WorldType } from "@/ui/world";
 import { getTaxonomyCategory, WORLD_TAXONOMY_CATEGORIES } from "@/world/taxonomy";
 import type { WorldHubQuery } from "@/world/hubDiscovery";
 
@@ -54,7 +54,7 @@ export function WorldHubFilterForm({
           {WORLD.filterDocumentType}
           <select name="type" defaultValue={query.type ?? ""}>
             <option value="">{WORLD.filterAny}</option>
-            {WORLD_TYPES.map((type) => (
+            {WORLD_HUB_TYPES.map((type) => (
               <option key={type} value={type}>
                 {WORLD_CATEGORY_LABELS[type as WorldType]}
               </option>

@@ -13,11 +13,21 @@ import {
   type SeriesMembershipBackup,
   type WorkspaceBackupV2,
 } from "@/backup/format.v2";
+import {
+  workspaceBackupV3Schema,
+  type WorkspaceBackupV3,
+} from "@/backup/format.v3";
+import { parseLinkedPreferenceIds } from "@/domain/editorialVocabulary";
+import {
+  editorialSchemaRequiredMessage,
+  probeEditorialSchema,
+} from "./editorialVocabularySchema";
 import { newId, type IdPrefix } from "@/domain/ids";
 import { errorIssue, hasErrors, type Issue } from "@/domain/issues";
 import { parseJsonObject, sha256, sha256Bytes, stableStringify } from "@/domain/json";
 import { sniffImage } from "@/images/imageFormat";
 import { snapshotHash, snapshotOf, type RecordSnapshot } from "@/domain/records";
+import { glossaryTermRemapProblems } from "@/domain/glossaryTerm";
 import { allowedParent, isLinkableReferenceType, isManuscriptType, requiresParent } from "@/domain/recordTypes";
 import { isWorldType } from "@/ui/world";
 import { Prisma } from "@/generated/prisma/client";
@@ -41,7 +51,11 @@ import { NotFoundError } from "./errors";
  * does not go through mutationService: it creates rows exactly as they were.
  */
 
-export type WorkspaceBackup = WorkspaceBackupV1 | WorkspaceBackupV2;
+export type WorkspaceBackup = WorkspaceBackupV1 | WorkspaceBackupV2 | WorkspaceBackupV3;
+
+function hasSeriesPayload(b: WorkspaceBackup): b is WorkspaceBackupV2 | WorkspaceBackupV3 {
+  return b.formatVersion === 2 || b.formatVersion === 3;
+}
 
 export type IdStrategy = "preserve" | "remap";
 
@@ -1526,11 +1540,31 @@ type SeriesSnapshot =
     };
 
 function seriesOf(b: WorkspaceBackup): SeriesBackup[] {
-  return b.formatVersion === 2 ? b.series : [];
+  return hasSeriesPayload(b) ? b.series : [];
 }
 
 function membershipsOf(b: WorkspaceBackup): SeriesMembershipBackup[] {
-  return b.formatVersion === 2 ? b.seriesMemberships : [];
+  return hasSeriesPayload(b) ? b.seriesMemberships : [];
+}
+
+function editorialPreferencesOf(b: WorkspaceBackup) {
+  return b.formatVersion === 3 ? b.editorialPreferences : [];
+}
+
+function editorialExceptionsOf(b: WorkspaceBackup) {
+  return b.formatVersion === 3 ? b.editorialExceptions : [];
+}
+
+function editorialDismissalsOf(b: WorkspaceBackup) {
+  return b.formatVersion === 3 ? b.editorialDismissals : [];
+}
+
+function editorialThresholdsOf(b: WorkspaceBackup) {
+  return b.formatVersion === 3 ? b.editorialThresholds : [];
+}
+
+function editorialStoreOf(b: WorkspaceBackup) {
+  return b.formatVersion === 3 ? b.editorialVocabularyStore : null;
 }
 
 async function readConsistent<T>(db: DbOrTx, read: (tx: DbOrTx) => Promise<T>): Promise<T> {
@@ -1602,6 +1636,99 @@ async function readSeriesSnapshot(tx: DbOrTx, workspaceId: string): Promise<Seri
   }
 }
 
+type EditorialSnapshot =
+  | { status: "absent" }
+  | { status: "partial"; message: string }
+  | {
+      status: "ready";
+      store: { workspaceId: string; storeVersion: number; updatedAt: Date } | null;
+      preferences: Array<{
+        id: string;
+        workspaceId: string;
+        projectId: string | null;
+        seriesId: string | null;
+        kind: string;
+        phrase: string;
+        phraseKey: string;
+        matchMode: string;
+        note: string;
+        linkedPreferenceIdsJson: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }>;
+      exceptions: Array<{
+        id: string;
+        workspaceId: string;
+        projectId: string | null;
+        seriesId: string | null;
+        preferenceId: string;
+        contextKind: string;
+        draftId: string | null;
+        recordId: string | null;
+        note: string;
+        citationStatus: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }>;
+      dismissals: Array<{
+        id: string;
+        workspaceId: string;
+        projectId: string | null;
+        seriesId: string | null;
+        preferenceId: string;
+        draftId: string | null;
+        recordId: string;
+        revisionNumber: number;
+        startOffset: number;
+        endOffset: number;
+        excerpt: string;
+        excerptHash: string;
+        reason: string;
+        citationStatus: string;
+        createdAt: Date;
+      }>;
+      thresholds: Array<{
+        id: string;
+        workspaceId: string;
+        projectId: string | null;
+        seriesId: string | null;
+        scopeKind: string;
+        preferenceId: string | null;
+        threshold: number;
+        citationStatus: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }>;
+    };
+
+async function readEditorialSnapshot(tx: DbOrTx, workspaceId: string): Promise<EditorialSnapshot> {
+  const probe = await probeEditorialSchema(tx);
+  if (probe.status !== "ready") return probe;
+  try {
+    const [store, preferences, exceptions, dismissals, thresholds] = await Promise.all([
+      tx.editorialVocabularyStore.findUnique({ where: { workspaceId } }),
+      tx.editorialPreference.findMany({ where: { workspaceId }, orderBy: { id: "asc" } }),
+      tx.editorialException.findMany({ where: { workspaceId }, orderBy: { id: "asc" } }),
+      tx.editorialDismissal.findMany({ where: { workspaceId }, orderBy: { id: "asc" } }),
+      tx.editorialThreshold.findMany({ where: { workspaceId }, orderBy: { id: "asc" } }),
+    ]);
+    return { status: "ready", store, preferences, exceptions, dismissals, thresholds };
+  } catch (error) {
+    throw new Error(`Workspace backup is not restorable. Editorial vocabulary data could not be read. ${(error as Error).message}`);
+  }
+}
+
+function editorialHasRows(snapshot: EditorialSnapshot): boolean {
+  return (
+    snapshot.status === "ready" &&
+    (snapshot.store !== null ||
+      snapshot.preferences.length > 0 ||
+      snapshot.exceptions.length > 0 ||
+      snapshot.dismissals.length > 0 ||
+      snapshot.thresholds.length > 0)
+  );
+}
+
 function toSeriesBackup(
   rows: Extract<SeriesSnapshot, { status: "ready" }>["series"],
 ): SeriesBackup[] {
@@ -1646,11 +1773,15 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
     const workspace = await workspaceRow(tx, workspaceId);
     const projects = workspace ? await projectRows(tx, workspaceId) : [];
     const series = await readSeriesSnapshot(tx, workspaceId);
-    return { workspace, projects, series };
+    const editorial = await readEditorialSnapshot(tx, workspaceId);
+    return { workspace, projects, series, editorial };
   });
   if (!head.workspace) throw new NotFoundError(`Workspace ${workspaceId} not found`);
   if (head.series.status === "partial") {
     throw new Error(`Workspace backup is not restorable. ${head.series.message}`);
+  }
+  if (head.editorial.status === "partial") {
+    throw new Error(`Workspace backup is not restorable. ${head.editorial.message}`);
   }
   const workspace = head.workspace;
   const projects = head.projects;
@@ -3048,9 +3179,113 @@ export async function createWorkspaceBackup(db: DbOrTx, workspaceId: string): Pr
       ...(projectAssistantSettings.length ? { projectAssistantSettings: projectAssistantSettings.length } : {}),
     },
   };
-  if (head.series.status === "ready" && head.series.series.length > 0) {
-    const series = toSeriesBackup(head.series.series);
-    const seriesMemberships = toMembershipBackup(head.series.memberships);
+  const seriesReady = head.series.status === "ready";
+  const series = head.series.status === "ready" ? toSeriesBackup(head.series.series) : [];
+  const seriesMemberships = head.series.status === "ready" ? toMembershipBackup(head.series.memberships) : [];
+  if (editorialHasRows(head.editorial)) {
+    if (!seriesReady) {
+      throw new Error(
+        "Workspace backup is not restorable. Format version 3 keeps Series identity and needs both Series tables.",
+      );
+    }
+    if (head.editorial.status !== "ready") {
+      throw new Error("Workspace backup is not restorable. Editorial vocabulary schema is not ready.");
+    }
+    const editorialPreferences = head.editorial.preferences.map((row) => ({
+      id: row.id,
+      workspaceId: row.workspaceId,
+      projectId: row.projectId,
+      seriesId: row.seriesId,
+      kind: row.kind as "avoid" | "preferred",
+      phrase: row.phrase,
+      phraseKey: row.phraseKey,
+      matchMode: row.matchMode as "whole" | "partial",
+      note: row.note,
+      linkedPreferenceIds: parseLinkedPreferenceIds(row.linkedPreferenceIdsJson),
+      createdAt: iso(row.createdAt),
+      updatedAt: iso(row.updatedAt),
+    }));
+    const editorialExceptions = head.editorial.exceptions.map((row) => ({
+      id: row.id,
+      workspaceId: row.workspaceId,
+      projectId: row.projectId,
+      seriesId: row.seriesId,
+      preferenceId: row.preferenceId,
+      contextKind: row.contextKind as WorkspaceBackupV3["editorialExceptions"][number]["contextKind"],
+      draftId: row.draftId,
+      recordId: row.recordId,
+      note: row.note,
+      citationStatus: row.citationStatus as "active" | "unresolved",
+      createdAt: iso(row.createdAt),
+      updatedAt: iso(row.updatedAt),
+    }));
+    const editorialDismissals = head.editorial.dismissals.map((row) => ({
+      id: row.id,
+      workspaceId: row.workspaceId,
+      projectId: row.projectId,
+      seriesId: row.seriesId,
+      preferenceId: row.preferenceId,
+      draftId: row.draftId,
+      recordId: row.recordId,
+      revisionNumber: row.revisionNumber,
+      startOffset: row.startOffset,
+      endOffset: row.endOffset,
+      excerpt: row.excerpt,
+      excerptHash: row.excerptHash,
+      reason: row.reason,
+      citationStatus: row.citationStatus as "active" | "unresolved",
+      createdAt: iso(row.createdAt),
+    }));
+    const editorialThresholds = head.editorial.thresholds.map((row) => ({
+      id: row.id,
+      workspaceId: row.workspaceId,
+      projectId: row.projectId,
+      seriesId: row.seriesId,
+      scopeKind: row.scopeKind as "global" | "term",
+      preferenceId: row.preferenceId,
+      threshold: row.threshold,
+      citationStatus: row.citationStatus as "active" | "unresolved",
+      createdAt: iso(row.createdAt),
+      updatedAt: iso(row.updatedAt),
+    }));
+    const v3 = {
+      ...body,
+      formatVersion: 3 as const,
+      series,
+      seriesMemberships,
+      editorialVocabularyStore: head.editorial.store
+        ? {
+            workspaceId: head.editorial.store.workspaceId,
+            storeVersion: 1 as const,
+            updatedAt: iso(head.editorial.store.updatedAt),
+          }
+        : null,
+      editorialPreferences,
+      editorialExceptions,
+      editorialDismissals,
+      editorialThresholds,
+      counts: {
+        ...body.counts,
+        series: series.length,
+        seriesMemberships: seriesMemberships.length,
+        editorialPreferences: editorialPreferences.length,
+        editorialExceptions: editorialExceptions.length,
+        editorialDismissals: editorialDismissals.length,
+        editorialThresholds: editorialThresholds.length,
+      },
+    };
+    const withChecksum = { ...v3, checksum: backupChecksum(v3) };
+    const parsed = workspaceBackupV3Schema.safeParse(withChecksum);
+    if (!parsed.success) {
+      throw new Error(`Workspace backup is not restorable. ${schemaFailure(parsed.error.issues)}`);
+    }
+    const consistency = checkInternalConsistency(parsed.data);
+    if (hasErrors(consistency)) {
+      throw new Error(`Workspace backup is not restorable. ${consistencyFailure(consistency)}`);
+    }
+    return parsed.data;
+  }
+  if (seriesReady && series.length > 0) {
     const v2 = {
       ...body,
       formatVersion: 2 as const,
@@ -3192,7 +3427,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       issues.push(errorIssue("BACKUP_COUNT_MISMATCH", `counts.${key} is ${b.counts[key]} but the backup contains ${actualCounts[key]}.`));
     }
   }
-  if (b.formatVersion === 2) {
+  if (hasSeriesPayload(b)) {
     if (b.counts.series !== b.series.length) {
       issues.push(errorIssue("BACKUP_COUNT_MISMATCH", `counts.series is ${b.counts.series} but the backup contains ${b.series.length}.`));
     }
@@ -3203,6 +3438,24 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
           `counts.seriesMemberships is ${b.counts.seriesMemberships} but the backup contains ${b.seriesMemberships.length}.`,
         ),
       );
+    }
+  }
+  if (b.formatVersion === 3) {
+    const editorialCounts = {
+      editorialPreferences: b.editorialPreferences.length,
+      editorialExceptions: b.editorialExceptions.length,
+      editorialDismissals: b.editorialDismissals.length,
+      editorialThresholds: b.editorialThresholds.length,
+    };
+    for (const [key, actual] of Object.entries(editorialCounts)) {
+      if (b.counts[key as keyof typeof editorialCounts] !== actual) {
+        issues.push(
+          errorIssue(
+            "BACKUP_COUNT_MISMATCH",
+            `counts.${key} is ${b.counts[key as keyof typeof editorialCounts]} but the backup contains ${actual}.`,
+          ),
+        );
+      }
     }
   }
 
@@ -3220,6 +3473,10 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
   checkUnique(b.importedFiles.map((f) => f.id), "imported file", issues);
   checkUnique(b.changePackages.map((p) => `${p.projectId}/${p.packageId}`), "change package", issues);
   checkUnique(dictionaryEntriesOf(b).map((d) => d.id), "dictionary entry", issues);
+  checkUnique(editorialPreferencesOf(b).map((row) => row.id), "editorial preference", issues);
+  checkUnique(editorialExceptionsOf(b).map((row) => row.id), "editorial exception", issues);
+  checkUnique(editorialDismissalsOf(b).map((row) => row.id), "editorial dismissal", issues);
+  checkUnique(editorialThresholdsOf(b).map((row) => row.id), "editorial threshold", issues);
   checkUnique(recordLinksOf(b).map((l) => l.id), "reference link", issues);
   checkUnique(recordLinksOf(b).map((l) => `${l.fromRecordId}/${l.toRecordId}`), "reference link pair", issues);
   checkUnique(recordImagesOf(b).map((img) => img.id), "image", issues);
@@ -3390,7 +3647,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     const home = recordProject.get(recordId);
     if (home === owningProjectId) return true;
     if (recordWorldScope.get(recordId) !== "series") return false;
-    if (b.formatVersion === 2) {
+    if (hasSeriesPayload(b)) {
       const series = membershipSeries.get(owningProjectId);
       const homeSeries = home ? membershipSeries.get(home) : null;
       return Boolean(series && homeSeries && series === homeSeries);
@@ -3414,7 +3671,7 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (home !== owningProjectId && recordWorldScope.get(recordId) !== "series") {
       return integrity(`${subject} references record ${recordId}, which is not series-shared.`);
     }
-    if (b.formatVersion === 2) {
+    if (hasSeriesPayload(b)) {
       return integrity(
         `${subject} references record ${recordId} in another project without a shared series membership.`,
       );
@@ -3470,6 +3727,14 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (r.worldScope && !isWorldType(r.type)) {
       issues.push(integrity(`Record ${r.id} (${r.type}) cannot have a World scope.`));
     }
+    for (const problem of glossaryTermRemapProblems(r.fields, r.type)) {
+      issues.push(integrity(`Record ${r.id}: ${problem.message}`));
+    }
+  });
+  b.revisions.forEach((revision) => {
+    for (const problem of glossaryTermRemapProblems(revision.fields, recordType.get(revision.recordId))) {
+      issues.push(integrity(`Revision ${revision.recordId}/${revision.revisionNumber}: ${problem.message}`));
+    }
   });
   const transferLineage = validateOwnershipTransferLineage(b);
   issues.push(...transferLineage.issues);
@@ -3495,6 +3760,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     const toType = recordType.get(l.toRecordId);
     if (fromType && toType && (!isManuscriptType(fromType) || !isLinkableReferenceType(toType))) {
       issues.push(integrity(`Reference link ${l.id} must go from a chapter or scene to a reference record.`));
+    }
+    if (toType === "glossary_term") {
+      issues.push(integrity(`Reference link ${l.id} cannot target a glossary term.`));
     }
   });
   rewriteSourceLinksOf(b).forEach((l) => {
@@ -3526,6 +3794,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     const type = recordType.get(p.recordId);
     if (type && !isLinkableReferenceType(type)) {
       issues.push(integrity(`Reading pin ${p.id} must point to a reference record.`));
+    }
+    if (type === "glossary_term") {
+      issues.push(integrity(`Reading pin ${p.id} cannot target a glossary term.`));
     }
     if (p.scopeDraftId !== "" && (!draftIds.has(p.scopeDraftId) || draftProject.get(p.scopeDraftId) !== p.projectId)) {
       issues.push(integrity(`Reading pin ${p.id} references missing draft ${p.scopeDraftId}.`));
@@ -3649,6 +3920,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (c.recordId) {
       const issue = seriesReferenceIssue(`Board card ${c.id}`, c.projectId, c.recordId);
       if (issue) issues.push(issue);
+      if (recordType.get(c.recordId) === "glossary_term") {
+        issues.push(integrity(`Board card ${c.id} cannot target a glossary term.`));
+      }
     }
   });
   const mapIds = new Set(worldMapsOf(b).map((x) => x.id));
@@ -3668,6 +3942,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
           ? seriesReferenceIssue(`World map ${m.id}`, m.projectId, hostRecordId)
           : integrity(`World map ${m.id} references missing image ${m.imageId}.`);
         issues.push(issue ?? integrity(`World map ${m.id} references missing image ${m.imageId}.`));
+      }
+      if (hostRecordId && recordType.get(hostRecordId) === "glossary_term") {
+        issues.push(integrity(`World map ${m.id} cannot use a glossary term as its host.`));
       }
     }
   });
@@ -3711,6 +3988,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       if (type && !isLinkableReferenceType(type)) {
         issues.push(integrity(`World map pin ${p.id} must point to a reference record.`));
       }
+      if (type === "glossary_term") {
+        issues.push(integrity(`World map pin ${p.id} cannot target a glossary term.`));
+      }
     }
     if (targetMapId) {
       if (!mapIds.has(targetMapId) || mapProject.get(targetMapId) !== p.projectId) {
@@ -3747,6 +4027,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       if (type && !isLinkableReferenceType(type)) {
         issues.push(integrity(`Place relation ${r.id} must be between reference records.`));
       }
+      if (type === "glossary_term") {
+        issues.push(integrity(`Place relation ${r.id} cannot target a glossary term.`));
+      }
     }
   });
   recordRelationsOf(b).forEach((r) => {
@@ -3775,6 +4058,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
       if (type && !isLinkableReferenceType(type)) {
         issues.push(integrity(`Record relation ${r.id} must be between reference records.`));
       }
+      if (type === "glossary_term") {
+        issues.push(integrity(`Record relation ${r.id} cannot target a glossary term.`));
+      }
     }
     if (r.kind === "custom" && !r.customLabel.trim()) {
       issues.push(integrity(`Record relation ${r.id} needs a custom label.`));
@@ -3799,6 +4085,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     const locationType = recordType.get(s.locationRecordId);
     if (locationType && !isLinkableReferenceType(locationType)) {
       issues.push(integrity(`Scene location ${s.id} must point at a reference record.`));
+    }
+    if (locationType === "glossary_term") {
+      issues.push(integrity(`Scene location ${s.id} cannot target a glossary term.`));
     }
     if (s.isPrimary) {
       if (primarySceneLocation.has(s.manuscriptRecordId)) {
@@ -3840,6 +4129,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     const locationType = recordType.get(row.locationRecordId);
     if (locationType && !isLinkableReferenceType(locationType)) {
       issues.push(integrity(`Story event location ${row.id} must point at a reference record.`));
+    }
+    if (locationType === "glossary_term") {
+      issues.push(integrity(`Story event location ${row.id} cannot target a glossary term.`));
     }
   });
   storyEventScenesOf(b).forEach((row) => {
@@ -3993,12 +4285,20 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     if (!weaveBeatIds.has(ref.beatId) || weaveBeatProject.get(ref.beatId) !== ref.projectId) {
       issues.push(integrity(`Weave beat world ref ${ref.id} references missing beat ${ref.beatId}.`));
     }
-    if (!citedWorldRecordAvailable(ref.projectId, ref.recordId)) {
-      issues.push(integrity(`Weave beat world ref ${ref.id} references missing record ${ref.recordId}.`));
+    // Same-project citations stay valid. A series-shared citation is valid when
+    // seriesCompatible accepts the citing book and the record home. Ownership-
+    // transfer lineage still uses that same seriesCompatible rule. Other
+    // dependents keep citedWorldRecordAvailable.
+    const weaveIssue = seriesReferenceIssue(`Weave beat world ref ${ref.id}`, ref.projectId, ref.recordId);
+    if (weaveIssue) {
+      issues.push(weaveIssue);
     } else {
       const type = recordType.get(ref.recordId);
       if (type && !isLinkableReferenceType(type)) {
         issues.push(integrity(`Weave beat world ref ${ref.id} must cite a reference record.`));
+      }
+      if (type === "glossary_term") {
+        issues.push(integrity(`Weave beat world ref ${ref.id} cannot cite a glossary term.`));
       }
     }
   });
@@ -4094,6 +4394,9 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     needProject(f.projectId, `Established fact ${f.id}`);
     if (!citedWorldRecordAvailable(f.projectId, f.subjectRecordId)) {
       issues.push(integrity(`Established fact ${f.id} references missing subject ${f.subjectRecordId}.`));
+    }
+    if (recordType.get(f.subjectRecordId) === "glossary_term") {
+      issues.push(integrity(`Established fact ${f.id} cannot belong to a glossary term.`));
     }
   });
   worldContradictionChecksOf(b).forEach((row) => {
@@ -4271,11 +4574,67 @@ function checkInternalConsistency(b: WorkspaceBackup): Issue[] {
     }
   }
   appendSeriesIntegrity(b, issues);
+  appendEditorialIntegrity(b, issues);
   return issues;
 }
 
+function exclusiveEditorialScope(row: { projectId: string | null; seriesId: string | null }): boolean {
+  return (row.projectId !== null && row.seriesId === null) || (row.projectId === null && row.seriesId !== null);
+}
+
+function appendEditorialIntegrity(b: WorkspaceBackup, issues: Issue[]) {
+  if (b.formatVersion !== 3) return;
+  const projectIds = new Set(b.projects.map((project) => project.id));
+  const seriesIds = new Set(b.series.map((series) => series.id));
+  const preferenceIds = new Set(b.editorialPreferences.map((row) => row.id));
+  if (b.editorialVocabularyStore && b.editorialVocabularyStore.workspaceId !== b.workspace.id) {
+    issues.push(integrity("Editorial vocabulary store belongs to another workspace."));
+  }
+  const checkOwner = (label: string, row: { id: string; workspaceId: string; projectId: string | null; seriesId: string | null }) => {
+    if (row.workspaceId !== b.workspace.id) issues.push(integrity(`${label} ${row.id} belongs to another workspace.`));
+    if (!exclusiveEditorialScope(row)) {
+      issues.push(integrity(`${label} ${row.id} must set exactly one of projectId or seriesId.`));
+    }
+    if (row.projectId && !projectIds.has(row.projectId)) {
+      issues.push(integrity(`${label} ${row.id} references missing project ${row.projectId}.`));
+    }
+    if (row.seriesId && !seriesIds.has(row.seriesId)) {
+      issues.push(integrity(`${label} ${row.id} references missing series ${row.seriesId}.`));
+    }
+  };
+  for (const row of b.editorialPreferences) {
+    checkOwner("Editorial preference", row);
+    for (const linked of row.linkedPreferenceIds) {
+      if (!preferenceIds.has(linked)) {
+        issues.push(integrity(`Editorial preference ${row.id} links missing preference ${linked}.`));
+      }
+    }
+  }
+  for (const row of b.editorialExceptions) {
+    checkOwner("Editorial exception", row);
+    if (row.citationStatus === "active" && !preferenceIds.has(row.preferenceId)) {
+      issues.push(integrity(`Editorial exception ${row.id} references missing preference ${row.preferenceId}.`));
+    }
+  }
+  for (const row of b.editorialDismissals) {
+    checkOwner("Editorial dismissal", row);
+    if (row.citationStatus === "active" && !preferenceIds.has(row.preferenceId)) {
+      issues.push(integrity(`Editorial dismissal ${row.id} references missing preference ${row.preferenceId}.`));
+    }
+  }
+  for (const row of b.editorialThresholds) {
+    checkOwner("Editorial threshold", row);
+    if (row.scopeKind === "term" && !row.preferenceId) {
+      issues.push(integrity(`Editorial threshold ${row.id} is per-term without a preference.`));
+    }
+    if (row.citationStatus === "active" && row.preferenceId && !preferenceIds.has(row.preferenceId)) {
+      issues.push(integrity(`Editorial threshold ${row.id} references missing preference ${row.preferenceId}.`));
+    }
+  }
+}
+
 function appendSeriesIntegrity(b: WorkspaceBackup, issues: Issue[]) {
-  if (b.formatVersion !== 2) return;
+  if (!hasSeriesPayload(b)) return;
   const seriesIds = new Set<string>();
   for (const series of b.series) {
     if (seriesIds.has(series.id)) issues.push(integrity(`Series ${series.id} is duplicated.`));
@@ -4335,7 +4694,7 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackup): Promise<Issue[]> 
       );
     }
   };
-  if (b.formatVersion === 2 && b.series.length > 0) {
+  if (hasSeriesPayload(b) && b.series.length > 0) {
     const probe = await probeSeriesSchema(db);
     if (probe.status === "ready") {
       await check(
@@ -4436,6 +4795,35 @@ async function findCollisions(db: DbOrTx, b: WorkspaceBackup): Promise<Issue[]> 
       "continuity suppression",
       db.continuitySuppression.count({ where: { id: { in: continuitySuppressionsOf(b).map((row) => row.id) } } }),
     );
+  }
+  if (b.formatVersion === 3) {
+    const editorial = await probeEditorialSchema(db);
+    if (editorial.status === "ready") {
+      if (editorialPreferencesOf(b).length) {
+        await check(
+          "editorial preference",
+          db.editorialPreference.count({ where: { id: { in: editorialPreferencesOf(b).map((row) => row.id) } } }),
+        );
+      }
+      if (editorialExceptionsOf(b).length) {
+        await check(
+          "editorial exception",
+          db.editorialException.count({ where: { id: { in: editorialExceptionsOf(b).map((row) => row.id) } } }),
+        );
+      }
+      if (editorialDismissalsOf(b).length) {
+        await check(
+          "editorial dismissal",
+          db.editorialDismissal.count({ where: { id: { in: editorialDismissalsOf(b).map((row) => row.id) } } }),
+        );
+      }
+      if (editorialThresholdsOf(b).length) {
+        await check(
+          "editorial threshold",
+          db.editorialThreshold.count({ where: { id: { in: editorialThresholdsOf(b).map((row) => row.id) } } }),
+        );
+      }
+    }
   }
   if (worldContradictionChecksOf(b).length && "worldContradictionCheck" in db) {
     await check(
@@ -4650,7 +5038,7 @@ export async function validateWorkspaceBackup(
   if (!obj || typeof obj !== "object" || obj.format !== BACKUP_FORMAT) {
     return { ok: false, issues: [errorIssue("UNSUPPORTED_FORMAT", `"format" must be "${BACKUP_FORMAT}".`)], backup: null, summary: null };
   }
-  if (obj.formatVersion !== 1 && obj.formatVersion !== 2) {
+  if (obj.formatVersion !== 1 && obj.formatVersion !== 2 && obj.formatVersion !== 3) {
     return {
       ok: false,
       issues: [errorIssue("UNSUPPORTED_FORMAT_VERSION", `Backup formatVersion ${JSON.stringify(obj.formatVersion)} is not supported.`)],
@@ -4658,7 +5046,12 @@ export async function validateWorkspaceBackup(
       summary: null,
     };
   }
-  const parsed = obj.formatVersion === 1 ? workspaceBackupV1Schema.safeParse(raw) : workspaceBackupV2Schema.safeParse(raw);
+  const parsed =
+    obj.formatVersion === 1
+      ? workspaceBackupV1Schema.safeParse(raw)
+      : obj.formatVersion === 2
+        ? workspaceBackupV2Schema.safeParse(raw)
+        : workspaceBackupV3Schema.safeParse(raw);
   if (!parsed.success) {
     return {
       ok: false,
@@ -4669,10 +5062,18 @@ export async function validateWorkspaceBackup(
   }
   const backup = parsed.data;
   const issues = checkInternalConsistency(backup);
-  if (backup.formatVersion === 2) {
+  if (hasSeriesPayload(backup)) {
     const probe = await probeSeriesSchema(db);
     if (probe.status !== "ready") {
       issues.push(errorIssue("SERIES_SCHEMA_REQUIRED", seriesSchemaRequiredMessage(probe)));
+    }
+  }
+  if (backup.formatVersion === 3) {
+    const editorial = await probeEditorialSchema(db);
+    if (editorial.status !== "ready") {
+      issues.push(errorIssue("EDITORIAL_SCHEMA_REQUIRED", editorialSchemaRequiredMessage(editorial)));
+    } else if (backup.editorialVocabularyStore && backup.editorialVocabularyStore.storeVersion !== 1) {
+      issues.push(errorIssue("UNSUPPORTED_STORE_VERSION", "Editorial vocabulary store version is not supported."));
     }
   }
   if (options.idStrategy === "preserve") issues.push(...(await findCollisions(db, backup)));
@@ -4695,6 +5096,11 @@ export interface RestoreResult {
   idStrategy: IdStrategy;
   projects: Array<{ originalId: string; id: string; title: string }>;
   counts: BackupCounts;
+  unresolvedEditorialCitations: Array<{
+    kind: "exception" | "dismissal" | "threshold";
+    id: string;
+    preferenceId: string | null;
+  }>;
 }
 
 export type RestoreOutcome = RestoreResult | { ok: false; issues: Issue[] };
@@ -4746,6 +5152,10 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
   b.reviewItems.forEach((r) => assign(r.id, "rvw"));
   b.importedFiles.forEach((f) => assign(f.id, "imp"));
   dictionaryEntriesOf(b).forEach((d) => assign(d.id, "dic"));
+  editorialPreferencesOf(b).forEach((row) => assign(row.id, "evp"));
+  editorialExceptionsOf(b).forEach((row) => assign(row.id, "evx"));
+  editorialDismissalsOf(b).forEach((row) => assign(row.id, "evd"));
+  editorialThresholdsOf(b).forEach((row) => assign(row.id, "evt"));
   recordLinksOf(b).forEach((l) => assign(l.id, "lnk"));
   recordImagesOf(b).forEach((img) => assign(img.id, "img"));
   projectCoversOf(b).forEach((cover) => assign(cover.id, "cvr"));
@@ -5191,6 +5601,101 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
               updatedAt: new Date(row.updatedAt),
             })),
           });
+        }
+        const editorialStore = editorialStoreOf(b);
+        if (b.formatVersion === 3) {
+          const editorial = await probeEditorialSchema(tx);
+          if (editorial.status !== "ready") {
+            throw new RestoreRejected([
+              errorIssue("EDITORIAL_SCHEMA_REQUIRED", editorialSchemaRequiredMessage(editorial)),
+            ]);
+          }
+          if (editorialStore) {
+            await tx.editorialVocabularyStore.create({
+              data: {
+                workspaceId,
+                storeVersion: editorialStore.storeVersion,
+                updatedAt: new Date(editorialStore.updatedAt),
+              },
+            });
+          }
+          const preferences = editorialPreferencesOf(b);
+          if (preferences.length) {
+            await tx.editorialPreference.createMany({
+              data: preferences.map((row) => ({
+                id: m(row.id),
+                workspaceId,
+                projectId: mn(row.projectId),
+                seriesId: mn(row.seriesId),
+                kind: row.kind,
+                phrase: row.phrase,
+                phraseKey: row.phraseKey,
+                matchMode: row.matchMode,
+                note: row.note,
+                linkedPreferenceIdsJson: JSON.stringify(row.linkedPreferenceIds.map((id) => m(id))),
+                createdAt: new Date(row.createdAt),
+                updatedAt: new Date(row.updatedAt),
+              })),
+            });
+          }
+          const exceptions = editorialExceptionsOf(b);
+          if (exceptions.length) {
+            await tx.editorialException.createMany({
+              data: exceptions.map((row) => ({
+                id: m(row.id),
+                workspaceId,
+                projectId: mn(row.projectId),
+                seriesId: mn(row.seriesId),
+                preferenceId: m(row.preferenceId),
+                contextKind: row.contextKind,
+                draftId: mn(row.draftId),
+                recordId: mn(row.recordId),
+                note: row.note,
+                citationStatus: row.citationStatus,
+                createdAt: new Date(row.createdAt),
+                updatedAt: new Date(row.updatedAt),
+              })),
+            });
+          }
+          const dismissals = editorialDismissalsOf(b);
+          if (dismissals.length) {
+            await tx.editorialDismissal.createMany({
+              data: dismissals.map((row) => ({
+                id: m(row.id),
+                workspaceId,
+                projectId: mn(row.projectId),
+                seriesId: mn(row.seriesId),
+                preferenceId: m(row.preferenceId),
+                draftId: mn(row.draftId),
+                recordId: m(row.recordId),
+                revisionNumber: row.revisionNumber,
+                startOffset: row.startOffset,
+                endOffset: row.endOffset,
+                excerpt: row.excerpt,
+                excerptHash: row.excerptHash,
+                reason: row.reason,
+                citationStatus: row.citationStatus,
+                createdAt: new Date(row.createdAt),
+              })),
+            });
+          }
+          const thresholds = editorialThresholdsOf(b);
+          if (thresholds.length) {
+            await tx.editorialThreshold.createMany({
+              data: thresholds.map((row) => ({
+                id: m(row.id),
+                workspaceId,
+                projectId: mn(row.projectId),
+                seriesId: mn(row.seriesId),
+                scopeKind: row.scopeKind,
+                preferenceId: mn(row.preferenceId),
+                threshold: row.threshold,
+                citationStatus: row.citationStatus,
+                createdAt: new Date(row.createdAt),
+                updatedAt: new Date(row.updatedAt),
+              })),
+            });
+          }
         }
         const suppressions = continuitySuppressionsOf(b);
         if (suppressions.length && "continuitySuppression" in tx) {
@@ -6061,7 +6566,57 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
     idStrategy: options.idStrategy,
     projects: b.projects.map((p) => ({ originalId: p.id, id: m(p.id), title: p.title })),
     counts: b.counts,
+    unresolvedEditorialCitations: await collectUnresolvedEditorialCitations(db, workspaceId),
   };
+}
+
+async function collectUnresolvedEditorialCitations(
+  db: Db,
+  workspaceId: string,
+): Promise<RestoreResult["unresolvedEditorialCitations"]> {
+  const probe = await probeEditorialSchema(db);
+  if (probe.status !== "ready") return [];
+  const [preferences, exceptions, dismissals, thresholds, records, drafts] = await Promise.all([
+    db.editorialPreference.findMany({ where: { workspaceId }, select: { id: true } }),
+    db.editorialException.findMany({ where: { workspaceId } }),
+    db.editorialDismissal.findMany({ where: { workspaceId } }),
+    db.editorialThreshold.findMany({ where: { workspaceId } }),
+    db.record.findMany({ where: { project: { workspaceId } }, select: { id: true } }),
+    db.manuscriptDraft.findMany({ where: { project: { workspaceId } }, select: { id: true } }),
+  ]);
+  const preferenceIds = new Set(preferences.map((row) => row.id));
+  const recordIds = new Set(records.map((row) => row.id));
+  const draftIds = new Set(drafts.map((row) => row.id));
+  const unresolved: RestoreResult["unresolvedEditorialCitations"] = [];
+  for (const row of exceptions) {
+    if (
+      row.citationStatus === "unresolved" ||
+      !preferenceIds.has(row.preferenceId) ||
+      (row.recordId !== null && !recordIds.has(row.recordId)) ||
+      (row.draftId !== null && !draftIds.has(row.draftId))
+    ) {
+      unresolved.push({ kind: "exception", id: row.id, preferenceId: row.preferenceId });
+    }
+  }
+  for (const row of dismissals) {
+    if (
+      row.citationStatus === "unresolved" ||
+      !preferenceIds.has(row.preferenceId) ||
+      !recordIds.has(row.recordId) ||
+      (row.draftId !== null && !draftIds.has(row.draftId))
+    ) {
+      unresolved.push({ kind: "dismissal", id: row.id, preferenceId: row.preferenceId });
+    }
+  }
+  for (const row of thresholds) {
+    if (
+      row.citationStatus === "unresolved" ||
+      (row.preferenceId !== null && !preferenceIds.has(row.preferenceId))
+    ) {
+      unresolved.push({ kind: "threshold", id: row.id, preferenceId: row.preferenceId });
+    }
+  }
+  return unresolved;
 }
 
 class RestoreRejected extends Error {

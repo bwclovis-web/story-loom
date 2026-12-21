@@ -13,6 +13,7 @@ import {
   CONNECTIONS,
   CONTINUE_WRITING,
   DICTIONARY,
+  GLOSSARY,
   DOCX_REVIEW,
   DRAFT,
   EXPORT,
@@ -56,7 +57,9 @@ import {
   SELECTION_ASSIST,
   SPELLING,
   SMART_COLLECTIONS,
+  SENSORY_ANALYSIS,
   STYLE_CHECK,
+  EDITORIAL,
   TEXT_APPEARANCE,
   TAXONOMY_FIELDS,
   TAXONOMY_ORGANIZE,
@@ -198,9 +201,9 @@ export function HelpContent() {
               while you pause (<See anchor="protection" />).
             </li>
             <li>
-              <See anchor="manuscript-style-check" />, <See anchor="writing-goals" />,{" "}
-              <See anchor="manuscript-annotations" />, and <See anchor="manuscript-outliner" />: style insights, goals,
-              synopsis, corkboard, and the Outliner table.
+              <See anchor="manuscript-style-check" />, <See anchor="manuscript-sensory" />, <See anchor="writing-goals" />,{" "}
+              <See anchor="manuscript-annotations" />, and <See anchor="manuscript-outliner" />: style insights, sensory
+              counts, goals, synopsis, corkboard, and the Outliner table.
             </li>
             <li>
               <See anchor="live-markdown" /> and <See anchor="named-snapshots" />: live Markdown, Scrivenings, named
@@ -425,9 +428,10 @@ export function HelpContent() {
         <Sub id="optional-calendar">
           <p>
             <L>{WORLD.worldCalendar}</L> on <L>{SHELL.world}</L> defines months, day counts, and eras once per project.
-            On <L>{WORLD.storyTimeline}</L> you can still use free-text times; structured dates are optional and never
-            override explicit earlier/later links by themselves. Details: <See anchor="world-calendar" /> and{" "}
-            <See anchor="story-events" />.
+            After a calendar is saved, <L>{WORLD.worldCalendarYearView}</L> and <L>{WORLD.worldCalendarMonthView}</L> show
+            that definition. On <L>{WORLD.storyTimeline}</L> you can still use free-text times; structured dates are
+            optional and never override explicit earlier/later links by themselves. Details:{" "}
+            <See anchor="world-calendar" /> and <See anchor="story-events" />.
           </p>
         </Sub>
 
@@ -899,16 +903,16 @@ export function HelpContent() {
             would end.
           </p>
           <p>
-            Same-book manuscript links, scene locations, Weave world references, facts, and reading pins stay valid.
-            Cross-book pins, cards, map images, and series-scoped relations that cite another member are blocking,
-            because detach would make a version 2 portable backup unrestorable while those rows remain. A citation that
-            is already unrestorable is also blocking, including a leftover sibling citation after a reference was
-            unshared. An unavailable citation is not permission to ignore it. Detach is refused while a blocking
-            dependency remains. Each blocking row names the dependent, the affected book, the
-            container, the dependent type, and the cited reference. Pins, cards, and relationships are not Trash items;
-            the page says the dependent is still present, and separately says whether the cited reference is in the
-            Trash. Internal identifiers stay under Technical details. A board card that cites both a record and an image
-            is one Keep or Remove decision.
+            Same-book manuscript links, scene locations, facts, and reading pins stay valid. A Weave citation of a
+            record in the same book also stays valid. Cross-book pins, cards, map images, series-scoped relations, and
+            Weave citations of another member are blocking, because detach would make a version 2 portable backup
+            unrestorable while those rows remain. A citation that is already unrestorable is also blocking, including a
+            leftover sibling citation after a reference was unshared. An unavailable citation is not permission to ignore
+            it. Detach is refused while a blocking dependency remains. Each blocking row names the dependent, the
+            affected book, the container, the dependent type, and the cited reference. Pins, cards, relationships, and
+            Weave citations are not Trash items; the page says the dependent is still present, and separately says
+            whether the cited reference is in the Trash. Internal identifiers stay under Technical details. A board card
+            that cites both a record and an image is one Keep or Remove decision.
             Series-shared references that siblings can open today are availability changes. Those changes are shown and
             must be confirmed. They do not by themselves refuse detach. Leave-shared cannot keep sibling availability
             after membership ends. Move-to-book is unavailable.
@@ -916,7 +920,8 @@ export function HelpContent() {
           <p>
             Under <L>{SERIES_DETACH.resolveHeading}</L>, every blocking dependent starts as <L>{SERIES_DETACH.keepChoice}</L>.
             A board card that cites both a record and an image is one decision. Choose <L>{SERIES_DETACH.removeChoice}</L> only
-            for a pin, card, or series-scoped relation you want gone.
+            for a pin, card, or series-scoped relation you want gone. A blocking Weave citation is removed on that
+            book&apos;s Weave grid. This leave page does not delete Weave citations.
             Confirm <L>{SERIES_DETACH.resolveConfirmLabel}</L> and choose <L>{SERIES_DETACH.resolveConfirmApply}</L>.
             That removes only the selected dependents. The cited records, images, maps, boards, and membership stay.
             A map image cannot be removed on this page, because a map must keep its image. After a successful removal,
@@ -1409,6 +1414,21 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="editorial-vocabulary">
+          <p>
+            <L>{EDITORIAL.heading}</L> is on <L>{SHELL.write}</L> under project tools, or open{" "}
+            <code>/projects/…/write/vocabulary</code>. You can record avoid and preferred words or phrases for this book.
+            Series lists are edited on the series overview and appear here as read-only inherited preferences. Matching is
+            case-insensitive whole-word or whole-phrase by default. The occurrence report scans saved chapter and scene
+            bodies in the selected draft, labels reliable dialogue separately, and never rewrites the manuscript.
+            Exceptions, dismissals, and overuse thresholds stay advisory. Portable backups that carry these lists use
+            format version 3. Versions 1 and 2 stay readable and restore with empty editorial lists when those arrays
+            are absent. A version 3 restore refuses a database that does not already have the editorial tables. Restore
+            does not create those tables and does not migrate the database. Restore keeps optional unresolved citations
+            and reports them.
+          </p>
+        </Sub>
+
         <Sub id="manuscript-style-check">
           <p>
             <L>{STYLE_CHECK.heading}</L> is on <L>{SHELL.write}</L> under project tools (
@@ -1458,6 +1478,37 @@ export function HelpContent() {
           <p className="small muted">
             This complements <L>{WRITE.proofread}</L> and Analyze chapter, which stay spelling, grammar, punctuation and
             story interpretation.
+          </p>
+        </Sub>
+
+        <Sub id="manuscript-sensory">
+          <p>
+            <L>{SENSORY_ANALYSIS.heading}</L> is on <L>{SHELL.write}</L> under project tools (
+            <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/sensory</code>. It never stores results and never
+            changes the manuscript. The page uses the same active draft as Write and reads saved chapter and scene text
+            only.
+          </p>
+          <p>
+            The report counts eight built-in senses: <L>{SENSORY_ANALYSIS.sight}</L>, <L>{SENSORY_ANALYSIS.sound}</L>,{" "}
+            <L>{SENSORY_ANALYSIS.smell}</L>, <L>{SENSORY_ANALYSIS.taste}</L>, <L>{SENSORY_ANALYSIS.touch}</L>,{" "}
+            <L>{SENSORY_ANALYSIS.temperature}</L>, <L>{SENSORY_ANALYSIS.internal}</L>, and{" "}
+            <L>{SENSORY_ANALYSIS.proprioception}</L> (movement and balance sit with proprioception). Author-defined
+            sensory categories are not available yet.
+          </p>
+          <p>
+            Each sense shows a count and a density per 1,000 saved words, with distribution by manuscript, chapter, and
+            scene. A missing sense is a count of zero. {SENSORY_ANALYSIS.noQuota} {SENSORY_ANALYSIS.limitation}
+          </p>
+          <p>
+            Each occurrence opens that chapter or scene and selects the passage without opening{" "}
+            <L>{STYLE_CHECK.heading}</L>. Offsets match the Markdown source of the pinned saved revision and saved-body
+            identity. If you save again, or a coalesced autosave rewrites the saved text in place, the old link is marked
+            stale and those offsets are not applied to the new text. Open <L>{SENSORY_ANALYSIS.heading}</L> again to
+            recompute.
+          </p>
+          <p className="small muted">
+            This stays separate from <L>{STYLE_CHECK.heading}</L>, <L>{WRITE.proofread}</L>, and{" "}
+            <L>{CONTINUITY.nav}</L>. It does not send manuscript text to an assistant.
           </p>
         </Sub>
 
@@ -2104,7 +2155,10 @@ export function HelpContent() {
             <L>{WEAVE.viewAuthorRewrite}</L> grids. <L>{WEAVE.viewOriginal}</L> is the intended story structure.{" "}
             <L>{WEAVE.viewZeroDraft}</L> maps what the zero draft contains. <L>{WEAVE.viewAuthorRewrite}</L> holds
             decisions for the author&apos;s rewrite. Add beats, link each beat to an existing chapter or scene, and cite
-            World records. Decisions include <L>{WEAVE.decisionKeep}</L>, <L>{WEAVE.decisionCut}</L>,{" "}
+            World records with <L>{REFERENCE_PICKER.open}</L>. That dialog lists records available to this book,
+            including a series-shared reference whose home is another confirmed member. A standalone book lists this
+            book&apos;s records only. Glossary terms stay on <L>{GLOSSARY.heading}</L> and are not listed or cited on
+            Weave. The citation stores the record id. Decisions include <L>{WEAVE.decisionKeep}</L>, <L>{WEAVE.decisionCut}</L>,{" "}
             <L>{WEAVE.decisionMove}</L>, <L>{WEAVE.decisionCombine}</L>, and <L>{WEAVE.decisionRebuild}</L>.
           </p>
           <p>
@@ -2134,7 +2188,8 @@ export function HelpContent() {
             <L>{WRITE.plot}</L> tab shows the same beats.
           </p>
           <p>
-            Soft-trashed linked records stay on the beat as unavailable until restore or permanent delete. Selecting a
+            Soft-trashed linked records, and citations that are no longer available to this book, stay on the beat as
+            unavailable until the citation is removed or the record is available again. Selecting a
             beat opens the shared context rail with thread, scene, note, setup/payoff links,{" "}
             <L>{WEAVE.openSceneInWrite}</L>, and <L>{WEAVE.compareZeroDraft}</L> when the linked rewrite scene has pinned
             Zero-draft sources (a chooser appears when several are pinned). On the freeform canvas, filter by decision,
@@ -2281,8 +2336,9 @@ export function HelpContent() {
           <p>
             <L>{WEAVE.createSceneFromBeat}</L> is on a beat that is not yet linked to a chapter or scene. Choose a{" "}
             <L>{WEAVE.createSceneChapter}</L>. Story Loom adds a protected scene there, copies the beat notes into the
-            synopsis, links each cited World record, and points the beat at the new scene. The scene body stays empty.
-            This does not reorder the book (see <See anchor="book-order" />).
+            synopsis, links each cited World record that this book can already link on a manuscript, and points the beat
+            at the new scene. A series-shared citation whose home is another book stays on the beat and is not copied
+            onto the scene. The scene body stays empty. This does not reorder the book (see <See anchor="book-order" />).
           </p>
           <p>
             Weave grids, story threads, planning moments, adopted structures, stage↔idea links, beats (including thread
@@ -2293,16 +2349,36 @@ export function HelpContent() {
       </Section>
 
       <Section id="world">
+        <Sub id="world-glossary">
+          <p>
+            <L>{GLOSSARY.heading}</L> is the structured term register. Open it from World. Each term keeps a stable
+            identity, a canonical form, a definition, accepted alternatives, optional pronunciation, usage and dialogue
+            examples, categories, professional, cultural, and regional associations, World citations, canon status, and
+            author-only, restricted, or public visibility. New terms start as drafts and author-only. Approval is an
+            explicit choice and needs a definition. Search finds the canonical form, alternatives, and definition.
+            Alphabetical navigation lists terms by canonical form. Book-scoped terms stay in this book. Series-scoped
+            terms are readable in a confirmed sibling book and edited in the home book. Citations use available World
+            records; a missing citation stays unresolved.
+          </p>
+          <p>
+            Glossary terms are not <L>{REFERENCE_FORM.typeRules}</L> documents, and they are not spelling-dictionary
+            words. Creating a term does not add a dictionary entry. Generic reference forms, Markdown import, reference
+            copy, assistant proposals, and new manuscript links do not create or attach glossary terms. The beta-reader
+            approved-reference appendix still omits glossary terms.
+          </p>
+        </Sub>
         <p>
           <L>{SHELL.world}</L> holds the project&apos;s reference documents of these types:{" "}
-          {WORLD_TYPES.map((t) => RECORD_TYPE_LABELS[t]).join(", ")}. The World page is a hub: thematic categories
+          {WORLD_TYPES.filter((t) => t !== "glossary_term")
+            .map((t) => RECORD_TYPE_LABELS[t])
+            .join(", ")}. Glossary terms live on <L>{GLOSSARY.heading}</L>, not as hub document types. The World page is a hub: thematic categories
           (see <See anchor="world-taxonomy" />), search, recently opened and recently updated references, Cards or List
           discovery (see <See anchor="world-listing" />), <L>{WORLD.collectionsMenu}</L> (see{" "}
           <See anchor="world-collections" />), and{" "}
           <L>{WORLD.toolsAndSpaces}</L> for maps, boards, timeline, calendar, relationships, and the name
           generator. Opening a page does not change records. <L>{WORLD.organizeReferences}</L> opens an author-reviewed
           bulk classifier (see <See anchor="world-organize" />).           <L>{WORLD.newReference}</L> opens one form: title, any
-          World document type, optional Book/Series scope, World Hub classification, an optional Worldbuilding kind,
+          World hub document type except glossary terms, optional Book/Series scope, World Hub classification, an optional Worldbuilding kind,
           a profile definition when one is available, optional starting headings that are added only after you confirm
           a preview, writing, and optional details. Info icons beside document type, kind, where this applies, Hub
           classification, profile definition, starting headings, and canon status explain what each choice changes.
@@ -2553,7 +2629,15 @@ export function HelpContent() {
             <L>{WORLD.worldCalendarAddIntercalary}</L>, <L>{WORLD.worldCalendarAddFestival}</L>, and{" "}
             <L>{WORLD.worldCalendarAddEra}</L> append blank rows. A row with no name is left out of the save. At least one
             month stays. Saving a calendar clears structured dates on story events so nothing points at removed months,
-            intercalary periods, or eras. Calendar data is included in workspace backups.
+            intercalary periods, or eras. Calendar data is included in workspace backups. After a calendar is saved,{" "}
+            <L>{WORLD.worldCalendarYearView}</L> lists the months and intercalary periods for a chosen year, and{" "}
+            <L>{WORLD.worldCalendarMonthView}</L> shows the days in one month or intercalary period. Those views are
+            read-only. They use the saved calendar definition, including leap rules, weekday names, and festival labels.
+            If the calendar names weekdays, Month view places each day under that weekday, starting from{" "}
+            <L>{WORLD.worldCalendarWeekStart}</L>. If no weekdays are named, Month view lists the days in order and does
+            not arrange them as a seven-day week. If the year is missing or is not a whole number from 1, the view opens
+            year 1, the same sample year the calendar form uses. They do not invent dates, change story-event order, or
+            follow manuscript order.
           </p>
         </Sub>
 
@@ -2875,14 +2959,18 @@ export function HelpContent() {
             <li>
               Browse by thematic category, subcategory, tag, custom kind, or uncategorized (see{" "}
               <See anchor="world-taxonomy" />). You can also filter by document type:{" "}
-              {WORLD_TYPES.map((t) => WORLD_CATEGORY_LABELS[t]).join(", ")}, Book/Series scope, canon status, and
-              protection. Sort by title, recently updated, or recently created. Switch between list and card views.
+              {WORLD_TYPES.filter((t) => t !== "glossary_term")
+                .map((t) => WORLD_CATEGORY_LABELS[t])
+                .join(", ")}, Book/Series scope, canon status, and
+              protection. Glossary terms are not a hub document-type filter; open <L>{GLOSSARY.heading}</L> to search
+              and browse terms. Sort by title, recently updated, or recently created. Switch between list and card views.
               While a search or a filter is active, <L>{WORLD.clearFilters}</L> or <L>{WORLD.clearSearch}</L> returns to
               the hub.
             </li>
           </ul>
           <p>
-            Document types are what you choose when importing or creating a record; the app never guesses them. Places,
+            Document types are what you choose when importing or creating a record; the app never guesses them. Glossary
+            terms are created on <L>{GLOSSARY.heading}</L>, not from those generic create or import choices. Places,
             religions, magic systems, and other setting notes stay {RECORD_TYPE_LABELS.worldbuilding} records. On those
             records you can optionally choose a <L>{WORLD_KIND.kindLabel}</L> in structured fields. That kind still
             filters the World list and drives structured fields; it is never inferred from the title or text. See{" "}
@@ -4905,7 +4993,10 @@ export function HelpContent() {
             record; change that record&apos;s status first. A series can be deleted permanently only when it is in the
             Trash and has no memberships. A book that still belongs to a series cannot be deleted permanently. A
             workspace that still contains a series cannot be deleted permanently. The page names the blocking series or
-            membership. A book cannot be deleted permanently while a surviving reference still needs that book as
+            membership. Before a series is deleted permanently, the Trash page names the series-owned editorial rows
+            and any surviving book exceptions, dismissals, and thresholds that cite those series preferences. Those
+            surviving book rows stay, and their citations of the removed series preferences are reported as unresolved.
+            They are not deleted, reassigned, or turned into new preferences. A book cannot be deleted permanently while a surviving reference still needs that book as
             historical provenance or as a recorded home change. The page names those references. Moving the book to the
             Trash does not remove that history.
           </p>
@@ -4937,9 +5028,13 @@ export function HelpContent() {
             <L>{SHELL.trash}</L> page.
           </p>
           <p>
-            A version 2 download is refused when a series-scoped reference points at another project that does not share
+            A version 2 or version 3 download is refused when a series-scoped reference points at another project that does not share
             a confirmed series membership. The stored series name is not membership. Nothing in the workspace is deleted
             to make the download succeed. The SQLite snapshot from a full backup remains the complete copy.
+            Restore accepts a Weave citation of a series-shared World record when the citing book and the record home
+            share confirmed series membership. Same-book Weave citations stay valid. A missing, book-scoped sibling,
+            detached, or unconfirmed Weave citation refuses restore and writes nothing. Existing Weave links, manuscript
+            links, pins, and citations are not rewritten.
           </p>
           <p>
             Restore keeps each saved version&apos;s original provenance. If a reference later lives in another book, restore
@@ -5029,6 +5124,8 @@ export function HelpContent() {
             context again from the restored copy before using ChatGPT with it. Typed links inside Living World Profiles,
             character development, and saved collection filters are rewired to those new IDs; archive notes and other
             prose that merely mention an old id stay as written.
+            A version 3 backup restores only when the editorial vocabulary tables are already present. Restore does not
+            migrate the database. Optional unresolved editorial citations are kept and reported after restore.
           </p>
           <p>
             Applying migrations with <code>pnpm db:deploy</code> takes a full backup first. That snapshot keeps compile
@@ -5040,7 +5137,8 @@ export function HelpContent() {
             <p>
               <Cmd script="db:restore" args="<file> --dry-run" /> checks a backup and summarises it without changing
               anything. <Cmd script="db:restore" args="<file> --new-database <path>" /> restores it into a separate new
-              database file, keeping the original IDs.
+              database file, keeping the original IDs. A successful terminal restore also reports any unresolved
+              editorial citations kept from the backup.
             </p>
           </details>
         </Sub>
@@ -5270,8 +5368,8 @@ export function HelpContent() {
           </li>
           <li>
             <L>{PROOFREAD.heading}</L> checks spelling, grammar and punctuation only, in one record&apos;s saved text at a
-            time. <L>{STYLE_CHECK.heading}</L> and <L>{CONTINUITY.nav}</L> are separate and do not change the manuscript.
-            Suggestions are not kept after you leave the page.
+            time. <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>, and <L>{CONTINUITY.nav}</L> are
+            separate and do not change the manuscript. Suggestions are not kept after you leave the page.
           </li>
           <li>
             Spelling is checked in US or UK English only. The Story Loom checker and your dictionary apply to a record&apos;s

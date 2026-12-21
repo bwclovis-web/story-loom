@@ -1,4 +1,4 @@
-import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
 
 export interface WeaveLibraryGrid {
   id: string;

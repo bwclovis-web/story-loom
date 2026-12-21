@@ -44,7 +44,7 @@ function rejected(message: string, recordId?: string): MutationRejectedError {
 async function loadLiveRef(db: DbOrTx, projectId: string, recordId: string) {
   const available = await resolveRelationEndpoint(db, projectId, recordId);
   if (!available) throw rejected(`Record ${recordId} is not available in this book.`, recordId);
-  if (!isLinkableReferenceType(available.record.type)) {
+  if (!isLinkableReferenceType(available.record.type) || available.record.type === "glossary_term") {
     throw rejected("Place relationships are only between reference records.", recordId);
   }
   if (!isAuthorityStatus(available.record.authorityStatus)) throw rejected("Unknown authority status.", recordId);

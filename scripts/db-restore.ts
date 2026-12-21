@@ -7,6 +7,7 @@ import {
   validateWorkspaceBackup,
   type IdStrategy,
 } from "../src/server/services/backupService";
+import { BACKUP } from "../src/ui/labels";
 import { backupCurrentDatabase, databaseExists, flagValue, hasFlag, main, positionalArgs, printBackup, runPrisma } from "./lib/dbTools";
 
 /*
@@ -73,6 +74,12 @@ main(async () => {
     }
     console.log(`Restored workspace "${outcome.workspaceName}" (${outcome.workspaceId}) into ${targetFile}`);
     for (const p of outcome.projects) console.log(`  Project "${p.title}": ${p.id}${p.id !== p.originalId ? ` (was ${p.originalId})` : ""}`);
+    if (outcome.unresolvedEditorialCitations.length > 0) {
+      console.log(BACKUP.unresolvedEditorialCitations);
+      for (const row of outcome.unresolvedEditorialCitations) {
+        console.log(`  ${row.kind} ${row.id}${row.preferenceId ? ` citing ${row.preferenceId}` : ""}`);
+      }
+    }
     if (newDatabase) console.log(`\nTo open it, set DATABASE_URL="${fileUrl(targetFile)}" in .env and restart the app.`);
   } finally {
     await db.$disconnect();

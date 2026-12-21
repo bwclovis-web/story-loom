@@ -21,6 +21,11 @@ model Workspace {
   assistantConversations AssistantConversation[]
   dictionaryEntries      DictionaryEntry[]
   series                 Series[]
+  editorialVocabularyStore EditorialVocabularyStore?
+  editorialPreferences     EditorialPreference[]
+  editorialExceptions      EditorialException[]
+  editorialDismissals      EditorialDismissal[]
+  editorialThresholds      EditorialThreshold[]
 }
 
 model Project {
@@ -109,6 +114,10 @@ model Project {
   /// Absent means the project has no first-class series membership.
   /// Sibling resolution uses seriesName unless WORDLY_SERIES_MEMBERSHIP_READER is exactly "on".
   seriesMembership         SeriesMembership?
+  editorialPreferences     EditorialPreference[]
+  editorialExceptions      EditorialException[]
+  editorialDismissals      EditorialDismissal[]
+  editorialThresholds      EditorialThreshold[]
 
   @@unique([id, workspaceId])
   @@index([workspaceId])
@@ -127,6 +136,10 @@ model Series {
   /// Reserved for a later lifecycle package. WP1 does not trash a series.
   trashedAt   DateTime?
   memberships SeriesMembership[]
+  editorialPreferences EditorialPreference[]
+  editorialExceptions  EditorialException[]
+  editorialDismissals  EditorialDismissal[]
+  editorialThresholds  EditorialThreshold[]
 
   @@unique([id, workspaceId])
   @@index([workspaceId])
@@ -1819,4 +1832,120 @@ model AssistantContextItem {
 
   @@index([messageId])
   @@index([recordId])
+}
+
+/// Workspace-scoped editorial-vocabulary store version. Missing tables mean
+/// current behavior. A partial schema refuses reads and writes.
+model EditorialVocabularyStore {
+  workspaceId  String    @id
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  storeVersion Int
+  updatedAt    DateTime  @updatedAt
+}
+
+/// Author editorial avoid or preferred phrase. Not a record, dictionary
+/// entry, glossary term, or character-voice field. Project and series keys
+/// are exclusive. Series keys use confirmed Series.id, never seriesName.
+model EditorialPreference {
+  id                       String    @id
+  workspaceId              String
+  workspace                Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  projectId                String?
+  project                  Project?  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seriesId                 String?
+  series                   Series?   @relation(fields: [seriesId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  /// avoid | preferred
+  kind                     String
+  /// Author-entered phrase, stored as NFC.
+  phrase                   String
+  phraseKey                String
+  /// whole | partial
+  matchMode                String
+  note                     String    @default("")
+  /// JSON array of related preference IDs. Optional links stay optional.
+  linkedPreferenceIdsJson  String    @default("[]")
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, seriesId])
+  @@index([workspaceId, phraseKey])
+}
+
+/// Durable exception, accepted usage, or dialogue exemption. Unresolved
+/// citations keep historical author intent after a cited series preference
+/// is removed.
+model EditorialException {
+  id              String    @id
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  projectId       String?
+  project         Project?  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seriesId        String?
+  series          Series?   @relation(fields: [seriesId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  preferenceId    String
+  /// project | series | draft | record | dialogue | quotation | note
+  contextKind     String
+  draftId         String?
+  recordId        String?
+  note            String    @default("")
+  /// active | unresolved
+  citationStatus  String    @default("active")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, seriesId])
+  @@index([preferenceId])
+}
+
+/// Revision-aware dismissal of one finding. Writes review state only.
+model EditorialDismissal {
+  id              String    @id
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  projectId       String?
+  project         Project?  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seriesId        String?
+  series          Series?   @relation(fields: [seriesId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  preferenceId    String
+  draftId         String?
+  recordId        String
+  revisionNumber  Int
+  startOffset     Int
+  endOffset       Int
+  excerpt         String
+  excerptHash     String
+  reason          String    @default("")
+  /// active | unresolved
+  citationStatus  String    @default("active")
+  createdAt       DateTime  @default(now())
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, seriesId])
+  @@index([preferenceId])
+  @@index([recordId])
+}
+
+/// Global or per-term overuse threshold. Unset global raises no finding.
+model EditorialThreshold {
+  id              String    @id
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  projectId       String?
+  project         Project?  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seriesId        String?
+  series          Series?   @relation(fields: [seriesId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  /// global | term
+  scopeKind       String
+  preferenceId    String?
+  threshold       Int
+  /// active | unresolved
+  citationStatus  String    @default("active")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, seriesId])
+  @@index([preferenceId])
 }

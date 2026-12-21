@@ -74,7 +74,11 @@ export type IdPrefix =
   | "car" // chapter analysis run
   | "carc" // character analysis run (evidence-based living profile review)
   | "csp" // continuity suppression (ledger ignore / intentional)
-  | "wcc"; // world contradiction check (passage vs approved world fact)
+  | "wcc" // world contradiction check (passage vs approved world fact)
+  | "evp" // editorial vocabulary preference
+  | "evx" // editorial vocabulary exception
+  | "evd" // editorial vocabulary dismissal
+  | "evt"; // editorial vocabulary overuse threshold
 
 export function newId(prefix: IdPrefix): string {
   return `${prefix}_${ulid()}`;

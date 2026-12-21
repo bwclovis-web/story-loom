@@ -157,7 +157,7 @@ describe("full workspace backup and restore", () => {
     });
     expect((await validateWorkspaceBackup(target.db, missingRevision, { idStrategy: "preserve" })).ok).toBe(false);
 
-    const unsupported = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 3 }, { idStrategy: "preserve" });
+    const unsupported = await validateWorkspaceBackup(target.db, { ...backup, formatVersion: 4 }, { idStrategy: "preserve" });
     expect(unsupported.issues.map((i) => i.code)).toEqual(["UNSUPPORTED_FORMAT_VERSION"]);
 
     expect(await target.db.workspace.count()).toBe(0);

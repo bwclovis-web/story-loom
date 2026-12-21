@@ -33,7 +33,7 @@ export interface StructuredReferenceIds {
 }
 
 export function isCopyableWorldReferenceType(type: string): boolean {
-  return isWorldReferenceType(type);
+  return isWorldReferenceType(type) && type !== "glossary_term";
 }
 
 export function encodeReferenceCopyProvenance(provenance: ReferenceCopyProvenance): string {

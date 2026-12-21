@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { IssueList } from "@/components/IssueList";
 import { Button } from "@/components/ui/Atoms/Button";
 import type { Issue } from "@/domain/issues";
-import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/server/services/weaveService";
+import { WEAVE_VIEW_KINDS, WEAVE_VIEW_LABELS, type WeaveViewKind } from "@/domain/weave";
 import { WEAVE } from "@/ui/labels";
 import { WEAVE_BEAT_PRESETS } from "@/world/weaveBeatPresets";
 import { importWeavePresetTemplateAction, instantiateWeavePresetAction } from "./actions";

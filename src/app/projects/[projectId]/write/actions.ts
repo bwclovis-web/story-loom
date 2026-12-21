@@ -203,7 +203,7 @@ export async function createReferenceFromSelectionAction(
   },
 ): Promise<FormResult & { recordId?: string }> {
   try {
-    if (!isRecordType(input.type) || !isLinkableReferenceType(input.type)) {
+    if (!isRecordType(input.type) || !isLinkableReferenceType(input.type) || input.type === "glossary_term") {
       return { ok: false, issues: [errorIssue("INVALID_CHANGE", "Choose a reference document type.")] };
     }
     const type: RecordType = input.type;

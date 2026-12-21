@@ -404,7 +404,8 @@ export const WEAVE = {
   chooseManuscript: "Choose a chapter or scene…",
   clearManuscript: "Clear link",
   worldRefs: "World references",
-  chooseWorld: "Cite a World record…",
+  noWorldRefs: "No World citations on this beat yet.",
+  worldUnavailable: "unavailable",
   removeWorldRef: "Remove citation",
   removeBeat: "Remove beat",
   removeBeatNote: "Removes this beat from the grid only. Chapters, scenes and World records are unchanged.",
@@ -1744,7 +1745,7 @@ export const SERIES_DETACH = {
   availabilityItem: (record: string, viewer: string, current: boolean, hypothetical: boolean) =>
     `${record}: ${viewer} can ${current ? "open" : "not open"} it now, and ${hypothetical ? "could still open" : "could no longer open"} it after membership ends.`,
   blockingHeading: "Blocking dependencies",
-  blockingNone: "No cross-book pin, card, map image, or series-scoped relation would make a version 2 backup unrestorable.",
+  blockingNone: "No cross-book pin, card, map image, series-scoped relation, or Weave world citation would make a version 2 backup unrestorable.",
   decisionHeading: "Availability changes",
   decisionNone: "No series-shared reference would lose sibling availability.",
   validHeading: "Remains valid",
@@ -1827,6 +1828,9 @@ export const SERIES_DETACH = {
       return "This relationship is still stored. Relationships are not Trash items.";
     }
     if (kind === "world_map_image") return "This map still uses its image. Map images are not Trash items.";
+    if (kind === "weave_world_ref") {
+      return "This Weave citation is still on the beat. Weave citations are not Trash items. This page does not delete Weave citations.";
+    }
     return "This dependent is still present. Dependents of this kind are not Trash items.";
   },
   citedTrashStatus: (trashed: boolean) =>
@@ -1858,6 +1862,7 @@ export const SERIES_DETACH = {
       world_map_image: "Map image",
       place_relation: "Place relationship",
       record_relation: "Record relationship",
+      weave_world_ref: "Weave world reference",
     };
     return names[kind] ?? kind;
   },
@@ -1866,16 +1871,18 @@ export const SERIES_DETACH = {
   schema: "This database does not have a complete series schema. This page will not migrate the database.",
   breadcrumb: "Breadcrumb",
   blocked:
-    "Detach is refused while a blocking dependency remains. Review each blocking dependent below. Keep is the default. Removal and leaving the series stay separate. Nothing was written.",
+    "Detach is refused while a blocking dependency remains. Review each blocking dependent below. Keep is the default. Removal and leaving the series stay separate. A blocking Weave citation stays until it is removed on Weave. Nothing was written.",
   resolveHeading: "Review blocking dependents",
   resolveLead:
-    "Each blocking dependent starts as Keep. A board card that cites both a record and an image is one decision. Choose Remove only for the pins, cards, or series-scoped relations you want gone. Confirming removal deletes only those selected dependents. The cited records, images, maps, boards, and series membership stay. After removal, this preview refreshes. Leaving the series still needs its own confirmation.",
+    "Each blocking dependent starts as Keep. Keep is the default. A board card that cites both a record and an image is one decision. Choose Remove only for the pins, cards, or series-scoped relations you want gone. A blocking Weave citation stays until it is removed on that book's Weave grid. This page does not delete Weave citations. Confirming removal deletes only those selected dependents. The cited records, images, maps, boards, and series membership stay. After removal, this preview refreshes. Leaving the series still needs its own confirmation.",
   keepChoice: "Keep",
   removeChoice: "Remove",
   keepDescription: "Leave this dependent as it is.",
   removeDescription: "Delete only this blocking pin, card, or series-scoped relation. The cited record stays.",
   mapImageLimitation:
     "This map image cannot be removed here. A map must keep its image. Clearing that association would delete the map, its pins, or require a schema change. The map, its pins, and the image stay.",
+  weaveCitationLimitation:
+    "This Weave citation cannot be removed here. Keep is the default. Remove the citation on that book's Weave grid. This page does not delete Weave citations.",
   consequencePin:
     "Removing this pin takes the marker off the map. The map, its other pins, and the cited record stay. The book remains in the series.",
   consequenceCard:
@@ -2464,6 +2471,43 @@ export const STYLE_CHECK = {
   pacingTarget: (words: Count, target: Count) => `${words} / ${target} words`,
 } as const;
 
+export const SENSORY_ANALYSIS = {
+  heading: "Sensory analysis",
+  lead: "Local, deterministic sensory counts on saved manuscript chapters and scenes. Nothing is changed and nothing is stored. Unsaved text in an open editor is not included here.",
+  limitation:
+    "Results are approximate lexical classification, not defects. Metaphor, dialogue, and invented senses can be misclassified.",
+  noQuota: "A sense with no matches is a count of zero. There is no sensory quota.",
+  backToWrite: "Back to Write",
+  manuscriptHeading: "Manuscript totals",
+  manuscriptLead: (words: Count) => `${words} saved word${words === 1 ? "" : "s"} in this draft.`,
+  chapterHeading: "Chapter distribution",
+  sceneHeading: "Scene and chapter occurrences",
+  chapter: "Chapter",
+  words: "Words",
+  category: "Sense",
+  count: "Count",
+  density: "Density",
+  densityValue: (density: number, words: Count) =>
+    Number(words) <= 0 ? "0 per 1,000 words" : `${(density * 1000).toFixed(1)} per 1,000 words`,
+  noManuscript: "No saved chapters or scenes in this draft.",
+  noOccurrences: "No sensory matches in this saved text. Counts stay at zero.",
+  inParent: (title: string) => `in ${title}`,
+  revisionPin: (revision: Count) => `saved revision ${revision}`,
+  recordLead: (words: Count) => `${words} saved word${words === 1 ? "" : "s"}.`,
+  openOccurrence: (term: string) => `Open “${term}”`,
+  stale:
+    "This sensory link is stale because the saved text has changed. Open Sensory analysis again to recompute. Old offsets are not applied to the new text.",
+  reopen: "Open Sensory analysis",
+  sight: "Sight",
+  sound: "Sound",
+  smell: "Smell",
+  taste: "Taste",
+  touch: "Touch",
+  temperature: "Temperature",
+  internal: "Internal sensation",
+  proprioception: "Proprioception",
+} as const;
+
 export const MANUSCRIPT_REPLACE = {
   heading: "Replace across manuscript",
   lead: "Search every saved chapter, scene and scene note in the active draft, review each match, then save your replacements in one step. Unsaved text in an open editor is not included.",
@@ -2581,6 +2625,8 @@ export const WORLD = {
   visualSpaces: "Visual spaces",
   timeAndContinuity: "Time & continuity",
   toolsHeading: "Tools",
+  glossary: "Glossary",
+  glossaryNavHint: "Structured terms, separate from Rules & glossary documents.",
   toolsAndSpaces: "Tools & spaces",
   worldSections: "World sections",
   worldDirectory: "World directory",
@@ -3106,7 +3152,7 @@ export const WORLD = {
   nameGeneratorEmpty: "No suggestions yet. Generate to preview names.",
   worldCalendar: "World calendar",
   worldCalendarLead:
-    "Months, weeks, intercalary days, leap rules, festival spans, and eras for optional structured dates on the story timeline.",
+    "Months, weeks, intercalary days, leap rules, festival spans, and eras for optional structured dates on the story timeline. After you save a calendar, year and month views show that definition.",
   worldCalendarHint: "Define how in-world dates work before using structured event dates.",
   worldCalendarTitle: "Calendar name",
   worldCalendarMonths: "Months",
@@ -3166,6 +3212,22 @@ export const WORLD = {
   worldCalendarRemoveIntercalary: "Remove intercalary",
   worldCalendarRemoveFestival: "Remove festival",
   worldCalendarOpen: "Edit in-world calendar",
+  worldCalendarBrowse: "Calendar view",
+  worldCalendarBrowseLead:
+    "Read-only month and year views from the calendar defined below. These views do not change event dates or story order.",
+  worldCalendarBrowseEmpty: "Define and save a calendar with at least one month to open the month and year views.",
+  worldCalendarBrowseView: "Year or month",
+  worldCalendarYearView: "Year view",
+  worldCalendarMonthView: "Month view",
+  worldCalendarShowView: "Show",
+  worldCalendarPreviousYear: "Previous year",
+  worldCalendarNextYear: "Next year",
+  worldCalendarPreviousSlot: "Previous month or intercalary",
+  worldCalendarNextSlot: "Next month or intercalary",
+  worldCalendarLeapYear: "Leap year",
+  worldCalendarStandardYear: "Standard year",
+  worldCalendarYearDays: (n: number) => `${n} days`,
+  worldCalendarSlotDays: (n: number) => (n === 1 ? "1 day" : `${n} days`),
   structuredDate: "Structured date",
   structuredDateUse: "Use project calendar",
   structuredDateYear: "Year",
@@ -3661,6 +3723,49 @@ export const SPELLING = {
   footerClear: "No spelling issues",
   footerIssues: (n: Count) => (n === 1 ? "1 spelling issue" : `${n} spelling issues`),
   protectedNote: "This record is protected, so changing a word needs Enable editing first.",
+} as const;
+
+export const GLOSSARY = {
+  heading: "Glossary",
+  navHint: "Structured terms, separate from Rules & glossary documents and the spelling dictionary.",
+  lead: "Keep canonical terms, definitions, accepted alternatives, and World citations. Rules & glossary documents and the spelling dictionary stay separate.",
+  newTerm: "New glossary term",
+  search: "Search terms",
+  searchHint: "Searches the canonical form, accepted alternatives, and definition.",
+  letterNav: "Alphabetical navigation",
+  allLetters: "All",
+  otherLetter: "#",
+  filterCategory: "Category",
+  filterStatus: "Canon status",
+  filterAssociation: "Association",
+  filterScope: "Availability",
+  scopeAll: "This book and series",
+  scopeBook: "This book",
+  scopeSeries: "Series",
+  empty: "No glossary terms yet.",
+  emptyFilters: "No glossary terms match these filters.",
+  canonical: "Canonical term",
+  definition: "Definition",
+  alternatives: "Accepted alternatives",
+  pronunciation: "Pronunciation",
+  examples: "Examples",
+  usage: "Usage",
+  dialogue: "Dialogue",
+  categories: "Categories",
+  associations: "Associations",
+  citations: "World citations",
+  visibility: "Visibility",
+  visibilityAuthor: "Author only",
+  visibilityRestricted: "Restricted",
+  visibilityPublic: "Public",
+  notes: "Notes",
+  save: "Save term",
+  approve: "Approve term",
+  trash: "Move to Trash",
+  restore: "Restore from Trash",
+  unresolved: "Unresolved",
+  homeOnly: "This series-shared term is edited in the home book.",
+  citationHint: "Citations store World record identities. A missing or unavailable citation stays unresolved.",
 } as const;
 
 export const DICTIONARY = {
@@ -4259,7 +4364,8 @@ export const BACKUP = {
   heading: "Backup & restore",
   downloadHeading: "Download a workspace backup",
   seriesPortableNote:
-    "A workspace with series rows downloads format version 2 and includes each series and its memberships, including an empty series and a series in the Trash. A version 1 file does not include those rows. Restoring a version 1 file keeps the series name on the project and does not create membership. A version 2 file restores only into a database that already has the series tables. Restore does not create those tables. A version 2 download is refused when a series-scoped cross-project reference does not have a shared series membership. The stored series name is not membership. pnpm db:backup remains the full database copy.",
+    "A workspace with series rows downloads format version 2 and includes each series and its memberships, including an empty series and a series in the Trash. A workspace with editorial vocabulary rows downloads format version 3, which keeps that Series identity and adds the editorial lists. Versions 1 and 2 stay readable. A version 1 file does not include series rows. Restoring a version 1 file keeps the series name on the project and does not create membership. A version 1 or version 2 restore leaves editorial lists empty when those arrays are absent. A version 2 or version 3 file restores only into a database that already has the series tables. A version 3 file restores only into a database that already has the editorial vocabulary tables. Restore does not create those tables and does not migrate the database. A version 2 or version 3 download is refused when a series-scoped cross-project reference does not have a shared series membership. The stored series name is not membership. Restore keeps optional unresolved editorial citations and reports them. pnpm db:backup remains the full database copy.",
+  unresolvedEditorialCitations: "Unresolved editorial citations kept from this backup:",
   restoreHeading: "Restore a backup as a new workspace",
   mirrorHeading: "Also copy full backups to a folder",
   mirrorLead:
@@ -5118,4 +5224,60 @@ export const CHARACTER_ANALYSIS = {
     deliberate_confirmed: "Deliberate",
     unclear: "Unclear",
   },
+} as const;
+
+export const EDITORIAL = {
+  heading: "Editorial vocabulary",
+  lead: "Record words and phrases to avoid or prefer. Reports list manuscript occurrences. Nothing here rewrites the manuscript.",
+  backToWrite: "Back to Write",
+  unavailable: "Editorial vocabulary is not available on this database.",
+  seriesUnavailable: "Series-level lists need confirmed series membership. The stored series name is not used.",
+  projectLists: "This book",
+  seriesLists: "Series preferences",
+  inherited: "Inherited from the series. Edit these on the series overview.",
+  addHeading: "Add a preference",
+  phrase: "Word or phrase",
+  kind: "Kind",
+  kindAvoid: "Avoid",
+  kindPreferred: "Preferred",
+  matchMode: "Matching",
+  matchWhole: "Whole word or phrase",
+  matchPartial: "Partial word (opt-in)",
+  note: "Note (optional)",
+  add: "Add preference",
+  remove: "Remove",
+  empty: "No preferences recorded yet.",
+  reportHeading: "Occurrence report",
+  reportLead: "Saved chapter and scene bodies in the selected draft. Titles and unsaved editor text are not scanned.",
+  noManuscript: "No manuscript occurrences exist in this draft.",
+  countsHeading: "Counts",
+  countLine: (phrase: string, count: Count) => `${phrase}: ${count}`,
+  overuse: "Over the recorded threshold",
+  thresholdUnset: "No overuse threshold is set. Counts are still shown.",
+  globalThreshold: "Global overuse threshold",
+  termThreshold: "Per-term threshold",
+  saveThreshold: "Save threshold",
+  dialogue: "Dialogue",
+  narration: "Narration",
+  unresolved: "Unresolved classification",
+  filterAll: "All occurrences",
+  excepted: "Excepted",
+  dismissed: "Dismissed",
+  stale: "Needs recheck",
+  unresolvedCitation: "Unresolved citation",
+  dismiss: "Dismiss",
+  reason: "Reason (optional)",
+  exceptionHeading: "Exceptions and accepted usages",
+  addException: "Record exception",
+  context: "Context",
+  suggestion: (phrase: string) => `Recorded preferred alternative: ${phrase}`,
+  openPassage: "Open passage",
+  seriesHeading: "Series editorial vocabulary",
+  seriesLead: "These lists apply to confirmed member books. A book preference does not become a series preference.",
+  deletionPreview:
+    "Permanent deletion removes series-owned editorial rows after this confirmation. Surviving book exceptions, dismissals, and thresholds stay, with unresolved citations.",
+  deletionOwned: "Series-owned editorial rows that will be removed:",
+  deletionSurviving: "Surviving book citations that will stay unresolved:",
+  seriesSchemaPartial:
+    "Series schema is partial. Series-level editorial vocabulary will not use the stored series name and will not migrate the database.",
 } as const;

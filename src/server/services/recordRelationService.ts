@@ -83,7 +83,7 @@ function normalizeCustomLabel(kind: RecordRelationKind, raw: string | undefined)
 async function loadEndpoint(db: DbOrTx, projectId: string, recordId: string) {
   const available = await resolveRelationEndpoint(db, projectId, recordId);
   if (!available) throw rejected(`Record ${recordId} is not available in this book.`, recordId);
-  if (!isLinkableReferenceType(available.record.type)) {
+  if (!isLinkableReferenceType(available.record.type) || available.record.type === "glossary_term") {
     throw rejected("Relationships are only between reference records.", recordId);
   }
   if (!isRecordRelationEndpoint(available.record.type, available.record.fields)) {
