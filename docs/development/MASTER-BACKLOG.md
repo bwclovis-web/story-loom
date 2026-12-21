@@ -61,6 +61,8 @@ SL2-037 remains structured relationship entities (P1, B). Comprehensive semantic
 
 Later reference-connectivity phases stay on packages that already exist: A3 history and knowledge boundaries on SL2-003, SL2-004, and SL2-010; A4 Weave integration on SL2-002; A5 dependency-aware refactoring on SL2-039; A6 writing-companion previews and pins on the existing writing workspace (ADR-111); C1 optional relationship graph visualization on the existing relationship graph. The exact C1 visualization package among SL2-020 and SL2-023 through SL2-027 is unresolved and is not split into a new package by this amendment.
 
+On 2026-12-20 the author accepted A4 unified planning specification SHA-256 `d343c44f6b9a8d08edc0390484d02f3c0901093c3343bd396bb47668db2df9e1` and authorized A4-S1a only: membership-correct sibling Weave listing through `listSeriesBookProjects`. The author later accepted A4-S1a candidate `32e3ff3f9853ac4a4decc2df51af23f6a75aaf681d282b222d020cbe159555eb`. The author later authorized an isolated integration candidate containing that accepted A4-S1a package with accepted LWP first slice and A2 character identity. A4 and SL2-002 remain incomplete. Later A4 slices, setup/payoff writer changes, series-owned grids, and schema change remain unauthorized. That acceptance and isolated integration authorization do not merge, publish, or deploy the candidate.
+
 ## Participant-aware relationship arcs
 
 Approved by the author on 2026-12-17 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. This section does not authorize implementation, schema changes, data migration, or an expansion of A1 or A2. Runtime completion remains unverified.
@@ -380,11 +382,17 @@ The author prioritized minimum structured glossary delivery. A2 and A3 completio
 
 On 2026-12-20 the author accepted the Record-backed `glossary_term` persistence direction. `glossary_term` is a supported World reference type. Terms reuse authoritative project and series availability. Term-level visibility is author-only, restricted, or public. New terms default to author-only. Individual glossary terms stay out of the existing generic beta-reader appendix and out of generic Markdown import. Existing `rules_glossary` documents stay. The spelling dictionary stays separate. Editorial vocabulary stays separate. Advanced senses, translations, and field-level visibility stay deferred. Minimum structured glossary delivery is prioritized in the functional roadmap. This decision does not complete A-G11, A5, or B2, does not authorize implementation or schema change, and does not migrate existing `rules_glossary` documents. Closed Record-type enums across backup, restore, synchronization, and change-package validation remain an implementation-plan requirement.
 
+On 2026-12-20 the author accepted editorial vocabulary functional specification direction SHA-256 `d05561330591e75d6f248cefaecebf13e57fc88931ae1c98d811f7390516b6b5` and approved the twelve remaining recommendations. Dedicated non-record persistence is accepted in principle. Permanent project deletion removes project-owned editorial rows after applicable existing backup and confirmation, and does not create an indefinite deletion block merely because those rows exist. Series-owned preferences stay with the series when a member book is deleted or detached. Final persistence-contract approval, schema change, portable-format bump, and implementation remain unauthorized.
+
+On 2026-12-20 the author accepted editorial vocabulary persistence contract SHA-256 `08e2a08e959a7dc4cafa5bcf06bcf9ba4c4a7409b40c3e9153313e3569d9ee14`. Accepted deletion, retention, unresolved-citation, and recovery decisions stay. Implementation, schema change, and backup-format bump remain unauthorized.
+
 ## Living World Profile and document template expansion
 
 Recorded by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. It records a near-term functional priority. It is not a design-redesign dependency and not a long-term deferred enhancement. Runtime completion remains unverified.
 
-This recording does not authorize schema change, data migration, existing-record or document modification, A3 narrative-knowledge behavior, SL2-008 glossary persistence, Narravell redesign, or an expansion of A1, A2, or A3. Bounded architecture and existing-capability specification was authorized separately. The author later accepted that specification and authorized the first implementation slice only. Later slices remain unauthorized.
+This recording does not authorize schema change, data migration, existing-record or document modification, A3 narrative-knowledge behavior, SL2-008 glossary persistence, Narravell redesign, or an expansion of A1, A2, or A3. Bounded architecture and existing-capability specification was authorized separately. The author later accepted that specification and authorized the first implementation slice only. Optional built-in collections from specification section 4.17 are later authorized where existing collection infrastructure supports them. Later slices remain unauthorized.
+
+On 2026-12-20 the author accepted the scalar-only first-slice candidate `bc4ec2ecba52552b17db4b1dc48d71d1731545322e6f9e02d8e023b5b179ddbb`. Optional built-in collections are deferred to the next LWP increment, not rejected. All LWP-EXP requirements stay. LWP-EXP remains incomplete. That acceptance does not integrate or deploy the candidate.
 
 Story Loom already has structured Living World Profiles for non-character World references. The author requires comparable structured coverage for other World reference types, together with appropriate Markdown document headings. The solution stays generic across genres and projects. Existing Living World Profile definitions, custom fields, structured collections, taxonomy, and reference architecture are reused wherever suitable. A competing profile engine is not introduced.
 
@@ -416,7 +424,7 @@ Document heading templates belong with Living World Profile and reference-worksp
 
 ### Requirements
 
-These notes remain unverified. The first implementation slice is authorized. Later slices remain unauthorized.
+These notes remain unverified. The first implementation slice is authorized, including optional section 4.17 collections where existing infrastructure supports them. Later slices remain unauthorized.
 
 | ID | Priority | Requirement | Owning packages | Recommended placement |
 |---|---|---|---|---|
@@ -440,7 +448,7 @@ The smallest independently releasable first slice is:
 3. Existing record preservation.
 4. Reuse of current profile and document infrastructure.
 
-That slice is prioritized at the earliest safe implementation opportunity after specification acceptance. It does not wait for A3, A4, or Narravell redesign to finish. The accepted specification finds that the first slice can be delivered without a schema change. The author later authorized that first implementation slice only. Customization, series-scoped definitions, and narrative integration follow according to their actual dependencies.
+That slice is prioritized at the earliest safe implementation opportunity after specification acceptance. It does not wait for A3, A4, or Narravell redesign to finish. The accepted specification finds that the first slice can be delivered without a schema change. The author later authorized that first implementation slice only, and later authorized optional section 4.17 collections where existing collection infrastructure supports them. Customization, series-scoped definitions, and narrative integration follow according to their actual dependencies.
 
 The specification must audit all existing reference types and taxonomy, map the author's requested families onto actual existing types, and must not introduce duplicate taxonomy categories merely because a family name appears in the request. For every applicable reference type it proposes overview fields, specialized structured fields, field types, structured collections, reference relationships, image associations, suggested Markdown headings, optional versus required information, narrative significance, and open questions.
 
@@ -448,7 +456,7 @@ Typed fields under evaluation include short and long text, numbers and measureme
 
 ### Acceptance notes
 
-These notes remain unverified. The first implementation slice is authorized. Later slices remain unauthorized.
+These notes remain unverified. The first implementation slice is authorized, including optional section 4.17 collections where existing infrastructure supports them. Later slices remain unauthorized.
 
 - Existing Living World Profile, custom-definition, collection, taxonomy, and document infrastructure is reused.
 - Non-character profiles gain reference-appropriate built-in fields without a competing profile engine.
@@ -459,4 +467,369 @@ These notes remain unverified. The first implementation slice is authorized. Lat
 - Unset values stay unset.
 - Character inheritance semantics are not applied to non-character profiles.
 - A3 narrative-knowledge behavior and SL2-008 glossary persistence are not introduced before those owning contracts are accepted.
+- Narravell redesign remains frozen.
+
+## Manuscript Review and Analysis
+
+Recorded by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. It records a high-priority functional enhancement initiative. Runtime completion remains unverified.
+
+This recording does not authorize implementation, schema change, dependency change, application-source change, data migration, a new implementation workstream, or an expansion of A1, A2, A3, or A4. A bounded capability and architecture audit is queued for the next available specification slot after current acceptance gates have been cleared. That audit is not launched by this recording. Narravell redesign remains frozen.
+
+The initiative is inspired by established writing-analysis capabilities in products such as ProWritingAid. Story Loom builds an original implementation. It does not reproduce proprietary interfaces, datasets, wording, algorithms, or visual designs.
+
+Existing editorial vocabulary, glossary, proofreading, style checks, character voice, and continuity architecture stay. Manuscript Review and Analysis extends those stores and reports. It does not replace them.
+
+### Separation
+
+These requirements stay separate from:
+
+- Spelling dictionaries and optional AI proofreading.
+- Local style check heuristics already in `src/writing/styleCheck.ts`, including echo, filter words, long sentences, and dialogue ratio.
+- Continuity Ledger findings and `ContinuitySuppression` dismissals.
+- Editorial vocabulary avoid and preferred lists.
+- Canonical glossary terminology under SL2-008.
+- Character voice fields and `linesTheyAvoid`.
+- Existing beta-reader appendix output.
+
+A measured statistic, a heuristic finding, and an AI-generated editorial judgment stay distinct. Reports remain advisory. Manuscript text is never rewritten automatically (ADR-105).
+
+### Ownership
+
+SL2-005 (P0, A) owns author rewrite and manuscript lifecycle, including independent editorial drafts, manuscript occurrence reporting, context-sensitive exceptions, and non-destructive editorial suggestions (ADR-013, ADR-016, ADR-105). First-release local reports belong here.
+
+SL2-015 (P0, A/B) owns later advisory assistant presentation and AI-assisted critique (ADR-038, ADR-096, ADR-105). Assistant analysis stays advisory. Manuscript content is not silently transmitted to external services. Any later AI-assisted analysis requires explicit authorization and the accepted narrative-context protection contract.
+
+SL2-033 (P3, A/C) may later consume publishing editorial readiness reports (ADR-115). That later consumption does not move manuscript analysis into a publishing-only store.
+
+SL2-001 (P0, A) owns series identity and series scope. Series-wide editorial analysis uses confirmed series membership and does not infer scope from leftover `seriesName` labels (ADR-001, ADR-007).
+
+SL2-006 remains character identity and voice. Viewpoint and character-voice consistency that cites a character waits for accepted identity contracts.
+
+SL2-016 (P1, A/B) owns later context budgeting and large-project analysis. SL2-024 (P2, C) owns later pacing visualization. SL2-012 owns planned-versus-written comparison. None of those packages is completed by this recording.
+
+SL2-007 (P0, A/B/C) owns later persistence, backup, and compatibility if analysis history or preferences are stored (ADR-125, ADR-126).
+
+SL2-008 remains structured glossary and terminology. Editorial vocabulary remains a separate preference store. Continuity remains a separate finding store.
+
+### Sensory analysis — near-term priority
+
+Support sight, sound, smell, taste, touch, temperature, internal bodily sensation, movement, balance and proprioception, and author-defined sensory categories.
+
+Report occurrence counts and normalized density; sense distribution by scene, chapter, and manuscript; navigation to matching passages; optional highlighting by sensory category; sentence and paragraph context; author dismissals and exceptions; revision-aware result invalidation; and approximate classification and detection limitations.
+
+Do not enforce a fixed sensory quota. Do not treat absent senses as automatic writing defects. Genre, viewpoint, and scene context may influence interpretive suggestions in later contextual reports. Custom categories remain generic across genres, including fantasy, science fiction, and contemporary fiction.
+
+### Architecture
+
+Prefer reusable local deterministic analysis for suitable first-release reports. Separate measured textual statistics from heuristic findings and AI-generated editorial judgments. Reuse existing revision-aware occurrence navigation, editorial preferences, and report infrastructure. Keep all reports advisory.
+
+### Requirements
+
+These notes are requirements for a future authorized increment. They are not verified.
+
+| ID | Priority | Requirement | Owning packages | Recommended placement |
+|---|---|---|---|---|
+| MRA-01 | High | Unified manuscript reporting architecture. | SL2-005, SL2-015 | First architecture; reuse existing report infrastructure |
+| MRA-02 | High | Five-sense analysis and occurrence highlighting. | SL2-005 | First delivery |
+| MRA-03 | High | Temperature, internal sensation, proprioception, and author-defined sensory categories. | SL2-005 | First delivery, with MRA-02 |
+| MRA-04 | High | Near-repetition and echo detection. | SL2-005 | First delivery; extend existing local echo checks |
+| MRA-05 | High | Repeated phrases and sentence openings. | SL2-005 | First delivery |
+| MRA-06 | High | Sentence rhythm, length, and structure. | SL2-005 | First delivery; extend existing long-sentence statistics |
+| MRA-07 | High | Filler, vague language, and redundancy. | SL2-005 | After the first delivery; existing filter-word checks stay |
+| MRA-08 | High | Cliches and predictable expressions. | SL2-005 | After the first delivery |
+| MRA-09 | High | Dialogue proportion, tags, and speaker clarity. | SL2-005 | Dialogue proportion in the first delivery; tags and speaker clarity after |
+| MRA-10 | High | Scene and chapter pacing. | SL2-005, SL2-024 | After the first delivery; visualization stays on SL2-024 |
+| MRA-11 | High | Viewpoint and character voice consistency. | SL2-005, SL2-006 | After accepted identity contracts where character citation is required |
+| MRA-12 | Medium | Context-aware sensory and descriptive suggestions. | SL2-005, SL2-015 | Later contextual reports; A3 protection contract required for AI assistance |
+| MRA-13 | Medium | Chapter developmental critique. | SL2-015 | Later; explicit AI authorization |
+| MRA-14 | Medium | Whole-manuscript developmental critique. | SL2-015, SL2-016 | Later; explicit AI authorization |
+| MRA-15 | Medium | Simulated beta-reader perspectives. | SL2-015 | Later; existing beta-reader appendix stays |
+| MRA-16 | Medium | Custom report presets. | SL2-005 | After the first delivery |
+| MRA-17 | High | Revision-aware findings and analysis history. | SL2-005, SL2-007 | First delivery for invalidation and navigation; stored history after recovery ownership permits |
+| MRA-18 | Medium | Genre and author-configurable analysis preferences. | SL2-005 | After the first delivery; editorial vocabulary preferences stay separate |
+| MRA-19 | Medium | Series-wide editorial analysis. | SL2-001, SL2-005 | After confirmed membership listing; A1 membership stays authoritative |
+| MRA-20 | Medium | Publishing editorial readiness reports. | SL2-033, SL2-005 | Later publishing QA consumption |
+
+### Proposed first delivery
+
+Prioritize:
+
+1. Sensory analysis.
+2. Near-repetition and echo detection.
+3. Repeated phrase reporting.
+4. Sentence-length and rhythm statistics.
+5. Dialogue proportions.
+6. Revision-aware occurrence navigation.
+
+Evaluate integration with the existing editorial vocabulary minimum release. Defer advanced contextual analysis according to A2, A3, A4, glossary, and recovery dependencies.
+
+### Acceptance notes
+
+These notes remain unverified.
+
+- Existing proofreading, style check, continuity, editorial vocabulary, glossary, and character-voice stores stay.
+- First-release reports can run locally without silent external transmission.
+- Measured statistics, heuristic findings, and AI judgments stay distinguishable.
+- Sensory reports do not enforce a quota and do not treat absent senses as automatic defects.
+- Findings navigate to saved passages and become stale after a later save.
+- No automatic rewrite of author prose occurs.
+- Narravell redesign remains frozen.
+
+## Manuscript Review and Analysis expansion
+
+Recorded by the author on 2026-12-20 as a documentation-only expansion of the existing Manuscript Review and Analysis initiative. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. MRA-01 through MRA-20 stay as recorded. Runtime completion remains unverified.
+
+This recording does not authorize implementation, schema change, dependency change, application-source change, data migration, a competing analysis engine, a new implementation workstream, or an expansion of A1, A2, A3, or A4. The queued capability and architecture audit remains queued and is not launched by this recording. Narravell redesign remains frozen.
+
+AutoCrit's publicly documented capabilities are a competitive reference only. Those public materials describe line-editing reports, genre and author comparison scores, Story Analyzer developmental feedback, virtual readers, and series analysis. Story Loom builds original functionality. It does not reproduce proprietary interfaces, datasets, wording, algorithms, scores, or visual designs. Existing ProWritingAid-inspired MRA-01 through MRA-20 requirements stay. This expansion does not duplicate those line reports.
+
+Existing editorial vocabulary, glossary, proofreading, style checks, character voice, continuity architecture, revision history, writing goals, and manuscript statistics stay. Manuscript Review and Analysis extends those stores and reports. It does not replace them.
+
+### Separation from existing MRA requirements
+
+These additions stay distinct from:
+
+- MRA-01 through MRA-20, including first-delivery sensory, echo, phrase, rhythm, and dialogue reports.
+- MRA-11 viewpoint and character-voice consistency. Personal author voice is a separate baseline.
+- MRA-15 simulated beta-reader perspectives. Named editorial perspectives extend that later work; they do not replace it.
+- MRA-17 revision-aware invalidation and navigation. Revision-to-revision report comparison is a later comparison of those findings.
+- MRA-18 genre and author-configurable analysis preferences. Editorial profiles embellish those preferences and do not create a second preference store.
+- MRA-19 series-wide editorial analysis. Whole-series developmental analysis names the later narrative-context dimensions and does not create a competing series resolver.
+- Editorial vocabulary avoid and preferred lists.
+- Character voice fields and `linesTheyAvoid`.
+- Existing beta-reader appendix output.
+- Weave setup/payoff inspection already shown on the manuscript style page.
+
+A measured statistic, a heuristic finding, and an AI-generated editorial judgment stay distinct. Reports remain advisory. Manuscript text is never rewritten automatically (ADR-105). Do not enforce fixed universal writing-quality targets. Do not claim statistical genre comparison without an appropriate lawfully usable benchmark corpus. Do not reproduce proprietary competitor datasets or author comparison algorithms.
+
+### Ownership
+
+Ownership stays on the packages already named for MRA-01 through MRA-20.
+
+SL2-005 (P0, A) owns first-release local reports, personal voice baselines, revision comparison of local findings, and progress analytics that reuse manuscript revisions (ADR-013, ADR-016, ADR-017, ADR-105).
+
+SL2-015 (P0, A/B) owns later advisory assistant presentation, simulated editorial perspectives, and AI-assisted critique (ADR-038, ADR-096, ADR-105). Any AI transmission remains subject to explicit user authorization and accepted A3 context safeguards.
+
+SL2-001 (P0, A) owns series identity and series scope. Series analysis uses confirmed series membership and does not infer scope from leftover `seriesName` labels (ADR-001, ADR-007).
+
+SL2-006 remains character identity and variants. Character citation waits for accepted identity contracts.
+
+SL2-003, SL2-004, SL2-009, SL2-010, and SL2-011 own authority, history, revelation, knowledge, and chronology. Series analysis reuses those resolvers. It does not introduce competing series availability, knowledge, or continuity resolvers.
+
+SL2-012 owns planned-versus-written comparison. SL2-013 owns first-class narrative obligations. SL2-037 owns structured relationships. SL2-023 owns later character-arc visualization. SL2-024 owns later pacing visualization. SL2-016 owns later context budgeting. SL2-033 may later consume publishing readiness. SL2-007 owns later persistence, backup, and compatibility if profiles, baselines, or analysis history are stored.
+
+### Coverage
+
+Coverage is source-supported against published `main` `9ebb6410ac06ec5f391aa839e6fdb756747db49c`. Source support is not a runtime pass.
+
+| ID | Requirement | Coverage | Evidence | Owning packages |
+|---|---|---|---|---|
+| MRA-21 | Configurable genre-aware editorial profiles | Existing backlog requirement | MRA-18 already records genre and author-configurable analysis preferences. Named profile dimensions are an embellishment of that preference work. Editorial vocabulary stays a separate store | SL2-005 |
+| MRA-22 | Personal author voice baselines | Genuine functional gap | Character voice fields and MRA-11 cover character and viewpoint voice. No author-level personal baseline exists | SL2-005 |
+| MRA-23 | Revision-to-revision editorial comparison | Partially implemented | Saved revisions, named snapshots, and word-level Compare revisions already exist (ADR-017). Analysis-report comparison across revisions does not | SL2-005, SL2-007 |
+| MRA-24 | Introduced, resolved and persistent findings | Partially implemented | Continuity dismissals and MRA-17 stale-after-save navigation exist. Analysis findings are not classified as introduced, resolved, or persistent across revisions | SL2-005, SL2-007 |
+| MRA-25 | Whole-series developmental analysis | Existing backlog requirement | MRA-19 already records series-wide editorial analysis. Named continuity, knowledge, chronology, and obligation dimensions wait for owning narrative-context contracts | SL2-001, SL2-005, SL2-015, SL2-003, SL2-004, SL2-006, SL2-010, SL2-011, SL2-012, SL2-013 |
+| MRA-26 | Configurable simulated editorial perspectives | Existing backlog requirement | MRA-15 already records simulated beta-reader perspectives. Named developmental, line, genre, continuity, and returning-series roles embellish that later work. Existing beta-reader DOCX stays | SL2-015 |
+| MRA-27 | Spoiler-safe first-time reader analysis | Already specified | ADR-035, ADR-070, and ADR-096 already require reader-cutoff and pre-transmission spoiler isolation. Implementation waits for accepted A3 context | SL2-015, SL2-009, SL2-010 |
+| MRA-28 | Character and relationship engagement review | Partially implemented | Style-check character presence, name balance, and POV sequence exist. Chapter analysis can propose character presence. Relationship engagement waits for SL2-037 and accepted A2 identity | SL2-005, SL2-006, SL2-037 |
+| MRA-29 | Narrative promise and payoff inspection | Partially implemented | Weave setup/payoff links exist, and the manuscript style page already shows setup-to-payoff spans. First-class obligations stay on SL2-013. Editorial inspection consumes those stores | SL2-005, SL2-002, SL2-012, SL2-013 |
+| MRA-30 | Genre positioning and concept assessment | Genuine functional gap | No concept or positioning assessment exists. Later work must not claim statistical genre comparison without a lawfully usable corpus | SL2-015, SL2-005 |
+| MRA-31 | Drafting and revision progress analytics | Partially implemented | Writing goals, positive saved-word deltas, streak, 30-day chart, chapter and book word counts, and a sprint timer that does not save words already exist. Deleted words, net change, revision activity, chapter review completion, finding resolution, and series progress are not distinguished | SL2-005 |
+| MRA-32 | Author-controlled benchmark reference profiles | Genuine functional gap | Authors can compare two saved revisions of source text. They cannot select an existing revision or personal baseline as the comparison target for editorial reports | SL2-005 |
+
+### Genre and author analysis
+
+Author-configurable editorial profiles may later address genre expectations, prose density, narrative voice, dialogue style, emotional intensity, pacing preferences, description and exposition, and author-specific vocabulary preferences.
+
+Those profiles embellish MRA-18. They do not replace editorial vocabulary preferences, glossary terms, or character voice. They remain optional. They do not enforce a universal quality score. Comparison prioritizes author-selected existing manuscript revisions and personal writing baselines (MRA-22, MRA-32). Statistical genre comparison stays unauthorized unless a later authorization names a lawfully usable benchmark corpus.
+
+### Revision comparison
+
+Reuse existing manuscript revision history and snapshots (ADR-017). Published Compare revisions already diffs source text. Later editorial comparison may add before/after report comparison, introduced findings, resolved findings, persistent findings, author dismissals and exceptions, revision-specific provenance, and comparable analysis configurations.
+
+Preserve source text and revision history. Do not automatically rewrite prose. Stored analysis history waits until SL2-007 recovery ownership permits it, as MRA-17 already records.
+
+### Series analysis
+
+Later whole-series developmental analysis may cover cross-book character continuity, character variant identity, relationships, story chronology, knowledge persistence, reader and character knowledge, canon and magical consistency, unresolved narrative obligations, setup and payoff, planned versus realized development, and series-level tension and character progression.
+
+Reuse authoritative narrative context. Do not introduce competing series availability, knowledge, or continuity resolvers. Confirmed series membership stays authoritative (ADR-001, ADR-007). Manuscript order, series position, story chronology, knowledge chronology, and planned revelation stay distinct. Never equate manuscript order or series position with fictional chronology.
+
+### Editorial perspectives
+
+Later simulated perspectives may include developmental editor, line editor, first-time reader, genre reader, continuity editor, and returning series reader.
+
+Clearly distinguish simulated responses from human editorial or beta-reader feedback. Use explicit story-point-aware context. Future revelations and author-only information must not contaminate a first-time reader perspective (ADR-035, ADR-070, ADR-096). Any AI transmission remains subject to explicit user authorization and accepted A3 context safeguards.
+
+### Progress tracking
+
+Evaluate enhancements to existing writing goals, manuscript statistics, and sprint tools.
+
+Distinguish drafted words, deleted words, net word-count change, revision activity, chapter review completion, editorial finding resolution, and book and series progress.
+
+Published today and session counts already add positive saved-word deltas only. Book progress against a target uses the current saved word count. Productive revision deletions must not be treated as failure to meet a drafting target. The sprint timer remains a local timer and does not save words.
+
+### Recommended delivery order
+
+These are sequencing recommendations only. None is authorized by this recording.
+
+1. Keep the MRA-01 through MRA-20 first delivery unchanged: sensory analysis, near-repetition and echo, repeated phrases, sentence-length and rhythm, dialogue proportions, and revision-aware occurrence navigation.
+2. Early eligible expansion slices, after that first local architecture exists: personal author voice baselines (MRA-22); author-controlled comparison against selected revisions and personal baselines (MRA-32); revision-to-revision report comparison with introduced, resolved, and persistent findings (MRA-23, MRA-24), building on MRA-17 invalidation.
+3. Genre-aware editorial profiles as an embellishment of MRA-18 (MRA-21), without universal quality targets or an unlicensed corpus.
+4. Progress analytics that embellish existing writing goals and manuscript statistics (MRA-31).
+5. Local character-engagement reports after accepted A2 identity where character citation is required (MRA-28). Relationship engagement waits for SL2-037.
+6. Promise and payoff inspection that consumes existing Weave setup/payoff and later SL2-013 obligations (MRA-29). Do not create a competing obligation store.
+7. Simulated editorial perspectives, spoiler-safe first-time reader analysis, genre positioning, and whole-series developmental analysis wait for explicit AI authorization and accepted A3, A1 membership, A2 identity, and owning knowledge, chronology, and obligation contracts (MRA-25, MRA-26, MRA-27, MRA-30).
+8. Publishing consumption stays on MRA-20 and SL2-033.
+
+Do not create a competing manuscript analysis engine. Do not duplicate MRA-02 through MRA-10 line reports. Do not launch implementation from this recording.
+
+### Acceptance notes
+
+These notes remain unverified.
+
+- MRA-01 through MRA-20 stay.
+- Existing proofreading, style check, continuity, editorial vocabulary, glossary, character-voice, revision, and writing-goal stores stay.
+- First-release and early expansion reports can run locally without silent external transmission.
+- Measured statistics, heuristic findings, and AI judgments stay distinguishable.
+- No fixed universal writing-quality target is enforced.
+- No statistical genre comparison is claimed without a lawfully usable benchmark corpus.
+- Findings navigate to saved passages and remain revision-aware.
+- Simulated perspectives stay distinct from human feedback.
+- First-time reader analysis does not receive future revelations or author-only information.
+- Productive revision deletions are not treated as drafting failure.
+- No automatic rewrite of author prose occurs.
+- Narravell redesign remains frozen.
+
+## Weave Planning Expansion
+
+Recorded by the author on 2026-12-20 as a documentation-only refinement of backlog v3.1. The backlog version stays v3.1. Package IDs, priorities, milestones, and the 134 approved ADRs stay as approved. All 41 SL2 packages remain. This section does not add a package. It records a functional enhancement initiative for the existing Weave and unified narrative planning architecture. Runtime completion remains unverified.
+
+This recording does not authorize implementation, schema change, dependency change, application-source change, data migration, a new implementation workstream, a competing Weave worktree, or an expansion of the current A4-S1a integration candidate. It does not reopen accepted A4 decisions. A deeper specification, if required, is queued for the existing A4 agent after current integration responsibilities. Narravell redesign remains frozen.
+
+On 2026-12-20 the author accepted the corrected WPE-01 through WPE-20 recording after independent review found no remaining Blocking, High, or Medium findings. Low observations WPE-R7 and WPE-R8 stay. Implementation remains unauthorized.
+
+The initiative uses Plottr's publicly documented functional capabilities as a competitive reference only. Story Loom builds original functionality and interface design. It does not reproduce proprietary interfaces, templates, artwork, or protected content.
+
+Existing Weave remains the planning engine (ADR-005, ADR-073, ADR-113). Planned beats and manuscript scenes stay distinct. Associations stay explicit and use stable identities (ADR-022, A4-D7, A4-D8). Planning never automatically creates or overwrites manuscript prose (ADR-083). Manuscript order, series position, and fictional chronology stay independent (ADR-006, A4-D12). The A3 five-order separation stays: manuscript order, series/book order, story chronology, knowledge chronology, and planned revelation.
+
+Coverage evidence is source-level on published `main` `9ebb6410ac06ec5f391aa839e6fdb756747db49c`, plus accepted but unpublished A4-S1a candidate `32e3ff3f9853ac4a4decc2df51af23f6a75aaf681d282b222d020cbe159555eb`. Source support is not a runtime pass. The author database was not opened.
+
+### Ownership
+
+SL2-002 (P0, A/B) owns Series Weave and unified narrative planning. WPE requirements extend that package. They do not create a second planning engine.
+
+Related packages stay on their existing owners:
+
+- SL2-001 owns confirmed series membership and series scope (ADR-001, ADR-007).
+- SL2-005 owns manuscript lifecycle and planning-to-manuscript navigation that touches drafts.
+- SL2-006 owns character identity, variants, and character-arc templates (`ARC_TEMPLATES` on dossier arcs and book plans). Viewpoint and variant-aware planning wait for accepted A2 contracts.
+- SL2-007 owns backup, restore, and later planning-history persistence.
+- SL2-008 owns structured glossary terminology. Planning tags do not become a second glossary.
+- SL2-009, SL2-010, SL2-003, and SL2-004 own revelation, knowledge, authority, and chronology. Knowledge and revelation views wait for A3.
+- SL2-012 owns planned-versus-written comparison.
+- SL2-013 owns first-class narrative obligations. Those records stay deferred to their owning authorization gate.
+- SL2-015 owns later context-aware planning assistance.
+- SL2-018 owns the shared reference picker and availability-correct citations.
+- SL2-023 owns character arc visualization.
+- SL2-024 owns later pacing visualization.
+- SL2-028 and SL2-029 own presentation consistency and keyboard access.
+- SL2-038 owns configurable profile definitions. Beat-attribute configuration may later reuse that pattern; it does not move World profile ownership.
+- LWP configurable definitions stay on the Living World Profile work. They are not Weave beat fields.
+- Manuscript Review and Analysis stays on SL2-005 and SL2-015. Planning cards do not become analysis reports.
+
+### Coverage classification
+
+| ID | Requirement | Coverage | Embellish rather than rebuild | Owner and ADRs |
+|---|---|---|---|---|
+| WPE-01 | Configurable narrative lanes and plot threads | Partially implemented | Existing `WeaveThread` columns, hide/show, and reorder | SL2-002; ADR-074, ADR-076 |
+| WPE-02 | Rich structured scene and beat cards | Partially implemented | Existing beat title, notes, decision, World citations, manuscript links, setup/payoff, and card badges | SL2-002; ADR-022, ADR-075 |
+| WPE-03 | Multiple cards per chapter and beat grouping | Partially implemented | Plot-grid cell stacks (`cellOrder`), Unplaced tray, and extra `WeaveBeatManuscriptLink` placements | SL2-002; ADR-075, ADR-076 |
+| WPE-04 | Drag-and-drop planning operations | Implemented and published | Freeform drag and plot-grid drop already move beats without reordering the manuscript | SL2-002, SL2-029; ADR-076 |
+| WPE-05 | Configurable scene and beat attributes | Genuine functional gap | Decision, linked-scene POV, and World citations can be embellished; author-defined attributes need a later authorized store | SL2-002, SL2-038; ADR-075 |
+| WPE-06 | Reusable scene and story templates | Partially implemented | Existing starter beat sheets, custom structures, and `WeaveTemplate` copies. Character-arc templates already live on SL2-006 as `ARC_TEMPLATES` | SL2-002, SL2-006; ADR-075 |
+| WPE-07 | Color coding, tags and visual organization | Partially implemented | Existing thread tones and character/location/POV tag classes | SL2-002, SL2-028 |
+| WPE-08 | Advanced filters and saved planning views | Partially implemented | Existing decision, character, location, POV, scene-status, and continuity filters | SL2-002, SL2-018; ADR-007 |
+| WPE-09 | Board orientation, zoom and density | Partially implemented | Existing density, and freeform Fit selection and Fit all. Board orientation and zoom are absent | SL2-002, SL2-028 |
+| WPE-10 | Series-wide narrative planning overview | Partially implemented | Series overview already links each member book to that book's Weave. Published `listSeriesWeaveBeats` is workspace-wide. Accepted unpublished A4-S1a lists confirmed series siblings. A4-S3 Series-overview planning host remains specified and unauthorized | SL2-002, SL2-001; ADR-003, ADR-073; A4-D2, A4-D3 |
+| WPE-11 | Synchronized outline and board representations | Partially implemented | Beat sheet, story grid, chapter grid, and freeform already present the same beats. No Outline surface is offered. Unused labels `WEAVE.layoutOutline` and `WEAVE.layoutOutlineUnavailable` are not rendered | SL2-002; ADR-076 |
+| WPE-12 | Narrative thread and obligation inspection | Partially implemented | Thread columns, hide/show, reorder, and `WeaveSetupPayoff` inspection already exist. First-class obligation records stay on SL2-013. Character `unresolvedThreads` text is not an obligation store | SL2-002, SL2-013; ADR-079, ADR-080 |
+| WPE-13 | Character arc visualization | Existing backlog requirement | Dossier arcs, `ARC_TEMPLATES`, milestones, optional `weaveBeatId`, and Weave development cues exist. Visualization stays on SL2-023 | SL2-023, SL2-006, SL2-002; ADR-037 |
+| WPE-14 | Planned versus realized progress tracking | Partially implemented | Original / Zero-draft / rewrite plans, beat decisions, and manuscript links already exist. Milestone `weaveBeatId` cues can show planned versus manuscript-confirmed development. A4-S4 read-only planned/mapped/written inspection is specified and unauthorized | SL2-012, SL2-002; ADR-078, A4-D10 |
+| WPE-15 | Planning alternatives and scenarios | Partially implemented | `viewKind` original, zero-draft map, and author rewrite already keep alternative plans | SL2-002; ADR-040, ADR-082 |
+| WPE-16 | Planning history and revision comparison | Partially implemented | Weave writes are audited. Weave rows are not revisioned. A4 records audit inspection as a later option | SL2-007, SL2-002; A4-D9 |
+| WPE-17 | Planning exports and interoperability | Partially implemented | Workspace backups already carry Weave grids, threads, and beats. No dedicated planning export exists | SL2-007, SL2-002 |
+| WPE-18 | Context-aware planning assistance | Partially implemented | Build-grid-from-draft and chapter analysis already propose planning without writing prose. Later assistance waits for A3 protection | SL2-015, SL2-002; ADR-038, ADR-083 |
+| WPE-19 | Author-defined planning presets | Partially implemented | Authors can save a grid as a template and adopt custom structures | SL2-002; ADR-075 |
+| WPE-20 | Planning-to-manuscript navigation and coverage | Partially implemented | Manuscript links, Write plot tab, and explicit Create scene from beat already exist. Coverage inspection can embellish those links | SL2-002, SL2-005; ADR-022, ADR-083 |
+
+A4-S1a sibling listing is implemented but not published. It is not part of this recording's implementation authorization and is not expanded here.
+
+### Scene and beat cards
+
+Current published cards store title, notes, decision, freeform position, thread, planning row, World citations, manuscript placements, and setup/payoff links. Linked manuscript scenes can contribute POV and draft status. Continuity badges can show open findings.
+
+| Card concern | Current coverage | Later rule |
+|---|---|---|
+| Viewpoint and character variants | Partial. POV comes from the linked scene. Variant-aware planning waits for accepted A2 identity | Cite stable character IDs. Do not inherit planning across variants |
+| Participants and locations | Partial. `WeaveBeatWorldRef` cites character and place records | Reuse availability resolvers and the shared picker |
+| Goals, motivations, conflict and stakes | Gap on the beat card. Related intention already lives on character book plans | Keep planned intention on the owning store; do not duplicate canon |
+| Narrative purpose | Gap as a structured field. Notes can hold free text | Optional structured field later |
+| Emotional entry and exit states | Gap on the beat card. Character book plans already store emotional setbacks | Do not treat planned emotion as realized state |
+| Sensory and atmospheric planning | Gap on the beat card. MRA owns later manuscript sensory analysis | Planning notes stay distinct from analysis reports |
+| Setup/payoff associations | Implemented and published as `WeaveSetupPayoff`. Cross-book membership correction remains A4-S1b | Keep explicit links |
+| Knowledge gained and reader revelations | Existing backlog / wait. Story events and A3 orders own this | Do not write knowledge fields from Weave |
+| Planned outcomes and realized outcomes | Partial. Decisions and manuscript links exist. A4-S4 inspection is specified | Never promote canon from planning |
+| Draft and revision status | Partial. Linked scene status and rewrite plans exist | Keep draft identity distinct |
+| Revision notes and open questions | Partial. Beat notes exist | Do not overwrite manuscript prose |
+| Author-defined fields | Genuine functional gap | Later authorized attribute store; templates remain optional |
+
+Create scene from beat is an explicit author action. It does not overwrite an already linked scene. Build-grid-from-draft never writes manuscript prose.
+
+### Planning views
+
+| View | Coverage | Rule |
+|---|---|---|
+| Plot boards | Implemented and published: freeform, plot grid, story grid, chapter grid, beat sheet | Same beat identities |
+| Hierarchical outlines | Genuine functional gap. No Outline surface is offered. Unused labels `WEAVE.layoutOutline` and `WEAVE.layoutOutlineUnavailable` are not rendered | Later representation of the same beats |
+| Book and series overviews | Partial. Book Weave library exists. Series overview links to book Weave. A4-S3 is specified | Confirmed membership only |
+| Character arc lanes | Existing backlog on SL2-023. Development cues already appear on the grid | Intention, not realized state |
+| Chronological views | Existing StoryEvent and calendar stores. Not a Weave chronology | Never infer chronology from manuscript or series order |
+| Narrative thread and obligation views | Threads exist. Obligations stay SL2-013 | Defer first-class obligation records |
+| Manuscript associations | Partial. Explicit beat-to-manuscript links and Write plot tab | Explicit associations only |
+| Revelation and knowledge views | Wait for A3. ADR-113 names later shared views | Preserve five-order separation |
+
+These views must present authoritative data. They must not keep competing copies.
+
+### Filters
+
+Published filters cover decision, cited character, cited place, linked-scene POV, scene status, and continuity. Combined AND/OR filtering by variants, tags, plotlines, attributes, themes, story events, planning state, and revision state is a genuine gap. Saved views and author-controlled visibility are a genuine gap. Later filters reuse `listAvailableReferences`, `resolveAvailableReference`, and `listSeriesBookProjects`. Availability is not knowledge.
+
+### Templates
+
+Published Weave already has original starter beat sheets, custom structures, and project templates. Applying a template creates an independent copy. Those stores are story-structure and beat-layout templates. Heroine’s Journey and other journey starters are story-structure templates, not character-arc templates. Character-arc templates already exist on SL2-006 as `ARC_TEMPLATES` on dossier arcs and book plans. Weave can show character-arc cues from linked milestones. SL2-023 owns later character-arc visualization and does not own template storage. Later planning-card arc templates should reuse SL2-006 `ARC_TEMPLATES` and dossier arcs. They should not create a second Weave arc-template store. Scene-type templates, genre planning presets, and series-progression templates are embellishments of Weave template infrastructure. Compatible Living World Profile and document heading templates stay on their own stores. Templates remain optional. Do not copy proprietary template text.
+
+### Recommended delivery order
+
+These are sequencing recommendations only. None is authorized by this recording.
+
+1. After A4-S1a integration acceptance, embellish existing beat cards, thread lanes, cell stacks, filters, density, and manuscript navigation on published Weave stores. No schema.
+2. Coordinate series planning overview with remaining approved A4 slices: A4-S1b setup/payoff, A4-S2 picker and availability, then A4-S3 Series-overview host. Do not expand the current A4-S1a candidate.
+3. Optional scene and story templates, still copies rather than live links.
+4. Configurable attributes, saved views, outline representation, and dedicated planning export only after a later specification and, where needed, schema authorization.
+5. Character-arc visualization, obligation records, knowledge/revelation views, planning history revisions, and context-aware assistance wait for SL2-023, SL2-013, A3, SL2-007, and SL2-015 gates.
+
+Do not reopen A4-D1 through A4-D13. Do not add series-owned grids, obligation tables, or new persistence models in this recording.
+
+### Acceptance notes
+
+These notes remain unverified.
+
+- Existing Weave stores, identities, and writers stay.
+- Planned beats and manuscript scenes stay distinct.
+- No automatic manuscript creation or overwrite occurs.
+- Views share authoritative data.
+- Five-order separation stays.
+- Confirmed series membership and reference availability stay authoritative.
+- First-class obligations and new persistence models stay deferred.
 - Narravell redesign remains frozen.
