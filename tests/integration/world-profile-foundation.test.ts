@@ -8,6 +8,7 @@ import {
 } from "@/domain/worldProfileUpgrade";
 import { applyChangePackage, previewChangePackage } from "@/server/services/changePackageService";
 import { createProject } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { getRecord, restoreRecordFromRevision, updateRecord } from "@/server/services/recordService";
 import {
   deleteWorldCategory,
@@ -69,6 +70,9 @@ describe("world profile foundations integration", () => {
       where: { id: siblingId },
       data: { seriesName: "Saltbound", bookName: "Book Two" },
     });
+    const series = await createSeries(t.db, { workspaceId: IDS.workspace, name: "Saltbound" });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: IDS.project });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: siblingId });
 
     await saveWorldCategory(t.db, {
       projectId: siblingId,

@@ -8,6 +8,7 @@ import {
 import { WORLD_MARKDOWN_ARCHIVE_KEY } from "@/domain/worldProfileUpgrade";
 import { imageMarkdown } from "@/images/imageFormat";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import {
   acceptEstablishedFact,
   addFactEvidence,
@@ -87,6 +88,9 @@ describe("W8A world bible selection, facts, anchors, and images", () => {
     await createProject(t.db, { id: BOOK2, workspaceId: WSP, title: "Book Two" });
     await t.db.project.update({ where: { id: BOOK1 }, data: { seriesName: SERIES, bookName: "Book One" } });
     await t.db.project.update({ where: { id: BOOK2 }, data: { seriesName: SERIES, bookName: "Book Two" } });
+    const series = await createSeries(t.db, { workspaceId: WSP, name: SERIES });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK1 });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK2 });
 
     await saveWorldCategory(t.db, {
       projectId: BOOK1,

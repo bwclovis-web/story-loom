@@ -164,7 +164,7 @@ describe("series identity foundation", () => {
     }
   });
 
-  it("keeps seriesName sibling resolution and assignment apply from creating membership", async () => {
+  it("keeps leftover seriesName labels and assignment apply from creating membership or siblings", async () => {
     const t = await createTestDb();
     try {
       const workspace = await createWorkspace(t.db, { name: "North Archive Press" });
@@ -187,8 +187,8 @@ describe("series identity foundation", () => {
         expect(applied.status).toBe("applied");
       }
 
-      const siblings = await listSeriesBookProjects(t.db, first.id);
-      expect(siblings.map((book) => book.id).sort()).toEqual([first.id, second.id].sort());
+      await expect(listSeriesBookProjects(t.db, first.id)).resolves.toEqual([]);
+      await expect(listSeriesBookProjects(t.db, second.id)).resolves.toEqual([]);
       await expect(listSeriesBookProjects(t.db, alone.id)).resolves.toEqual([]);
       expect(await t.db.series.count()).toBe(0);
       expect(await t.db.seriesMembership.count()).toBe(0);

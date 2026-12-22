@@ -10,6 +10,7 @@ import {
   type WorldFieldHistoryChange,
 } from "@/domain/worldProfile";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { createRecord } from "@/server/services/recordService";
 import { createStoryEvent, linkStoryEventScene } from "@/server/services/storyEventService";
 import {
@@ -76,6 +77,9 @@ describe("W8C world bible format links, labels, and character slices", () => {
     await createProject(t.db, { id: BOOK2, workspaceId: WSP, title: "Book Two" });
     await t.db.project.update({ where: { id: BOOK1 }, data: { seriesName: SERIES, bookName: "Book One" } });
     await t.db.project.update({ where: { id: BOOK2 }, data: { seriesName: SERIES, bookName: "Book Two" } });
+    const series = await createSeries(t.db, { workspaceId: WSP, name: SERIES });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK1 });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK2 });
 
     await t.db.worldCategoryDefinition.create({
       data: {

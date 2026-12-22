@@ -20,7 +20,6 @@ import {
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { createProjectInTx } from "./projectService";
 import { applySeriesBookTemplateInTx } from "./projectTemplateService";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import {
   newlyAvailableForProposedSeriesBook,
@@ -254,14 +253,6 @@ function designationPending(
 async function readerAndSchemaGate(
   db: DbOrTx,
 ): Promise<{ status: "schema"; message: string } | { status: "rejected"; issues: Issue[] } | null> {
-  if (!membershipReaderEnabled()) {
-    return rejected([
-      errorIssue(
-        "SERIES_SCHEMA_REQUIRED",
-        "Series membership reading is off. A book cannot be created inside a series until the membership reader is on. Nothing was written.",
-      ),
-    ]);
-  }
   const schema = await seriesSchemaStatus(db);
   if (schema.status !== "ready") return { status: "schema", message: schema.message };
   return null;

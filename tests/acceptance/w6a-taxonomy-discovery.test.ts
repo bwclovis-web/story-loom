@@ -10,6 +10,7 @@ import { MutationRejectedError } from "@/server/services/errors";
 import { addRecordImages } from "@/server/services/imageService";
 import { addPlaceRelation } from "@/server/services/placeRelationService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { addRecordRelation } from "@/server/services/recordRelationService";
 import { createRecord } from "@/server/services/recordService";
 import { loadReferenceInspector } from "@/server/services/referenceInspectorService";
@@ -47,6 +48,9 @@ describe("W6A taxonomy discovery on maps, boards, and relationships", () => {
       where: { id: bookTwo },
       data: { seriesName: "Salt Cycle", bookName: "Book Two" },
     });
+    const series = await createSeries(t.db, { workspaceId, name: "Salt Cycle" });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookOne });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookTwo });
     await createRecord(t.db, bookOne, {
       recordId: stationId,
       type: "worldbuilding",

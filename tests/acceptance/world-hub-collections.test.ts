@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import {
   createRecord,
   getRecord,
@@ -52,6 +53,9 @@ describe("Saved World Hub Collections", () => {
       where: { id: bookTwo },
       data: { seriesName: "Salt Cycle", bookName: "Book Two" },
     });
+    const series = await createSeries(t.db, { workspaceId, name: "Salt Cycle" });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookOne });
+    await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookTwo });
     await createRecord(t.db, bookOne, {
       recordId: stationId,
       type: "worldbuilding",

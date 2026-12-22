@@ -60,3 +60,12 @@ export function timelineListFiltersActive(filters: TimelineListFilters): boolean
     filters.linkRecordId !== DEFAULT_TIMELINE_LIST_FILTERS.linkRecordId
   );
 }
+
+/** Keep the selected event only while it remains in the filtered list. */
+export function timelineListSelectionId(
+  selectedId: string | null | undefined,
+  filteredIds: readonly string[],
+): string | null {
+  if (selectedId && filteredIds.includes(selectedId)) return selectedId;
+  return null;
+}

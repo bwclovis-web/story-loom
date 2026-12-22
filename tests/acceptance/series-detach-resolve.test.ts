@@ -485,7 +485,7 @@ describe("series detach reviewed dependent removal", () => {
     }
   });
 
-  it("refuses foreign, trashed, non-member, and reader-off removal", async () => {
+  it("refuses foreign, trashed, and non-member removal, and still removes when the retired switch is off", async () => {
     const source = await createTestDb();
     try {
       const { workspace, first, second, series, prefix } = await seedSeries(source.db);
@@ -537,16 +537,21 @@ describe("series detach reviewed dependent removal", () => {
       });
       expect(trashedBook.status).toBe("rejected");
 
+      const live = await seedSeries(source.db, { prefix: "resolve_c" });
+      const livePin = await addInboundPin(source.db, live.second.id, `rec_${live.prefix}_shared_one`);
       vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "off");
+      const livePreview = await readyPreview(source.db, live.workspace.id, live.series.id, live.first.id);
+      const liveItem = livePreview.items.find((row) => row.class === "blocking" && row.dependentId === livePin.pin.id)!;
       const readerOff = await applyReviewedDependentRemoval(source.db, {
-        workspaceId: workspace.id,
-        seriesId: series.id,
-        projectId: first.id,
-        previewToken: preview.previewToken,
+        workspaceId: live.workspace.id,
+        seriesId: live.series.id,
+        projectId: live.first.id,
+        previewToken: livePreview.previewToken,
         confirmed: true,
-        selectedItemIds: [item.id],
+        selectedItemIds: [liveItem.id],
       });
-      expect(readerOff.status).toBe("rejected");
+      expect(readerOff.status).toBe("applied");
+      expect(await source.db.worldMapPin.findUnique({ where: { id: livePin.pin.id } })).toBeNull();
       expect(await fingerprint(source.db)).not.toBe(before);
       expect(await source.db.worldMapPin.findUnique({ where: { id: pin.id } })).not.toBeNull();
     } finally {

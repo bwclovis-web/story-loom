@@ -6,7 +6,6 @@ import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { errorIssue } from "@/domain/issues";
 import { MutationRejectedError, NotFoundError } from "./errors";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { LIVE_PROJECT } from "./trashFilters";
 
@@ -148,11 +147,10 @@ export async function getProject(db: DbOrTx, projectId: string) {
 /**
  * Sibling books for one live project.
  *
- * WORDLY_SERIES_MEMBERSHIP_READER defaults off. Off keeps the exact
- * seriesName match, including when SeriesMembership rows already exist.
- * On uses membership only when both Series tables are ready. A database
- * without those tables still uses seriesName. A partial Series schema
- * refuses the read and does not migrate. See seriesReaderMode.ts.
+ * Confirmed live Series membership is the only sibling key. A stored
+ * seriesName is a historical label and does not invent membership. A
+ * database without the Series tables returns no siblings. A partial Series
+ * schema refuses the read and does not migrate.
  */
 export async function listSeriesBookProjects(
   db: DbOrTx,
@@ -160,9 +158,8 @@ export async function listSeriesBookProjects(
 ): Promise<Array<{ id: string; title: string; bookName: string | null }>> {
   const project = await findProject(db, projectId);
   if (!project) return [];
-  if (!membershipReaderEnabled()) return listSeriesBooksByLabel(db, project);
   const schema = await seriesSchemaStatus(db);
-  if (schema.status === "absent") return listSeriesBooksByLabel(db, project);
+  if (schema.status === "absent") return [];
   if (schema.status === "partial") {
     throw new MutationRejectedError([
       errorIssue(
@@ -172,22 +169,6 @@ export async function listSeriesBookProjects(
     ]);
   }
   return listSeriesBooksByMembership(db, project);
-}
-
-function listSeriesBooksByLabel(
-  db: DbOrTx,
-  project: { id: string; workspaceId: string; seriesName: string | null },
-) {
-  if (!project.seriesName) return Promise.resolve([]);
-  return db.project.findMany({
-    where: {
-      workspaceId: project.workspaceId,
-      seriesName: project.seriesName,
-      trashedAt: null,
-    },
-    select: { id: true, title: true, bookName: true },
-    orderBy: [{ bookName: "asc" }, { title: "asc" }, { id: "asc" }],
-  });
 }
 
 async function listSeriesBooksByMembership(

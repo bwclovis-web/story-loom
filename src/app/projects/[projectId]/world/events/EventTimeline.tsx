@@ -29,6 +29,7 @@ import {
   DEFAULT_TIMELINE_LIST_FILTERS,
   filterTimelineListEvents,
   timelineListFiltersActive,
+  timelineListSelectionId,
   type TimelineListFilters,
 } from "@/world/timelineEventFilters";
 import {
@@ -60,6 +61,11 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
     [timeline.events, listFilters],
   );
   const visibleEventIds = useMemo(() => new Set(filteredEvents.map((event) => event.id)), [filteredEvents]);
+  const visibleSelectedId = timelineListSelectionId(
+    selected?.id ?? null,
+    filteredEvents.map((event) => event.id),
+  );
+  const visibleSelected = selected && selected.id === visibleSelectedId ? selected : null;
   const board = useMemo(() => filterTimelineBoard(timeline.board, visibleEventIds), [timeline.board, visibleEventIds]);
   const advisoryTotal = useMemo(() => {
     const keys = new Set<string>();
@@ -86,7 +92,7 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
 
   const onListKey = (event: KeyboardEvent<HTMLUListElement>) => {
     if (!mapListHandlesKey(event.target, event.currentTarget)) return;
-    const index = filteredEvents.findIndex((item) => item.id === selected?.id);
+    const index = filteredEvents.findIndex((item) => item.id === visibleSelectedId);
     const move = (next: number) => {
       const item = filteredEvents[next];
       if (!item) return;
@@ -115,7 +121,7 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
                 const draft = event.target.value;
                 const query = new URLSearchParams();
                 if (draft !== "all") query.set("draft", draft);
-                if (selected) query.set("event", selected.id);
+                if (visibleSelected) query.set("event", visibleSelected.id);
                 const text = query.toString();
                 router.push(text ? `${base}?${text}` : base);
               }}
@@ -203,6 +209,9 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
           </p>
         ) : null}
         <p className="small muted" style={{ margin: 0 }}>{WORLD.storyEventNote}</p>
+        <Banner tone="info" title={WORLD.timelineOrdersHeading}>
+          <p className="small">{WORLD.timelineOrdersNote}</p>
+        </Banner>
         <IssueList issues={issues} />
         <details className="overflow-disclosure world-new-event">
           <summary>{WORLD.newEvent}</summary>
@@ -230,7 +239,7 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
           </Banner>
         ) : null}
         {filteredEvents.length > 0 ? (
-          <TimelineBoard board={board} selectedId={selected?.id ?? null} onSelect={openEvent} />
+          <TimelineBoard board={board} selectedId={visibleSelectedId} onSelect={openEvent} />
         ) : null}
         {timeline.events.length === 0 ? (
           <p className="muted">{WORLD.noStoryEvents}</p>
@@ -249,8 +258,8 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
                   <button
                     type="button"
                     role="option"
-                    aria-selected={selected?.id === event.id}
-                    className={`map-pin-list-item${selected?.id === event.id ? " selected" : ""}`}
+                    aria-selected={visibleSelectedId === event.id}
+                    className={`map-pin-list-item${visibleSelectedId === event.id ? " selected" : ""}`}
                     onClick={() => openEvent(event.id)}
                   >
                     <span>
@@ -295,12 +304,14 @@ export function EventTimeline({ projectId, timeline }: { projectId: string; time
           ) : null}
         </div>
         <div className="context-body">
-          {!selected ? (
-            <p className="muted">{WORLD.noStoryEvents}</p>
+          {!visibleSelected ? (
+            <p className="muted">
+              {selected && filtersActive ? WORLD.timelineFilterHiddenSelection : WORLD.noStoryEvents}
+            </p>
           ) : (
             <EventRail
               projectId={projectId}
-              event={selected}
+              event={visibleSelected}
               timeline={timeline}
               pending={pending}
               onIssues={setIssues}
@@ -631,12 +642,16 @@ function EventRail({
         }}
       >
         {planned ? <p className="small">{WORLD.plannedEvent}</p> : null}
-        <p className="small muted">
-          {event.structuredDate.formatted || (timeLabel.trim() ? timeLabel : WORLD.timeUnknown)}
-          {event.structuredDate.festivals.length
-            ? ` · ${WORLD.structuredDateFestivals}: ${event.structuredDate.festivals.join(", ")}`
-            : ""}
-        </p>
+        <section className="stack">
+          <h3>{WORLD.timelineOccurrence}</h3>
+          <p className="small muted">{WORLD.timelineOccurrenceNote}</p>
+          <p className="small muted">
+            {event.structuredDate.formatted || (timeLabel.trim() ? timeLabel : WORLD.timeUnknown)}
+            {event.structuredDate.festivals.length
+              ? ` · ${WORLD.structuredDateFestivals}: ${event.structuredDate.festivals.join(", ")}`
+              : ""}
+          </p>
+        </section>
         <label>
           {WORLD.storyEventTitle}
           <input value={title} required maxLength={200} onChange={(input) => setTitle(input.target.value)} />
@@ -721,8 +736,70 @@ function EventRail({
       </section>
 
       <section className="stack">
-        <h3>{WORLD.revealingScenes}</h3>
+        <h3>{WORLD.timelineManuscriptOrder}</h3>
+        <p className="small muted">{WORLD.timelineManuscriptOrderNote}</p>
+        {event.manuscriptOrder.length === 0 ? (
+          <p className="small muted">{WORLD.timelineManuscriptOrderEmpty}</p>
+        ) : (
+          <ul className="context-list">
+            {event.manuscriptOrder.map((placement) => {
+              const returnPath = canvasReturnPath(projectId, "events", event.id, null, timeline.draft);
+              return (
+                <li key={placement.recordId}>
+                  <ManuscriptRecordLinks
+                    projectId={projectId}
+                    recordId={placement.recordId}
+                    title={placement.title}
+                    kind={placement.type}
+                    unavailable={placement.unavailable}
+                    returnPath={returnPath}
+                    showOpenAction
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="stack">
+        <h3>{WORLD.timelineStoryTimeAnchors}</h3>
+        <p className="small muted">{WORLD.timelineStoryTimeAnchorsNote}</p>
+        {event.manuscriptPlacements.length === 0 ? (
+          <p className="small muted">{WORLD.timelineStoryTimeAnchorsEmpty}</p>
+        ) : (
+          <ul className="context-list">
+            {event.manuscriptPlacements.map((placement) => {
+              const returnPath = canvasReturnPath(projectId, "events", event.id, null, timeline.draft);
+              return (
+                <li key={placement.id}>
+                  <ManuscriptRecordLinks
+                    projectId={projectId}
+                    recordId={placement.recordId}
+                    title={placement.title}
+                    kind={placement.type}
+                    unavailable={placement.unavailable}
+                    returnPath={returnPath}
+                    showOpenAction
+                  />
+                  <span className="small muted">
+                    {placement.relation === "before"
+                      ? WRITE.storyTimeRelationBefore
+                      : placement.relation === "after"
+                        ? WRITE.storyTimeRelationAfter
+                        : WRITE.storyTimeRelationAt}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="stack">
+        <h3>{WORLD.timelineRevelation}</h3>
         <p className="small muted">{WORLD.revealingScenesNote}</p>
+        <p className="small muted">{WORLD.revealingScenes}</p>
         <ul className="context-list">
           {event.scenes.map((scene) => {
             const returnPath = canvasReturnPath(projectId, "events", event.id, null, timeline.draft);
@@ -776,7 +853,7 @@ function EventRail({
       </section>
 
       <section className="stack">
-        <h3>{WORLD.eventOrder}</h3>
+        <h3>{WORLD.timelineOccurrenceOrder}</h3>
         <p className="small muted">{WORLD.eventOrderNote}</p>
         <ul className="context-list">
           {event.orders.map((order) => (

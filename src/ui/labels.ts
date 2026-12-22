@@ -520,6 +520,60 @@ export const WEAVE = {
   planInspectionScopeAll: "All drafts",
   planInspectionScopeUnscoped: "Unscoped manuscript",
   planInspectionScopeMissing: "Missing draft",
+  characterWorldInspectionHeading: "Character and world planning",
+  characterWorldInspectionLead:
+    "Read-only. This page inspects planning already stored on ordinary character dossiers and World records. Nothing here writes overlays, knowledge, canon, Weave structure, or story events.",
+  characterWorldInspectionBanner:
+    "Planned arcs, planned and AI-suggested milestones, book plans, series plans, and planned state are intention. An approved series plan is not established character state.",
+  characterWorldInspectionHelpLabel: "About character and world planning",
+  characterWorldInspectionHelp:
+    "Links use stored record and beat ids. Variant dossiers stay off this inspection. Knowledge-aware filtering is not applied here.",
+  characterWorldInspectionHint: "Inspect stored character and world planning as intention.",
+  characterWorldIntention: "Intention",
+  characterWorldPlannedUntilRealized: "Planned until realized",
+  characterWorldStoredApproval: (status: string) => `Stored approval: ${status}`,
+  characterWorldOmittedVariants: (n: Count) =>
+    n === 1
+      ? "1 variant dossier is omitted. This inspection covers ordinary identities only."
+      : `${n} variant dossiers are omitted. This inspection covers ordinary identities only.`,
+  characterWorldCharactersHeading: "Character planning",
+  characterWorldCharactersNote:
+    "Series plans, arcs, book plans, milestones, and planned state stay on the dossier. Approval does not make intended later development current.",
+  characterWorldNoCharacters: "No ordinary character dossiers to inspect.",
+  characterWorldNoSeriesPlan: "No series-plan notes stored.",
+  characterWorldArcsHeading: "Arcs",
+  characterWorldUntitledArc: "Untitled arc",
+  characterWorldNoMilestones: "No milestones on this arc.",
+  characterWorldNoBeatLink: "No stored Weave beat link.",
+  characterWorldUnresolvedBeat: (beatId: string) => `Stored beat ${beatId} is unresolved.`,
+  characterWorldOpenBeat: (beatTitle: string, gridTitle: string) => `Open beat “${beatTitle}” on ${gridTitle}`,
+  characterWorldNoBookPlan: "No book development plan stored.",
+  characterWorldNoBookPlanFields: "No book-plan notes stored.",
+  characterWorldOpeningNote: "Opening note",
+  characterWorldClosingNote: "Closing note",
+  characterWorldPlannedStateHeading: "Planned state",
+  characterWorldNoPlannedState: "No planned state stored.",
+  characterWorldRealizedStateHeading: "Realized state",
+  characterWorldRealizedStateNote:
+    "Approved, unplanned, and not superseded. This is not inferred from the series plan.",
+  characterWorldOtherUnplannedStateHeading: "Other unplanned stored state",
+  characterWorldOtherUnplannedStateNote:
+    "Draft, proposed, unresolved, and superseded unplanned rows stay distinct from realized state.",
+  characterWorldBeatsHeading: "Beats and linked milestones",
+  characterWorldBeatsNote: "A beat lists milestones whose stored weaveBeatId matches that beat.",
+  characterWorldNoBeats: "No Weave beats in this book yet.",
+  characterWorldNoLinkedMilestones: "No milestones are linked to this beat.",
+  characterWorldBeatMilestonesHeading: "Linked character milestones",
+  characterWorldBeatMilestonesNote:
+    "Milestones that store this grid’s beat ids. Planned milestones stay intention. Open a milestone to inspect the character plan.",
+  characterWorldWorldHeading: "World planning",
+  characterWorldWorldNote:
+    "World records available to this book. Series-scoped profile history is visible here. Book-scoped history stays on its own book. Planned Living World Profile history stays planned until realized, approved, unplanned history is recorded.",
+  characterWorldNoWorld: "No World records available to this book.",
+  characterWorldNoPlannedHistory: "No planned profile history on this record.",
+  characterWorldRealizedHistory: "Realized",
+  characterWorldPlannedEventsNote:
+    "Planned story events stay intention. Event identity stays separate from beat identity. This list is not story chronology.",
   toolbarBeats: "Beats",
   toolbarView: "View",
   toolbarMaintain: "Maintain",
@@ -1699,7 +1753,7 @@ export const SERIES_BOOK_CREATE = {
     "The book was created and joined this series. The book designation was not saved. Open the created book or use Upgrade this project to finish the designation. Retry the designation on this same review retries that create request and does not create a second book.",
   resultBackup: "This change would leave a workspace backup unrestorable. Nothing was written.",
   resultReaderOff:
-    "Series membership reading is off. A book cannot be created inside a series until the membership reader is on.",
+    "This database does not have a complete series schema. A book cannot be created inside a series until that schema is ready. This page will not migrate the database.",
   schema: "This database does not have a complete series schema. This page will not migrate the database.",
   trash: "This series or workspace is in the Trash. Nothing was written.",
   help: "A leftover series name, a matching title, or a template label does not create membership.",
@@ -2030,7 +2084,7 @@ export const SERIES_PLANNING = {
   lead:
     "Lists the same live member books shown above. Each book keeps its own Weave grids. Open a grid to edit that book's plan. Series position here is presentation only — not story chronology. Nothing on this page creates or merges plans.",
   beatCountLead:
-    "Planning beat counts follow the same sibling Weave listing as book Plan when membership reading is active. Otherwise each row counts only that book's own beats.",
+    "Planning beat counts follow the same confirmed-membership sibling listing as book Plan. A missing Series schema returns no siblings. An incomplete Series schema fails safely and does not invent membership.",
   emptySeries: "This series has no live books to inspect. Opening the overview does not create a Weave grid.",
   emptyBook:
     "This book has no Weave grids yet. Open Weave on that book when you are ready to plan — Story Loom does not invent grids here.",
@@ -3249,7 +3303,7 @@ export const WORLD = {
   openChapterInWrite: "Open chapter",
   storyTimeline: "Story timeline",
   storyTimelineLead:
-    "Events by calendar date when a full structured date is set, otherwise in the order you set. That order is not the manuscript order, and an event can leave its time unknown.",
+    "Events by calendar date when a full structured date is set, otherwise in the order you set. Story chronology, manuscript order, story-time anchors, and revelation order stay separate. An event can leave its time unknown.",
   storyTimelineHint: "Record events, who reveals them, and where they happen.",
   seriesChronology: "Series chronology",
   seriesChronologyOpen: "Series chronology",
@@ -3258,7 +3312,7 @@ export const WORLD = {
   seriesChronologyGroupNote:
     "These books are confirmed series members. Their sequence here is the resolved member list, not series order and not story chronology. Events inside a book stay in that book's recorded story order.",
   seriesChronologyLegacyNote:
-    "These books share the stored series name. That match is not confirmed series membership. Series position is not taken from membership rows.",
+    "Sibling listing uses confirmed series membership only. A stored series name is not membership. If the Series tables are absent, no books are listed.",
   seriesChronologyNotConfirmed: "Not confirmed series membership.",
   seriesChronologyEmpty:
     "This book has no confirmed series membership, so there is no series chronology to list. A standalone book, a series in the Trash, and a book in the Trash are not included.",
@@ -3304,6 +3358,24 @@ export const WORLD = {
   timelineFilterSummary: (shown: number, total: number) =>
     `Showing ${shown} of ${total} events. Filters use the list already loaded for this draft.`,
   timelineFilterEmpty: "No events match these filters.",
+  timelineFilterHiddenSelection:
+    "The selected event is hidden by the current list filters. Choose a visible event, or clear the filters.",
+  timelineOrdersHeading: "Story chronology, manuscript order, story-time anchors, and revelation order",
+  timelineOrdersNote:
+    "Story chronology is when events occur. Manuscript order is chapter and scene placement in the book. Story-time anchors identify passages associated with an event. Revelation order is when the reader learns information. None of these is taken from another.",
+  timelineOccurrence: "Story chronology",
+  timelineOccurrenceNote:
+    "When this event occurs in the story, from its story time and the order you record. This is not manuscript order, not a story-time anchor, and not revelation order.",
+  timelineOccurrenceOrder: "Story chronology order",
+  timelineManuscriptOrder: "Manuscript order",
+  timelineManuscriptOrderNote:
+    "Chapter and scene placement in the book. This is not when the event occurs, and it is not when the reader learns the information.",
+  timelineManuscriptOrderEmpty: "No chapter or scene associated with this event is placed in the book.",
+  timelineStoryTimeAnchors: "Story-time anchors",
+  timelineStoryTimeAnchorsNote:
+    "Passages associated with this event. An anchor does not set manuscript order, story chronology, or revelation order.",
+  timelineStoryTimeAnchorsEmpty: "No chapter or scene has a story-time anchor for this event.",
+  timelineRevelation: "Revelation order",
   timelineAdvisorySameDate: "Same date, different places",
   timelineAdvisoryRevealOrder: "Reveal order",
   timelineAdvisoryBeforeBirth: "Before birth",
@@ -3443,7 +3515,8 @@ export const WORLD = {
   worldCalendarOpen: "Edit in-world calendar",
   worldCalendarBrowse: "Calendar view",
   worldCalendarBrowseLead:
-    "Read-only month and year views from the calendar defined below. These views do not change event dates or story order.",
+    "Read-only month and year views from the calendar defined below. Days and slots list story events whose complete structured dates fall there. These views do not change event dates or story order, and they do not invent missing dates.",
+  worldCalendarBrowseEvents: "Story events",
   worldCalendarBrowseEmpty: "Define and save a calendar with at least one month to open the month and year views.",
   worldCalendarBrowseView: "Year or month",
   worldCalendarYearView: "Year view",
@@ -3529,7 +3602,8 @@ export const WORLD = {
   linkEventLocation: "Link a place",
   removeEventLocation: "Remove place",
   revealingScenes: "Revealed in",
-  revealingScenesNote: "More than one chapter or scene can reveal this event. Their manuscript order does not set the timeline.",
+  revealingScenesNote:
+    "More than one chapter or scene can reveal this event. Revelation order is when the reader learns the information. It does not set story chronology, and manuscript order does not set the timeline.",
   linkEventScene: "Link a scene",
   removeEventScene: "Remove scene",
   eventOrder: "Order",

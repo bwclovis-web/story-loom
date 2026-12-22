@@ -3,10 +3,14 @@ import { emptyCalendarDefs, type CalendarDefs } from "@/world/calendarDate";
 import {
   buildCalendarMonthGrid,
   buildCalendarYearView,
+  calendarBrowseEventHref,
   calendarBrowseHref,
+  eventsOnCalendarDay,
+  eventsOnCalendarSlot,
   neighborCalendarSlot,
   neighborCalendarYear,
   parseCalendarBrowseQuery,
+  type CalendarBrowseStoryEvent,
 } from "@/world/calendarView";
 
 const months = [
@@ -150,5 +154,79 @@ describe("calendarView", () => {
 
   it("returns no view when the calendar has no months", () => {
     expect(parseCalendarBrowseQuery({}, emptyCalendarDefs())).toBeNull();
+  });
+
+  it("lists only complete structured dates on the matching day or slot", () => {
+    const calendar = defs({
+      intercalaries: [{ position: 1, name: "Midwinter", days: 2, afterMonthPosition: 1, leapMode: "always" }],
+    });
+    const selection = parseCalendarBrowseQuery(
+      { view: "month", year: "5", era: "era_av", slot: "month:1" },
+      calendar,
+    )!;
+    const events: CalendarBrowseStoryEvent[] = [
+      {
+        id: "dated",
+        title: "Harbor oath",
+        planned: false,
+        structEraId: "era_av",
+        structYear: 5,
+        structMonthPosition: 1,
+        structIntercalaryPosition: null,
+        structDay: 3,
+      },
+      {
+        id: "other-day",
+        title: "Later tide",
+        planned: true,
+        structEraId: "era_av",
+        structYear: 5,
+        structMonthPosition: 1,
+        structIntercalaryPosition: null,
+        structDay: 4,
+      },
+      {
+        id: "incomplete",
+        title: "Unknown day",
+        planned: false,
+        structEraId: "era_av",
+        structYear: 5,
+        structMonthPosition: 1,
+        structIntercalaryPosition: null,
+        structDay: null,
+      },
+      {
+        id: "text-only",
+        title: "Late spring",
+        planned: false,
+        structEraId: null,
+        structYear: null,
+        structMonthPosition: null,
+        structIntercalaryPosition: null,
+        structDay: null,
+      },
+      {
+        id: "intercalary",
+        title: "Midwinter watch",
+        planned: false,
+        structEraId: "era_av",
+        structYear: 5,
+        structMonthPosition: null,
+        structIntercalaryPosition: 1,
+        structDay: 1,
+      },
+    ];
+    expect(eventsOnCalendarDay(events, selection, 3, calendar).map((event) => event.id)).toEqual(["dated"]);
+    expect(eventsOnCalendarDay(events, selection, 4, calendar).map((event) => event.id)).toEqual(["other-day"]);
+    expect(eventsOnCalendarSlot(events, selection, { kind: "month", position: 1 }, calendar).map((event) => event.id)).toEqual([
+      "dated",
+      "other-day",
+    ]);
+    expect(
+      eventsOnCalendarSlot(events, selection, { kind: "intercalary", position: 1 }, calendar).map((event) => event.id),
+    ).toEqual(["intercalary"]);
+    expect(calendarBrowseEventHref("prj_invented", "dated")).toBe(
+      "/projects/prj_invented/world/events?event=dated",
+    );
   });
 });

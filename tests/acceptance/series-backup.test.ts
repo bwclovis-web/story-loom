@@ -151,7 +151,8 @@ describe("portable series recovery", () => {
       });
 
       const siblings = await listSeriesBookProjects(source.db, zero.id);
-      expect(siblings.map((book) => book.id).sort()).toEqual([labelOnly.id, zero.id].sort());
+      expect(siblings.map((book) => book.id).sort()).toEqual([nullA.id, two.id, zero.id].sort());
+      expect(siblings.map((book) => book.id)).not.toContain(labelOnly.id);
 
       const quietBackup = await createWorkspaceBackup(source.db, quiet.id);
       expect(quietBackup.formatVersion).toBe(1);

@@ -10,11 +10,15 @@ import type { CalendarDefs } from "@/world/calendarDate";
 import {
   buildCalendarMonthGrid,
   buildCalendarYearView,
+  calendarBrowseEventHref,
   calendarBrowseHref,
   calendarEraLabel,
+  eventsOnCalendarDay,
+  eventsOnCalendarSlot,
   neighborCalendarSlot,
   neighborCalendarYear,
   type CalendarBrowseSelection,
+  type CalendarBrowseStoryEvent,
 } from "@/world/calendarView";
 
 function yearCaption(selection: CalendarBrowseSelection, defs: CalendarDefs): string {
@@ -27,11 +31,13 @@ export function WorldCalendarBrowse({
   calendar,
   defs,
   selection,
+  events = [],
 }: {
   projectId: string;
   calendar: WorldCalendarView | null;
   defs: CalendarDefs;
   selection: CalendarBrowseSelection | null;
+  events?: readonly CalendarBrowseStoryEvent[];
 }) {
   if (!calendar || !selection) {
     return (
@@ -155,6 +161,10 @@ export function WorldCalendarBrowse({
                   {slot.kind === "intercalary" ? ` · ${WORLD.structuredDateIntercalaryGroup}` : ""}
                   {slot.festivals.length ? ` · ${slot.festivals.join(", ")}` : ""}
                 </span>
+                <CalendarBrowseEventList
+                  projectId={projectId}
+                  events={eventsOnCalendarSlot(events, selection, slot, defs)}
+                />
               </li>
             ))}
           </ol>
@@ -221,6 +231,10 @@ export function WorldCalendarBrowse({
                           {cell.festivals.length ? (
                             <span className="calendar-month-festival">{cell.festivals.join(", ")}</span>
                           ) : null}
+                          <CalendarBrowseEventList
+                            projectId={projectId}
+                            events={eventsOnCalendarDay(events, selection, cell.day, defs)}
+                          />
                         </td>
                       ) : (
                         <td key={`blank-${rowIndex}-${cellIndex}`} className="calendar-month-blank" />
@@ -238,6 +252,10 @@ export function WorldCalendarBrowse({
                   {cell.festivals.length ? (
                     <span className="calendar-month-festival">{cell.festivals.join(", ")}</span>
                   ) : null}
+                  <CalendarBrowseEventList
+                    projectId={projectId}
+                    events={eventsOnCalendarDay(events, selection, cell.day, defs)}
+                  />
                 </li>
               ))}
             </ol>
@@ -245,6 +263,27 @@ export function WorldCalendarBrowse({
         </div>
       ) : null}
     </section>
+  );
+}
+
+function CalendarBrowseEventList({
+  projectId,
+  events,
+}: {
+  projectId: string;
+  events: readonly CalendarBrowseStoryEvent[];
+}) {
+  if (!events.length) return null;
+  return (
+    <ul className="calendar-browse-events" aria-label={WORLD.worldCalendarBrowseEvents}>
+      {events.map((event) => (
+        <li key={event.id}>
+          <ButtonLink href={calendarBrowseEventHref(projectId, event.id)} variant="secondary" size="sm">
+            {event.planned ? `${WORLD.plannedEvent} · ${event.title}` : event.title}
+          </ButtonLink>
+        </li>
+      ))}
+    </ul>
   );
 }
 

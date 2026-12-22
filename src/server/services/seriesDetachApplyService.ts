@@ -7,8 +7,6 @@ import { createWorkspaceBackup } from "./backupService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { previewDetachFromSeries } from "./seriesDetachPreviewService";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
-import { membershipReaderEnabled } from "./seriesReaderMode";
-
 /**
  * Confirmed membership-only Series detach.
  *
@@ -51,15 +49,6 @@ export async function applyDetachFromSeries(db: Db, input: SeriesDetachApplyInpu
   if (!input.previewToken) {
     return rejected([errorIssue("INVALID_CHANGE", "A confirmed preview is required.")]);
   }
-  if (!membershipReaderEnabled()) {
-    return rejected([
-      errorIssue(
-        "INVALID_CHANGE",
-        "Series detach requires the membership reader. Nothing was written.",
-      ),
-    ]);
-  }
-
   const schema = await seriesSchemaStatus(db);
   if (schema.status !== "ready") {
     return rejected([errorIssue("SERIES_SCHEMA_REQUIRED", schema.message)]);

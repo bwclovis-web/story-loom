@@ -4,6 +4,7 @@ import { listContinuityTriage } from "@/server/services/continuityService";
 import { exportContextBundle } from "@/server/services/contextExportService";
 import { NotFoundError } from "@/server/services/errors";
 import { createProject } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { createRecord, getRecord, listWorldIndex } from "@/server/services/recordService";
 import {
   requireSeriesSharedFromSibling,
@@ -39,6 +40,9 @@ describe("series bible and kind templates", () => {
       where: { id: OTHER_SERIES },
       data: { seriesName: "Somewhere else", bookName: "Only book" },
     });
+    const series = await createSeries(source.db, { workspaceId: IDS.workspace, name: "The Salt Cycle" });
+    await createSeriesMembership(source.db, { seriesId: series.id, projectId: IDS.project });
+    await createSeriesMembership(source.db, { seriesId: series.id, projectId: BOOK_TWO });
   });
 
   afterEach(async () => {

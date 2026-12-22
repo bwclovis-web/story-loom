@@ -84,10 +84,7 @@ describe("legacy series mapping preview reads", () => {
       expect(await projectRows(t.db)).toEqual(beforeRows);
       expect(await tableCounts(t.db)).toEqual(beforeCounts);
       expect(await tableNames(t.db)).not.toContain("Series");
-      expect(await listSeriesBookProjects(t.db, seeded.bookA)).toEqual([
-        { id: seeded.bookA, title: "North Gate", bookName: "Book A" },
-        { id: seeded.bookB, title: "North Lantern", bookName: "Book B" },
-      ]);
+      expect(await listSeriesBookProjects(t.db, seeded.bookA)).toEqual([]);
       await expect(readLegacySeriesMappingPreview(t.db, "wsp_missing")).rejects.toBeInstanceOf(NotFoundError);
     } finally {
       await t.cleanup();

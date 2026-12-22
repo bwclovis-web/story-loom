@@ -244,6 +244,14 @@ export function WeaveLibrary({
                 icon={<ListRowsIcon />}
               />
             </li>
+            <li>
+              <ToolLink
+                href={`${base}/plan/character-world`}
+                title={WEAVE.characterWorldInspectionHeading}
+                description={WEAVE.characterWorldInspectionHint}
+                icon={<Layers strokeWidth={1.6} />}
+              />
+            </li>
           </ul>
         </section>
         <section aria-labelledby="weave-world-tools">

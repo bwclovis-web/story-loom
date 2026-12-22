@@ -45,7 +45,6 @@ import type { Db, DbOrTx } from "../db";
 import { AssistantError, type AssistantRuntime } from "./assistantService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { listSeriesBookProjects } from "./projectService";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { createRecord, getRecord, updateRecord } from "./recordService";
 import {
   inheritanceExportLines,
@@ -332,7 +331,7 @@ export async function loadSeriesDevelopment(db: DbOrTx, projectId: string): Prom
     books,
     rows: seriesMatrix(characters, books.map((book) => book.id)),
     characters,
-    standalone: membershipReaderEnabled() ? siblings.length === 0 : !project.seriesName,
+    standalone: siblings.length === 0,
   };
 }
 

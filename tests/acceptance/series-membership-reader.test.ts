@@ -44,12 +44,12 @@ async function snapshot(db: TestDb["db"]) {
   return { records, revisions, audits, projects };
 }
 
-describe("gated series membership reader", () => {
+describe("retired series membership reader", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("keeps exact label siblings while the gate is off, including when membership exists", async () => {
+  it("uses confirmed membership and ignores leftover labels, including when the retired switch is unset", async () => {
     const t = await createTestDb();
     try {
       const workspace = await createWorkspace(t.db, { name: "Label Press" });
@@ -66,17 +66,19 @@ describe("gated series membership reader", () => {
 
       expect(await listSeriesBookProjects(t.db, gate.id)).toEqual([
         { id: gate.id, title: "Gate", bookName: "Gate" },
-        { id: quay.id, title: "Quay", bookName: "Quay" },
+        { id: other.id, title: "Other", bookName: "Other" },
       ]);
+      expect(await listSeriesBookProjects(t.db, quay.id)).toEqual([]);
       expect(await listSeriesBookProjects(t.db, alone.id)).toEqual([]);
       const development = await loadSeriesDevelopment(t.db, gate.id);
       expect(development.standalone).toBe(false);
+      expect((await loadSeriesDevelopment(t.db, quay.id)).standalone).toBe(true);
     } finally {
       await t.cleanup();
     }
   });
 
-  it("uses the label on a database with no Series tables when the gate is on", async () => {
+  it("returns no siblings on a database with no Series tables and does not invent membership from labels", async () => {
     const t = await createTestDbThrough(LEGACY_CUTOFF);
     try {
       enableReader();
@@ -90,7 +92,8 @@ describe("gated series membership reader", () => {
       await t.db.project.update({ where: { id: first.id }, data: { seriesName: "Harbor Books", bookName: "One" } });
       await t.db.project.update({ where: { id: second.id }, data: { seriesName: "Harbor Books", bookName: "Two" } });
       const before = await snapshot(t.db);
-      expect((await listSeriesBookProjects(t.db, first.id)).map((book) => book.id)).toEqual([first.id, second.id]);
+      expect(await listSeriesBookProjects(t.db, first.id)).toEqual([]);
+      expect(await listSeriesBookProjects(t.db, second.id)).toEqual([]);
       expect(await snapshot(t.db)).toEqual(before);
       expect(await t.db.$queryRawUnsafe<Array<{ name: string }>>(
         `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('Series', 'SeriesMembership')`,
@@ -255,12 +258,9 @@ describe("gated series membership reader", () => {
       const search = (projectId: string, scope: RetrievalContext["scope"]) =>
         executeAssistantTool(t.db, context(projectId, scope), "search_project", JSON.stringify({ query: "lumenwort", includeManuscript: true }));
 
-      const off = JSON.parse((await search(home.id, "series")).output) as { hits: Array<{ projectId: string }> };
-      expect(off.hits.map((hit) => hit.projectId).sort()).toEqual([home.id, labelOnly.id].sort());
-
-      enableReader();
       const on = JSON.parse((await search(home.id, "series")).output) as { hits: Array<{ projectId: string }> };
       expect(on.hits.map((hit) => hit.projectId).sort()).toEqual([home.id, member.id].sort());
+      expect(on.hits.map((hit) => hit.projectId)).not.toContain(labelOnly.id);
       const chapterScope = JSON.parse((await search(home.id, "chapter")).output) as { hits: Array<{ projectId: string }> };
       expect(chapterScope.hits.every((hit) => hit.projectId === home.id)).toBe(true);
 
@@ -363,11 +363,15 @@ describe("gated series membership reader", () => {
       });
       await t.db.record.update({ where: { id: "rec_reader_from" }, data: { worldScope: "series" } });
       await t.db.record.update({ where: { id: "rec_reader_to" }, data: { worldScope: "series" } });
-      await addPlaceRelation(t.db, first.id, {
-        fromRecordId: "rec_reader_from",
-        toRecordId: "rec_reader_to",
-        kind: "part_of",
-        scope: "series",
+      await t.db.placeRelation.create({
+        data: {
+          id: "prel_reader_label",
+          projectId: first.id,
+          fromRecordId: "rec_reader_from",
+          toRecordId: "rec_reader_to",
+          kind: "part_of",
+          scope: "series",
+        },
       });
       await expect(createWorkspaceBackup(t.db, workspace.id)).rejects.toThrow(
         /without a shared series membership/,
@@ -387,8 +391,6 @@ describe("gated series membership reader", () => {
       const applied = await applyProjectTemplate(t.db, project.id, "series");
       expect(applied.siblingProjectId).toBeTruthy();
       const siblingId = applied.siblingProjectId as string;
-      expect((await listSeriesBookProjects(t.db, project.id)).map((book) => book.id).sort()).toEqual([project.id, siblingId].sort());
-      enableReader();
       expect(await listSeriesBookProjects(t.db, project.id)).toEqual([]);
       expect(await listSeriesBookProjects(t.db, siblingId)).toEqual([]);
 

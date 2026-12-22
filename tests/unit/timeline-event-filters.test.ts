@@ -4,6 +4,7 @@ import {
   eventStoryTimeUnknown,
   filterTimelineListEvents,
   passesTimelineListFilters,
+  timelineListSelectionId,
 } from "@/world/timelineEventFilters";
 
 const base = {
@@ -47,5 +48,12 @@ describe("timeline list filters", () => {
     expect(passesTimelineListFilters({ ...base, planned: true }, { ...DEFAULT_TIMELINE_LIST_FILTERS, planned: "established" })).toBe(
       false,
     );
+  });
+
+  it("clears a selected event that the list filters hide", () => {
+    expect(timelineListSelectionId("planned", ["unknown", "mara"])).toBeNull();
+    expect(timelineListSelectionId("mara", ["unknown", "mara"])).toBe("mara");
+    expect(timelineListSelectionId("mara", [])).toBeNull();
+    expect(timelineListSelectionId(null, ["mara"])).toBeNull();
   });
 });

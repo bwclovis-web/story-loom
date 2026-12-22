@@ -55,6 +55,43 @@ async function addSeriesPlace(
   });
 }
 
+async function insertHistoricalSeriesPlace(
+  db: Awaited<ReturnType<typeof createTestDb>>["db"],
+  firstId: string,
+  secondId: string,
+  fromId: string,
+  toId: string,
+) {
+  await createRecord(db, firstId, {
+    type: "worldbuilding",
+    title: "From place",
+    body: "Invented from.",
+    fields: {},
+    authorityStatus: "approved",
+    recordId: fromId,
+    worldScope: "series",
+  });
+  await createRecord(db, secondId, {
+    type: "worldbuilding",
+    title: "To place",
+    body: "Invented to.",
+    fields: {},
+    authorityStatus: "approved",
+    recordId: toId,
+    worldScope: "series",
+  });
+  await db.placeRelation.create({
+    data: {
+      id: `prel_${fromId}`,
+      projectId: firstId,
+      fromRecordId: fromId,
+      toRecordId: toId,
+      kind: "part_of",
+      scope: "series",
+    },
+  });
+}
+
 describe("version 2 portable backup consistency", () => {
   it("refuses a version 2 file when label-matched projects share a relation without membership", async () => {
     const t = await createTestDb();
@@ -65,10 +102,8 @@ describe("version 2 portable backup consistency", () => {
       const second = await createProject(t.db, { workspaceId: workspace.id, title: "Second" });
       await t.db.project.update({ where: { id: first.id }, data: { seriesName: "Harbor Books" } });
       await t.db.project.update({ where: { id: second.id }, data: { seriesName: "Harbor Books" } });
-      expect((await listSeriesBookProjects(t.db, first.id)).map((book) => book.id).sort()).toEqual(
-        [first.id, second.id].sort(),
-      );
-      await addSeriesPlace(t.db, first.id, second.id, "rec_consistency_from", "rec_consistency_to");
+      expect(await listSeriesBookProjects(t.db, first.id)).toEqual([]);
+      await insertHistoricalSeriesPlace(t.db, first.id, second.id, "rec_consistency_from", "rec_consistency_to");
 
       await expect(createWorkspaceBackup(t.db, workspace.id)).rejects.toThrow(
         /references record rec_consistency_to in another project without a shared series membership/,
@@ -98,8 +133,8 @@ describe("version 2 portable backup consistency", () => {
 
       const later = await createProject(t.db, { workspaceId: workspace.id, title: "Later" });
       await t.db.project.update({ where: { id: later.id }, data: { seriesName: "Harbor Books" } });
-      expect((await listSeriesBookProjects(t.db, first.id)).map((book) => book.id)).toContain(later.id);
-      await addSeriesPlace(t.db, first.id, later.id, "rec_transition_from", "rec_transition_later");
+      expect((await listSeriesBookProjects(t.db, first.id)).map((book) => book.id)).not.toContain(later.id);
+      await insertHistoricalSeriesPlace(t.db, first.id, later.id, "rec_transition_from", "rec_transition_later");
 
       await expect(createWorkspaceBackup(t.db, workspace.id)).rejects.toThrow(
         /references record rec_transition_later in another project without a shared series membership/,
@@ -154,7 +189,7 @@ describe("version 2 portable backup consistency", () => {
       const second = await createProject(source.db, { workspaceId: workspace.id, title: "Second" });
       await source.db.project.update({ where: { id: first.id }, data: { seriesName: "Harbor Books" } });
       await source.db.project.update({ where: { id: second.id }, data: { seriesName: "Harbor Books" } });
-      await addSeriesPlace(source.db, first.id, second.id, "rec_legacy_from", "rec_legacy_to");
+      await insertHistoricalSeriesPlace(source.db, first.id, second.id, "rec_legacy_from", "rec_legacy_to");
 
       const backup = await createWorkspaceBackup(source.db, workspace.id);
       expect(backup.formatVersion).toBe(1);
@@ -233,7 +268,7 @@ describe("version 2 portable backup consistency", () => {
       const second = await createProject(t.db, { workspaceId: workspace.id, title: "Second" });
       await t.db.project.update({ where: { id: first.id }, data: { seriesName: "Harbor Books" } });
       await t.db.project.update({ where: { id: second.id }, data: { seriesName: "Harbor Books" } });
-      await addSeriesPlace(t.db, first.id, second.id, "rec_snapshot_from", "rec_snapshot_to");
+      await insertHistoricalSeriesPlace(t.db, first.id, second.id, "rec_snapshot_from", "rec_snapshot_to");
 
       await expect(writeFullBackup(t.db, t.file, { backupsDir, label: "consistency" })).rejects.toThrow(
         /SQLite snapshot preserved at .+ Portable backup was not published/,

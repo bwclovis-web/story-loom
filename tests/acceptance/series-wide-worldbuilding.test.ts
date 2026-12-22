@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { addRecordCard, createBoard, getBoard } from "@/server/services/boardService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { addPlaceRelation, listPlaceRelationsForRecord } from "@/server/services/placeRelationService";
 import { createRecord } from "@/server/services/recordService";
 import { loadReferenceInspector } from "@/server/services/referenceInspectorService";
@@ -26,12 +27,14 @@ describe("series-wide worldbuilding (W4)", () => {
   beforeEach(async () => {
     t = await createTestDb();
     await createWorkspace(t.db, { id: workspaceId, name: "W4 Series Workspace" });
+    const series = await createSeries(t.db, { workspaceId, name: "W4 Salt Cycle" });
     for (let i = 0; i < bookIds.length; i += 1) {
       await createProject(t.db, { id: bookIds[i]!, workspaceId, title: `W4 Book ${i + 1}` });
       await t.db.project.update({
         where: { id: bookIds[i]! },
         data: { seriesName: "W4 Salt Cycle", bookName: `Book ${i + 1}` },
       });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookIds[i]! });
     }
   });
 

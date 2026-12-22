@@ -158,7 +158,7 @@ describe("series book create", () => {
     }
   });
 
-  it("refuses the Series template, reader-off, trash, foreign series, and stale confirmation", async () => {
+  it("refuses the Series template, trash, foreign series, and stale confirmation, and ignores the retired switch", async () => {
     const source = await createTestDb();
     try {
       vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
@@ -184,7 +184,7 @@ describe("series book create", () => {
         title: "Reader Book",
         requestId: "sbc_reader_off",
       });
-      expect(readerOff.status).toBe("rejected");
+      expect(readerOff.status).not.toBe("rejected");
       vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "on");
 
       const missing = await previewSeriesBookCreate(source.db, {

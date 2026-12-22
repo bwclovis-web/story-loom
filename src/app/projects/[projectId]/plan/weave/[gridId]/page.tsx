@@ -8,6 +8,7 @@ import { NotFoundError } from "@/server/services/errors";
 import { listManuscriptNav, listRecords } from "@/server/services/recordService";
 import { getProject, listSeriesBookProjects } from "@/server/services/projectService";
 import { listContinuityLedger } from "@/server/services/continuityService";
+import { inspectCharacterWorldPlanning } from "@/server/services/characterWorldPlanningInspectionService";
 import { inspectWeavePlanProgress } from "@/server/services/weavePlanInspectionService";
 import { getWeaveGrid, listSeriesWeaveBeats } from "@/server/services/weaveService";
 import { getWeavePlanPlanning } from "@/server/services/weaveStructureService";
@@ -18,6 +19,8 @@ import { DevelopmentCues } from "@/components/world/CharacterDevelopment";
 import { developmentCuesForBeats } from "@/server/services/characterDevelopmentService";
 import { CHARACTER_DEVELOPMENT } from "@/ui/labels";
 import { continuityOpenByRecord } from "@/weave/beatCardSignals";
+import { beatsWithLinkedMilestones } from "@/weave/characterWorldPlanningInspection";
+import { WeaveBeatMilestoneLinks } from "../WeaveBeatMilestoneLinks";
 import { WeavePlanInspection } from "../WeavePlanInspection";
 import { BeatSheetView } from "../BeatSheetView";
 import { StoryGridView } from "../StoryGridView";
@@ -125,6 +128,11 @@ export default async function WeaveGridPage({
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const arcCues = await developmentCuesForBeats(db, projectId, grid.beats.map((beat) => beat.id));
   const planInspection = await inspectWeavePlanProgress(db, projectId, activeDraftId);
+  const characterWorldPlanning = await inspectCharacterWorldPlanning(db, projectId);
+  const beatMilestones = beatsWithLinkedMilestones(
+    characterWorldPlanning,
+    new Set(grid.beats.map((beat) => beat.id)),
+  );
 
   return (
     <>
@@ -138,6 +146,7 @@ export default async function WeaveGridPage({
       />
       {arcCues.length ? <DevelopmentCues title={CHARACTER_DEVELOPMENT.plotTracks} cues={arcCues} /> : null}
       <WeavePlanInspection inspection={planInspection} />
+      <WeaveBeatMilestoneLinks projectId={projectId} beats={beatMilestones} />
       <div style={{ margin: "0.75rem 0 1rem" }}>
         <WeaveSurfaceToggle projectId={projectId} gridId={grid.id} surface={surface} />
       </div>

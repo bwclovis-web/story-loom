@@ -10,6 +10,7 @@ import {
 } from "@/server/services/continuityService";
 import { exportContextBundle } from "@/server/services/contextExportService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { addReadingPin, PROJECT_PIN_SCOPE } from "@/server/services/readingPinService";
 import { addRecordRelation } from "@/server/services/recordRelationService";
 import { createRecord, getRecord } from "@/server/services/recordService";
@@ -64,12 +65,14 @@ describe("Living Character Profiles — 5-book series end-to-end", () => {
     await createWorkspace(t.db, { id: workspaceId, name: "Five Book Workspace" });
 
     const bookIds = ["prj_salt_b1", "prj_salt_b2", "prj_salt_b3", "prj_salt_b4", "prj_salt_b5"];
+    const series = await createSeries(t.db, { workspaceId, name: "Chronicles of Salt" });
     for (let i = 0; i < bookIds.length; i += 1) {
       await createProject(t.db, { id: bookIds[i]!, workspaceId, title: `Salt Book ${i + 1}` });
       await t.db.project.update({
         where: { id: bookIds[i]! },
         data: { seriesName: "Chronicles of Salt", bookName: `Book ${i + 1}` },
       });
+      await createSeriesMembership(t.db, { seriesId: series.id, projectId: bookIds[i]! });
     }
 
     // Story events across Book 1..5

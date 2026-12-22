@@ -289,7 +289,7 @@ describe("series detach apply WP7d", () => {
     }
   });
 
-  it("refuses a foreign workspace, a trashed book, a standalone book, and a reader that is not on", async () => {
+  it("refuses a foreign workspace, a trashed book, and a standalone book, and still detaches when the retired switch is off", async () => {
     const source = await createTestDb();
     try {
       const { workspace, first, series } = await seedSeries(source.db);
@@ -328,16 +328,35 @@ describe("series detach apply WP7d", () => {
       });
       expect(alone.status).toBe("rejected");
 
+      const liveWorkspace = await createWorkspace(source.db, { id: "wsp_detach_apply_live", name: "Live Detach Press" });
+      const liveFirst = await createProject(source.db, {
+        id: "prj_detach_apply_live_one",
+        workspaceId: liveWorkspace.id,
+        title: "Live First Ledger",
+      });
+      const liveSecond = await createProject(source.db, {
+        id: "prj_detach_apply_live_two",
+        workspaceId: liveWorkspace.id,
+        title: "Live Second Ledger",
+      });
+      const liveSeries = await createSeries(source.db, {
+        id: "ser_detach_apply_live",
+        workspaceId: liveWorkspace.id,
+        name: "Live Detach Cycle",
+      });
+      await createSeriesMembership(source.db, { seriesId: liveSeries.id, projectId: liveFirst.id, seriesPosition: 1 });
+      await createSeriesMembership(source.db, { seriesId: liveSeries.id, projectId: liveSecond.id, seriesPosition: 2 });
       vi.stubEnv(SERIES_MEMBERSHIP_READER_ENV, "off");
+      const livePreview = await readyPreview(source.db, liveWorkspace.id, liveSeries.id, liveFirst.id);
       const readerOff = await applyDetachFromSeries(source.db, {
-        workspaceId: workspace.id,
-        seriesId: series.id,
-        projectId: first.id,
-        previewToken: preview.previewToken,
+        workspaceId: liveWorkspace.id,
+        seriesId: liveSeries.id,
+        projectId: liveFirst.id,
+        previewToken: livePreview.previewToken,
         confirmed: true,
       });
-      expect(readerOff.status).toBe("rejected");
-      if (readerOff.status === "rejected") expect(readerOff.issues[0]?.code).toBe("INVALID_CHANGE");
+      expect(readerOff.status).toBe("applied");
+      expect(await source.db.seriesMembership.findUnique({ where: { projectId: liveFirst.id } })).toBeNull();
     } finally {
       await source.cleanup();
     }
