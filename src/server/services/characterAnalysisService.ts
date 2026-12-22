@@ -50,6 +50,13 @@ import {
   type ReviewObservation,
   withCharacterDevelopment,
 } from "@/domain/characterDevelopment";
+import {
+  profileWithoutSeriesBookOrderFallback,
+  slice2NarrativeFilter,
+  WRITING_CONTEXT_MODES,
+  writingContextPolicy,
+  type WritingContextMode,
+} from "@/domain/characterWritingContext";
 import { newId } from "@/domain/ids";
 import { errorIssue, type Issue } from "@/domain/issues";
 import { sha256, type JsonObject } from "@/domain/json";
@@ -113,6 +120,7 @@ export interface PrepareCharacterAnalysisInput {
   actions?: CharacterAnalysisAction[];
   expectedSourceHash?: string;
   resumeRunId?: string;
+  writingMode?: WritingContextMode;
 }
 
 export interface PreparedCharacterAnalysis {
@@ -326,7 +334,8 @@ async function assembleContext(
   if (!project) throw new NotFoundError("Project not found");
 
   const scopeKind = input.scopeKind;
-  const scopeSpec = input.scopeSpec ?? {};
+  const writingMode = input.writingMode ?? "editorial";
+  const scopeSpec = { ...(input.scopeSpec ?? {}), writingMode };
   const actions =
     input.actions?.length && input.actions.every((action) => (CHARACTER_ANALYSIS_ACTIONS as readonly string[]).includes(action))
       ? [...input.actions]
@@ -379,15 +388,18 @@ async function assembleContext(
             chapterRecordId: scopeKind === "chapter" ? (scopeSpec.chapterRecordId ?? null) : null,
             sceneRecordId: scopeKind === "scene" ? (scopeSpec.sceneRecordId ?? null) : null,
           };
+      const policy = writingContextPolicy(writingMode);
       const text = renderCharacterContextSlice({
         title: loaded.record.title,
         body: loaded.record.body,
-        profile: loaded.effectiveProfile,
-        slice: "continuity",
+        profile: profileWithoutSeriesBookOrderFallback(loaded.effectiveProfile),
+        slice: policy.slice,
         bookProjectId: point.bookProjectId,
         point,
         edges,
-        includePlannedKnowledge: true,
+        knowledgeHolders: policy.knowledgeHolders,
+        includePlannedKnowledge: policy.includePlanned,
+        narrativeFilter: slice2NarrativeFilter(policy.mode),
       });
       profileBlocks.push(`<<SOURCE character dossier id=${JSON.stringify(characterId)}>>\n${text}\n<<END-SOURCE>>`);
       catalog.set(characterId, {
@@ -396,7 +408,7 @@ async function assembleContext(
         projectId: loaded.record.projectId,
         revisionNumber: loaded.record.currentRevision,
         kind: "dossier",
-        body: `${loaded.record.body}\n${text}`,
+        body: text,
       });
     } catch {
       omissions.push({ label: characterId, reason: "Character dossier was not found.", recordId: characterId });
@@ -523,6 +535,7 @@ async function assembleContext(
       scopeKind,
       scopeSpec,
       actions,
+      writingMode,
       units: units.map((unit) => ({ id: unit.recordId, hash: sha256(unit.body) })),
       refs: refs.map((ref) => ({ id: ref.id, rev: ref.currentRevision })),
     }),
@@ -641,7 +654,11 @@ export async function prepareCharacterAnalysis(
   if (!runtime.configured || !runtime.model) {
     throw new AssistantError("NOT_CONFIGURED", "Character analysis uses the assistant, which is not set up.");
   }
-  const built = await assembleContext(db, runtime, input, now);
+  let writingMode = input.writingMode;
+  if (input.resumeRunId) {
+    writingMode = await requireOriginalAnalysisMode(db, input.projectId, input.resumeRunId, input.writingMode);
+  }
+  const built = await assembleContext(db, runtime, { ...input, writingMode }, now);
   if (input.expectedSourceHash && input.expectedSourceHash !== built.sourceHash) {
     throw new AssistantError("STALE_SELECTION", "The selection changed after you inspected the request. Preview again.");
   }
@@ -1343,11 +1360,48 @@ export async function requestFurtherAnalysis(
     action: "further_analysis",
     reason: "Further analysis requested",
   });
+  const writingMode = storedAnalysisWritingMode(run.scopeSpec);
+  if (!writingMode) {
+    throw new AssistantError(
+      "INVALID_REQUEST",
+      "Further analysis must honor the original run mode, and this run does not name that mode.",
+    );
+  }
   return prepareCharacterAnalysis(db, runtime, {
     projectId,
     characterRecordIds: [finding.characterRecordId],
     scopeKind,
     scopeSpec,
     actions: [finding.action],
+    writingMode,
   });
+}
+
+function storedAnalysisWritingMode(scopeSpec: CharacterAnalysisScopeSpec): WritingContextMode | null {
+  const mode = scopeSpec.writingMode;
+  return mode && (WRITING_CONTEXT_MODES as readonly string[]).includes(mode) ? mode : null;
+}
+
+async function requireOriginalAnalysisMode(
+  db: Db,
+  projectId: string,
+  runId: string,
+  requested: WritingContextMode | undefined,
+): Promise<WritingContextMode> {
+  if (!requested) {
+    throw new AssistantError("INVALID_REQUEST", "Resume must name the original analysis writing mode.");
+  }
+  const existing = await db.characterAnalysisRun.findFirst({ where: { id: runId, projectId } });
+  if (!existing) throw new NotFoundError("Character analysis run not found");
+  const stored = storedAnalysisWritingMode(parseJsonObject<CharacterAnalysisScopeSpec>(existing.scopeSpecJson, {}));
+  if (!stored) {
+    throw new AssistantError(
+      "INVALID_REQUEST",
+      "This analysis run does not name its original writing mode, so it cannot be resumed.",
+    );
+  }
+  if (stored !== requested) {
+    throw new AssistantError("INVALID_REQUEST", "Resume must use the original analysis writing mode.");
+  }
+  return stored;
 }

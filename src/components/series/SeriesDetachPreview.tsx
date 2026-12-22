@@ -132,7 +132,7 @@ export function SeriesDetachPreview({
       ) : null}
       <section aria-labelledby="series-detach-transfer">
         <h2 id="series-detach-transfer">{SERIES_DETACH.transferHeading}</h2>
-        <p>{SERIES_DETACH.transferUnavailable}</p>
+        <p>{SERIES_DETACH.transferLead}</p>
       </section>
       <section aria-labelledby="series-detach-choices">
         <h2 id="series-detach-choices">{SERIES_DETACH.choicesHeading}</h2>

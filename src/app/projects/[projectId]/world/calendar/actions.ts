@@ -4,10 +4,18 @@ import { revalidatePath } from "next/cache";
 import { errorIssue, type Issue } from "@/domain/issues";
 import { getDb } from "@/server/db";
 import { MutationRejectedError, NotFoundError } from "@/server/services/errors";
-import { saveWorldCalendar, type SaveWorldCalendarInput } from "@/server/services/worldCalendarService";
+import {
+  previewWorldCalendarSave,
+  saveWorldCalendar,
+  type SaveWorldCalendarInput,
+  type WorldCalendarSavePreview,
+  type WorldCalendarView,
+} from "@/server/services/worldCalendarService";
 import type { IntercalaryLeapMode } from "@/world/calendarDate";
 
-export type CalendarFormResult = { ok: true } | { ok: false; issues: Issue[] };
+export type CalendarFormResult =
+  | { ok: true; preview?: WorldCalendarSavePreview; saved?: boolean; calendar?: WorldCalendarView }
+  | { ok: false; issues: Issue[] };
 
 function failure(error: unknown): CalendarFormResult {
   if (error instanceof MutationRejectedError) return { ok: false, issues: error.issues };
@@ -31,14 +39,17 @@ function parseRows(formData: FormData): SaveWorldCalendarInput {
     const name = String(formData.get(`monthName${i}`) ?? "").trim();
     const days = Number(formData.get(`monthDays${i}`) ?? "0");
     if (!name) continue;
-    months.push({ position: months.length + 1, name, daysInMonth: days });
+    const id = String(formData.get(`monthId${i}`) ?? "").trim();
+    months.push({ ...(id ? { id } : {}), position: months.length + 1, name, daysInMonth: days });
   }
   const eraCount = Number(formData.get("eraCount") ?? "0");
   const eras: SaveWorldCalendarInput["eras"] = [];
   for (let i = 0; i < eraCount; i++) {
     const name = String(formData.get(`eraName${i}`) ?? "").trim();
     if (!name) continue;
+    const id = String(formData.get(`eraId${i}`) ?? "").trim();
     eras.push({
+      ...(id ? { id } : {}),
       position: eras.length + 1,
       name,
       shortLabel: String(formData.get(`eraShort${i}`) ?? ""),
@@ -58,7 +69,9 @@ function parseRows(formData: FormData): SaveWorldCalendarInput {
   for (let i = 0; i < intercalaryCount; i++) {
     const name = String(formData.get(`intercalaryName${i}`) ?? "").trim();
     if (!name) continue;
+    const id = String(formData.get(`intercalaryId${i}`) ?? "").trim();
     intercalaries.push({
+      ...(id ? { id } : {}),
       position: intercalaries.length + 1,
       name,
       days: Number(formData.get(`intercalaryDays${i}`) ?? "1"),
@@ -80,6 +93,7 @@ function parseRows(formData: FormData): SaveWorldCalendarInput {
       endDay: Number(formData.get(`festivalEndDay${i}`) ?? "1"),
     });
   }
+  const previewToken = String(formData.get("previewToken") ?? "").trim();
   return {
     title,
     expectedRevision: Number.isInteger(expectedRevision) ? expectedRevision : 0,
@@ -93,6 +107,8 @@ function parseRows(formData: FormData): SaveWorldCalendarInput {
     weekdays,
     intercalaries,
     festivals,
+    confirmClearInvalidDates: formData.get("confirmClearInvalidDates") === "1",
+    ...(previewToken ? { previewToken } : {}),
   };
 }
 
@@ -102,10 +118,22 @@ export async function saveWorldCalendarAction(
   formData: FormData,
 ): Promise<CalendarFormResult> {
   try {
-    await saveWorldCalendar(getDb(), projectId, parseRows(formData));
+    const intent = String(formData.get("intent") ?? "preview");
+    const input = parseRows(formData);
+    if (intent !== "save") {
+      const preview = await previewWorldCalendarSave(getDb(), projectId, input);
+      return { ok: true, preview };
+    }
+    if (!input.previewToken) {
+      return {
+        ok: false,
+        issues: [errorIssue("INVALID_CHANGE", "Preview the calendar save before writing.")],
+      };
+    }
+    const calendar = await saveWorldCalendar(getDb(), projectId, input);
     revalidatePath(`/projects/${projectId}/world/calendar`);
     revalidatePath(`/projects/${projectId}/world/events`);
-    return { ok: true };
+    return { ok: true, saved: true, calendar };
   } catch (error) {
     return failure(error);
   }

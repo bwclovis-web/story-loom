@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHARACTER_ANALYSIS_ACTIONS, CHARACTER_ANALYSIS_SCOPE_KINDS } from "@/domain/characterAnalysis";
+import { WRITING_CONTEXT_MODES } from "@/domain/characterWritingContext";
 import { getDb } from "@/server/db";
 import { getAssistantConfig } from "@/server/assistantConfig";
 import { finishRun, registerRun } from "@/server/assistantRuns";
@@ -44,6 +45,7 @@ const body = z.discriminatedUnion("kind", [
     scopeKind: z.enum(CHARACTER_ANALYSIS_SCOPE_KINDS),
     scopeSpec: scopeSpec.optional(),
     actions: z.array(z.enum(CHARACTER_ANALYSIS_ACTIONS)).min(1).max(CHARACTER_ANALYSIS_ACTIONS.length).optional(),
+    writingMode: z.enum(WRITING_CONTEXT_MODES).optional(),
   }),
   z.object({
     kind: z.literal("start"),
@@ -51,11 +53,13 @@ const body = z.discriminatedUnion("kind", [
     scopeKind: z.enum(CHARACTER_ANALYSIS_SCOPE_KINDS),
     scopeSpec: scopeSpec.optional(),
     actions: z.array(z.enum(CHARACTER_ANALYSIS_ACTIONS)).min(1).max(CHARACTER_ANALYSIS_ACTIONS.length).optional(),
+    writingMode: z.enum(WRITING_CONTEXT_MODES).optional(),
     sourceHash: z.string().regex(/^[0-9a-f]{64}$/),
   }),
   z.object({
     kind: z.literal("resume"),
     runId: z.string().min(1).max(100),
+    writingMode: z.enum(WRITING_CONTEXT_MODES),
   }),
 ]);
 
@@ -118,6 +122,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ projectId:
         scopeKind: parsed.data.scopeKind,
         scopeSpec: parsed.data.scopeSpec,
         actions: parsed.data.actions,
+        writingMode: parsed.data.writingMode,
       });
       return Response.json({ preview });
     } catch (error) {
@@ -138,6 +143,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ projectId:
         scopeSpec: existing.scopeSpec,
         actions: existing.actions,
         resumeRunId: parsed.data.runId,
+        writingMode: parsed.data.writingMode,
       });
     } else {
       prep = await prepareCharacterAnalysis(getDb(), runtime, {
@@ -146,6 +152,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ projectId:
         scopeKind: parsed.data.scopeKind,
         scopeSpec: parsed.data.scopeSpec,
         actions: parsed.data.actions,
+        writingMode: parsed.data.writingMode,
         expectedSourceHash: parsed.data.sourceHash,
       });
     }

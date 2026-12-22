@@ -38,6 +38,11 @@ import {
 } from "@/server/services/mutationService";
 import { createRecord, getRecord, moveRecordInBook } from "@/server/services/recordService";
 import { searchContextReferences, type ContextSearchHit } from "@/server/services/searchService";
+import {
+  characterContextFromFields,
+  loadFocusManuscript,
+  narrativePointForManuscript,
+} from "@/server/services/characterWritingContextService";
 import type { FormResult } from "../actions";
 
 function failure(error: unknown): { ok: false; issues: Issue[] } {
@@ -259,7 +264,11 @@ export type ReferencePreview =
   | { ok: false; message: string };
 
 /** A reference record's saved text, to read beside the scene. Manuscript records are not previewed here. */
-export async function previewReferenceAction(projectId: string, recordId: string): Promise<ReferencePreview> {
+export async function previewReferenceAction(
+  projectId: string,
+  recordId: string,
+  options?: { focusRecordId?: string | null; mode?: "drafting" | "editorial" | "planning" },
+): Promise<ReferencePreview> {
   try {
     const db = getDb();
     let seriesHome: { projectId: string; title: string; bookName: string | null } | undefined;
@@ -275,6 +284,22 @@ export async function previewReferenceAction(projectId: string, recordId: string
     }
     if (!isLinkableReferenceType(record.type)) return { ok: false, message: "Only reference records open here." };
     const images = await listRecordImages(db, seriesHome?.projectId ?? projectId, recordId);
+    const previewMode = options?.mode ?? "drafting";
+    let previewBody = record.body;
+    if (record.type === "character_dossier" && previewMode !== "planning") {
+      const focus = await loadFocusManuscript(db, projectId, options?.focusRecordId);
+      const narrative = await narrativePointForManuscript(db, projectId, focus);
+      previewBody =
+        characterContextFromFields({
+          title: record.title,
+          body: record.body,
+          fieldsJson: JSON.stringify(record.fields ?? {}),
+          projectId,
+          point: narrative.point,
+          edges: narrative.edges,
+          mode: previewMode,
+        }) ?? `# ${record.title}\n\nUnstructured dossier prose is omitted from this drafting or reader-safe context.`;
+    }
     return {
       ok: true,
       id: record.id,
@@ -282,9 +307,9 @@ export async function previewReferenceAction(projectId: string, recordId: string
       typeLabel: RECORD_TYPE_LABELS[record.type],
       authorityStatus: record.authorityStatus,
       revision: record.currentRevision,
-      body: record.body,
+      body: previewBody,
       ...(seriesHome ? { seriesHome } : {}),
-      sections: listSections(record.body).map((s) => ({
+      sections: listSections(previewBody).map((s) => ({
         id: s.id,
         title: s.title,
         level: s.level,

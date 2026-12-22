@@ -1,8 +1,12 @@
-import { newId } from "@/domain/ids";
+import { newId, type IdPrefix } from "@/domain/ids";
 import { errorIssue } from "@/domain/issues";
+import { sha256, stableStringify } from "@/domain/json";
 import {
   dateSortKey,
   emptyCalendarDefs,
+  structuredDateFromRow,
+  structuredDateIsComplete,
+  structuredDateIsEmpty,
   type CalendarDefs,
   type IntercalaryLeapMode,
 } from "@/world/calendarDate";
@@ -86,8 +90,9 @@ export interface SaveWorldCalendarInput {
   leapIncludeYears?: number | null;
   leapOffset?: number;
   weekStartOffset?: number;
-  months: { position: number; name: string; daysInMonth: number }[];
+  months: { id?: string; position: number; name: string; daysInMonth: number }[];
   eras: {
+    id?: string;
     position: number;
     name: string;
     shortLabel?: string;
@@ -96,6 +101,7 @@ export interface SaveWorldCalendarInput {
   }[];
   weekdays?: { position: number; name: string }[];
   intercalaries?: {
+    id?: string;
     position: number;
     name: string;
     days: number;
@@ -110,6 +116,22 @@ export interface SaveWorldCalendarInput {
     endMonthPosition: number;
     endDay: number;
   }[];
+  /** Required when the save would clear structured dates the new calendar cannot represent. */
+  confirmClearInvalidDates?: boolean;
+  /** Token from `previewWorldCalendarSave`. When present, a stale preview is refused. */
+  previewToken?: string;
+}
+
+export interface WorldCalendarSaveDateImpact {
+  eventId: string;
+  title: string;
+}
+
+export interface WorldCalendarSavePreview {
+  expectedRevision: number;
+  previewToken: string;
+  keptCount: number;
+  invalidDates: WorldCalendarSaveDateImpact[];
 }
 
 function rejected(message: string): MutationRejectedError {
@@ -192,7 +214,7 @@ function parseLeapMode(mode: string | undefined): IntercalaryLeapMode {
 
 function normalizeMonths(
   input: SaveWorldCalendarInput["months"],
-): { position: number; name: string; daysInMonth: number }[] {
+): { id?: string; position: number; name: string; daysInMonth: number }[] {
   if (!input.length) throw rejected("Add at least one month.");
   if (input.length > MAX_MONTHS) throw rejected(`A calendar can have up to ${MAX_MONTHS} months.`);
   const positions = new Set<number>();
@@ -203,12 +225,19 @@ function normalizeMonths(
       }
       if (positions.has(row.position)) throw rejected("Each month needs a unique position.");
       positions.add(row.position);
-      return { position: row.position, name: cleanName(row.name, "month"), daysInMonth: parseDays(row.daysInMonth) };
+      const id = (row.id ?? "").trim();
+      return {
+        ...(id ? { id } : {}),
+        position: row.position,
+        name: cleanName(row.name, "month"),
+        daysInMonth: parseDays(row.daysInMonth),
+      };
     })
     .sort((a, b) => a.position - b.position);
 }
 
 function normalizeEras(input: SaveWorldCalendarInput["eras"]): {
+  id?: string;
   position: number;
   name: string;
   shortLabel: string;
@@ -224,7 +253,9 @@ function normalizeEras(input: SaveWorldCalendarInput["eras"]): {
       }
       if (positions.has(row.position)) throw rejected("Each era needs a unique position.");
       positions.add(row.position);
+      const id = (row.id ?? "").trim();
       return {
+        ...(id ? { id } : {}),
         position: row.position,
         name: cleanName(row.name, "era"),
         shortLabel: cleanShort(row.shortLabel),
@@ -256,6 +287,7 @@ function normalizeIntercalaries(
   input: NonNullable<SaveWorldCalendarInput["intercalaries"]>,
   monthPositions: Set<number>,
 ): {
+  id?: string;
   position: number;
   name: string;
   days: number;
@@ -279,7 +311,9 @@ function normalizeIntercalaries(
       if (row.afterMonthPosition > 0 && !monthPositions.has(row.afterMonthPosition)) {
         throw rejected("Intercalary periods must sit before the first month or after a defined month.");
       }
+      const id = (row.id ?? "").trim();
       return {
+        ...(id ? { id } : {}),
         position: row.position,
         name: cleanName(row.name, "intercalary period"),
         days: parseIntercalaryDays(row.days),
@@ -497,7 +531,65 @@ export function calendarDefs(calendar: WorldCalendarView | null): CalendarDefs {
   };
 }
 
-export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWorldCalendarInput): Promise<WorldCalendarView> {
+interface NormalizedCalendarSave {
+  title: string;
+  months: { id?: string; position: number; name: string; daysInMonth: number }[];
+  eras: {
+    id?: string;
+    position: number;
+    name: string;
+    shortLabel: string;
+    yearOffset: number;
+    countsDown: boolean;
+  }[];
+  weekdays: { position: number; name: string }[];
+  intercalaries: {
+    id?: string;
+    position: number;
+    name: string;
+    days: number;
+    afterMonthPosition: number;
+    leapMode: IntercalaryLeapMode;
+  }[];
+  festivals: {
+    position: number;
+    name: string;
+    startMonthPosition: number;
+    startDay: number;
+    endMonthPosition: number;
+    endDay: number;
+  }[];
+  leapEveryYears: number | null;
+  leapSkipYears: number | null;
+  leapIncludeYears: number | null;
+  leapOffset: number;
+  weekStartOffset: number;
+}
+
+interface ResolvedEra {
+  id: string;
+  position: number;
+  name: string;
+  shortLabel: string;
+  yearOffset: number;
+  countsDown: boolean;
+  keep: boolean;
+}
+
+interface ResolvedPositionedRow {
+  id: string;
+  position: number;
+  previousPosition: number | null;
+  keep: boolean;
+}
+
+interface StructuredDateRemap {
+  eventId: string;
+  monthPosition: number | null;
+  intercalaryPosition: number | null;
+}
+
+function normalizeCalendarSave(input: SaveWorldCalendarInput): NormalizedCalendarSave {
   const title = cleanTitle(input.title);
   const months = normalizeMonths(input.months);
   const eras = normalizeEras(input.eras);
@@ -514,17 +606,452 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
   if (leapIncludeYears != null && leapSkipYears == null) {
     throw rejected("Set a skip rule before adding a restore rule.");
   }
-  const leapOffset = parseLeapOffset(input.leapOffset);
-  const weekStartOffset = parseWeekStartOffset(input.weekStartOffset, weekdays.length);
-  return db.$transaction(async (tx) => {
-    const project = await tx.project.findFirst({ where: { id: projectId, trashedAt: null }, select: { id: true } });
-    if (!project) throw new NotFoundError(`Project ${projectId} not found`);
-    const existing = await tx.worldCalendar.findFirst({ where: { projectId }, select: { id: true, revision: true } });
-    if (existing) {
-      if (existing.revision !== input.expectedRevision) throw stale();
-    } else if (input.expectedRevision !== 0) {
-      throw stale();
+  return {
+    title,
+    months,
+    eras,
+    weekdays,
+    intercalaries,
+    festivals,
+    leapEveryYears,
+    leapSkipYears,
+    leapIncludeYears,
+    leapOffset: parseLeapOffset(input.leapOffset),
+    weekStartOffset: parseWeekStartOffset(input.weekStartOffset, weekdays.length),
+  };
+}
+
+function resolveSavedEras(
+  existing: { id: string; position: number; name: string }[],
+  incoming: NormalizedCalendarSave["eras"],
+): ResolvedEra[] {
+  const unused = new Map(existing.map((era) => [era.id, era]));
+  return incoming.map((era) => {
+    if (era.id && unused.has(era.id)) {
+      unused.delete(era.id);
+      return { ...era, id: era.id, keep: true };
     }
+    if (!era.id) {
+      const match = existing.find(
+        (row) => unused.has(row.id) && row.position === era.position && row.name === era.name,
+      );
+      if (match) {
+        unused.delete(match.id);
+        return { ...era, id: match.id, keep: true };
+      }
+    }
+    return { ...era, id: newId("wcra"), keep: false };
+  });
+}
+
+function resolveSavedPositionedRows(
+  existing: { id: string; position: number; name: string }[],
+  incoming: { id?: string; position: number; name: string }[],
+  idPrefix: IdPrefix,
+): ResolvedPositionedRow[] {
+  const unused = new Map(existing.map((row) => [row.id, row]));
+  const resolved: Array<ResolvedPositionedRow | null> = incoming.map(() => null);
+  incoming.forEach((row, index) => {
+    if (!row.id || !unused.has(row.id)) return;
+    const match = unused.get(row.id)!;
+    unused.delete(row.id);
+    resolved[index] = { id: match.id, position: row.position, previousPosition: match.position, keep: true };
+  });
+  const unmatchedIdless = incoming
+    .map((row, index) => ({ row, index }))
+    .filter((item) => resolved[item.index] == null && !item.row.id);
+  const incomingNameCounts = new Map<string, number>();
+  for (const item of unmatchedIdless) {
+    incomingNameCounts.set(item.row.name, (incomingNameCounts.get(item.row.name) ?? 0) + 1);
+  }
+  for (const item of unmatchedIdless) {
+    const unusedSameName = [...unused.values()].filter((row) => row.name === item.row.name);
+    if (unusedSameName.length !== 1 || (incomingNameCounts.get(item.row.name) ?? 0) !== 1) continue;
+    const match = unusedSameName[0]!;
+    unused.delete(match.id);
+    resolved[item.index] = {
+      id: match.id,
+      position: item.row.position,
+      previousPosition: match.position,
+      keep: true,
+    };
+  }
+  return incoming.map((row, index) => {
+    return (
+      resolved[index] ?? {
+        id: newId(idPrefix),
+        position: row.position,
+        previousPosition: null,
+        keep: false,
+      }
+    );
+  });
+}
+
+function positionRemap(rows: ResolvedPositionedRow[]): Map<number, number> {
+  const remap = new Map<number, number>();
+  for (const row of rows) {
+    if (row.previousPosition != null) remap.set(row.previousPosition, row.position);
+  }
+  return remap;
+}
+
+function defsFromNormalized(normalized: NormalizedCalendarSave, eras: ResolvedEra[]): CalendarDefs {
+  return {
+    months: normalized.months,
+    eras: eras.map((era) => ({
+      id: era.id,
+      position: era.position,
+      name: era.name,
+      shortLabel: era.shortLabel,
+      yearOffset: era.yearOffset,
+      countsDown: era.countsDown,
+    })),
+    weekdays: normalized.weekdays,
+    intercalaries: normalized.intercalaries,
+    festivals: normalized.festivals,
+    leap: {
+      everyYears: normalized.leapEveryYears,
+      skipYears: normalized.leapSkipYears,
+      includeYears: normalized.leapIncludeYears,
+      offset: normalized.leapOffset,
+    },
+    weekStartOffset: normalized.weekStartOffset,
+  };
+}
+
+function previewTokenFor(
+  projectId: string,
+  expectedRevision: number,
+  normalized: NormalizedCalendarSave,
+  eras: ResolvedEra[],
+  months: ResolvedPositionedRow[],
+  intercalaries: ResolvedPositionedRow[],
+  remaps: StructuredDateRemap[],
+  invalidDates: WorldCalendarSaveDateImpact[],
+  keptCount: number,
+): string {
+  return sha256(
+    stableStringify({
+      projectId,
+      expectedRevision,
+      title: normalized.title,
+      months: months.map((month) => ({
+        id: month.keep ? month.id : `new:${month.position}`,
+        position: month.position,
+        previousPosition: month.previousPosition,
+      })),
+      eras: eras.map((era) => ({
+        id: era.keep ? era.id : `new:${era.position}`,
+        position: era.position,
+        name: era.name,
+        shortLabel: era.shortLabel,
+        yearOffset: era.yearOffset,
+        countsDown: era.countsDown,
+      })),
+      weekdays: normalized.weekdays,
+      intercalaries: intercalaries.map((period) => ({
+        id: period.keep ? period.id : `new:${period.position}`,
+        position: period.position,
+        previousPosition: period.previousPosition,
+      })),
+      festivals: normalized.festivals,
+      leapEveryYears: normalized.leapEveryYears,
+      leapSkipYears: normalized.leapSkipYears,
+      leapIncludeYears: normalized.leapIncludeYears,
+      leapOffset: normalized.leapOffset,
+      weekStartOffset: normalized.weekStartOffset,
+      keptCount,
+      remaps,
+      invalidEventIds: invalidDates.map((row) => row.eventId),
+    }),
+  );
+}
+
+async function loadCalendarSaveContext(db: DbOrTx, projectId: string, expectedRevision: number) {
+  const project = await db.project.findFirst({ where: { id: projectId, trashedAt: null }, select: { id: true } });
+  if (!project) throw new NotFoundError(`Project ${projectId} not found`);
+  const existing = await db.worldCalendar.findFirst({
+    where: { projectId },
+    select: {
+      id: true,
+      revision: true,
+      eras: { select: { id: true, position: true, name: true }, orderBy: { position: "asc" } },
+      months: { select: { id: true, position: true, name: true }, orderBy: { position: "asc" } },
+      intercalaries: { select: { id: true, position: true, name: true }, orderBy: { position: "asc" } },
+    },
+  });
+  if (existing) {
+    if (existing.revision !== expectedRevision) throw stale();
+  } else if (expectedRevision !== 0) {
+    throw stale();
+  }
+  return existing;
+}
+
+async function classifyStructuredDates(
+  db: DbOrTx,
+  projectId: string,
+  defs: CalendarDefs,
+  monthRemap: Map<number, number>,
+  intercalaryRemap: Map<number, number>,
+): Promise<{
+  keptCount: number;
+  invalidDates: WorldCalendarSaveDateImpact[];
+  remaps: StructuredDateRemap[];
+}> {
+  const events = await db.storyEvent.findMany({
+    where: { projectId },
+    select: {
+      id: true,
+      title: true,
+      structEraId: true,
+      structYear: true,
+      structMonthPosition: true,
+      structIntercalaryPosition: true,
+      structDay: true,
+    },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+  });
+  const invalidDates: WorldCalendarSaveDateImpact[] = [];
+  const remaps: StructuredDateRemap[] = [];
+  let keptCount = 0;
+  for (const event of events) {
+    const parts = structuredDateFromRow(event);
+    if (structuredDateIsEmpty(parts)) continue;
+    let monthPosition = parts.monthPosition;
+    let intercalaryPosition = parts.intercalaryPosition;
+    if (monthPosition != null) {
+      const mapped = monthRemap.get(monthPosition);
+      if (mapped == null) {
+        invalidDates.push({ eventId: event.id, title: event.title });
+        continue;
+      }
+      monthPosition = mapped;
+    }
+    if (intercalaryPosition != null) {
+      const mapped = intercalaryRemap.get(intercalaryPosition);
+      if (mapped == null) {
+        invalidDates.push({ eventId: event.id, title: event.title });
+        continue;
+      }
+      intercalaryPosition = mapped;
+    }
+    const remapped = { ...parts, monthPosition, intercalaryPosition };
+    if (structuredDateIsComplete(remapped, defs)) {
+      keptCount += 1;
+      if (monthPosition !== parts.monthPosition || intercalaryPosition !== parts.intercalaryPosition) {
+        remaps.push({ eventId: event.id, monthPosition, intercalaryPosition });
+      }
+      continue;
+    }
+    invalidDates.push({ eventId: event.id, title: event.title });
+  }
+  return { keptCount, invalidDates, remaps };
+}
+
+async function buildCalendarSavePreview(
+  db: DbOrTx,
+  projectId: string,
+  input: SaveWorldCalendarInput,
+): Promise<{
+  preview: WorldCalendarSavePreview;
+  normalized: NormalizedCalendarSave;
+  eras: ResolvedEra[];
+  months: ResolvedPositionedRow[];
+  intercalaries: ResolvedPositionedRow[];
+  remaps: StructuredDateRemap[];
+  existing: { id: string; revision: number } | null;
+}> {
+  const normalized = normalizeCalendarSave(input);
+  const existing = await loadCalendarSaveContext(db, projectId, input.expectedRevision);
+  const eras = resolveSavedEras(existing?.eras ?? [], normalized.eras);
+  const months = resolveSavedPositionedRows(existing?.months ?? [], normalized.months, "wcmo");
+  const intercalaries = resolveSavedPositionedRows(
+    existing?.intercalaries ?? [],
+    normalized.intercalaries,
+    "wcin",
+  );
+  const classified = await classifyStructuredDates(
+    db,
+    projectId,
+    defsFromNormalized(normalized, eras),
+    positionRemap(months),
+    positionRemap(intercalaries),
+  );
+  const preview: WorldCalendarSavePreview = {
+    expectedRevision: input.expectedRevision,
+    previewToken: previewTokenFor(
+      projectId,
+      input.expectedRevision,
+      normalized,
+      eras,
+      months,
+      intercalaries,
+      classified.remaps,
+      classified.invalidDates,
+      classified.keptCount,
+    ),
+    keptCount: classified.keptCount,
+    invalidDates: classified.invalidDates,
+  };
+  return { preview, normalized, eras, months, intercalaries, remaps: classified.remaps, existing };
+}
+
+/** Read-only preview of a calendar save. Writes nothing. */
+export async function previewWorldCalendarSave(
+  db: Db,
+  projectId: string,
+  input: SaveWorldCalendarInput,
+): Promise<WorldCalendarSavePreview> {
+  const { preview } = await buildCalendarSavePreview(db, projectId, input);
+  return preview;
+}
+
+async function parkEraPositions(tx: DbOrTx, calendarId: string): Promise<void> {
+  const existing = await tx.worldCalendarEra.findMany({
+    where: { calendarId },
+    select: { id: true },
+    orderBy: { position: "asc" },
+  });
+  for (let index = 0; index < existing.length; index++) {
+    await tx.worldCalendarEra.update({
+      where: { id: existing[index]!.id },
+      data: { position: 1000 + index + 1 },
+    });
+  }
+}
+
+async function parkMonthPositions(tx: DbOrTx, calendarId: string): Promise<void> {
+  const existing = await tx.worldCalendarMonth.findMany({
+    where: { calendarId },
+    select: { id: true },
+    orderBy: { position: "asc" },
+  });
+  for (let index = 0; index < existing.length; index++) {
+    await tx.worldCalendarMonth.update({
+      where: { id: existing[index]!.id },
+      data: { position: 1000 + index + 1 },
+    });
+  }
+}
+
+async function parkIntercalaryPositions(tx: DbOrTx, calendarId: string): Promise<void> {
+  const existing = await tx.worldCalendarIntercalary.findMany({
+    where: { calendarId },
+    select: { id: true },
+    orderBy: { position: "asc" },
+  });
+  for (let index = 0; index < existing.length; index++) {
+    await tx.worldCalendarIntercalary.update({
+      where: { id: existing[index]!.id },
+      data: { position: 1000 + index + 1 },
+    });
+  }
+}
+
+async function replacePositionedRows(
+  tx: DbOrTx,
+  calendarId: string,
+  projectId: string,
+  months: ResolvedPositionedRow[],
+  normalizedMonths: NormalizedCalendarSave["months"],
+  intercalaries: ResolvedPositionedRow[],
+  normalizedIntercalaries: NormalizedCalendarSave["intercalaries"],
+): Promise<void> {
+  await parkMonthPositions(tx, calendarId);
+  await parkIntercalaryPositions(tx, calendarId);
+  const keptMonthIds = new Set(months.filter((row) => row.keep).map((row) => row.id));
+  const currentMonths = await tx.worldCalendarMonth.findMany({ where: { calendarId }, select: { id: true } });
+  for (const month of currentMonths) {
+    if (!keptMonthIds.has(month.id)) await tx.worldCalendarMonth.delete({ where: { id: month.id } });
+  }
+  for (let index = 0; index < months.length; index++) {
+    const resolved = months[index]!;
+    const month = normalizedMonths[index]!;
+    if (resolved.keep) {
+      await tx.worldCalendarMonth.update({
+        where: { id: resolved.id },
+        data: { position: month.position, name: month.name, daysInMonth: month.daysInMonth },
+      });
+    } else {
+      await tx.worldCalendarMonth.create({
+        data: {
+          id: resolved.id,
+          calendarId,
+          projectId,
+          position: month.position,
+          name: month.name,
+          daysInMonth: month.daysInMonth,
+        },
+      });
+    }
+  }
+  const keptIntercalaryIds = new Set(intercalaries.filter((row) => row.keep).map((row) => row.id));
+  const currentIntercalaries = await tx.worldCalendarIntercalary.findMany({
+    where: { calendarId },
+    select: { id: true },
+  });
+  for (const period of currentIntercalaries) {
+    if (!keptIntercalaryIds.has(period.id)) await tx.worldCalendarIntercalary.delete({ where: { id: period.id } });
+  }
+  for (let index = 0; index < intercalaries.length; index++) {
+    const resolved = intercalaries[index]!;
+    const period = normalizedIntercalaries[index]!;
+    if (resolved.keep) {
+      await tx.worldCalendarIntercalary.update({
+        where: { id: resolved.id },
+        data: {
+          position: period.position,
+          name: period.name,
+          days: period.days,
+          afterMonthPosition: period.afterMonthPosition,
+          leapMode: period.leapMode,
+        },
+      });
+    } else {
+      await tx.worldCalendarIntercalary.create({
+        data: {
+          id: resolved.id,
+          calendarId,
+          projectId,
+          position: period.position,
+          name: period.name,
+          days: period.days,
+          afterMonthPosition: period.afterMonthPosition,
+          leapMode: period.leapMode,
+        },
+      });
+    }
+  }
+}
+
+export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWorldCalendarInput): Promise<WorldCalendarView> {
+  return db.$transaction(async (tx) => {
+    const { preview, normalized, eras, months: resolvedMonths, intercalaries: resolvedIntercalaries, remaps, existing } =
+      await buildCalendarSavePreview(tx, projectId, input);
+    if (input.previewToken && input.previewToken !== preview.previewToken) {
+      throw rejected("Preview the calendar save again. The calendar or the structured dates changed.");
+    }
+    if (preview.invalidDates.length && input.confirmClearInvalidDates !== true) {
+      throw rejected(
+        `This calendar save would clear structured dates on ${preview.invalidDates.length} story event${
+          preview.invalidDates.length === 1 ? "" : "s"
+        }. Preview the save and confirm before those dates are cleared.`,
+      );
+    }
+    const {
+      title,
+      months,
+      weekdays,
+      intercalaries,
+      festivals,
+      leapEveryYears,
+      leapSkipYears,
+      leapIncludeYears,
+      leapOffset,
+      weekStartOffset,
+    } = normalized;
     const calendarId = existing
       ? existing.id
       : (
@@ -543,9 +1070,9 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
             select: { id: true },
           })
         ).id;
-    if (existing) {
+    if (preview.invalidDates.length) {
       await tx.storyEvent.updateMany({
-        where: { projectId },
+        where: { projectId, id: { in: preview.invalidDates.map((row) => row.eventId) } },
         data: {
           structEraId: null,
           structYear: null,
@@ -554,11 +1081,61 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
           structDay: null,
         },
       });
-      await tx.worldCalendarMonth.deleteMany({ where: { calendarId } });
-      await tx.worldCalendarEra.deleteMany({ where: { calendarId } });
+    }
+    for (const remap of remaps) {
+      await tx.storyEvent.update({
+        where: { id: remap.eventId },
+        data: {
+          structMonthPosition: remap.monthPosition,
+          structIntercalaryPosition: remap.intercalaryPosition,
+        },
+      });
+    }
+    if (existing) {
       await tx.worldCalendarWeekday.deleteMany({ where: { calendarId } });
-      await tx.worldCalendarIntercalary.deleteMany({ where: { calendarId } });
       await tx.worldCalendarFestival.deleteMany({ where: { calendarId } });
+      await replacePositionedRows(
+        tx,
+        calendarId,
+        projectId,
+        resolvedMonths,
+        months,
+        resolvedIntercalaries,
+        intercalaries,
+      );
+      await parkEraPositions(tx, calendarId);
+      const keptIds = new Set(eras.filter((era) => era.keep).map((era) => era.id));
+      const currentEras = await tx.worldCalendarEra.findMany({ where: { calendarId }, select: { id: true } });
+      for (const era of currentEras) {
+        if (!keptIds.has(era.id)) await tx.worldCalendarEra.delete({ where: { id: era.id } });
+      }
+      for (const era of eras) {
+        if (era.keep) {
+          await tx.worldCalendarEra.update({
+            where: { id: era.id },
+            data: {
+              position: era.position,
+              name: era.name,
+              shortLabel: era.shortLabel,
+              yearOffset: era.yearOffset,
+              countsDown: era.countsDown,
+            },
+          });
+        } else {
+          await tx.worldCalendarEra.create({
+            data: {
+              id: era.id,
+              calendarId,
+              projectId,
+              position: era.position,
+              name: era.name,
+              shortLabel: era.shortLabel,
+              yearOffset: era.yearOffset,
+              countsDown: era.countsDown,
+            },
+          });
+        }
+      }
       await tx.worldCalendar.update({
         where: { id: calendarId },
         data: {
@@ -576,29 +1153,45 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
         where: { id: calendarId },
         data: { title, leapEveryYears, leapSkipYears, leapIncludeYears, leapOffset, weekStartOffset },
       });
+      if (eras.length) {
+        await tx.worldCalendarEra.createMany({
+          data: eras.map((era) => ({
+            id: era.id,
+            calendarId,
+            projectId,
+            position: era.position,
+            name: era.name,
+            shortLabel: era.shortLabel,
+            yearOffset: era.yearOffset,
+            countsDown: era.countsDown,
+          })),
+        });
+      }
+      await tx.worldCalendarMonth.createMany({
+        data: months.map((month, index) => ({
+          id: resolvedMonths[index]!.id,
+          calendarId,
+          projectId,
+          position: month.position,
+          name: month.name,
+          daysInMonth: month.daysInMonth,
+        })),
+      });
+      if (intercalaries.length) {
+        await tx.worldCalendarIntercalary.createMany({
+          data: intercalaries.map((period, index) => ({
+            id: resolvedIntercalaries[index]!.id,
+            calendarId,
+            projectId,
+            position: period.position,
+            name: period.name,
+            days: period.days,
+            afterMonthPosition: period.afterMonthPosition,
+            leapMode: period.leapMode,
+          })),
+        });
+      }
     }
-    await tx.worldCalendarMonth.createMany({
-      data: months.map((month) => ({
-        id: newId("wcmo"),
-        calendarId,
-        projectId,
-        position: month.position,
-        name: month.name,
-        daysInMonth: month.daysInMonth,
-      })),
-    });
-    await tx.worldCalendarEra.createMany({
-      data: eras.map((era) => ({
-        id: newId("wcra"),
-        calendarId,
-        projectId,
-        position: era.position,
-        name: era.name,
-        shortLabel: era.shortLabel,
-        yearOffset: era.yearOffset,
-        countsDown: era.countsDown,
-      })),
-    });
     if (weekdays.length) {
       await tx.worldCalendarWeekday.createMany({
         data: weekdays.map((day) => ({
@@ -607,20 +1200,6 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
           projectId,
           position: day.position,
           name: day.name,
-        })),
-      });
-    }
-    if (intercalaries.length) {
-      await tx.worldCalendarIntercalary.createMany({
-        data: intercalaries.map((period) => ({
-          id: newId("wcin"),
-          calendarId,
-          projectId,
-          position: period.position,
-          name: period.name,
-          days: period.days,
-          afterMonthPosition: period.afterMonthPosition,
-          leapMode: period.leapMode,
         })),
       });
     }
@@ -650,6 +1229,8 @@ export async function saveWorldCalendar(db: Db, projectId: string, input: SaveWo
         weekdayCount: weekdays.length,
         intercalaryCount: intercalaries.length,
         festivalCount: festivals.length,
+        keptStructuredDateCount: preview.keptCount,
+        clearedStructuredDateCount: preview.invalidDates.length,
       },
     });
     const saved = await tx.worldCalendar.findFirstOrThrow({

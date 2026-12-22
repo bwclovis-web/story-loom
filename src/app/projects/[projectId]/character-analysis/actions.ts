@@ -20,6 +20,7 @@ import {
   saveCharacterAnalysisDecision,
 } from "@/server/services/characterAnalysisService";
 import { MutationRejectedError, NotFoundError, StaleRevisionError } from "@/server/services/errors";
+import { WRITING_CONTEXT_MODES, type WritingContextMode } from "@/domain/characterWritingContext";
 
 export type AnalysisActionResult =
   | { ok: true; message?: string; preview?: Awaited<ReturnType<typeof previewCharacterAnalysis>>; run?: Awaited<ReturnType<typeof getCharacterAnalysis>>; runId?: string }
@@ -53,10 +54,14 @@ export async function previewCharacterAnalysisAction(
     scopeKind: string;
     scopeSpec?: CharacterAnalysisScopeSpec;
     actions?: string[];
+    writingMode?: string;
   },
 ): Promise<AnalysisActionResult> {
   const scopeKind = normalizeScopeKind(input.scopeKind);
   if (!scopeKind) return { ok: false, message: "Choose a valid analysis scope." };
+  const writingMode = (WRITING_CONTEXT_MODES as readonly string[]).includes(input.writingMode ?? "")
+    ? (input.writingMode as WritingContextMode)
+    : "editorial";
   try {
     const config = getAssistantConfig();
     const preview = await previewCharacterAnalysis(
@@ -68,6 +73,7 @@ export async function previewCharacterAnalysisAction(
         scopeKind,
         scopeSpec: input.scopeSpec,
         actions: normalizeActions(input.actions),
+        writingMode,
       },
     );
     return { ok: true, preview };

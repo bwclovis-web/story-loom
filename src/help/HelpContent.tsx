@@ -73,6 +73,7 @@ import {
   REFERENCE_LINKS,
   REFERENCE_PICKER,
   REFERENCE_COPY,
+  OWNERSHIP_TRANSFER,
   WORLD,
   WORLD_KIND,
   WORLD_PROFILE,
@@ -937,7 +938,8 @@ export function HelpContent() {
             that cites both a record and an image is one Keep or Remove decision.
             Series-shared references that siblings can open today are availability changes. Those changes are shown and
             must be confirmed. They do not by themselves refuse detach. Leave-shared cannot keep sibling availability
-            after membership ends. Move-to-book is unavailable.
+            after membership ends. Identity-preserving ownership transfer is a separate reviewed step on{" "}
+            <L>{WORLD.transferReferences}</L>. Keep ownership in the current home is the default.
           </p>
           <p>
             Under <L>{SERIES_DETACH.resolveHeading}</L>, every blocking dependent starts as <L>{SERIES_DETACH.keepChoice}</L>.
@@ -2690,8 +2692,12 @@ export function HelpContent() {
             1 AF). <L>{WORLD.worldCalendarAddMonth}</L>, <L>{WORLD.worldCalendarAddWeekday}</L>,{" "}
             <L>{WORLD.worldCalendarAddIntercalary}</L>, <L>{WORLD.worldCalendarAddFestival}</L>, and{" "}
             <L>{WORLD.worldCalendarAddEra}</L> append blank rows. A row with no name is left out of the save. At least one
-            month stays. Saving a calendar clears structured dates on story events so nothing points at removed months,
-            intercalary periods, or eras. Calendar data is included in workspace backups. After a calendar is saved,{" "}
+            month stays. <L>{WORLD.worldCalendarPreviewSave}</L> shows the save before anything is written. Structured
+            dates stay only when their original month or intercalary period still exists; if that row survives and its
+            position changes, the stored date follows it. A reused position number is not treated as the same month or
+            period. If the save cannot identify that original row, the date is treated as invalid. Dates that would become invalid are listed, and they are
+            cleared only after you tick <L>{WORLD.worldCalendarConfirmClearInvalid}</L> and choose{" "}
+            <L>{WORLD.worldCalendarConfirmSave}</L>. A later preview needs that tick again. Calendar data is included in workspace backups. After a calendar is saved,{" "}
             <L>{WORLD.worldCalendarYearView}</L> lists the months and intercalary periods for a chosen year, and{" "}
             <L>{WORLD.worldCalendarMonthView}</L> shows the days in one month or intercalary period. Those views are
             read-only. They use the saved calendar definition, including leap rules, weekday names, and festival labels.
@@ -2877,7 +2883,10 @@ export function HelpContent() {
             so flashbacks stay ordered correctly. Writing and editorial AI assemble Living Profile context for linked or
             named characters only at the current book, chapter, scene, and story point: drafting keeps character-held
             knowledge and omits reader-only, spoiler, and planned future material; editorial continuity can see
-            established reader knowledge; planning may include author-controlled future plans. Author, reader, and
+            established reader knowledge; planning may include author-controlled future plans. Drafting and
+            reader-safe context also omit unstructured dossier prose and later-series plan text unless you choose
+            Planning, which is the unrestricted author view. Series sibling list order is not treated as narrative
+            book order when a book’s narrative index is unset. Author, reader, and
             character knowledge stay distinct — a bible fact is not automatic character knowledge. Corrections and
             retcons supersede earlier state changes without deleting them. Identity variants (alternate timeline,
             parallel world, clone, reincarnation, or other) keep independent histories and only share traits you
@@ -2895,7 +2904,9 @@ export function HelpContent() {
             multiple books, or series) with verified quotations and planned-versus-observed comparisons. Findings stay on
             the analysis run until you accept, edit and accept, dismiss, defer, mark intentional, or request further
             analysis; accepted notes apply through a change package as draft fields and never auto-approve canon. Broad
-            reviews report omitted material, show token usage, and can cancel or resume mid-run.{" "}
+            reviews report omitted material, show token usage, and can cancel or resume mid-run. Character analysis
+            uses the same Drafting, Editorial, and Planning modes as Assist and export. Resume and further analysis
+            keep the original run’s mode; a resume that does not name that mode is refused.{" "}
             <L>{CHARACTER_DEVELOPMENT.fillFromHeadings}</L> proposes identity, voice, and psychology text from matching
             dossier headings; you accept each fill. Variants can inherit identity, voice, behavior, and psychology traits
             you tick. They do not share knowledge, lived experience, capabilities, secrets, or arcs. The profile stays
@@ -3219,6 +3230,28 @@ export function HelpContent() {
             unavailable reference without naming it. A series-scoped relation can remap only when the copy is shared
             with the whole series. A book-scoped copy is refused for that relation. Weave, facts, evidence, scene
             locations, and character-development JSON stay deferred.
+          </p>
+        </Sub>
+
+        <Sub id="world-transfer">
+          <p>
+            World → <L>{WORLD.transferReferences}</L> relocates selected live World references to another live book in
+            the same workspace. Choose the references and one destination book, then{" "}
+            <L>{OWNERSHIP_TRANSFER.previewAction}</L>. Opening the page and reviewing the preview write nothing. Keep
+            ownership in the current home is the default. Confirm <L>{OWNERSHIP_TRANSFER.confirmLabel}</L> and choose{" "}
+            <L>{OWNERSHIP_TRANSFER.confirmApply}</L>.
+          </p>
+          <p>
+            Transfer keeps the record identity, revisions, historical provenance, protection, canon, stored scope, and
+            existing links. Images and proofread runs follow the new home. Historical <code>Source.projectId</code> stays
+            with the book that created each saved version. Each home change appends a validated ownership-transfer
+            history. Transfer does not create a revision, unlock protection, change series membership, or rewrite
+            dependents. A book-scoped, standalone, or otherwise unrestorable former-home citation refuses the transfer.
+            Remap, unshare, copy, detach, and dependent removal stay separate operations. Only live World references
+            owned by the current book can be transferred. Glossary terms stay on the glossary. Manuscript chapters, scenes,
+            and notes stay in their book. After a transfer, an older application that still requires every saved version
+            to belong to the reference&apos;s current book will refuse a portable backup of that workspace. Use the SQLite
+            snapshot from before the transfer to roll back.
           </p>
         </Sub>
 
@@ -4477,7 +4510,14 @@ export function HelpContent() {
               To give the assistant earlier parts of the conversation, tick <L>{ASSISTANT.includeMessage}</L> on those
               messages, or use <L>{ASSISTANT.includeAll}</L> and <L>{ASSISTANT.includeNone}</L>. When auto-include is on,
               the rail shows which messages the budget selected; you can still untick before send. Unticked messages are
-              not sent. Oversized requests are refused; there is no automatic retry.
+              not sent. Selected earlier messages, including earlier user messages and assistant answers, are
+              re-evaluated against the current story point and mode before they are sent again. An earlier message
+              is kept only when a safe remainder can be rebuilt from complete units of the currently allowed
+              context; a paraphrase of omitted material is not kept merely because it does not repeat a stored
+              phrase, and a fragment that only appears inside a longer allowed sentence is not kept. The
+              conversation summary is re-filtered the same way. If selected earlier conversation cannot be
+              re-filtered into a safe context, the request is refused rather than sending the unsafe remainder.
+              Planning may keep unrestricted history. Oversized requests are refused; there is no automatic retry.
             </li>
             <li>
               Check <L>{ASSISTANT.summaryHeading}</L>. It lists every item, its saved version, and its length, with an
@@ -4735,7 +4775,9 @@ export function HelpContent() {
           <p>
             When exporting character dossiers, choose <L>{EXPORT.characterModeLabel}</L> (Drafting, Editorial, or
             Planning) and an optional <L>{EXPORT.storyPointLabel}</L> so point-scoped Living Profile slices match that
-            chapter or scene. Tick <L>{EXPORT.redactSpoilers}</L> when sharing a spoiler-safe bundle to strip hidden
+            chapter or scene. Drafting and Editorial exports omit unstructured dossier prose and later-series plan
+            text from both the dossier body and the raw dossier fields. Planning keeps the unrestricted author view.
+            Tick <L>{EXPORT.redactSpoilers}</L> when sharing a spoiler-safe bundle to strip hidden
             secrets, lived-experience notes, and planned future items from raw dossier fields. The same drafting /
             spoiler tick also deep-redacts Living World Profiles: planned history, Markdown archives, migration holds,
             source-ref excerpts, and undated or after-point current values are stripped to match what drafting assist

@@ -470,6 +470,9 @@ export default async function WorldPage({
             <ButtonLink variant="secondary" href={`${base}/world/copy`}>
               {WORLD.copyReferences}
             </ButtonLink>
+            <ButtonLink variant="secondary" href={`${base}/world/transfer`}>
+              {WORLD.transferReferences}
+            </ButtonLink>
             {newReference}
           </>
         }

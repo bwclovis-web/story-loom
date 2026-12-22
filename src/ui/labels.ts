@@ -1742,6 +1742,34 @@ export const SERIES_TRASH = {
   breadcrumb: "Breadcrumb",
 } as const;
 
+export const OWNERSHIP_TRANSFER = {
+  heading: "Transfer references",
+  lead: "Choose live World references owned by this book and one destination book, then review the home change. Opening this page writes nothing.",
+  sourcesHeading: "References to transfer",
+  destinationHeading: "Destination book",
+  previewAction: "Review transfer",
+  confirmLabel: "Transfer the selected references to the destination book",
+  confirmApply: "Transfer selected references",
+  emptySources: "This book has no eligible live World reference to transfer.",
+  emptyDestinations: "This workspace has no other live book that can receive a transferred reference.",
+  writesNothing: "Until you confirm, no record, image, link, dependent, or home is changed.",
+  keepDefault: "Keep ownership in the current home is the default. Nothing moves unless you confirm the reviewed transfer.",
+  identityNote:
+    "Transfer keeps the record identity, revisions, historical provenance, protection, canon, and stored scope. Images and proofread runs follow the new home.",
+  dependentsNote:
+    "Existing links, pins, cards, and relationships stay. Transfer refuses when a preserved dependent would make a portable backup unrestorable. Remap, unshare, copy, detach, and dependent removal stay separate operations.",
+  noDependents: "No stored dependent currently cites this reference.",
+  blocked:
+    "One or more selected references still have dependents that would make transfer unrestorable. Remove, copy, or remap those dependents first.",
+  success: "The selected references now live in the destination book.",
+  refused: "Nothing was transferred.",
+  revision: (n: number) => `Current revision ${n}`,
+  scope: (scope: string | null) => (scope ? `Stored scope ${scope}` : "Stored scope unset"),
+  images: (n: number) => (n === 1 ? "1 image follows the new home" : `${n} images follow the new home`),
+  availabilityItem: (record: string, viewer: string, current: boolean, hypothetical: boolean) =>
+    `${record}: ${viewer} can ${current ? "open" : "not open"} it now, and ${hypothetical ? "could still open" : "could no longer open"} it after this transfer.`,
+} as const;
+
 export const REFERENCE_COPY = {
   heading: "Copy references",
   lead: "Choose World references and destination books, then review the copy. Opening this page writes nothing.",
@@ -1810,7 +1838,7 @@ export const SERIES_DETACH = {
   infoNone: "No informational consequence was listed.",
   choicesHeading: "Later resolution choices",
   choicesLead:
-    "Detach does not collect or apply a resolution choice. This page can remove a selected blocking pin, card, or series-scoped relation after review. Dedicated unshare is a separate reviewed step on this page. Copy and remapping stay on Copy references. Move-to-book and leave-shared stay unavailable.",
+    "Detach does not collect or apply a resolution choice. This page can remove a selected blocking pin, card, or series-scoped relation after review. Dedicated unshare is a separate reviewed step on this page. Copy and remapping stay on Copy references. Ownership transfer stays on Transfer references. Leave-shared stays unavailable.",
   unshareHeading: "Reviewed unshare",
   unshareLead:
     "Unshare changes a home series reference to book scope. Membership stays. Sibling pins, cards, and relationships stay. Keep shared is the default. Unshare refuses when a remaining dependent would make a version 2 backup unrestorable.",
@@ -1825,8 +1853,8 @@ export const SERIES_DETACH = {
   unshareConfirm: "Confirm the unshare before it is written.",
   unshareRefused: "Unshare was refused. Nothing was written.",
   transferHeading: "Ownership transfer",
-  transferUnavailable:
-    "Identity-preserving ownership transfer stays unavailable. Version 2 recovery currently requires each revision Source.projectId to match the record home. Rewriting that historical provenance is not allowed, and leaving it unchanged would make the backup unrestorable.",
+  transferLead:
+    "Identity-preserving ownership transfer is a separate reviewed step on Transfer references. Keep ownership in the current home is the default. Transfer keeps the record identity, revisions, and historical provenance, and refuses when a preserved dependent would make a portable backup unrestorable.",
   choiceLabel: (id: string, available: boolean) => {
     const names: Record<string, string> = {
       refuse: "Refuse",
@@ -2767,6 +2795,7 @@ export const WORLD = {
   viewAllReferences: "View all references",
   newReference: "New reference",
   copyReferences: "Copy references",
+  transferReferences: "Transfer references",
   newInCategory: (label: string) => `New in ${label}`,
   clearFilters: "Clear filters",
   allDocumentTypes: "All",
@@ -3378,6 +3407,22 @@ export const WORLD = {
     `Standard year ${standard} days · leap year ${leap} days`,
   worldCalendarSummaryWeek: (n: number) => (n ? `${n}-day week` : "No named weekdays"),
   worldCalendarSave: "Save calendar",
+  worldCalendarPreviewSave: "Preview calendar save",
+  worldCalendarConfirmSave: "Confirm calendar save",
+  worldCalendarPreviewHeading: "Calendar save preview",
+  worldCalendarPreviewKept: (n: number) =>
+    n === 1
+      ? "1 structured date stays because the new calendar can still represent it."
+      : `${n} structured dates stay because the new calendar can still represent them.`,
+  worldCalendarPreviewNoneKept: "No structured dates are set on story events.",
+  worldCalendarPreviewInvalid: (n: number) =>
+    n === 1
+      ? "1 structured date would become invalid and can be cleared only after you confirm."
+      : `${n} structured dates would become invalid and can be cleared only after you confirm.`,
+  worldCalendarPreviewNoInvalid: "No structured dates would be cleared.",
+  worldCalendarConfirmClearInvalid:
+    "Clear the structured dates that this calendar can no longer represent",
+  worldCalendarPreviewEvent: (title: string) => title,
   worldCalendarAddMonth: "Add month",
   worldCalendarAddEra: "Add era",
   worldCalendarAddWeekday: "Add weekday",
@@ -5327,6 +5372,11 @@ export const CHARACTER_ANALYSIS = {
   chapterFrom: "From chapter",
   chapterTo: "To chapter",
   books: "Books",
+  writingMode: "Character context mode",
+  writingModeHint: "Drafting omits later knowledge, later-series plans, and unstructured dossier prose. Editorial is reader-safe. Planning is the unrestricted author view.",
+  writingModeDrafting: "Drafting",
+  writingModeEditorial: "Editorial",
+  writingModePlanning: "Planning",
   actions: "Analysis actions",
   preview: "Preview request",
   start: "Start analysis",

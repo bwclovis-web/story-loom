@@ -110,6 +110,8 @@ export interface CharacterAnalysisScopeSpec {
   chapterToId?: string | null;
   bookProjectIds?: string[];
   draftId?: string | null;
+  /** Stored on the existing scope JSON so resume can honor the original run mode. */
+  writingMode?: "drafting" | "editorial" | "planning";
   narrativePoint?: {
     bookProjectId: string;
     storyEventId?: string | null;

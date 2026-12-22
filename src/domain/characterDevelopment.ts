@@ -3003,7 +3003,9 @@ export function characterProfileMarkdown(
   );
   if (seriesBits.length) {
     const heading =
-      profile.seriesPlan.approval === "approved" ? "Series development plan (established)" : "Series development plan (draft / planned)";
+      profile.seriesPlan.approval === "approved"
+        ? "Series development plan (planned — not established)"
+        : "Series development plan (draft / planned)";
     lines.push("", `## ${heading}`, ...seriesBits.map((bit) => `- ${bit}`));
   }
   for (const book of profile.bookStates) {
@@ -3192,6 +3194,18 @@ export function supplementBodyWithoutStructuredOverlap(body: string, profile: Ch
   return kept.join("\n\n").trim();
 }
 
+/** A3 Slice 2: drafting and reader-safe slices omit later plans and unstructured prose. */
+export interface CharacterSliceNarrativeFilter {
+  mode: "drafting" | "editorial" | "planning";
+  /** Author-selected unrestricted view, including planning mode. */
+  unrestrictedView?: boolean;
+}
+
+export function slice2UnrestrictedView(filter: CharacterSliceNarrativeFilter | null | undefined): boolean {
+  if (!filter) return false;
+  return filter.unrestrictedView === true || filter.mode === "planning";
+}
+
 /**
  * Task-specific character context. Lived experience and omit-secrets stay out
  * of every default slice. Spoiler items appear only when slice is "spoiler".
@@ -3211,6 +3225,8 @@ export function renderCharacterContextSlice(input: {
   knowledgeHolders?: readonly KnowledgeHolder[] | null;
   /** Include approved planned knowledge labeled as plans. Default false. */
   includePlannedKnowledge?: boolean;
+  /** When set, apply A3 Slice 2 drafting / reader-safe omission rules. */
+  narrativeFilter?: CharacterSliceNarrativeFilter | null;
 }): string {
   const profile = input.profile;
   const voice = effectiveVoice(profile, input.bookProjectId ?? null);
@@ -3232,12 +3248,18 @@ export function renderCharacterContextSlice(input: {
     );
   }
 
-  if (profile.seriesPlan.approval === "approved") {
+  const slice2 = input.narrativeFilter ?? null;
+  const unrestricted = slice2UnrestrictedView(slice2);
+  const omitLaterSeriesPlan = Boolean(slice2) && !unrestricted;
+  if (!omitLaterSeriesPlan && (profile.seriesPlan.approval === "approved" || (slice2 && unrestricted))) {
     const seriesBits = SERIES_PLAN_TEXT_KEYS.flatMap((key) =>
       profile.seriesPlan[key].trim() ? [`${key}: ${profile.seriesPlan[key]}`] : [],
     );
     if (seriesBits.length) {
-      lines.push("", "## Established profile — Series plan", ...seriesBits.map((bit) => `- ${bit}`));
+      const heading = slice2
+        ? "## Series development plan (planned — not established)"
+        : "## Established profile — Series plan";
+      lines.push("", heading, ...seriesBits.map((bit) => `- ${bit}`));
     }
   }
 
@@ -3349,13 +3371,19 @@ export function renderCharacterContextSlice(input: {
       .filter((arc) => arc.approval === "approved")
       .flatMap((arc) =>
         arc.milestones
-          .filter((milestone) => milestone.status === "manuscript_confirmed" || milestone.status === "planned")
+          .filter((milestone) => {
+            if (milestone.status === "manuscript_confirmed") return true;
+            if (milestone.status !== "planned") return false;
+            if (!slice2) return true;
+            return unrestricted;
+          })
           .map((milestone) => `- ${arc.title}: ${milestone.title}${milestone.summary ? ` — ${milestone.summary}` : ""}`),
       );
     if (activeMilestones.length) lines.push("", "## Development milestones", ...activeMilestones.slice(0, 24));
   }
 
-  if (input.body?.trim() && input.slice !== "dialogue") {
+  const omitUnstructuredProse = Boolean(slice2) && !unrestricted;
+  if (input.body?.trim() && input.slice !== "dialogue" && !omitUnstructuredProse) {
     const supplement = supplementBodyWithoutStructuredOverlap(input.body, profile);
     if (supplement) lines.push("", "## Dossier prose (unstructured supplement)", supplement);
   }
@@ -3363,7 +3391,8 @@ export function renderCharacterContextSlice(input: {
   const heldNotes = profile.migrationHold.filter(
     (item) => item.kind === "unclassified" || item.kind === "relationships_notes" || item.kind === "continuity_notes",
   );
-  if (heldNotes.length && (input.slice === "continuity" || input.slice === "spoiler")) {
+  const allowHeldNotes = !slice2 || unrestricted;
+  if (allowHeldNotes && heldNotes.length && (input.slice === "continuity" || input.slice === "spoiler")) {
     lines.push("", "## Unclassified / held notes (not canon)");
     for (const held of heldNotes.slice(0, 12)) {
       lines.push(`- ${held.heading}: ${held.text.slice(0, 200)}`);

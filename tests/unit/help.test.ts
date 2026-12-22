@@ -81,4 +81,13 @@ describe("How to use help", () => {
     expect(helpText).toContain("This leave page does not delete Weave citations");
     expect(helpText).toContain("Each blocking row names the dependent, the affected book, the container, the dependent type, and the cited reference");
   });
+
+  it("documents reviewed ownership transfer", () => {
+    expect(helpSource).toContain("OWNERSHIP_TRANSFER.previewAction");
+    expect(helpText).toContain("Keep ownership in the current home is the default");
+    expect(helpText).toContain("Images and proofread runs follow the new home");
+    expect(helpText).toContain("Only live World references owned by the current book can be transferred");
+    expect(helpText).toContain("Glossary terms stay on the glossary");
+    expect(helpText).not.toContain("Move-to-book is unavailable");
+  });
 });

@@ -181,6 +181,7 @@ describe("character analysis acceptance", () => {
       scopeSpec: { chapterRecordId: IDS.chapter },
       actions: ["motivations"],
       resumeRunId: prep.runId,
+      writingMode: "editorial",
     });
     const resumed = await runCharacterAnalysis(
       t.db,

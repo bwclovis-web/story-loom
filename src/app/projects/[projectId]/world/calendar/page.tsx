@@ -30,7 +30,11 @@ export default async function WorldCalendarPage({
         lead={WORLD.worldCalendarLead}
       />
       <WorldCalendarBrowse projectId={projectId} calendar={calendar} defs={defs} selection={selection} />
-      <WorldCalendarForm projectId={projectId} calendar={calendar} />
+      <WorldCalendarForm
+        key={`${calendar?.id ?? "new"}:${calendar?.revision ?? 0}`}
+        projectId={projectId}
+        calendar={calendar}
+      />
     </>
   );
 }

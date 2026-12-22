@@ -7,7 +7,7 @@ import {
   type ResolvedState,
   type StateFacet,
 } from "@/domain/characterDevelopment";
-import { withSeriesBookOrderFallback, writingContextPolicy, type WritingContextMode } from "@/domain/characterWritingContext";
+import { profileWithoutSeriesBookOrderFallback, writingContextPolicy, type WritingContextMode } from "@/domain/characterWritingContext";
 import { parseJsonObject } from "@/domain/json";
 import type { ApplicableStoryTime } from "@/domain/storyTimeAnchor";
 import { formatAnchorLabel } from "@/domain/storyTimeAnchor";
@@ -148,7 +148,7 @@ export async function loadWritingPointContext(
   for (const id of includedIds) {
     const row = byId.get(id);
     if (!row || developmentIsEmpty(row.profile)) continue;
-    const effective = withSeriesBookOrderFallback(row.profile, bookIds);
+    const effective = profileWithoutSeriesBookOrderFallback(row.profile);
     const state = resolveCharacterState(effective, point, edges);
     const knowledge = resolveKnowledgeAtPoint(effective, point, edges).filter((item) =>
       policy.knowledgeHolders.includes(item.holder),
