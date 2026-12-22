@@ -34,6 +34,14 @@ rewritten automatically, so do not put project rules inside it.
   scannable. New write paths must go through `mutationService` or
   `autosaveService` so revision checks, protection, scope, provenance and audit
   stay uniform. Autosave never touches protected records.
+- `ownershipTransferService` is the documented structural writer that relocates
+  a live World reference's `Record.projectId` to another live book in the same
+  workspace. There is no owner column. Transfer keeps `Record.id`, revisions,
+  historical `Source.projectId`, protection, canon, stored scope, images, and
+  linked rows. Images and proofread runs follow current home. Each home change
+  appends `record.ownership_transfer` lineage. Transfer is not a content
+  revision, does not unlock protection, and does not go through assistant
+  apply, import, or MCP.
 - Canon status is never inferred: not from filenames, imports, or package
   inclusion. Approval is an explicit author choice.
 - Protected records (manuscript chapters and scenes by default) change only

@@ -29,6 +29,8 @@ import {
   requestFurtherAnalysisAction,
   saveCharacterAnalysisDecisionAction,
 } from "@/app/projects/[projectId]/character-analysis/actions";
+import { RadioGroup } from "@/components/ui/RadioGroup";
+import { WRITING_CONTEXT_MODES, type WritingContextMode } from "@/domain/characterWritingContext";
 import { CHARACTER_ANALYSIS as LABELS } from "@/ui/labels";
 import type { CharacterAnalysisRunView } from "@/domain/characterAnalysis";
 import { canvasReturnPath } from "@/world/canvasReturn";
@@ -74,6 +76,7 @@ export function CharacterAnalysisWorkspace({
   const [sceneId, setSceneId] = useState(scenes[0]?.id ?? "");
   const [bookIds, setBookIds] = useState<string[]>(books.map((book) => book.id));
   const [actions, setActions] = useState<CharacterAnalysisAction[]>([...CHARACTER_ANALYSIS_ACTIONS]);
+  const [writingMode, setWritingMode] = useState<WritingContextMode>("editorial");
   const [preview, setPreview] = useState<Extract<Awaited<ReturnType<typeof previewCharacterAnalysisAction>>, { ok: true }>["preview"] | null>(null);
   const [run, setRun] = useState<CharacterAnalysisRunView | null>(null);
   const [busy, setBusy] = useState<"preview" | "run" | "apply" | null>(null);
@@ -114,6 +117,7 @@ export function CharacterAnalysisWorkspace({
       scopeKind,
       scopeSpec,
       actions,
+      writingMode,
     });
     setBusy(null);
     if (!result.ok) {
@@ -128,14 +132,16 @@ export function CharacterAnalysisWorkspace({
     setBusy("run");
     setProgress(LABELS.starting);
     try {
+      const resumeMode = run?.scopeSpec.writingMode ?? writingMode;
       const body = resumeRunId
-        ? { kind: "resume" as const, runId: resumeRunId }
+        ? { kind: "resume" as const, runId: resumeRunId, writingMode: resumeMode }
         : {
             kind: "start" as const,
             characterRecordIds: selectedCharacters,
             scopeKind,
             scopeSpec,
             actions,
+            writingMode,
             sourceHash: preview?.sourceHash ?? "",
           };
       if (!resumeRunId && !preview?.sourceHash) {
@@ -243,6 +249,24 @@ export function CharacterAnalysisWorkspace({
           ))}
         </fieldset>
       ) : null}
+
+      <RadioGroup
+        legend={LABELS.writingMode}
+        name="character-analysis-writing-mode"
+        value={writingMode}
+        hint={LABELS.writingModeHint}
+        onValueChange={(value) => {
+          if ((WRITING_CONTEXT_MODES as readonly string[]).includes(value)) {
+            setWritingMode(value as WritingContextMode);
+            setPreview(null);
+          }
+        }}
+        options={[
+          { value: "drafting", label: LABELS.writingModeDrafting },
+          { value: "editorial", label: LABELS.writingModeEditorial },
+          { value: "planning", label: LABELS.writingModePlanning },
+        ]}
+      />
 
       <div className="row" style={{ flexWrap: "wrap", gap: "0.75rem" }}>
         <Select

@@ -7,8 +7,9 @@ import {
 } from "@/domain/characterDevelopment";
 import {
   collectCharacterContinuityFindings,
+  profileWithoutSeriesBookOrderFallback,
+  slice2NarrativeFilter,
   summarizeKnowledgeOmissions,
-  withSeriesBookOrderFallback,
   writingContextPolicy,
   type AssembledCharacterContextMeta,
   type CharacterContinuityFinding,
@@ -219,7 +220,7 @@ export async function assembleCharacterWritingContexts(
   },
 ): Promise<{ point: NarrativePoint; edges: OrderEdge[]; contexts: RenderedCharacterContext[] }> {
   const focus = await loadFocusManuscript(db, projectId, input.focusRecordId);
-  const { point, edges, bookIds } = await narrativePointForManuscript(db, projectId, focus);
+  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
   const policy = writingContextPolicy(input.mode ?? "editorial", input.allowFuturePlans === true);
   const ids = await selectRelevantCharacterIds(db, projectId, focus, {
     limit: input.limit,
@@ -232,7 +233,7 @@ export async function assembleCharacterWritingContexts(
     const row = byId.get(id);
     if (!row || developmentIsEmpty(row.profile)) continue;
     const inherited = await resolveProfileForConsumers(db, projectId, row.id, row.profile, row.title, row.record.protected);
-    const effectiveProfile = withSeriesBookOrderFallback(inherited.profile, bookIds);
+    const effectiveProfile = profileWithoutSeriesBookOrderFallback(inherited.profile);
     const text = renderCharacterContextSlice({
       title: row.title,
       body: row.body,
@@ -243,6 +244,7 @@ export async function assembleCharacterWritingContexts(
       edges,
       knowledgeHolders: policy.knowledgeHolders,
       includePlannedKnowledge: policy.includePlanned,
+      narrativeFilter: slice2NarrativeFilter(policy.mode),
     });
     const omissions = summarizeKnowledgeOmissions(effectiveProfile, point, edges, policy);
     const state = collectCharacterContinuityFindings({
@@ -288,13 +290,14 @@ export function characterContextFromFields(input: {
   return renderCharacterContextSlice({
     title: input.title,
     body: input.body,
-    profile: read.profile,
+    profile: profileWithoutSeriesBookOrderFallback(read.profile),
     slice: policy.slice,
     bookProjectId: point.bookProjectId,
     point,
     edges: input.edges ?? [],
     knowledgeHolders: policy.knowledgeHolders,
     includePlannedKnowledge: policy.includePlanned,
+    narrativeFilter: slice2NarrativeFilter(policy.mode),
   });
 }
 
@@ -304,7 +307,7 @@ export async function characterContinuityFindingsForProject(
   options: { recordId?: string | null; focusRecordId?: string | null } = {},
 ): Promise<CharacterContinuityFinding[]> {
   const focus = await loadFocusManuscript(db, projectId, options.focusRecordId ?? options.recordId);
-  const { point, edges, bookIds } = await narrativePointForManuscript(db, projectId, focus);
+  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
   const profiles = await listCharacterProfiles(db, projectId);
   let allowed: Set<string> | null = null;
   if (options.recordId) {
@@ -321,7 +324,7 @@ export async function characterContinuityFindingsForProject(
       ...collectCharacterContinuityFindings({
         characterRecordId: row.id,
         characterTitle: row.title,
-        profile: withSeriesBookOrderFallback(inherited.profile, bookIds),
+        profile: profileWithoutSeriesBookOrderFallback(inherited.profile),
         point,
         edges,
       }),

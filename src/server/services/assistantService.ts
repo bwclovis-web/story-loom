@@ -40,7 +40,17 @@ import type { SeriesHomeRef } from "@/world/seriesHome";
 import type { Db, DbOrTx } from "../db";
 import { resolveProfileForConsumers } from "./characterInheritanceService";
 import { inheritanceExportLines } from "@/domain/characterInheritance";
-import { withSeriesBookOrderFallback } from "@/domain/characterWritingContext";
+import {
+  collectOmittedCharacterPhrases,
+  conversationHistoryTextIsSafe,
+  profileWithoutSeriesBookOrderFallback,
+  refilterConversationSummary,
+  refilterPriorMessages,
+  slice2NarrativeFilter,
+  textContainsOmittedPhrase,
+  withSeriesBookOrderFallback,
+  type WritingContextMode,
+} from "@/domain/characterWritingContext";
 import { writeAudit } from "./auditService";
 import { loadFocusManuscript, narrativePointForManuscript } from "./characterWritingContextService";
 import { listAvailableReferences, resolveAvailableReference } from "./seriesBibleService";
@@ -266,6 +276,8 @@ export interface CharacterReferenceOptions {
   home?: SeriesHomeRef | null;
   effectiveProfile?: import("@/domain/characterDevelopment").CharacterDevelopment;
   inheritanceLines?: readonly string[];
+  /** A3 Slice 2 Assist filtering. Proofreading and selection assist leave this unset. */
+  narrativeSlice2?: boolean;
 }
 
 /** What a selected reference contributes: its body and a task-specific character/world slice. */
@@ -282,7 +294,12 @@ export function referenceText(body: string, fieldsJson: string, opts?: Character
           ? (["character", "both"] as const)
           : (["character", "reader", "both"] as const);
       const source = opts.effectiveProfile ?? read.profile;
-      const profile = opts.bookIds?.length ? withSeriesBookOrderFallback(source, opts.bookIds) : source;
+      const profile =
+        opts.narrativeSlice2 === true
+          ? profileWithoutSeriesBookOrderFallback(source)
+          : opts.bookIds?.length
+            ? withSeriesBookOrderFallback(source, opts.bookIds)
+            : source;
       const sliceText = renderCharacterContextSlice({
         title: opts.title ?? "",
         body,
@@ -293,8 +310,12 @@ export function referenceText(body: string, fieldsJson: string, opts?: Character
         edges: opts.edges,
         knowledgeHolders: holders,
         includePlannedKnowledge: allowFuture,
+        narrativeFilter: opts.narrativeSlice2 === true ? slice2NarrativeFilter(mode) : null,
       });
       return opts.inheritanceLines?.length ? `${sliceText}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : sliceText;
+    }
+    if (opts?.narrativeSlice2 === true && (opts.mode ?? "editorial") !== "planning") {
+      return `# ${opts.title ?? ""}\n\nUnstructured dossier prose is omitted from this drafting or reader-safe context.`;
     }
   }
   const world = renderWorldReferenceForAssistant({
@@ -624,7 +645,12 @@ export async function loadAuthorReferenceDocuments(
   db: Db,
   projectId: string,
   refs: { recordId: string; revision: number }[],
-  options: { mode?: CharacterReferenceOptions["mode"]; focusRecordId?: string | null; allowFuturePlans?: boolean } = {},
+  options: {
+    mode?: CharacterReferenceOptions["mode"];
+    focusRecordId?: string | null;
+    allowFuturePlans?: boolean;
+    narrativeSlice2?: boolean;
+  } = {},
 ): Promise<ContextDocument[]> {
   if (!refs.length) return [];
   return loadDocuments(
@@ -641,7 +667,12 @@ async function loadDocuments(
   projectId: string,
   refs: ItemRef[],
   requireCurrent: boolean,
-  options: { mode?: CharacterReferenceOptions["mode"]; focusRecordId?: string | null; allowFuturePlans?: boolean } = {},
+  options: {
+    mode?: CharacterReferenceOptions["mode"];
+    focusRecordId?: string | null;
+    allowFuturePlans?: boolean;
+    narrativeSlice2?: boolean;
+  } = {},
 ): Promise<ContextDocument[]> {
   const whole = refs.filter((r) => r.kind !== "section").map((r) => r.recordId);
   const sectioned = new Set(refs.filter((r) => r.kind === "section").map((r) => r.recordId));
@@ -757,7 +788,9 @@ async function loadDocuments(
           chosenSectionIds = filtered;
         }
       }
-      if (!chosenSectionIds?.length && drafting) {
+      const slice2CharacterSections =
+        options.narrativeSlice2 === true && recordRow.type === "character_dossier" && mode !== "planning";
+      if ((!chosenSectionIds?.length && drafting) || slice2CharacterSections) {
         const inherited =
           recordRow.type === "character_dossier"
             ? await resolveProfileForConsumers(
@@ -782,6 +815,7 @@ async function loadDocuments(
           home,
           effectiveProfile: inherited?.profile,
           inheritanceLines: inherited ? inheritanceExportLines(inherited.resolution) : [],
+          narrativeSlice2: options.narrativeSlice2 === true,
         });
         docs.push({
           recordId: recordRow.id,
@@ -819,6 +853,7 @@ async function loadDocuments(
             edges,
             bookIds,
             home,
+            narrativeSlice2: options.narrativeSlice2 === true,
             ...(recordRow.type === "character_dossier"
               ? await (async () => {
                   const inherited = await resolveProfileForConsumers(
@@ -857,6 +892,45 @@ async function loadDocuments(
     });
   }
   return docs;
+}
+
+async function collectAssistOmittedPhrases(
+  db: Db,
+  projectId: string,
+  input: {
+    documents: ContextDocument[];
+    mode: "drafting" | "editorial" | "planning";
+    focusRecordId?: string | null;
+  },
+): Promise<string[]> {
+  const focus = await loadFocusManuscript(db, projectId, input.focusRecordId);
+  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
+  const phrases: string[] = [];
+  for (const doc of input.documents) {
+    if (doc.type !== "character_dossier") continue;
+    const available = await resolveAvailableReference(db, projectId, doc.recordId);
+    if (!available) continue;
+    const raw = await db.record.findFirst({ where: { id: available.record.id, trashedAt: null } });
+    if (!raw) continue;
+    const inherited = await resolveProfileForConsumers(
+      db,
+      projectId,
+      raw.id,
+      readCharacterDevelopment(parseJsonObject(raw.fields)).profile,
+      raw.title,
+      raw.protected,
+    );
+    phrases.push(
+      ...collectOmittedCharacterPhrases({
+        profile: inherited.profile,
+        body: raw.body,
+        point,
+        edges,
+        mode: input.mode,
+      }),
+    );
+  }
+  return [...new Set(phrases)];
 }
 
 async function loadPriorMessages(db: Db, conversationId: string, ids: string[], before?: Date): Promise<PriorMessage[]> {
@@ -1043,12 +1117,15 @@ export async function prepareTurn(db: Db, runtime: AssistantRuntime, input: Turn
     input.kind === "retry"
       ? (refs.find((r) => r.kind === "manuscript" || r.kind === "passage")?.recordId ?? null)
       : null;
-  const characterMode =
+  const characterMode: WritingContextMode =
     writeHandoff != null ? "drafting" : mode === "proposal" ? "editorial" : retrievalScope === "chapter" ? "drafting" : "editorial";
+  const focusRecordId =
+    writeHandoff?.recordId ?? (input.kind === "ask" ? (input.selection.manuscript?.recordId ?? null) : retryFocusId);
   const documents = await loadDocuments(db, input.projectId, refs, input.kind === "ask", {
     mode: characterMode,
-    focusRecordId: writeHandoff?.recordId ?? (input.kind === "ask" ? input.selection.manuscript?.recordId : retryFocusId),
+    focusRecordId,
     allowFuturePlans: false,
+    narrativeSlice2: true,
   });
   const sourceNotes: RetrievalMeta["sources"] = documents.map((d) => ({
     recordId: d.recordId,
@@ -1107,8 +1184,46 @@ export async function prepareTurn(db: Db, runtime: AssistantRuntime, input: Turn
     }
   }
 
-  const prior = await loadPriorMessages(db, conv.id, includeIds, existingUserMessage?.createdAt);
-  const conversationSummary = conv.summary?.trim() ? conv.summary : "";
+  const loadedPrior = await loadPriorMessages(db, conv.id, includeIds, existingUserMessage?.createdAt);
+  const omittedPhrases = (
+    await collectAssistOmittedPhrases(db, input.projectId, {
+      documents,
+      mode: characterMode,
+      focusRecordId,
+    })
+  ).filter((phrase) => !documents.some((doc) => doc.text.normalize("NFC").includes(phrase)));
+  const conversationFilter = {
+    mode: characterMode,
+    unrestrictedView: characterMode === ("planning" as WritingContextMode),
+    allowedTexts: documents.map((doc) => doc.text),
+    omittedPhrases,
+  };
+  const priorFilter = refilterPriorMessages(loadedPrior, conversationFilter);
+  const prior = priorFilter.kept;
+  const rawSummary = conv.summary?.trim() ? conv.summary : "";
+  const conversationSummary = refilterConversationSummary(rawSummary, conversationFilter);
+  const unsafePrior = prior.some((message) => !conversationHistoryTextIsSafe(message.content, conversationFilter));
+  const unsafeSummary = Boolean(conversationSummary) && !conversationHistoryTextIsSafe(conversationSummary, conversationFilter);
+  if (unsafePrior || unsafeSummary) {
+    throw new AssistantError(
+      "INVALID_REQUEST",
+      "Earlier conversation could not be re-filtered into a safe context for this story point and mode.",
+    );
+  }
+  if (includeIds.length && loadedPrior.length > 0 && prior.length === 0 && documents.length === 0 && !question.trim()) {
+    throw new AssistantError(
+      "INVALID_REQUEST",
+      "Earlier conversation could not be re-filtered into a safe context for this story point and mode.",
+    );
+  }
+  for (const doc of documents) {
+    if (doc.type === "character_dossier" && textContainsOmittedPhrase(doc.text, omittedPhrases)) {
+      throw new AssistantError(
+        "INVALID_REQUEST",
+        "A selected character dossier could not be filtered into a safe context for this story point and mode.",
+      );
+    }
+  }
   const focusForScope =
     writeHandoff?.recordId ??
     (input.kind === "ask" ? (input.selection.manuscript?.recordId ?? null) : null);
@@ -1156,9 +1271,6 @@ export async function prepareTurn(db: Db, runtime: AssistantRuntime, input: Turn
   retrievalMeta.unsavedProseIncluded = sourceNotes.some((s) => s.origin === "unsaved");
   retrievalMeta.sources = sourceNotes;
 
-  const focusRecordId =
-    writeHandoff?.recordId ??
-    (input.kind === "ask" ? (input.selection.manuscript?.recordId ?? null) : null);
   const draftId = writeHandoff?.draftId ?? null;
   const retrieval: RetrievalContextState | null = enableTools
     ? {

@@ -75,7 +75,7 @@ import {
   type WorldProfileDefinition,
   type WorldProfileFieldDef,
 } from "@/world/worldProfileRegistry";
-import { withSeriesBookOrderFallback } from "@/domain/characterWritingContext";
+import { profileWithoutSeriesBookOrderFallback, slice2NarrativeFilter } from "@/domain/characterWritingContext";
 import { imageNamesInText } from "@/images/imageFormat";
 
 export type WorldBibleExportMode = "full" | "point";
@@ -721,7 +721,7 @@ export async function buildWorldBibleExportModel(
           available.record.title,
           available.record.protected,
         );
-        const effective = withSeriesBookOrderFallback(inherited.profile, bookIds);
+        const effective = profileWithoutSeriesBookOrderFallback(inherited.profile);
         const slice = renderCharacterContextSlice({
           title: available.record.title,
           body: available.record.body,
@@ -732,10 +732,13 @@ export async function buildWorldBibleExportModel(
           edges,
           knowledgeHolders: worldPolicy.knowledgeHolders,
           includePlannedKnowledge: false,
+          narrativeFilter: slice2NarrativeFilter(worldPolicy.mode),
         });
         const inheritance = inheritanceExportLines(inherited.resolution);
         characterSlice = inheritance.length ? `${slice}\n\n## Inheritance\n${inheritance.join("\n")}` : slice;
-        if (mode === "point") body = "";
+        if (mode === "point" || worldPolicy.mode !== "planning") body = "";
+      } else if (worldPolicy.mode !== "planning") {
+        body = "";
       } else if (mode === "point") {
         body = filterBodyForPolicy(body, fields, mode);
       }

@@ -130,10 +130,10 @@ describe("assistant: context selection", () => {
     const sent = second.requests[0];
     expect(sent.model).toBe("test-model");
     expect(sent.maxOutputTokens).toBe(500);
-    expect(sent.input.map((m) => m.role)).toEqual(["assistant", "user"]);
-    expect(sent.input[0].content).toBe("First answer.");
-    const final = sent.input[1].content;
-    expect(final).toContain("Archivist. Thirty years old.");
+    expect(sent.input.map((m) => m.role)).toEqual(["user"]);
+    const final = sent.input[0].content;
+    expect(final).toContain("Unstructured dossier prose is omitted from this drafting or reader-safe context.");
+    expect(final).not.toContain("Archivist. Thirty years old.");
     expect(final).toContain("Mara Venn knew this");
     expect(final).not.toContain("The ledger had been dry");
     expect(final).not.toContain("Salt Guild");
@@ -143,7 +143,7 @@ describe("assistant: context selection", () => {
     const view = await getConversationView(t.db, IDS.project, conv.id, runtime.limits);
     const answer = view.messages.find((m) => m.id === turn2.assistantMessageId)!;
     expect(answer.content).toBe("Second answer.");
-    expect(answer.includedMessageIds).toEqual([turn1.assistantMessageId]);
+    expect(answer.includedMessageIds).toEqual([]);
     expect(answer.totalTokens).toBe(120);
     expect(answer.usageEstimated).toBe(false);
     expect(answer.contextItems.map((c) => [c.recordId, c.kind, c.revisionNumber, c.passageStart, c.passageEnd])).toEqual([
@@ -153,6 +153,25 @@ describe("assistant: context selection", () => {
     expect(answer.basedOnOlderVersions).toBe(false);
 
     expect(await snapshotState(t.db)).toEqual(before);
+  });
+
+  it("omits a paraphrased earlier user message that is not supported by the current allowed context", async () => {
+    const conv = await createConversation(t.db, IDS.project);
+    const first = scripted(answers("First answer."));
+    const turn1 = await prepareTurn(t.db, runtime, ask(conv.id, "Those account books were faked later in the series."));
+    await runTurn(t.db, first.provider, turn1, new AbortController().signal);
+
+    const turn2 = await prepareTurn(
+      t.db,
+      runtime,
+      ask(conv.id, "What does the current passage show?", {
+        references: [{ recordId: IDS.dossier, revision: 1 }],
+        manuscript: { recordId: IDS.chapter, revision: 1 },
+        includeMessageIds: [turn1.userMessageId],
+      }),
+    );
+    expect(turn2.request.input.map((m) => m.role)).toEqual(["user"]);
+    expect(turn2.request.input.some((message) => message.content.includes("faked later"))).toBe(false);
   });
 
   it("refuses a selection that changed after it was made", async () => {
@@ -337,7 +356,11 @@ describe("assistant: cancellation, failures and retry", () => {
     await runTurn(t.db, again.provider, retry, new AbortController().signal);
 
     expect(retry.userMessageId).toBe(turn.userMessageId);
-    expect(again.requests[0].input.at(-1)!.content).toContain("Archivist. Thirty years old.");
+    expect(again.requests[0].input.at(-1)!.content).toContain(
+      "Unstructured dossier prose is omitted from this drafting or reader-safe context.",
+    );
+    expect(again.requests[0].input.at(-1)!.content).not.toContain("Archivist. Thirty years old.");
+    expect(again.requests[0].input.at(-1)!.content).not.toContain("Archivist. Revised.");
     const view = await getConversationView(t.db, IDS.project, conv.id, runtime.limits);
     expect(view.messages.filter((m) => m.role === "user")).toHaveLength(1);
     const retried = view.messages.find((m) => m.id === retry.assistantMessageId)!;

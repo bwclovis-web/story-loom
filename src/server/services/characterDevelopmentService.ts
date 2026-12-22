@@ -639,12 +639,16 @@ export function characterReferenceContextText(input: {
   slice?: "dialogue" | "continuity" | "spoiler";
 }): string {
   const read = readCharacterDevelopment(input.fields);
-  if (developmentIsEmpty(read.profile)) return input.body;
+  if (developmentIsEmpty(read.profile)) {
+    return `# ${input.title}\n\nUnstructured dossier prose is omitted from this drafting or reader-safe context.`;
+  }
+  const slice = input.slice ?? "continuity";
   return renderCharacterContextSlice({
     title: input.title,
     body: input.body,
     profile: read.profile,
-    slice: input.slice ?? "continuity",
+    slice,
+    narrativeFilter: { mode: slice === "spoiler" ? "planning" : slice === "dialogue" ? "drafting" : "editorial" },
   });
 }
 

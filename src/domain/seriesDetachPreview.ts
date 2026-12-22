@@ -164,9 +164,9 @@ export const SERIES_DETACH_FUTURE_CHOICES: SeriesDetachFutureChoice[] = [
   },
   {
     id: "move_to_book",
-    available: false,
+    available: true,
     explanation:
-      "Move-to-book stays unavailable in this candidate. Identity-preserving ownership transfer cannot keep historical Source provenance and a restorable version 2 backup without rewriting Source.projectId.",
+      "A reviewed ownership transfer can relocate a live World reference to another live book in this workspace. Keep ownership in the current home is the default. Transfer keeps the record identity and historical Source provenance, and refuses when a preserved dependent would make a portable backup unrestorable.",
   },
   {
     id: "leave_shared",

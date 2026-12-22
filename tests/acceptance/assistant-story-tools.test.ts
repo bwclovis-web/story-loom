@@ -151,7 +151,8 @@ describe("assistant story timeline tools", () => {
     expect(turn.request.tools?.map((tool) => tool.name)).toEqual(
       expect.arrayContaining(["events_at_place", "event_reveals", "events_before_scene", "chapter_event_sequence"]),
     );
-    expect(turn.request.input.some((message) => message.content.includes("Remember the quay argument."))).toBe(true);
+    expect(turn.request.input.some((message) => message.content.includes("What happened at the Salt Guild"))).toBe(true);
+    expect(turn.request.input.some((message) => message.content.includes("Remember the quay argument."))).toBe(false);
     const proposalConversation = await createConversation(t.db, IDS.project);
     const proposal = await prepareTurn(t.db, { configured: true, model: "test-model", limits }, {
       kind: "ask",

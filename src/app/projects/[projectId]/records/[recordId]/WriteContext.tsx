@@ -1115,7 +1115,7 @@ function References({
 
   const open = async (id: string, sectionId?: string | null) => {
     setPreviewing(id);
-    const result = await previewReferenceAction(projectId, id);
+    const result = await previewReferenceAction(projectId, id, { focusRecordId: recordId, mode: "drafting" });
     setPreviewing(null);
     setPreview(result);
     setJumpSectionId(sectionId ?? null);

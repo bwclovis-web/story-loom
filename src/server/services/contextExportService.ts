@@ -211,8 +211,13 @@ export async function exportContextBundle(
     });
   }
 
+  const exportMode: WritingContextMode = selection.allowFuturePlans
+    ? "planning"
+    : (selection.characterMode ?? "editorial");
+  const hasDossiers = records.some((record) => record.type === "character_dossier");
   const needsNarrativePoint =
     selection.redactCharacterSpoilers ||
+    (hasDossiers && exportMode !== "planning") ||
     records.some(
       (record) =>
         isWorldProfileRecordType(record.type) &&
@@ -229,11 +234,9 @@ export async function exportContextBundle(
       narrativeIndex: index,
     }));
 
-    if (selection.redactCharacterSpoilers) {
-      const mode: WritingContextMode = selection.allowFuturePlans
-        ? "planning"
-        : (selection.characterMode ?? "editorial");
-      const policy = writingContextPolicy(mode, selection.allowFuturePlans === true);
+    const redactDossierFields = selection.redactCharacterSpoilers === true || exportMode !== "planning";
+    if (redactDossierFields) {
+      const policy = writingContextPolicy(exportMode, selection.allowFuturePlans === true);
       for (const record of records) {
         if (record.type === "character_dossier") {
           record.fields = redactCharacterFieldsForExport(record.fields, policy, { point, edges });
@@ -296,6 +299,21 @@ export async function exportContextBundle(
       knowledgeCount: ctx.meta.knowledgeCount,
       stateConflicts: ctx.meta.stateConflicts,
     }));
+    const exportMode = selection.allowFuturePlans ? "planning" : (selection.characterMode ?? "editorial");
+    if (exportMode !== "planning") {
+      const byId = new Map(assembled.contexts.map((ctx) => [ctx.recordId, ctx.text]));
+      for (const record of records) {
+        if (record.type !== "character_dossier") continue;
+        record.body = byId.get(record.id) ?? "";
+      }
+    }
+  } else if (dossierIds.length) {
+    const exportMode = selection.allowFuturePlans ? "planning" : (selection.characterMode ?? "editorial");
+    if (exportMode !== "planning") {
+      for (const record of records) {
+        if (record.type === "character_dossier") record.body = "";
+      }
+    }
   }
 
   return {

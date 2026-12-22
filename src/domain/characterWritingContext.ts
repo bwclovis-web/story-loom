@@ -1,7 +1,9 @@
 import {
+  BOOK_PLAN_TEXT_KEYS,
   CHARACTER_DEVELOPMENT_KEY,
   CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE,
   CharacterDevelopmentPreserveError,
+  SERIES_PLAN_TEXT_KEYS,
   emptyBookState,
   emptyLivedExperience,
   forgottenArcs,
@@ -9,9 +11,11 @@ import {
   readCharacterDevelopment,
   resolveCharacterState,
   resolveKnowledgeAtPoint,
+  slice2UnrestrictedView,
   unsupportedCharacterDevelopmentVersion,
   withCharacterDevelopment,
   type CharacterDevelopment,
+  type CharacterSliceNarrativeFilter,
   type ContextSlice,
   type KnowledgeHolder,
   type KnowledgeItem,
@@ -289,6 +293,8 @@ export function summarizeKnowledgeOmissions(
 /**
  * Fallback narrative book order for series dossiers whose bookStates do not set
  * narrativeIndex explicitly. Never overrides author-chosen narrativeIndex values.
+ * Proofreading and selection writing-assist still call this in this slice.
+ * Assist, Write context, export, analysis, and connected-reference previews do not.
  */
 export function withSeriesBookOrderFallback(
   profile: CharacterDevelopment,
@@ -302,6 +308,196 @@ export function withSeriesBookOrderFallback(
     narrativeIndex: index,
   }));
   return { ...profile, bookStates };
+}
+
+/** Slice 2: sibling list order is not narrative book order when narrativeIndex is unset. */
+export function profileWithoutSeriesBookOrderFallback(profile: CharacterDevelopment): CharacterDevelopment {
+  return profile;
+}
+
+export function slice2NarrativeFilter(
+  mode: WritingContextMode,
+  unrestrictedView = false,
+): CharacterSliceNarrativeFilter {
+  return { mode, unrestrictedView: unrestrictedView || mode === "planning" };
+}
+
+function pushOmittedPhrase(phrases: string[], text: string) {
+  const trimmed = text.normalize("NFC").trim();
+  if (trimmed.length >= 12) phrases.push(trimmed);
+}
+
+/**
+ * Phrases that the current story point and mode must not retransmit.
+ * Used to re-filter selected conversation history and summaries.
+ */
+export function collectOmittedCharacterPhrases(input: {
+  profile: CharacterDevelopment;
+  body: string;
+  point: NarrativePoint;
+  edges?: readonly OrderEdge[];
+  mode: WritingContextMode;
+  unrestrictedView?: boolean;
+}): string[] {
+  const filter = slice2NarrativeFilter(input.mode, input.unrestrictedView === true);
+  const unrestricted = slice2UnrestrictedView(filter);
+  const policy = writingContextPolicy(input.mode);
+  const phrases: string[] = [];
+  if (!unrestricted) {
+    for (const part of input.body.split(/\n{2,}/)) pushOmittedPhrase(phrases, part);
+    for (const key of SERIES_PLAN_TEXT_KEYS) pushOmittedPhrase(phrases, input.profile.seriesPlan[key]);
+    for (const book of input.profile.bookStates) {
+      if (book.projectId && input.point.bookProjectId && book.projectId === input.point.bookProjectId) continue;
+      for (const key of BOOK_PLAN_TEXT_KEYS) pushOmittedPhrase(phrases, book[key]);
+    }
+  }
+  const atPoint = resolveKnowledgeAtPoint(input.profile, input.point, input.edges ?? []);
+  const planned = policy.includePlanned
+    ? input.profile.knowledge.filter((item) => item.approval === "approved" && item.planned)
+    : [];
+  const allowed = new Set(
+    filterKnowledgeForWriting([...atPoint, ...planned], policy).map((item) => item.id),
+  );
+  for (const item of input.profile.knowledge) {
+    if (!allowed.has(item.id)) pushOmittedPhrase(phrases, item.statement);
+  }
+  return [...new Set(phrases)];
+}
+
+export function textContainsOmittedPhrase(text: string, phrases: readonly string[]): boolean {
+  if (!phrases.length || !text) return false;
+  const hay = text.normalize("NFC");
+  return phrases.some((phrase) => hay.includes(phrase));
+}
+
+export interface ConversationNarrativeRefilter {
+  mode: WritingContextMode;
+  unrestrictedView?: boolean;
+  /** Currently allowed Assist documents for this story point and mode. */
+  allowedTexts: readonly string[];
+  omittedPhrases?: readonly string[];
+}
+
+function normalizeConversationText(text: string): string {
+  return text.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-US");
+}
+
+function conversationChunks(text: string): string[] {
+  return text
+    .normalize("NFC")
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function allowedConversationUnits(allowedTexts: readonly string[]): Set<string> {
+  const units = new Set<string>();
+  for (const text of allowedTexts) {
+    const whole = normalizeConversationText(text);
+    if (whole) units.add(whole);
+    for (const paragraph of text.split(/\n{2,}/)) {
+      const normalized = normalizeConversationText(paragraph);
+      if (normalized) units.add(normalized);
+    }
+    for (const chunk of conversationChunks(text)) {
+      const normalized = normalizeConversationText(chunk);
+      if (normalized) units.add(normalized);
+    }
+  }
+  return units;
+}
+
+function conversationUnitSupported(text: string, units: ReadonlySet<string>): boolean {
+  const needle = normalizeConversationText(text);
+  return Boolean(needle) && units.has(needle);
+}
+
+/**
+ * Rebuild a remainder that is supported by the currently allowed context.
+ * A kept unit must match a complete allowed document, paragraph, or sentence.
+ * Unbounded substring fragments are not treated as support.
+ */
+export function conversationSafeRemainder(
+  text: string,
+  allowedTexts: readonly string[],
+  omittedPhrases: readonly string[] = [],
+): string {
+  const original = text.normalize("NFC").trim();
+  if (!original) return "";
+  const units = allowedConversationUnits(allowedTexts);
+  if (conversationUnitSupported(original, units) && !textContainsOmittedPhrase(original, omittedPhrases)) {
+    return original;
+  }
+  const kept = conversationChunks(original).filter((chunk) => {
+    if (textContainsOmittedPhrase(chunk, omittedPhrases)) return false;
+    return conversationUnitSupported(chunk, units);
+  });
+  return kept.join(" ");
+}
+
+function isOmittedPhraseList(
+  phrasesOrInput: readonly string[] | ConversationNarrativeRefilter,
+): phrasesOrInput is readonly string[] {
+  return Array.isArray(phrasesOrInput);
+}
+
+function conversationFilterActive(input: ConversationNarrativeRefilter): boolean {
+  return input.unrestrictedView !== true && input.mode !== "planning";
+}
+
+/** True when drafting/editorial history text is fully supported by the current allowed context. */
+export function conversationHistoryTextIsSafe(text: string, input: ConversationNarrativeRefilter): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  const omittedPhrases = input.omittedPhrases ?? [];
+  if (!conversationFilterActive(input)) {
+    return !textContainsOmittedPhrase(trimmed, omittedPhrases);
+  }
+  if (textContainsOmittedPhrase(trimmed, omittedPhrases)) return false;
+  const units = allowedConversationUnits(input.allowedTexts);
+  if (conversationUnitSupported(trimmed, units)) return true;
+  const chunks = conversationChunks(trimmed);
+  return chunks.length > 0 && chunks.every((chunk) => conversationUnitSupported(chunk, units));
+}
+
+/**
+ * Re-evaluate selected conversation history against the current story point and mode.
+ * Earlier user messages, assistant answers, and summaries are kept only when a
+ * remainder can be rebuilt from the currently allowed context. Phrase absence
+ * alone does not keep a prior message.
+ */
+export function refilterPriorMessages<T extends { content: string; role?: "user" | "assistant" }>(
+  messages: readonly T[],
+  phrasesOrInput: readonly string[] | ConversationNarrativeRefilter,
+): { kept: T[]; omittedCount: number } {
+  const input: ConversationNarrativeRefilter = isOmittedPhraseList(phrasesOrInput)
+    ? { mode: "editorial", allowedTexts: [], omittedPhrases: phrasesOrInput }
+    : phrasesOrInput;
+  if (!conversationFilterActive(input) && !(input.omittedPhrases?.length)) {
+    return { kept: [...messages], omittedCount: 0 };
+  }
+  const omittedPhrases = input.omittedPhrases ?? [];
+  const kept: T[] = [];
+  for (const message of messages) {
+    if (!conversationFilterActive(input)) {
+      if (!textContainsOmittedPhrase(message.content, omittedPhrases)) kept.push(message);
+      continue;
+    }
+    const remainder = conversationSafeRemainder(message.content, input.allowedTexts, omittedPhrases);
+    if (!remainder) continue;
+    kept.push(remainder === message.content ? message : { ...message, content: remainder });
+  }
+  return { kept, omittedCount: messages.length - kept.length };
+}
+
+/** Re-filter a conversation summary the same way as earlier user messages and assistant answers. */
+export function refilterConversationSummary(summary: string, input: ConversationNarrativeRefilter): string {
+  const trimmed = summary.trim();
+  if (!trimmed) return "";
+  if (!conversationFilterActive(input)) {
+    return textContainsOmittedPhrase(trimmed, input.omittedPhrases ?? []) ? "" : trimmed;
+  }
+  return conversationSafeRemainder(trimmed, input.allowedTexts, input.omittedPhrases ?? []);
 }
 
 /**
@@ -332,6 +528,7 @@ export function redactCharacterFieldsForExport(
   const filteredArcs = policy.includePlanned
     ? read.profile.arcs
     : read.profile.arcs.filter((arc) => arc.approval === "approved");
+  const omitLaterSeriesPlan = policy.mode !== "planning" && !policy.includePlanned;
   const redacted: CharacterDevelopment = {
     ...read.profile,
     livedExperience: emptyLivedExperience(),
@@ -340,6 +537,26 @@ export function redactCharacterFieldsForExport(
     arcs: filteredArcs,
     reviewNotes: [],
     migrationHold: [],
+    bookStates: omitLaterSeriesPlan
+      ? read.profile.bookStates.map((book) => {
+          if (point?.bookProjectId && book.projectId === point.bookProjectId) return book;
+          const next = { ...book };
+          for (const key of BOOK_PLAN_TEXT_KEYS) next[key] = "";
+          return next;
+        })
+      : read.profile.bookStates,
+    seriesPlan: omitLaterSeriesPlan
+      ? {
+          ...read.profile.seriesPlan,
+          overallArc: "",
+          initialEmotionalState: "",
+          longTermGoals: "",
+          persistentInternalConflict: "",
+          majorTransformations: "",
+          intendedFinalState: "",
+          unresolvedThreads: "",
+        }
+      : read.profile.seriesPlan,
   };
   return withCharacterDevelopment(copy, redacted);
 }

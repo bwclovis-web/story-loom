@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { IssueList } from "@/components/IssueList";
 import { Button } from "@/components/ui/Atoms/Button";
 import { Checkbox } from "@/components/ui/Atoms/Checkbox";
+import { Banner } from "@/components/ui/Banner";
 import { TextField } from "@/components/ui/TextField";
 import { submitWithoutReset } from "@/components/submitWithoutReset";
 import type { WorldCalendarView } from "@/server/services/worldCalendarService";
@@ -16,6 +17,7 @@ import {
   type IntercalaryLeapMode,
 } from "@/world/calendarDate";
 import { saveWorldCalendarAction, type CalendarFormResult } from "./actions";
+import { confirmClearInvalidAfterPreview } from "./calendarSaveConfirm";
 
 const MAX_MONTHS = 24;
 const MAX_ERAS = 32;
@@ -23,11 +25,12 @@ const MAX_WEEKDAYS = 31;
 const MAX_INTERCALARIES = 24;
 const MAX_FESTIVALS = 32;
 
-type MonthDraft = { key: string; name: string; days: string };
-type EraDraft = { key: string; name: string; shortLabel: string; offset: string; countsDown: boolean };
+type MonthDraft = { key: string; id?: string; name: string; days: string };
+type EraDraft = { key: string; id?: string; name: string; shortLabel: string; offset: string; countsDown: boolean };
 type WeekdayDraft = { key: string; name: string };
 type IntercalaryDraft = {
   key: string;
+  id?: string;
   name: string;
   days: string;
   afterMonthPosition: string;
@@ -43,22 +46,24 @@ type FestivalDraft = {
 };
 
 function startingMonths(calendar: WorldCalendarView | null): MonthDraft[] {
-  const months = calendar?.months.length
-    ? calendar.months
-    : [
-        { id: "starter-1", name: "Frost", daysInMonth: 30 },
-        { id: "starter-2", name: "Bloom", daysInMonth: 30 },
-      ];
-  return months.map((month) => ({
-    key: month.id,
-    name: month.name,
-    days: String(month.daysInMonth),
-  }));
+  if (calendar?.months.length) {
+    return calendar.months.map((month) => ({
+      key: month.id,
+      id: month.id,
+      name: month.name,
+      days: String(month.daysInMonth),
+    }));
+  }
+  return [
+    { key: "starter-1", name: "Frost", days: "30" },
+    { key: "starter-2", name: "Bloom", days: "30" },
+  ];
 }
 
 function startingEras(calendar: WorldCalendarView | null): EraDraft[] {
   return (calendar?.eras ?? []).map((era) => ({
     key: era.id,
+    id: era.id,
     name: era.name,
     shortLabel: era.shortLabel,
     offset: String(era.yearOffset),
@@ -73,6 +78,7 @@ function startingWeekdays(calendar: WorldCalendarView | null): WeekdayDraft[] {
 function startingIntercalaries(calendar: WorldCalendarView | null): IntercalaryDraft[] {
   return (calendar?.intercalaries ?? []).map((period) => ({
     key: period.id,
+    id: period.id,
     name: period.name,
     days: String(period.days),
     afterMonthPosition: String(period.afterMonthPosition),
@@ -96,6 +102,7 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
     saveWorldCalendarAction.bind(null, projectId),
     { ok: true },
   );
+  const [savedCalendar, setSavedCalendar] = useState(calendar);
   const [months, setMonths] = useState<MonthDraft[]>(() => startingMonths(calendar));
   const [eras, setEras] = useState<EraDraft[]>(() => startingEras(calendar));
   const [weekdays, setWeekdays] = useState<WeekdayDraft[]>(() => startingWeekdays(calendar));
@@ -108,6 +115,24 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
   );
   const [leapOffset, setLeapOffset] = useState(String(calendar?.leapOffset ?? 0));
   const [weekStartOffset, setWeekStartOffset] = useState(String(calendar?.weekStartOffset ?? 0));
+  const [confirmClearInvalid, setConfirmClearInvalid] = useState(false);
+  const [previewToken, setPreviewToken] = useState<string | null>(null);
+  const nextPreviewToken = state.ok && state.preview ? state.preview.previewToken : null;
+  useEffect(() => {
+    setConfirmClearInvalid((confirmed) =>
+      confirmClearInvalidAfterPreview(previewToken, nextPreviewToken, confirmed),
+    );
+    setPreviewToken(nextPreviewToken);
+  }, [nextPreviewToken, previewToken]);
+  useEffect(() => {
+    if (!state.ok || !state.saved || !state.calendar) return;
+    setSavedCalendar(state.calendar);
+    setMonths(startingMonths(state.calendar));
+    setEras(startingEras(state.calendar));
+    setWeekdays(startingWeekdays(state.calendar));
+    setIntercalaries(startingIntercalaries(state.calendar));
+    setFestivals(startingFestivals(state.calendar));
+  }, [state]);
 
   const summary = useMemo(() => {
     const previewMonths = months
@@ -163,7 +188,7 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
 
   return (
     <form onSubmit={submitWithoutReset(save)} className="stack panel">
-      <input type="hidden" name="expectedRevision" value={calendar?.revision ?? 0} />
+      <input type="hidden" name="expectedRevision" value={savedCalendar?.revision ?? 0} />
       <input type="hidden" name="monthCount" value={months.length} />
       <input type="hidden" name="eraCount" value={eras.length} />
       <input type="hidden" name="weekdayCount" value={weekdays.length} />
@@ -175,6 +200,7 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
         <h3 style={{ marginBottom: 0 }}>{WORLD.worldCalendarMonths}</h3>
         {months.map((month, index) => (
           <div key={month.key} className="row calendar-fields">
+            {month.id ? <input type="hidden" name={`monthId${index}`} value={month.id} /> : null}
             <TextField
               name={`monthName${index}`}
               label={WORLD.worldCalendarMonthName}
@@ -329,6 +355,7 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
         <p className="small muted">{WORLD.worldCalendarIntercalariesHint}</p>
         {intercalaries.map((period, index) => (
           <div key={period.key} className="stack calendar-intercalary">
+            {period.id ? <input type="hidden" name={`intercalaryId${index}`} value={period.id} /> : null}
             <div className="row calendar-fields">
               <TextField
                 name={`intercalaryName${index}`}
@@ -521,6 +548,7 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
         {eras.length ? null : <p className="small muted">{WORLD.structuredDateOptional}</p>}
         {eras.map((era, index) => (
           <div key={era.key} className="stack">
+            {era.id ? <input type="hidden" name={`eraId${index}`} value={era.id} /> : null}
             <div className="row calendar-fields">
               <TextField
                 name={`eraName${index}`}
@@ -597,8 +625,46 @@ export function WorldCalendarForm({ projectId, calendar }: { projectId: string; 
       ) : null}
 
       <IssueList issues={state.ok ? [] : state.issues} />
-      <Button type="submit" disabled={pending}>
-        {WORLD.worldCalendarSave}
+      {state.ok && state.preview ? (
+        <section className="stack">
+          <h3 style={{ marginBottom: 0 }}>{WORLD.worldCalendarPreviewHeading}</h3>
+          <Banner tone="info">
+            {state.preview.keptCount
+              ? WORLD.worldCalendarPreviewKept(state.preview.keptCount)
+              : WORLD.worldCalendarPreviewNoneKept}{" "}
+            {state.preview.invalidDates.length
+              ? WORLD.worldCalendarPreviewInvalid(state.preview.invalidDates.length)
+              : WORLD.worldCalendarPreviewNoInvalid}
+          </Banner>
+          {state.preview.invalidDates.length ? (
+            <ul>
+              {state.preview.invalidDates.map((row) => (
+                <li key={row.eventId}>{WORLD.worldCalendarPreviewEvent(row.title)}</li>
+              ))}
+            </ul>
+          ) : null}
+          <input type="hidden" name="previewToken" value={state.preview.previewToken} />
+          {state.preview.invalidDates.length ? (
+            <Checkbox
+              name="confirmClearInvalidDates"
+              value="1"
+              checked={confirmClearInvalid}
+              onChange={(event) => setConfirmClearInvalid(event.target.checked)}
+              label={WORLD.worldCalendarConfirmClearInvalid}
+            />
+          ) : null}
+          <Button
+            type="submit"
+            name="intent"
+            value="save"
+            disabled={pending || (state.preview.invalidDates.length > 0 && !confirmClearInvalid)}
+          >
+            {WORLD.worldCalendarConfirmSave}
+          </Button>
+        </section>
+      ) : null}
+      <Button type="submit" name="intent" value="preview" disabled={pending}>
+        {WORLD.worldCalendarPreviewSave}
       </Button>
     </form>
   );

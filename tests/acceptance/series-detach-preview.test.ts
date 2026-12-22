@@ -115,7 +115,7 @@ describe("series detach preview WP7c", () => {
             item.hypotheticalAvailable === false,
         ),
       ).toBe(true);
-      expect(firstPreview.preview.futureChoices.find((choice) => choice.id === "move_to_book")?.available).toBe(false);
+      expect(firstPreview.preview.futureChoices.find((choice) => choice.id === "move_to_book")?.available).toBe(true);
       expect(firstPreview.preview.futureChoices.find((choice) => choice.id === "leave_shared")?.available).toBe(false);
       expect(await fingerprint(source.db)).toBe(before);
     } finally {

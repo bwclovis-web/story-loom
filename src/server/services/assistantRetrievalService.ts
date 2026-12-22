@@ -4,7 +4,7 @@ import {
   renderCharacterContextSlice,
   type NarrativePoint,
 } from "@/domain/characterDevelopment";
-import { withSeriesBookOrderFallback } from "@/domain/characterWritingContext";
+import { profileWithoutSeriesBookOrderFallback, slice2NarrativeFilter } from "@/domain/characterWritingContext";
 import { parseJsonObject, type JsonObject } from "@/domain/json";
 import { isWorldProfileRecordType } from "@/domain/worldProfile";
 import { contentClassOf, isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
@@ -78,7 +78,7 @@ function referenceText(
       if (!developmentIsEmpty(read.profile)) {
         const drafting = opts?.scope === "chapter";
         const source = opts?.effectiveProfile ?? read.profile;
-        const profile = opts?.bookIds?.length ? withSeriesBookOrderFallback(source, opts.bookIds) : source;
+        const profile = profileWithoutSeriesBookOrderFallback(source);
         const slice = renderCharacterContextSlice({
           title,
           body,
@@ -89,6 +89,7 @@ function referenceText(
           edges: opts?.edges,
           knowledgeHolders: drafting ? ["character", "both"] : ["character", "reader", "both"],
           includePlannedKnowledge: false,
+          narrativeFilter: slice2NarrativeFilter(drafting ? "drafting" : "editorial"),
         });
         return opts?.inheritanceLines?.length ? `${slice}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : slice;
       }
@@ -107,8 +108,14 @@ function referenceText(
       home: opts?.home,
     });
     if (world) return world.text;
+    if (recordType === "character_dossier") {
+      return `# ${title}\n\nUnstructured dossier prose is omitted from this drafting or reader-safe context.`;
+    }
     return Object.keys(fields).length ? `${body}\n\nStructured fields (JSON): ${JSON.stringify(fields)}` : body;
   } catch {
+    if (recordType === "character_dossier") {
+      return `# ${title}\n\nUnstructured dossier prose is omitted from this drafting or reader-safe context.`;
+    }
     return body;
   }
 }
@@ -485,6 +492,19 @@ async function readPassageTool(db: DbOrTx, ctx: RetrievalContext, args: Record<s
         home: available?.home ?? null,
       });
       kind = "reference";
+    } else if (record.type === "character_dossier") {
+      text = referenceText(record.title, record.body, record.fields, record.type, {
+        scope: ctx.scope,
+        projectId: ctx.projectId,
+        recordId: record.id,
+        point,
+        edges,
+        bookIds,
+        home: available?.home ?? null,
+        effectiveProfile: inherited?.profile,
+        inheritanceLines: inherited ? inheritanceExportLines(inherited.resolution) : [],
+      });
+      kind = "reference";
     } else {
       text = record.body.slice(match.start, match.end);
       kind = "section";
@@ -509,6 +529,19 @@ async function readPassageTool(db: DbOrTx, ctx: RetrievalContext, args: Record<s
         edges,
         bookIds,
         home: available?.home ?? null,
+      });
+      kind = "reference";
+    } else if (record.type === "character_dossier") {
+      text = referenceText(record.title, record.body, record.fields, record.type, {
+        scope: ctx.scope,
+        projectId: ctx.projectId,
+        recordId: record.id,
+        point,
+        edges,
+        bookIds,
+        home: available?.home ?? null,
+        effectiveProfile: inherited?.profile,
+        inheritanceLines: inherited ? inheritanceExportLines(inherited.resolution) : [],
       });
       kind = "reference";
     } else {
