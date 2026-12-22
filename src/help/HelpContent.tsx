@@ -2422,7 +2422,14 @@ export function HelpContent() {
             optional section groups. Removing a structure clears stage links only; story ideas and manuscript records
             stay. Existing plans keep their current default view; new structure-based plans open on{" "}
             <L>{WEAVE.surfaceBeatSheet}</L>. The same plan also offers <L>{WEAVE.surfaceStoryGrid}</L>,{" "}
-            <L>{WEAVE.surfaceChapterGrid}</L>, and <L>{WEAVE.surfaceFreeform}</L>. <L>{WEAVE.breakdownExport}</L> lists
+            <L>{WEAVE.surfaceChapterGrid}</L>, <L>{WEAVE.surfaceFreeform}</L>, and <L>{WEAVE.layoutOutline}</L>.{" "}
+            <L>{WEAVE.layoutOutline}</L> is a read-only hierarchy of the same beat identities already on Beat sheet, Story
+            grid, Chapter grid, and Freeform. It groups those beats by adopted structures, story threads, planning
+            moments, and manuscript placements already stored on the plan. Sections expand and collapse from the keyboard.
+            Opening a beat returns to the current plan view for that beat. Linked chapters and scenes open the existing
+            record pages. Outline does not create, edit, reorder, or delete beats, and switching to Outline does not
+            reorder the manuscript, series, or chronology. Outline stays in this session and is not saved as the plan
+            view. <L>{WEAVE.breakdownExport}</L> lists
             Stage, your description, linked chapters/scenes (or <L>{WEAVE.breakdownNotLinked}</L>), and notes — it never
             invents page numbers. Jessica Brody&apos;s chapter-breakdown PDF is a reference for that readable layout only,
             not sample fiction to import.

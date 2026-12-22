@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { IssueList } from "@/components/IssueList";
 import { Button } from "@/components/ui/Atoms/Button";
@@ -26,6 +26,7 @@ export function StoryGridView({
   planningRows,
   beats,
   structures,
+  initialBeatId = null,
 }: {
   projectId: string;
   gridId: string;
@@ -34,12 +35,21 @@ export function StoryGridView({
   planningRows: WeavePlanningRowView[];
   beats: WeaveBeatView[];
   structures: WeaveStructureView[];
+  initialBeatId?: string | null;
 }) {
   const router = useRouter();
   const [issues, setIssues] = useState<Issue[]>([]);
   const [showBadges, setShowBadges] = useState(true);
   const [trayOpen, setTrayOpen] = useState(true);
   const [pending, startTransition] = useTransition();
+  const [selectedBeatId, setSelectedBeatId] = useState<string | null>(initialBeatId);
+
+  useEffect(() => {
+    if (!initialBeatId) return;
+    setSelectedBeatId(initialBeatId);
+    const node = document.querySelector(`[data-beat-id="${CSS.escape(initialBeatId)}"]`);
+    if (node instanceof HTMLElement) node.scrollIntoView({ block: "nearest" });
+  }, [initialBeatId]);
 
   const badgesByBeat = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -213,7 +223,8 @@ export function StoryGridView({
                           {cellBeats.map((beat) => (
                             <article
                               key={beat.id}
-                              className="weave-story-grid-card"
+                              data-beat-id={beat.id}
+                              className={`weave-story-grid-card${selectedBeatId === beat.id ? " is-selected" : ""}`}
                               draggable
                               onDragStart={(event) => event.dataTransfer.setData("text/weave-beat", beat.id)}
                               tabIndex={0}
@@ -262,7 +273,8 @@ export function StoryGridView({
           {unassigned.map((beat) => (
             <li key={beat.id}>
               <article
-                className="weave-story-grid-card"
+                data-beat-id={beat.id}
+                className={`weave-story-grid-card${selectedBeatId === beat.id ? " is-selected" : ""}`}
                 draggable
                 onDragStart={(event) => event.dataTransfer.setData("text/weave-beat", beat.id)}
               >

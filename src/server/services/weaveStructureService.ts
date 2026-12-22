@@ -969,6 +969,35 @@ export async function setWeaveIdeaManuscriptPlacements(
   });
 }
 
+export async function listWeaveGridManuscriptPlacements(
+  db: Db,
+  projectId: string,
+  gridId: string,
+): Promise<Map<string, string[]>> {
+  await getWeaveGrid(db, projectId, gridId);
+  const beats = await db.weaveBeat.findMany({
+    where: { gridId, projectId },
+    select: { id: true, manuscriptRecordId: true },
+  });
+  const links = await db.weaveBeatManuscriptLink.findMany({
+    where: { projectId, beat: { gridId, projectId } },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+    select: { beatId: true, recordId: true },
+  });
+  const byBeat = new Map<string, string[]>();
+  for (const beat of beats) byBeat.set(beat.id, []);
+  for (const link of links) {
+    const list = byBeat.get(link.beatId) ?? [];
+    list.push(link.recordId);
+    byBeat.set(link.beatId, list);
+  }
+  for (const beat of beats) {
+    const list = byBeat.get(beat.id) ?? [];
+    if (!list.length && beat.manuscriptRecordId) byBeat.set(beat.id, [beat.manuscriptRecordId]);
+  }
+  return byBeat;
+}
+
 export async function listWeaveIdeaManuscriptPlacements(
   db: Db,
   projectId: string,

@@ -174,6 +174,7 @@ export function WeaveCanvas({
   continuityByRecord = {},
   hideLayoutToggle = false,
   showChapterEmptyState = false,
+  initialBeatId = null,
 }: {
   projectId: string;
   grid: WeaveGridView;
@@ -193,6 +194,7 @@ export function WeaveCanvas({
   hideLayoutToggle?: boolean;
   /** Chapter grid with no manuscript rows yet. */
   showChapterEmptyState?: boolean;
+  initialBeatId?: string | null;
 }) {
   const continuityMap = useMemo(() => new Map(Object.entries(continuityByRecord)), [continuityByRecord]);
   const siblingSeriesBeats = useMemo(
@@ -214,7 +216,9 @@ export function WeaveCanvas({
   });
   const [threads, setThreads] = useState<WeaveThreadView[]>(initial.threads);
   const [layoutMode, setLayoutMode] = useState<WeaveLayoutMode>(initial.layoutMode);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialBeatId && initial.beats.some((beat) => beat.id === initialBeatId) ? initialBeatId : null,
+  );
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
   const [linkKind, setLinkKind] = useState<WeaveLinkFilter["kind"]>("all");
   const [linkPov, setLinkPov] = useState("");

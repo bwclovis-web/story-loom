@@ -11,7 +11,9 @@ import { listContinuityLedger } from "@/server/services/continuityService";
 import { inspectCharacterWorldPlanning } from "@/server/services/characterWorldPlanningInspectionService";
 import { inspectWeavePlanProgress } from "@/server/services/weavePlanInspectionService";
 import { getWeaveGrid, listSeriesWeaveBeats } from "@/server/services/weaveService";
-import { getWeavePlanPlanning } from "@/server/services/weaveStructureService";
+import { isWeaveOutlineSurface } from "@/domain/weave";
+import { getWeavePlanPlanning, listWeaveGridManuscriptPlacements } from "@/server/services/weaveStructureService";
+import { buildWeaveOutlineView, type WeaveOutlineManuscriptLink } from "@/weave/outlineView";
 import { SHELL, WEAVE } from "@/ui/labels";
 import { buildManuscriptTree } from "@/ui/manuscriptTree";
 import { otherDraftRowByRecord } from "@/ui/plotGridPlacement";
@@ -25,6 +27,7 @@ import { WeavePlanInspection } from "../WeavePlanInspection";
 import { BeatSheetView } from "../BeatSheetView";
 import { StoryGridView } from "../StoryGridView";
 import { WeaveCanvas } from "../WeaveCanvas";
+import { WeaveOutlineView } from "../WeaveOutlineView";
 import { WeaveSurfaceToggle } from "../WeaveSurfaceToggle";
 import type { PlotGridChapter } from "../WeavePlotGrid";
 
@@ -32,10 +35,15 @@ export const dynamic = "force-dynamic";
 
 export default async function WeaveGridPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ projectId: string; gridId: string }>;
+  searchParams: Promise<{ surface?: string; beat?: string }>;
 }) {
   const { projectId, gridId } = await params;
+  const query = await searchParams;
+  const outlineSession = typeof query.surface === "string" && isWeaveOutlineSurface(query.surface);
+  const focusBeatId = typeof query.beat === "string" && query.beat.trim() ? query.beat.trim() : null;
   const db = getDb();
   let grid;
   let planning;
@@ -46,7 +54,7 @@ export default async function WeaveGridPage({
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
-  const surface = planning.surface;
+  const surface = outlineSession ? "outline" : planning.surface;
 
   const drafts = await listManuscriptDrafts(db, projectId).catch(() => []);
   const hasDrafts = drafts.length > 0;
@@ -133,6 +141,20 @@ export default async function WeaveGridPage({
     characterWorldPlanning,
     new Set(grid.beats.map((beat) => beat.id)),
   );
+  const outline =
+    surface === "outline"
+      ? await buildOutlineForGrid({
+          db,
+          projectId,
+          gridId: grid.id,
+          beats: grid.beats,
+          structures: planning.structures,
+          threads: grid.threads,
+          planningRows: planning.planningRows,
+          manuscriptChapters,
+          records,
+        })
+      : null;
 
   return (
     <>
@@ -150,13 +172,16 @@ export default async function WeaveGridPage({
       <div style={{ margin: "0.75rem 0 1rem" }}>
         <WeaveSurfaceToggle projectId={projectId} gridId={grid.id} surface={surface} />
       </div>
-      {surface === "beat_sheet" ? (
+      {surface === "outline" && outline ? (
+        <WeaveOutlineView projectId={projectId} gridId={grid.id} outline={outline} />
+      ) : surface === "beat_sheet" ? (
         <BeatSheetView
           projectId={projectId}
           gridId={grid.id}
           gridTitle={grid.title}
           structures={planning.structures}
           beats={grid.beats}
+          initialBeatId={focusBeatId}
         />
       ) : surface === "story_grid" ? (
         <StoryGridView
@@ -167,6 +192,7 @@ export default async function WeaveGridPage({
           planningRows={planning.planningRows}
           beats={grid.beats}
           structures={planning.structures}
+          initialBeatId={focusBeatId}
         />
       ) : (
         <WeaveCanvas
@@ -185,8 +211,89 @@ export default async function WeaveGridPage({
           continuityByRecord={continuityByRecord}
           hideLayoutToggle
           showChapterEmptyState={surface === "chapter_grid"}
+          initialBeatId={focusBeatId}
         />
       )}
     </>
   );
+}
+
+async function buildOutlineForGrid(input: {
+  db: ReturnType<typeof getDb>;
+  projectId: string;
+  gridId: string;
+  beats: Awaited<ReturnType<typeof getWeaveGrid>>["beats"];
+  structures: Awaited<ReturnType<typeof getWeavePlanPlanning>>["structures"];
+  threads: Awaited<ReturnType<typeof getWeaveGrid>>["threads"];
+  planningRows: Awaited<ReturnType<typeof getWeavePlanPlanning>>["planningRows"];
+  manuscriptChapters: PlotGridChapter[];
+  records: Awaited<ReturnType<typeof listRecords>>;
+}) {
+  const placements = await listWeaveGridManuscriptPlacements(input.db, input.projectId, input.gridId);
+  const recordsById = new Map(input.records.map((record) => [record.id, record]));
+  const manuscriptLinksByBeat = new Map<string, WeaveOutlineManuscriptLink[]>();
+  for (const beat of input.beats) {
+    const recordIds = placements.get(beat.id) ?? (beat.manuscriptRecordId ? [beat.manuscriptRecordId] : []);
+    manuscriptLinksByBeat.set(
+      beat.id,
+      recordIds.map((recordId) => {
+        const record = recordsById.get(recordId);
+        const unavailable =
+          !record || (beat.manuscriptRecordId === recordId && beat.manuscriptUnavailable);
+        return {
+          recordId,
+          title: record?.title ?? beat.manuscriptTitle ?? recordId,
+          unavailable,
+        };
+      }),
+    );
+  }
+  return buildWeaveOutlineView({
+    beats: input.beats.map((beat) => ({
+      id: beat.id,
+      title: beat.title,
+      threadId: beat.threadId,
+      planningRowId: beat.planningRowId,
+      cellOrder: beat.cellOrder,
+      manuscriptRecordId: beat.manuscriptRecordId,
+    })),
+    structures: input.structures.map((structure) => ({
+      id: structure.id,
+      title: structure.title,
+      position: structure.position,
+      stages: structure.stages.map((stage) => ({
+        id: stage.id,
+        title: stage.title,
+        groupKey: stage.groupKey,
+        groupTitle: stage.groupTitle,
+        position: stage.position,
+        ideas: stage.ideas.map((idea) => ({ beatId: idea.beatId, position: idea.position })),
+      })),
+    })),
+    threads: input.threads.map((thread) => ({
+      id: thread.id,
+      title: thread.title,
+      position: thread.position,
+    })),
+    planningRows: input.planningRows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      position: row.position,
+    })),
+    manuscriptChapters: input.manuscriptChapters.map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      rows: chapter.rows.map((row) => ({ id: row.id, title: row.label, kind: row.kind })),
+    })),
+    manuscriptLinksByBeat,
+    sectionTitles: {
+      structures: WEAVE.outlineStructures,
+      threads: WEAVE.outlineThreads,
+      planningRows: WEAVE.outlinePlanningRows,
+      manuscript: WEAVE.outlineManuscript,
+      other: WEAVE.outlineOtherBeats,
+      unthreaded: WEAVE.outlineUnthreaded,
+      unplaced: WEAVE.unplacedRow,
+    },
+  });
 }

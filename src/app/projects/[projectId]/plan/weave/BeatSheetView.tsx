@@ -47,12 +47,14 @@ export function BeatSheetView({
   gridTitle,
   structures,
   beats,
+  initialBeatId = null,
 }: {
   projectId: string;
   gridId: string;
   gridTitle: string;
   structures: WeaveStructureView[];
   beats: WeaveBeatView[];
+  initialBeatId?: string | null;
 }) {
   const router = useRouter();
   const railId = useId();
@@ -63,7 +65,7 @@ export function BeatSheetView({
   const [compare, setCompare] = useState(false);
   const [narrowCompareFocus, setNarrowCompareFocus] = useState<"a" | "b">("a");
   const [selectedStageId, setSelectedStageId] = useState<string | null>(structures[0]?.stages[0]?.id ?? null);
-  const [selectedIdeaId, setSelectedIdeaId] = useState<string | null>(null);
+  const [selectedIdeaId, setSelectedIdeaId] = useState<string | null>(initialBeatId);
   const [addingStructure, setAddingStructure] = useState(false);
   const [addingCustom, setAddingCustom] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
@@ -98,6 +100,21 @@ export function BeatSheetView({
     }
     return selectedStage.ideas[0] ?? null;
   }, [selectedStage, selectedIdeaId]);
+
+  useEffect(() => {
+    if (!initialBeatId) return;
+    for (const structure of structures) {
+      for (const stage of structure.stages) {
+        if (stage.ideas.some((idea) => idea.beatId === initialBeatId)) {
+          setActiveStructureId(structure.id);
+          setSelectedStageId(stage.id);
+          setSelectedIdeaId(initialBeatId);
+          return;
+        }
+      }
+    }
+    if (beats.some((beat) => beat.id === initialBeatId)) setSelectedIdeaId(initialBeatId);
+  }, [initialBeatId, structures, beats]);
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {

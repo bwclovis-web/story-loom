@@ -1,5 +1,9 @@
 # Progress
 
+## WPE-11 read-only Outline candidate (Dec 22, 2026)
+
+- Isolated candidate in `local/impl-wpe-11` on branch `impl/wpe-11` from baseline `a210f9fff1f0261258022340a66da07cfa49a7dc`. Weave now offers a read-only Outline of the same beat identities already shown on Beat sheet, Story grid, Chapter grid, and Freeform. The hierarchy follows stored structures, threads, planning moments, and manuscript placements. Sections expand and collapse from the keyboard. Opening a beat returns to the current plan view. Linked manuscript records open existing record pages. Outline does not create, edit, reorder, or delete beats, and switching to Outline does not reorder the manuscript, series, or chronology. Outline stays session-only because portable backups accept only the existing preferred-surface values. This note does not accept the candidate, complete WPE, merge, publish, or deploy.
+
 ## Combined A3 Slice 3, cross-book backlinks, and WPE-09 publication (Dec 22, 2026)
 
 - Combined candidate `9c7c9d1b4c3dafc96e64f3e69dce6f6f961011cad7ce98684139d572472acab3` is accepted and published. Application commit `49f73cd63d6cbf7e9f20c66ef0c5802756e350d3`. Merge commit `d3ba0a2f0c8dea86fa7a695da21f38259f7bc9f8`. Publication commit `6a86a990191721a9e25870a171fc6347c0d2ead1`. Isolated BUILD_ID `1LBST3g1xfAZiXfw52q9B`. Overlay version stays 1. Knowledge items may store `persistMode` and `persistBookProjectIds`. Incoming explicit links list sibling-book manuscript `RecordLink` rows and open them in the storing book. Weave orientation and zoom stay session-only. Chronology export stays withheld. This note does not complete A3, SL2-018, or WPE, and does not deploy.
