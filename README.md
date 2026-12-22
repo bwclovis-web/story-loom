@@ -21,6 +21,13 @@ pnpm db:setup         # back up (if a DB exists), apply migrations, generate cli
 pnpm dev              # http://127.0.0.1:2112 (bound to localhost only)
 ```
 
+Isolated git worktrees on this Windows machine follow
+[docs/development/ISOLATED-WORKTREE.md](docs/development/ISOLATED-WORKTREE.md).
+Run `node scripts/dev-preflight.mjs --inspect` for read-only environment
+inspection, then `node scripts/dev-preflight.mjs --verify` after an explicit
+disposable `DATABASE_URL` is set. The preflight does not install, rebuild,
+generate, migrate, or write a database.
+
 `pnpm dev` and `pnpm start` listen on port 2112. If that port is taken, the
 process exits and prints the error instead of moving to another port. Browser
 cookies (navigation and panel layout) are shared between ports on 127.0.0.1,
