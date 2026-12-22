@@ -1,5 +1,9 @@
 # Progress
 
+## Combined A3 Slice 3, cross-book backlinks, and WPE-09 publication (Dec 22, 2026)
+
+- Combined candidate `9c7c9d1b4c3dafc96e64f3e69dce6f6f961011cad7ce98684139d572472acab3` is accepted and published. Application commit `49f73cd63d6cbf7e9f20c66ef0c5802756e350d3`. Merge commit `d3ba0a2f0c8dea86fa7a695da21f38259f7bc9f8`. Isolated BUILD_ID `1LBST3g1xfAZiXfw52q9B`. Overlay version stays 1. Knowledge items may store `persistMode` and `persistBookProjectIds`. Incoming explicit links list sibling-book manuscript `RecordLink` rows and open them in the storing book. Weave orientation and zoom stay session-only. Chronology export stays withheld. This note does not complete A3, SL2-018, or WPE, and does not deploy.
+
 ## Combined A3 Slice 3, cross-book backlinks, and WPE-09 candidate (Dec 22, 2026)
 
 - Isolated combined candidate in `local/integration-a3-backlinks-wpe` on branch `integration/a3-backlinks-wpe` from published `main` `211171e3037fb25cdc8630b6cbe2ed58ed982777`. It includes independently accepted A3 Slice 3 `e79bd62839d24d8b777978f534f84edaac6a59f366d8423d0e12c9940ccc5ad0`, cross-book manuscript backlinks `eac5053024220bbc9fb812bff8762b6643a7d8e6e5489123fc88c93b3168decc`, and WPE-09 `8cbce64453c05e899ee18f8e0af240cb88f98af45562ee86634ca14ab668517d`. Overlay version stays 1. Knowledge items may store `persistMode` and `persistBookProjectIds`. Incoming explicit links list sibling-book manuscript `RecordLink` rows and open them in the storing book. Weave orientation and zoom stay session-only. Chronology export stays withheld. This note does not accept, publish, or deploy the combined candidate.

@@ -1044,3 +1044,7 @@ The closeout record is [increments/A1-WP8-CLOSEOUT.md](increments/A1-WP8-CLOSEOU
 ## A1 closeout (2026-12-22, t309u)
 
 Status: closed. Reviewer: lead coordinator. This section closes A1 after publication of the WP7f completion and WP8 closeout records. Reader-switch retirement is published on `main` `56299efda8594a281129cfffac57e304401cc086` and deployed in BUILD_ID `rxnAbVnZ-J9HAQ-vgXz-q`. The closeout record is [increments/A1-CLOSEOUT.md](increments/A1-CLOSEOUT.md). WP7D-COPY-U1 through WP7D-COPY-U8 remain deferred. Combined-release Low residuals remain non-blocking. A-G01 through A-G16 remain unverified. Production remains protected.
+
+## Combined A3 Slice 3, cross-book backlinks, and WPE-09 (2026-12-22, t309u)
+
+Status: published. Reviewer: independent combined review. This section records publication of combined fingerprint `9c7c9d1b4c3dafc96e64f3e69dce6f6f961011cad7ce98684139d572472acab3`. Application commit `49f73cd63d6cbf7e9f20c66ef0c5802756e350d3`. Merge commit `d3ba0a2f0c8dea86fa7a695da21f38259f7bc9f8`. Isolated BUILD_ID `1LBST3g1xfAZiXfw52q9B`. The acceptance record is [increments/COMBINED-A3-BACKLINKS-WPE-ACCEPTANCE.md](increments/COMBINED-A3-BACKLINKS-WPE-ACCEPTANCE.md). Overlay version stays 1. Chronology export stays withheld. This section does not complete A3, SL2-018, or WPE, does not deploy, and does not certify A-G01 through A-G16.
