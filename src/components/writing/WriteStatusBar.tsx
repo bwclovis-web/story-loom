@@ -25,11 +25,12 @@ function statusIcon(kind: SpellingFooterKind): ReactNode {
   return <LoaderCircle {...props} className="spelling-status-spin" />;
 }
 
-/** Word counts, language, and the live spelling result. One bar in every layout. */
+/** Word counts, language, optional tools, and the live spelling result. One bar in every layout. */
 export function WriteStatusBar({
   statusRef,
   counts,
   language,
+  tools,
   checker,
   status,
   issueCount,
@@ -41,6 +42,7 @@ export function WriteStatusBar({
   statusRef?: Ref<HTMLElement>;
   counts: ReactNode;
   language: ReactNode;
+  tools?: ReactNode;
   checker: SpellChecker;
   status: SpellcheckRunStatus;
   issueCount: number;
@@ -55,6 +57,7 @@ export function WriteStatusBar({
     <footer ref={statusRef} className="write-footer write-status">
       {counts}
       <div className="write-status-end">
+        {tools}
         {language}
         <Button
           type="button"

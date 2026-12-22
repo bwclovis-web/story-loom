@@ -1,10 +1,8 @@
-import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ProjectPageHeader } from "@/components/library/ProjectPageHeader";
 import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { SeriesSharedRecord } from "@/components/world/SeriesSharedRecord";
-import { WritingProgressStrip } from "@/components/writing/WritingProgressStrip";
 import { ContentClassBadge, ProtectionBadge, RevisionBadge, StatusBadge } from "@/components/Badges";
 import type { RecordView } from "@/domain/records";
 import { isManuscriptType, isRecordType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
@@ -62,7 +60,6 @@ import { dictionaryWordsForProject } from "@/server/services/dictionaryService";
 import { getSpellChecker, getSpellingLanguage } from "@/server/spelling";
 import { loadCrossRefIndex } from "@/server/services/crossRefService";
 import { listMentionedBy } from "@/server/services/mentionedByService";
-import { buildWritingProgress } from "@/server/services/writingProgressService";
 import { getSynopsis, listMarginComments } from "@/server/services/manuscriptAnnotationService";
 import { developmentCuesForManuscript } from "@/server/services/characterDevelopmentService";
 import { listContinuityLedger } from "@/server/services/continuityService";
@@ -264,21 +261,6 @@ export default async function RecordPage({
       developmentCuesForManuscript(db, projectId, record.id),
       listExplicitLinksForRecord(db, projectId, record.id),
     ]);
-    const chapterProgress =
-      record.type === "manuscript_chapter"
-        ? await (async () => {
-            const cookieStore = await cookies();
-            const sessionRaw = cookieStore.get("wordly-writing-session")?.value;
-            const sessionSince = sessionRaw ? new Date(decodeURIComponent(sessionRaw)) : null;
-            return buildWritingProgress(db, {
-              projectId,
-              hasDrafts: drafts.length > 0,
-              draftId: recordDraftId,
-              sessionSince: sessionSince && !Number.isNaN(sessionSince.getTime()) ? sessionSince : null,
-              chapterRecordId: record.id,
-            });
-          })()
-        : null;
     const sensoryNav = resolveSensoryOccurrenceSelection(parseSensoryRangeQuery(query), {
       revision: record.currentRevision,
       bodyIdentity: sensorySavedBodyIdentity(record.body),
@@ -289,27 +271,22 @@ export default async function RecordPage({
     });
     return (
       <>
-        {chapterProgress ? (
-          <div className="record-writing-progress">
-            <WritingProgressStrip projectId={projectId} progress={chapterProgress} showChapter compact />
-          </div>
+        {sensoryNav.stale ? (
+          <Banner tone="warn">
+            {SENSORY_ANALYSIS.stale}{" "}
+            <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/sensory`} variant="secondary" size="sm">
+              {SENSORY_ANALYSIS.reopen}
+            </ButtonLink>
+          </Banner>
         ) : null}
-      {sensoryNav.stale ? (
-        <Banner tone="warn">
-          {SENSORY_ANALYSIS.stale}{" "}
-          <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/sensory`} variant="secondary" size="sm">
-            {SENSORY_ANALYSIS.reopen}
-          </ButtonLink>
-        </Banner>
-      ) : null}
-      {manuscriptReviewNav.stale ? (
-        <Banner tone="warn">
-          {MANUSCRIPT_REVIEW.stale}{" "}
-          <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/review`} variant="secondary" size="sm">
-            {MANUSCRIPT_REVIEW.reopen}
-          </ButtonLink>
-        </Banner>
-      ) : null}
+        {manuscriptReviewNav.stale ? (
+          <Banner tone="warn">
+            {MANUSCRIPT_REVIEW.stale}{" "}
+            <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/review`} variant="secondary" size="sm">
+              {MANUSCRIPT_REVIEW.reopen}
+            </ButtonLink>
+          </Banner>
+        ) : null}
       <WriteEditor
         key={record.id}
         projectId={projectId}
