@@ -1,7 +1,9 @@
 import { errorIssue } from "@/domain/issues";
 import {
   canCreateSimpleReferenceLink,
+  isSimpleWorldLinkEndpoint,
   linkingTargetIneligibleReason,
+  simpleLinkSourceIneligibleReason,
   SIMPLE_REFERENCE_LINK_LABEL,
   type ExplicitLinkAvailability,
   type ExplicitLinkStore,
@@ -10,7 +12,6 @@ import {
 } from "@/domain/referenceConnectivity";
 import type { ReferencePickerEntry } from "@/domain/referencePicker";
 import { isLinkableReferenceType, isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
-import { isRecordRelationEndpoint } from "@/world/recordRelations";
 import { seriesRecordHref } from "@/world/seriesHome";
 import type { Db, DbOrTx } from "../db";
 import { MutationRejectedError } from "./errors";
@@ -97,11 +98,11 @@ const LINKING_INELIGIBLE_MESSAGES: Record<LinkingIneligibleCode, string> = {
   "manuscript-same-project":
     "Manuscript links stay in this book. A series-shared reference from another book cannot be linked from this chapter or scene.",
   "manuscript-target": "That record cannot be linked from a chapter or scene.",
-  "relation-endpoint":
-    "That record cannot be a simple link target yet. Broader reference-type connectivity stays deferred.",
+  "relation-endpoint": "That record cannot be a relationship target.",
   "place-target": "Place relationships need another place.",
-  "source-cannot-link":
-    "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  "source-cannot-link": "This record cannot start this relationship.",
+  "nested-record": "Nested records cannot take a simple explicit link.",
+  "glossary-term": "Glossary terms stay on the glossary.",
 };
 
 function asRecordType(type: string): RecordType | null {
@@ -235,7 +236,7 @@ export async function listExplicitLinksForRecord(
     }
   }
 
-  if (isRecordType(source.record.type) && isRecordRelationEndpoint(source.record.type, source.record.fields)) {
+  if (isRecordType(source.record.type) && isSimpleWorldLinkEndpoint(source.record.type, source.record.fields)) {
     const relations = await listRecordRelationsForRecord(db, projectId, recordId);
     for (const row of relations.outgoing) {
       const described = await describeTarget(db, projectId, row.toRecordId, row.toTitle, row.toTypeLabel);
@@ -301,10 +302,10 @@ export async function addExplicitReferenceLink(
     throw rejected("Series-shared references are edited in the home book.", fromRecordId);
   }
   if (!isRecordType(from.record.type) || !canCreateSimpleReferenceLink(from.record.type, from.record.fields)) {
-    throw rejected(
-      "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
-      fromRecordId,
-    );
+    const sourceReason = isRecordType(from.record.type)
+      ? simpleLinkSourceIneligibleReason(from.record.type, from.record.fields)
+      : "source-cannot-link";
+    throw rejected(LINKING_INELIGIBLE_MESSAGES[sourceReason ?? "source-cannot-link"], fromRecordId);
   }
   const target = await resolveAvailableReference(db, projectId, toRecordId);
   if (!target) throw rejected(`Record ${toRecordId} is not available in this book.`, toRecordId);

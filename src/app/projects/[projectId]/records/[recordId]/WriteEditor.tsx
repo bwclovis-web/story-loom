@@ -82,7 +82,8 @@ import {
 } from "../../write/actions";
 import { ManuscriptMetaFields } from "@/components/writing/ManuscriptMetaFields";
 import { CodexSuggestBox } from "@/components/writing/CodexSuggestBox";
-import type { CodexEntry } from "@/writing/codexSuggest";
+import { InsertReferenceControl } from "@/components/world/referencePicker/InsertReferenceControl";
+import { insertReferenceTitleAt, type CodexEntry } from "@/writing/codexSuggest";
 import { RecoveryBanner } from "@/writing/RecoveryBanner";
 import { suggestSplitPeer } from "@/writing/splitPeers";
 import { useAutosave } from "@/writing/useAutosave";
@@ -162,6 +163,8 @@ export function WriteEditor(props: {
   namedSnapshots: NamedSnapshotItem[];
   /** Status, protection, history and compare, rendered by the server below the text. */
   details: ReactNode;
+  /** Optional read-only Write workspace panel, such as Sensory analysis. */
+  sensoryPanel?: ReactNode;
 }) {
   const idPrefix = useId();
   const editorId = `${idPrefix}-text`;
@@ -786,6 +789,8 @@ export function WriteEditor(props: {
         >
           <input type="hidden" name="expectedRevision" value={knownRevision} />
           <input type="hidden" name="authorityStatus" value={props.authorityStatus} />
+          {/* Saved manuscript body for read-only Write panels. Not submitted. */}
+          <input type="hidden" value={serverBaseline.body} readOnly data-saved-manuscript-body="" />
 
           <header className="write-header write-chrome" ref={chromeRef}>
             <div className="write-topbar" ref={topbarRef}>
@@ -1163,6 +1168,8 @@ export function WriteEditor(props: {
             </div>
           </header>
 
+          {props.sensoryPanel}
+
           <div className={`write-panes${splitOpen ? " is-split" : ""}${previewOpen ? " is-preview" : ""}`}>
           <div className={`write-column${writeMode === "desk" ? " has-tools" : ""}`}>
             {writeMode === "desk" ? (
@@ -1242,6 +1249,20 @@ export function WriteEditor(props: {
                 fromRecordId={props.recordId}
                 draftScopeId={props.draftScopeId}
                 selectionText={selectionText}
+              />
+              <InsertReferenceControl
+                projectId={props.projectId}
+                sourceRecordId={props.recordId}
+                disabled={!editable}
+                onInsert={(entry) => {
+                  const body = bodyRef.current;
+                  if (!body || !editable) return;
+                  const next = insertReferenceTitleAt(body.value, body.selectionStart, body.selectionEnd, entry.title);
+                  body.value = next.text;
+                  setText(normalizeNewlines(next.text));
+                  body.setSelectionRange(next.cursor, next.cursor);
+                  setSelection({ start: next.cursor, end: next.cursor });
+                }}
               />
               {props.kind === "chapter" && selection.start < selection.end ? (
                 <Button

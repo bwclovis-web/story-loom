@@ -2600,6 +2600,11 @@ export const SENSORY_ANALYSIS = {
   stale:
     "This sensory link is stale because the saved text has changed. Open Sensory analysis again to recompute. Old offsets are not applied to the new text.",
   reopen: "Open Sensory analysis",
+  writePanelLead:
+    "Read-only sensory counts for this open chapter or scene. The panel stays closed until you open it. Results use the saved revision and saved-body identity.",
+  writePanelStale:
+    "These sensory results are stale because the open chapter or scene body has unsaved text. Save to recompute from the new saved revision. Old offsets are not applied to unsaved manuscript text.",
+  writePanelBookReport: "Open the book-wide sensory report",
   sight: "Sight",
   sound: "Sound",
   smell: "Smell",
@@ -2735,11 +2740,11 @@ export const REFERENCE_PICKER = {
     "manuscript-same-project":
       "Manuscript links stay in this book. A series-shared reference from another book cannot be linked from this chapter or scene.",
     "manuscript-target": "That record cannot be linked from a chapter or scene.",
-    "relation-endpoint":
-      "That record cannot be a relationship target yet. Broader reference-type connectivity stays deferred.",
+    "relation-endpoint": "That record cannot be a relationship target.",
     "place-target": "Place relationships need another place.",
-    "source-cannot-link":
-      "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+    "source-cannot-link": "This record cannot start this relationship.",
+    "nested-record": "Nested records cannot take a simple explicit link.",
+    "glossary-term": "Glossary terms stay on the glossary.",
   },
 } as const;
 
@@ -2755,8 +2760,10 @@ export const REFERENCE_LINKS = {
   confirmAdd: (title: string, typeLabel: string, id: string) =>
     `Link this record to ${title} (${typeLabel}, ${id})? Neither record is rewritten.`,
   confirmRemove: (title: string) => `Remove the explicit link to ${title}? Both records stay.`,
-  createUnavailable:
-    "This record cannot take a simple explicit link yet. Broader reference-type connectivity stays deferred.",
+  createUnavailable: "Nested records cannot take a simple explicit link.",
+  insert: "Insert reference title",
+  insertHint: "Inserts the chosen reference title at the cursor. Saving uses the normal record save. This does not create an explicit link.",
+  insertProtected: "Unlock this protected record before inserting a reference title.",
   readOnly: "Series-shared references are edited in the home book. Links stay visible here.",
   unavailable: "Unavailable in this book",
   mentionsNote: "Computed names and cross-references in saved text. Explicit links are listed separately.",
@@ -3571,7 +3578,7 @@ export const WORLD = {
   relationIncoming: "To this place",
   recordRelations: "Character and organization relationships",
   recordRelationsNote:
-    "Explicit relationships such as parent of, member of, and rival of. Moving map pins or board cards never creates or changes these.",
+    "Explicit relationships such as parent of, member of, and rival of. A simple Linked association stored on this record also appears here. The inspector Relationships tab also lists a stored Linked association on other standalone references. A series-shared sibling page lists those stored rows in the At a glance summary. Typed creation stays limited to characters, organizations, and places. Moving map pins or board cards never creates or changes these.",
   noRecordRelations: "No record relationships yet.",
   addRecordRelation: "Add relationship",
   removeRecordRelation: "Remove relationship",

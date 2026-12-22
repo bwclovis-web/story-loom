@@ -32,7 +32,8 @@ import { IMAGES, RECORD, REFERENCE_FORM, WRITE, WRITING } from "@/ui/labels";
 import { isWorldType } from "@/ui/world";
 import { isReferenceTemplateKey, REFERENCE_TEMPLATES, type ReferenceTemplateKey } from "@/world/referenceTemplates";
 import { CodexSuggestBox } from "@/components/writing/CodexSuggestBox";
-import type { CodexEntry } from "@/writing/codexSuggest";
+import { InsertReferenceControl } from "@/components/world/referencePicker/InsertReferenceControl";
+import { insertReferenceTitleAt, type CodexEntry } from "@/writing/codexSuggest";
 import { RecoveryBanner } from "@/writing/RecoveryBanner";
 import { useLocalRecovery } from "@/writing/useLocalRecovery";
 import { invertEdit } from "@/writing/findReplace";
@@ -190,6 +191,16 @@ export function RecordEditor(props: {
   const readSelection = () => {
     const ta = bodyRef.current;
     if (ta) setSelection({ start: ta.selectionStart, end: ta.selectionEnd });
+  };
+
+  const insertChosenTitle = (title: string) => {
+    const ta = bodyRef.current;
+    if (!ta || !editable) return;
+    const next = insertReferenceTitleAt(ta.value, ta.selectionStart, ta.selectionEnd, title);
+    ta.value = next.text;
+    setText(normalizeNewlines(next.text));
+    ta.setSelectionRange(next.cursor, next.cursor);
+    setSelection({ start: next.cursor, end: next.cursor });
   };
 
   useEffect(() => {
@@ -386,6 +397,12 @@ export function RecordEditor(props: {
                 ) : null}
               </span>
             </label>
+            <InsertReferenceControl
+              projectId={props.projectId}
+              sourceRecordId={props.recordId}
+              disabled={!editable}
+              onInsert={(entry) => insertChosenTitle(entry.title)}
+            />
             {headingNotice ? (
               <p className="small" role="status">
                 {headingNotice}
@@ -553,6 +570,12 @@ export function RecordEditor(props: {
             body.setSelectionRange(next.cursor, next.cursor);
             setSelection({ start: next.cursor, end: next.cursor });
           }}
+        />
+        <InsertReferenceControl
+          projectId={props.projectId}
+          sourceRecordId={props.recordId}
+          disabled={!editable}
+          onInsert={(entry) => insertChosenTitle(entry.title)}
         />
       </label>
       <WordCounts

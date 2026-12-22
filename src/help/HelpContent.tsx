@@ -1510,9 +1510,10 @@ export function HelpContent() {
         <Sub id="manuscript-sensory">
           <p>
             <L>{SENSORY_ANALYSIS.heading}</L> is on <L>{SHELL.write}</L> under project tools (
-            <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/sensory</code>. It never stores results and never
-            changes the manuscript. The page uses the same active draft as Write and reads saved chapter and scene text
-            only.
+            <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/sensory</code>. A chapter or scene also has a
+            closed-by-default <L>{SENSORY_ANALYSIS.heading}</L> panel above the editor. It never stores results and never
+            changes the manuscript. The book-wide page uses the same active draft as Write and reads saved chapter and
+            scene text only. The Write panel reads the saved revision of the open chapter or scene.
           </p>
           <p>
             The report counts eight built-in senses: <L>{SENSORY_ANALYSIS.sight}</L>, <L>{SENSORY_ANALYSIS.sound}</L>,{" "}
@@ -1527,10 +1528,14 @@ export function HelpContent() {
           </p>
           <p>
             Each occurrence opens that chapter or scene and selects the passage without opening{" "}
-            <L>{STYLE_CHECK.heading}</L>. Offsets match the Markdown source of the pinned saved revision and saved-body
-            identity. If you save again, or a coalesced autosave rewrites the saved text in place, the old link is marked
-            stale and those offsets are not applied to the new text. Open <L>{SENSORY_ANALYSIS.heading}</L> again to
-            recompute.
+            <L>{STYLE_CHECK.heading}</L>. On the open Write page, choosing an occurrence in the panel jumps to and
+            highlights that passage. Offsets match the Markdown source of the pinned saved revision and saved-body
+            identity. If you edit the open chapter or scene body, the Write panel marks the results stale and does not
+            jump to those offsets. Unsaved notes, or a title-only or fields-only edit, do not stale those saved results
+            while the saved body still matches. After you save, or after a coalesced autosave, the Write panel recomputes from the new saved
+            revision and saved-body identity. Book-wide occurrence links still pin the saved revision; a later save
+            marks those links stale, and you open <L>{SENSORY_ANALYSIS.heading}</L> again to recompute them. The Write
+            panel also links to the book-wide report.
           </p>
           <p className="small muted">
             This stays separate from <L>{STYLE_CHECK.heading}</L>, <L>{WRITE.proofread}</L>, and{" "}
@@ -2817,11 +2822,18 @@ export function HelpContent() {
           <p>
             On a character dossier, an organization, or a place reference, <L>{WORLD.recordRelations}</L> stores explicit
             edges such as <em>Member of</em>, <em>Spouse of</em>, and <em>Rival of</em>, or a custom label you type.
-            These rows are separate from <L>{WORLD.placeRelations}</L> (part of, flows into, governed by). Moving board
-            cards or map pins never creates or changes a record relationship.
+            The list also shows a simple <em>Linked</em> association when that row is stored on this record. Typed
+            creation stays limited to characters, organizations, and places. A research note, magic system, or other
+            newly eligible standalone reference can store a <em>Linked</em> association without becoming a typed
+            relationship endpoint. These rows are separate from{" "}
+            <L>{WORLD.placeRelations}</L> (part of, flows into, governed by). Moving board cards or map pins never
+            creates or changes a record relationship.
           </p>
           <p>
-            The reference inspector&apos;s <L>{WORLD.inspectorRelationships}</L> tab lists both kinds when they exist. Soft-trashed
+            The reference inspector&apos;s <L>{WORLD.inspectorRelationships}</L> tab lists stored record relationships,
+            including a simple <em>Linked</em> association on a newly eligible standalone reference. A series-shared
+            sibling page still shows the <L>{INFOBOX.heading}</L> summary, which lists those stored rows the same way.
+            Soft-trashed
             ends are hidden; permanently deleting either end removes the relationship. Record relationships are included in
             workspace backups.
           </p>
@@ -3089,7 +3101,8 @@ export function HelpContent() {
             excerpt inside the dialog. <L>{REFERENCE_PICKER.select}</L> is unavailable when the id is already chosen.
             The row stays visible and reads <L>{REFERENCE_PICKER.alreadyLinked}</L>. Escape or <L>{REFERENCE_PICKER.cancel}</L>{" "}
             closes the dialog and returns to <L>{REFERENCE_PICKER.open}</L>. On a record page, the same dialog is the
-            first step of <See anchor="explicit-links" />.
+            first step of <See anchor="explicit-links" />. While editing, <L>{REFERENCE_LINKS.insert}</L> uses the same
+            dialog and inserts the chosen title at the cursor.
           </p>
         </Sub>
 
@@ -3466,9 +3479,14 @@ export function HelpContent() {
           <p>
             <L>{REFERENCE_LINKS.heading}</L> on a record page lists author-chosen links that use record ids. They stay
             after a rename and do not rewrite prose. A manuscript chapter or scene stores a link in the existing
-            manuscript reference links. A character dossier, organization, or place can store a simple link labelled{" "}
-            <em>Linked</em>. Place-to-place typed edges stay under <See anchor="place-relations" />. A book with no
-            manuscript can still create and follow eligible links.
+            manuscript reference links. A standalone reference other than a glossary term can store a simple link
+            labelled <em>Linked</em>. On a character, organization, or place, <L>{WORLD.recordRelations}</L> lists that
+            record&apos;s stored record relationships, including typed edges and any simple <em>Linked</em> association.
+            The inspector <L>{WORLD.inspectorRelationships}</L> tab also lists a stored <em>Linked</em> association on a
+            research note, magic system, or other newly eligible standalone reference. A series-shared sibling page
+            lists those stored rows in the <L>{INFOBOX.heading}</L> summary. Typed creation stays limited to characters,
+            organizations, and places. Place-to-place typed edges stay under{" "}
+            <See anchor="place-relations" />. A book with no manuscript can still create and follow eligible links.
           </p>
           <p>
             <L>{REFERENCE_PICKER.open}</L> lists records available in this book. A readable series-shared reference can
@@ -3489,9 +3507,16 @@ export function HelpContent() {
           </p>
           <p>
             Series-shared references are edited in the home book. A sibling book can still see those links and reads{" "}
-            <L>{REFERENCE_LINKS.readOnly}</L>. Research notes, glossary entries, magic systems, and other records outside
-            the current character, organization, place, and manuscript endpoints show{" "}
-            <L>{REFERENCE_LINKS.createUnavailable}</L>.
+            <L>{REFERENCE_LINKS.readOnly}</L>. Glossary terms stay on <L>{GLOSSARY.heading}</L> and are not generic
+            world-link endpoints. A glossary term is refused with that glossary rule. Scene notes and other nested
+            records show <L>{REFERENCE_LINKS.createUnavailable}</L>.
+          </p>
+          <p>
+            While a chapter, scene, or reference document is editable, <L>{REFERENCE_LINKS.insert}</L> opens the shared
+            picker and inserts the chosen title at the cursor. The inserted text is an ordinary mention after you save.
+            Saving uses the normal record save. A protected manuscript stays read-only until you unlock it. Inserting a
+            title does not create an explicit link and does not rewrite other records. Glossary terms stay on{" "}
+            <L>{GLOSSARY.heading}</L> and are not offered for this insertion.
           </p>
         </Sub>
 
