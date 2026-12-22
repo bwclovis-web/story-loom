@@ -1,8 +1,8 @@
 # Progress
 
-## Feature-group candidate accepted (Dec 21, 2026)
+## Feature-group release published (Dec 21, 2026)
 
-- Accepted fingerprint `cf857bc90d2e545cc684db08f690e38e3c026ae99cbe560139c9408b74a5cba5`. Application commit `e8b6f71db54d96f708f81188e2b67c430c0474fd`. Isolated BUILD_ID `f9qn41EZSweVhMQTUrXgv`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, and manuscript review are accepted. Preserved primary work from `b730f0393f4a342b18e875d7d24106c764af53f8` is reconciled with that candidate. This note does not deploy or restart production.
+- Reconciled application commit `a7c94861181642b98147eed4936ba7809872250c`. Merge commit `9f91b29b1061fdac9a03b02e4c870ea6e42315f0`. Isolated BUILD_ID `jHrchv5aOHfGIguG0ZP2P`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, manuscript review, and the preserved chapter, character-profile, and profile-navigation work are published to `main`. Series chronology names confirmed membership only when the membership reader and Series schema support it. A stored series name is not called confirmed membership. Production was not deployed or restarted.
 
 ## Profile section nav stays put (Dec 21, 2026)
 
