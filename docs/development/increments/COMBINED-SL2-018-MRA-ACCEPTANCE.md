@@ -16,6 +16,7 @@ This record accepts that combined candidate only. It does not complete A1, A2, S
 - Combined fingerprint after Help and label reconciliation: `9e286f202ad509473bd066244bd9c9868d7494494edd42093ef6ca9ab7240472`
 - Application commit: `e6787c9273553372d8331560c64ab925506bfce6`
 - Merge commit on `main`: `7ece84b4aff9a7aa23986be0094d03bc042ccea4`
+- Publication commit: `eb98bd10be07a9d90af603bbe52870e11982144a`
 - Isolated BUILD_ID: `4wvRzUmwWbZnk2QKRodvk`
 
 ## Review
