@@ -16,7 +16,7 @@ These checkpoint branches are preservation only. They are not merged to `main`, 
 | `spec/sl2-037` | `8174bf5a8e3e487ea90f42212f283944a913f855` | Unaccepted specification | Author review of decisions 1–15; schema and implementation unauthorized |
 | `spec/tpce-s4` | `efe937fc6c75fa5a59b9b38d70ef468cc798e333` | Unaccepted specification | Author review of decisions 1–24; schema and implementation unauthorized |
 | `checkpoint/laptop-write-layout` | `0fd9107bea4da7bcc77139040071e3d20ae7ff0f` | Unpublished laptop Write layout | Keep primary checkout dirty and undisturbed |
-| `docs/pause-checkpoint` | recorded after this documentation commit | Pause documentation | Not an application release |
+| `docs/pause-checkpoint` | `aaed45d483fe344537ae70449003980e820e4c5a` plus the inventory SHA update | Pause documentation | Not an application release |
 
 ## Candidate fingerprints
 
