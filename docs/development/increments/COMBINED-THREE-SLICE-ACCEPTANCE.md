@@ -14,6 +14,7 @@ This record accepts that candidate only. It does not complete A1, A3, TPCE, SL2-
 - Accepted fingerprint: `6910347e349e51a8430dea990377182c67e92107616f58474e0a7713564a59b9`
 - Application commit: `79bd0feb390edf078e3a54fe27fd6fe63c24974d`
 - Merge commit on `main`: `da03cb8d98eaf570fabb730553240da717734345`
+- Publication commit: `746e916d651de8a4e71f486a5572da1bc45e9de7`
 - Isolated BUILD_ID: `k_ihwcZCiQhBBZ0rIXpeV`
 
 ## Review
