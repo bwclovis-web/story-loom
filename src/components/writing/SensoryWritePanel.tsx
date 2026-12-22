@@ -2,8 +2,9 @@
 
 import { EditorView } from "@codemirror/view";
 import { useEffect, useMemo, useState } from "react";
-import { ButtonLink } from "@/components/ui/Atoms/Button";
+import { Button, ButtonLink } from "@/components/ui/Atoms/Button";
 import { Banner } from "@/components/ui/Banner";
+import { MenuPopover } from "@/components/ui/MenuPopover";
 import { SENSORY_ANALYSIS } from "@/ui/labels";
 import {
   SENSORY_CATEGORIES,
@@ -88,6 +89,7 @@ export function SensoryWritePanel({
 }) {
   const initialPin = useMemo(() => sensoryWritePanelPin(revision, body), [revision, body]);
   const [live, setLive] = useState<SensoryWritePanelLive | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const sync = () => setLive(readLiveEditor());
@@ -113,14 +115,36 @@ export function SensoryWritePanel({
 
   const jump = (occurrence: SensoryOccurrence) => {
     if (!state.canJump) return;
-    if (jumpInEditor(occurrence.start, occurrence.end)) return;
+    if (jumpInEditor(occurrence.start, occurrence.end)) {
+      setOpen(false);
+      return;
+    }
     window.location.assign(sensoryWriteOccurrenceHref(projectId, recordId, state.pin, occurrence));
   };
 
   return (
-    <details className="sensory-write-panel panel">
-      <summary>{SENSORY_ANALYSIS.heading}</summary>
-      <div className="stack small">
+    <MenuPopover
+      label={SENSORY_ANALYSIS.heading}
+      role="dialog"
+      align="end"
+      open={open}
+      onOpenChange={setOpen}
+      className="sensory-write-launch"
+      menuClassName="sensory-write-panel"
+      trigger={
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label={SENSORY_ANALYSIS.heading}
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {SENSORY_ANALYSIS.writePanelToggle}
+        </Button>
+      }
+    >
+      <div className="sensory-write-panel-body stack small">
+        <p className="sensory-write-panel-title">{SENSORY_ANALYSIS.heading}</p>
         <p className="muted" style={{ margin: 0 }}>
           {SENSORY_ANALYSIS.writePanelLead}
         </p>
@@ -175,6 +199,6 @@ export function SensoryWritePanel({
         })}
         <p className="small muted">{SENSORY_ANALYSIS.limitation}</p>
       </div>
-    </details>
+    </MenuPopover>
   );
 }

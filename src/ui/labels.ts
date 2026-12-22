@@ -2671,6 +2671,7 @@ export const SENSORY_ANALYSIS = {
   reopen: "Open Sensory analysis",
   writePanelLead:
     "Read-only sensory counts for this open chapter or scene. The panel stays closed until you open it. Results use the saved revision and saved-body identity.",
+  writePanelToggle: "Sensory",
   writePanelStale:
     "These sensory results are stale because the open chapter or scene body has unsaved text. Save to recompute from the new saved revision. Old offsets are not applied to unsaved manuscript text.",
   writePanelBookReport: "Open the book-wide sensory report",
