@@ -1,5 +1,9 @@
 # Progress
 
+## A1 closeout publication (Dec 22, 2026)
+
+- A1-WP7f completion and A1-WP8 closeout records are published. Reader-switch retirement remains published on `main` `56299efda8594a281129cfffac57e304401cc086` and deployed in BUILD_ID `rxnAbVnZ-J9HAQ-vgXz-q`. Applicable A1 gates are satisfied, so A1 is closed. WP7D-COPY-U1 through WP7D-COPY-U8 remain deferred. Combined-release Low residuals remain non-blocking. A-G01 through A-G16 remain unverified. This note does not complete A2, A3, A4, TPCE, SL2-011, SL2-018, or SL2-019, and does not deploy.
+
 ## Combined Timeline, A4-S5, and A1 closeout publication (Dec 22, 2026)
 
 - Combined candidate `d4d4fbc524c9e7ce35169d7fbecc7f874ea242c1c0c2446502dd483af640ebbd` is accepted and published. Application commit `acd3b8dfd4f7acf7e80bcba83f7faf8024834772`. Merge commit `e7262ff3df3bf7b63afbba451fa6331a47a90766`. Publication commit `612873ac6bb0a8aca5c58a1c5287eb01da728bb7`. Isolated BUILD_ID `1GeJrhQTfTaTN8bc0GyFq`. Timeline list filters hide a selected event that those filters exclude. The story timeline names story chronology, manuscript order, story-time anchors, and revelation order as separate ideas. Manuscript order lists associated chapters and scenes by placement in the book. Story-time anchors identify passages associated with an event. Revelation order lists revealing chapters and scenes in book order. Calendar month and year views list existing story events whose complete structured dates fall on the visible day or slot. Plan gains a read-only Character and world planning inspection. `WORDLY_SERIES_MEMBERSHIP_READER` and the runtime `seriesName` membership fallback are retired. Sibling listing uses confirmed Series membership only. Chronology export, TPCE-S4, and A4-S6 stay withheld. This note does not complete A1, A4, TPCE, SL2-011, or SL2-019, and does not deploy.
