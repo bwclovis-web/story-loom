@@ -124,7 +124,7 @@ Versions 1 and 2 stay readable. A version 1 or version 2 restore on this applica
 
 ## Ownership-transfer lineage
 
-Portable versions 1 and 2 already carry `auditEntries`. A dedicated audit action `record.ownership_transfer` can record a reviewed World-reference home change without a format-version bump and without rewriting historical `Source.projectId`. Ordinary audit actions, including `project.assign`, are not transfer lineage.
+Portable versions 1, 2, and 3 already carry `auditEntries`. A dedicated audit action `record.ownership_transfer` can record a reviewed World-reference home change without a format-version bump and without rewriting historical `Source.projectId`. Ordinary audit actions, including `project.assign`, are not transfer lineage. Version 3 keeps Series identity from version 2 and still carries that lineage.
 
 Restore validates that payload before it allows a historical source/current-home difference. Sequence numbers, not timestamps or revision numbers alone, order successive transfers of the same record. Non-transfer workspaces keep the previous rule: every revision source belongs to the record's current project. Version 1 creation runs the same consistency check when transfer lineage is present, so it does not publish a transferred file that restore would refuse.
 

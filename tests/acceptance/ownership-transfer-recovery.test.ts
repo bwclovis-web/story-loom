@@ -19,6 +19,7 @@ import { linkReference } from "@/server/services/linkService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
 import { addReadingPin } from "@/server/services/readingPinService";
 import { createRecord, moveRecordToTrash, updateRecord } from "@/server/services/recordService";
+import { addEditorialPreference } from "@/server/services/editorialVocabularyService";
 import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { deleteFromTrash, restoreProject, trashProject } from "@/server/services/trashService";
 import { createTestDb, type TestDb } from "../helpers";
@@ -282,6 +283,51 @@ describe("ownership-transfer recovery prerequisite", () => {
     const restoredRev1 = again.revisions.find((revision) => revision.recordId === RECORD && revision.revisionNumber === 1)!;
     expect(again.sources.find((entry) => entry.id === restoredRev1.sourceId)?.projectId).toBe(bookA.id);
     expect(again.auditEntries.filter((entry) => entry.action === OWNERSHIP_TRANSFER_ACTION)).toHaveLength(1);
+  });
+
+  it("round-trips a version 3 backup of series membership and ownership-transfer lineage", async () => {
+    source = await createTestDb();
+    target = await createTestDb();
+    const { workspace, series, bookA, bookB, bookC } = await seedSeriesWorkspace(source);
+    await source.db.project.update({ where: { id: bookA.id }, data: { seriesName: "Harbor leftover", assignmentRevision: 2 } });
+    await source.db.project.update({ where: { id: bookB.id }, data: { seriesName: "Different leftover" } });
+    await addEditorialPreference(source.db, { projectId: bookA.id, kind: "avoid", phrase: "ledger" });
+    await relocateRecordHome(source.db, RECORD, bookB.id);
+    await writeTransferEvent(source.db, {
+      auditId: "aud_transfer_v3",
+      eventId: "evt_transfer_v3",
+      sequence: 1,
+      recordId: RECORD,
+      recordRevision: 1,
+      fromProjectId: bookA.id,
+      toProjectId: bookB.id,
+      workspaceId: workspace.id,
+    });
+
+    const backup = await createWorkspaceBackup(source.db, workspace.id);
+    expect(backup.formatVersion).toBe(3);
+    if (backup.formatVersion !== 3) throw new Error("expected version 3");
+    expect(backup.series.map((row) => row.id)).toEqual([series.id]);
+    expect(backup.seriesMemberships.map((row) => row.projectId).sort()).toEqual([bookA.id, bookB.id, bookC.id].sort());
+    expect(backup.projects.find((project) => project.id === bookA.id)?.seriesName).toBe("Harbor leftover");
+    expect(backup.projects.find((project) => project.id === bookA.id)?.assignmentRevision).toBe(2);
+    expect(backup.records.find((record) => record.id === RECORD)?.projectId).toBe(bookB.id);
+    expect(backup.auditEntries.some((entry) => entry.action === OWNERSHIP_TRANSFER_ACTION)).toBe(true);
+    expect(backup.editorialPreferences).toHaveLength(1);
+
+    const restored = await restoreWorkspaceBackup(target.db, backup, { idStrategy: "preserve" });
+    expect(restored.ok).toBe(true);
+    const again = await createWorkspaceBackup(target.db, workspace.id);
+    expect(again.formatVersion).toBe(3);
+    if (again.formatVersion !== 3) throw new Error("expected version 3");
+    expect(again.series.map((row) => row.id)).toEqual([series.id]);
+    expect(again.seriesMemberships).toHaveLength(3);
+    expect(again.records.find((record) => record.id === RECORD)?.projectId).toBe(bookB.id);
+    const restoredRev1 = again.revisions.find((revision) => revision.recordId === RECORD && revision.revisionNumber === 1)!;
+    expect(again.sources.find((entry) => entry.id === restoredRev1.sourceId)?.projectId).toBe(bookA.id);
+    expect(again.auditEntries.filter((entry) => entry.action === OWNERSHIP_TRANSFER_ACTION)).toHaveLength(1);
+    expect(again.editorialPreferences).toHaveLength(1);
+    expect((await target.db.project.findUniqueOrThrow({ where: { id: bookA.id } })).seriesName).toBe("Harbor leftover");
   });
 
   it("reconstructs A to B to C and two transfers at the same revision by sequence", async () => {

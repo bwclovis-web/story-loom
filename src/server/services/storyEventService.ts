@@ -2,6 +2,7 @@ import { newId } from "@/domain/ids";
 import { sha256 } from "@/domain/json";
 import { errorIssue } from "@/domain/issues";
 import { isLinkableReferenceType, isRecordType } from "@/domain/recordTypes";
+import { isStoryTimeRelation, type StoryTimeRelation } from "@/domain/storyTimeAnchor";
 import {
   dateSortKey,
   festivalsForStructuredDate,
@@ -62,6 +63,24 @@ export interface StoryEventSceneView {
   unavailable: boolean;
 }
 
+/** Chapter or scene whose explicit story-time points at this event. Not a reveal link. */
+export interface StoryEventManuscriptPlacement {
+  id: string;
+  recordId: string;
+  title: string;
+  type: "manuscript_chapter" | "manuscript_scene";
+  relation: StoryTimeRelation;
+  unavailable: boolean;
+}
+
+/** Chapter or scene associated with this event, listed by placement in the book. */
+export interface StoryEventManuscriptOrderItem {
+  recordId: string;
+  title: string;
+  type: "manuscript_chapter" | "manuscript_scene";
+  unavailable: boolean;
+}
+
 export interface StoryEventEvidenceView {
   id: string;
   sourceRecordId: string;
@@ -113,6 +132,10 @@ export interface StoryEventDetail {
   revision: number;
   locations: StoryEventLocationView[];
   scenes: StoryEventSceneView[];
+  /** Associated chapters and scenes in manuscript order. Not story chronology. */
+  manuscriptOrder: StoryEventManuscriptOrderItem[];
+  /** Story-time anchors for this event, in book order. Not manuscript order. */
+  manuscriptPlacements: StoryEventManuscriptPlacement[];
   evidence: StoryEventEvidenceView[];
   orders: StoryEventOrderView[];
 }
@@ -166,6 +189,17 @@ export interface PlaceEventItem {
   title: string;
   planned: boolean;
   timeLabel: string;
+}
+
+export interface CalendarBrowseStoryEventRow {
+  id: string;
+  title: string;
+  planned: boolean;
+  structEraId: string | null;
+  structYear: number | null;
+  structMonthPosition: number | null;
+  structIntercalaryPosition: number | null;
+  structDay: number | null;
 }
 
 function rejected(message: string): MutationRejectedError {
@@ -495,7 +529,7 @@ async function eventDetail(
   if (!event) return null;
   const defs = calendarDefs(calendar);
   const parts = structuredDateFromRow(event);
-  const [locations, scenes, evidence, earlier, later] = await Promise.all([
+  const [locations, scenes, anchors, manuscriptRows, evidence, earlier, later] = await Promise.all([
     db.storyEventLocation.findMany({
       where: { eventId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -505,6 +539,11 @@ async function eventDetail(
       where: { eventId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       include: { manuscript: { select: { id: true, title: true, type: true, trashedAt: true } } },
+    }),
+    loadEventManuscriptAnchors(db, projectId, eventId),
+    db.record.findMany({
+      where: { projectId, type: { in: ["manuscript_chapter", "manuscript_scene"] } },
+      select: { id: true, title: true, type: true, parentRecordId: true, position: true, createdAt: true, draftId: true, trashedAt: true },
     }),
     db.storyEventEvidence.findMany({
       where: { eventId },
@@ -555,18 +594,9 @@ async function eventDetail(
       unavailable: row.location.trashedAt !== null,
       maps: mapsByRecord.get(row.locationRecordId) ?? [],
     })),
-    scenes: scenes.flatMap((row) => {
-      if (row.manuscript.type !== "manuscript_chapter" && row.manuscript.type !== "manuscript_scene") return [];
-      return [
-        {
-          id: row.id,
-          recordId: row.manuscript.id,
-          title: row.manuscript.title,
-          type: row.manuscript.type,
-          unavailable: row.manuscript.trashedAt !== null,
-        },
-      ];
-    }),
+    scenes: revelationScenesInBookOrder(scenes, manuscriptRows),
+    manuscriptOrder: manuscriptOrderForEvent(anchors, scenes, manuscriptRows),
+    manuscriptPlacements: manuscriptPlacementsForEvent(anchors, manuscriptRows),
     evidence: evidence.flatMap((row) => {
       if (row.evidenceKind !== "planned" && row.evidenceKind !== "zero_draft" && row.evidenceKind !== "author_rewrite") return [];
       return [
@@ -602,6 +632,213 @@ async function eventDetail(
       })),
     ],
   };
+}
+
+function isMissingAnchorTable(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2021";
+}
+
+async function loadEventManuscriptAnchors(
+  db: DbOrTx,
+  projectId: string,
+  eventId: string,
+): Promise<
+  Array<{
+    id: string;
+    relation: string;
+    manuscript: {
+      id: string;
+      title: string;
+      type: string;
+      trashedAt: Date | null;
+    };
+  }>
+> {
+  try {
+    return await db.manuscriptStoryAnchor.findMany({
+      where: { projectId, storyEventId: eventId },
+      include: { manuscript: { select: { id: true, title: true, type: true, trashedAt: true } } },
+    });
+  } catch (error) {
+    if (isMissingAnchorTable(error)) return [];
+    throw error;
+  }
+}
+
+type ManuscriptRow = {
+  id: string;
+  title: string;
+  type: string;
+  parentRecordId: string | null;
+  position: number | null;
+  createdAt: Date;
+  draftId: string | null;
+  trashedAt: Date | null;
+};
+
+function manuscriptBookOrderIndex(manuscriptRows: ManuscriptRow[]): Map<string, { bookIndex: number; draftKey: string }> {
+  const bookIndex = new Map<string, { bookIndex: number; draftKey: string }>();
+  const byDraft = new Map<string, RecordNavEntry[]>();
+  for (const row of manuscriptRows) {
+    if (row.trashedAt || !isRecordType(row.type)) continue;
+    const key = row.draftId ?? "";
+    const list = byDraft.get(key) ?? [];
+    list.push({
+      id: row.id,
+      title: row.title,
+      type: row.type as RecordNavEntry["type"],
+      parentRecordId: row.parentRecordId,
+      position: row.position,
+      createdAt: row.createdAt.toISOString(),
+      draftId: row.draftId,
+    });
+    byDraft.set(key, list);
+  }
+  for (const [draftKey, rows] of byDraft.entries()) {
+    manuscriptIdsInBookOrder(rows).forEach((id, index) => bookIndex.set(id, { bookIndex: index, draftKey }));
+  }
+  return bookIndex;
+}
+
+function bookOrderSortKey(
+  recordId: string,
+  fallbackId: string,
+  index: Map<string, { bookIndex: number; draftKey: string }>,
+): { draftKey: string; bookIndex: number; sortId: string } {
+  const found = index.get(recordId);
+  return {
+    draftKey: found?.draftKey ?? "",
+    bookIndex: found?.bookIndex ?? Number.MAX_SAFE_INTEGER,
+    sortId: fallbackId,
+  };
+}
+
+function compareBookOrder(
+  left: { draftKey: string; bookIndex: number; sortId: string },
+  right: { draftKey: string; bookIndex: number; sortId: string },
+): number {
+  return left.draftKey.localeCompare(right.draftKey) || left.bookIndex - right.bookIndex || left.sortId.localeCompare(right.sortId);
+}
+
+function revelationScenesInBookOrder(
+  scenes: Array<{
+    id: string;
+    manuscript: { id: string; title: string; type: string; trashedAt: Date | null };
+  }>,
+  manuscriptRows: ManuscriptRow[],
+): StoryEventSceneView[] {
+  const index = manuscriptBookOrderIndex(manuscriptRows);
+  return scenes
+    .flatMap((row): Array<StoryEventSceneView & { draftKey: string; bookIndex: number; sortId: string }> => {
+      const type = row.manuscript.type;
+      if (type !== "manuscript_chapter" && type !== "manuscript_scene") return [];
+      return [
+        {
+          id: row.id,
+          recordId: row.manuscript.id,
+          title: row.manuscript.title,
+          type,
+          unavailable: row.manuscript.trashedAt !== null,
+          ...bookOrderSortKey(row.manuscript.id, row.id, index),
+        },
+      ];
+    })
+    .sort(compareBookOrder)
+    .map((scene): StoryEventSceneView => ({
+      id: scene.id,
+      recordId: scene.recordId,
+      title: scene.title,
+      type: scene.type,
+      unavailable: scene.unavailable,
+    }));
+}
+
+function manuscriptOrderForEvent(
+  anchors: Awaited<ReturnType<typeof loadEventManuscriptAnchors>>,
+  scenes: Array<{
+    id: string;
+    manuscript: { id: string; title: string; type: string; trashedAt: Date | null };
+  }>,
+  manuscriptRows: ManuscriptRow[],
+): StoryEventManuscriptOrderItem[] {
+  const index = manuscriptBookOrderIndex(manuscriptRows);
+  const seen = new Set<string>();
+  const items: Array<StoryEventManuscriptOrderItem & { draftKey: string; bookIndex: number; sortId: string }> = [];
+  const add = (recordId: string, title: string, type: string, unavailable: boolean, fallbackId: string) => {
+    if (type !== "manuscript_chapter" && type !== "manuscript_scene") return;
+    const manuscriptType: StoryEventManuscriptOrderItem["type"] = type;
+    if (seen.has(recordId)) return;
+    seen.add(recordId);
+    items.push({
+      recordId,
+      title,
+      type: manuscriptType,
+      unavailable,
+      ...bookOrderSortKey(recordId, fallbackId, index),
+    });
+  };
+  for (const row of anchors) add(row.manuscript.id, row.manuscript.title, row.manuscript.type, row.manuscript.trashedAt !== null, row.id);
+  for (const row of scenes) add(row.manuscript.id, row.manuscript.title, row.manuscript.type, row.manuscript.trashedAt !== null, row.id);
+  return items.sort(compareBookOrder).map((item): StoryEventManuscriptOrderItem => ({
+    recordId: item.recordId,
+    title: item.title,
+    type: item.type,
+    unavailable: item.unavailable,
+  }));
+}
+
+function manuscriptPlacementsForEvent(
+  anchors: Awaited<ReturnType<typeof loadEventManuscriptAnchors>>,
+  manuscriptRows: ManuscriptRow[],
+): StoryEventManuscriptPlacement[] {
+  const index = manuscriptBookOrderIndex(manuscriptRows);
+  return anchors
+    .flatMap((row): Array<StoryEventManuscriptPlacement & { draftKey: string; bookIndex: number; sortId: string }> => {
+      const type = row.manuscript.type;
+      if (type !== "manuscript_chapter" && type !== "manuscript_scene") return [];
+      if (!isStoryTimeRelation(row.relation)) return [];
+      return [
+        {
+          id: row.id,
+          recordId: row.manuscript.id,
+          title: row.manuscript.title,
+          type,
+          relation: row.relation,
+          unavailable: row.manuscript.trashedAt !== null,
+          ...bookOrderSortKey(row.manuscript.id, row.id, index),
+        },
+      ];
+    })
+    .sort(compareBookOrder)
+    .map((placement): StoryEventManuscriptPlacement => ({
+      id: placement.id,
+      recordId: placement.recordId,
+      title: placement.title,
+      type: placement.type,
+      relation: placement.relation,
+      unavailable: placement.unavailable,
+    }));
+}
+
+export async function listStoryEventsForCalendarBrowse(
+  db: DbOrTx,
+  projectId: string,
+): Promise<CalendarBrowseStoryEventRow[]> {
+  const events = await db.storyEvent.findMany({
+    where: { projectId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      title: true,
+      planned: true,
+      structEraId: true,
+      structYear: true,
+      structMonthPosition: true,
+      structIntercalaryPosition: true,
+      structDay: true,
+    },
+  });
+  return events;
 }
 
 export async function listEventsForLocation(db: DbOrTx, projectId: string, locationRecordId: string): Promise<PlaceEventItem[]> {

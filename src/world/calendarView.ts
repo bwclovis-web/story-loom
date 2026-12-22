@@ -7,6 +7,8 @@ import {
   festivalsForStructuredDate,
   isCalendarLeapYear,
   weekdayForStructuredDate,
+  structuredDateFromRow,
+  structuredDateIsComplete,
   type CalendarDefs,
   type StructuredDateParts,
   type YearSlot,
@@ -277,4 +279,64 @@ export function calendarEraLabel(eraId: string | null, defs: CalendarDefs): stri
   const era = defs.eras.find((item) => item.id === eraId);
   if (!era) return "";
   return era.shortLabel.trim() || era.name.trim();
+}
+
+/** Existing story-event dates used for calendar browse. Incomplete dates stay off the view. */
+export interface CalendarBrowseStoryEvent {
+  id: string;
+  title: string;
+  planned: boolean;
+  structEraId: string | null;
+  structYear: number | null;
+  structMonthPosition: number | null;
+  structIntercalaryPosition: number | null;
+  structDay: number | null;
+}
+
+export function calendarBrowseEventHref(projectId: string, eventId: string): string {
+  return `/projects/${encodeURIComponent(projectId)}/world/events?event=${encodeURIComponent(eventId)}`;
+}
+
+function eventFallsOnVisibleCalendar(
+  event: CalendarBrowseStoryEvent,
+  selection: Pick<CalendarBrowseSelection, "absYear" | "slotKind" | "slotPosition">,
+  defs: CalendarDefs,
+  day: number | null,
+): boolean {
+  const parts = structuredDateFromRow(event);
+  if (!structuredDateIsComplete(parts, defs)) return false;
+  const absYear = absoluteYear(parts, defs.eras);
+  if (absYear == null || absYear !== selection.absYear) return false;
+  if (selection.slotKind === "month") {
+    if (parts.monthPosition !== selection.slotPosition || parts.intercalaryPosition != null) return false;
+  } else if (parts.intercalaryPosition !== selection.slotPosition || parts.monthPosition != null) {
+    return false;
+  }
+  if (day != null && parts.day !== day) return false;
+  return true;
+}
+
+export function eventsOnCalendarDay(
+  events: readonly CalendarBrowseStoryEvent[],
+  selection: Pick<CalendarBrowseSelection, "absYear" | "slotKind" | "slotPosition">,
+  day: number,
+  defs: CalendarDefs,
+): CalendarBrowseStoryEvent[] {
+  return events.filter((event) => eventFallsOnVisibleCalendar(event, selection, defs, day));
+}
+
+export function eventsOnCalendarSlot(
+  events: readonly CalendarBrowseStoryEvent[],
+  selection: Pick<CalendarBrowseSelection, "absYear">,
+  slot: { kind: CalendarSlotKind; position: number },
+  defs: CalendarDefs,
+): CalendarBrowseStoryEvent[] {
+  return events.filter((event) =>
+    eventFallsOnVisibleCalendar(
+      event,
+      { absYear: selection.absYear, slotKind: slot.kind, slotPosition: slot.position },
+      defs,
+      null,
+    ),
+  );
 }

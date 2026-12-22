@@ -23,7 +23,6 @@ import type { Db, DbOrTx, Tx } from "../db";
 import { writeAudit } from "./auditService";
 import { MutationRejectedError, NotFoundError } from "./errors";
 import { assertEditorialStoreWritable, probeEditorialSchema } from "./editorialVocabularySchema";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { LIVE_PROJECT } from "./trashFilters";
 
@@ -192,7 +191,6 @@ async function confirmedSeriesForProject(db: DbOrTx, projectId: string) {
       "Series schema is partial. Series-level editorial vocabulary will not use the stored series name and will not migrate the database.",
     );
   }
-  if (!membershipReaderEnabled()) return null;
   const membership = await db.seriesMembership.findUnique({
     where: { projectId },
     include: { series: true },
@@ -207,12 +205,6 @@ async function requireLiveSeries(db: DbOrTx, workspaceId: string, seriesId: stri
     throw new EditorialVocabularyError(
       "REFUSED",
       "Series-level editorial vocabulary needs confirmed Series identity. The stored series name is not used.",
-    );
-  }
-  if (!membershipReaderEnabled()) {
-    throw new EditorialVocabularyError(
-      "REFUSED",
-      "Series-level editorial vocabulary needs the confirmed membership reader. The stored series name is not used.",
     );
   }
   const series = await db.series.findFirst({ where: { id: seriesId, workspaceId } });

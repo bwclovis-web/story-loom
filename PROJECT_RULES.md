@@ -102,9 +102,9 @@ rewritten automatically, so do not put project rules inside it.
   revisions, images, or links. Audited as `project.assign`. Null labels still
   mean those fields are unassigned.
 - `listSeriesBookProjects` is the single sibling resolver. Reviewed Series
-  membership is the sibling key when `WORDLY_SERIES_MEMBERSHIP_READER` is
-  exactly `on` and the database has both Series tables with their required
-  columns. `Series` and `SeriesMembership` rows are created by the reviewed
+  membership is the sibling key when the database has both Series tables with
+  their required columns. `WORDLY_SERIES_MEMBERSHIP_READER` is retired and
+  does not select a reader. `Series` and `SeriesMembership` rows are created by the reviewed
   mapping confirmation in `seriesMappingApplyService` or by the WP7a lifecycle
   writer in `seriesLifecycleService`. Mapping confirmation uses one transaction,
   stale-preview refusal, idempotent rerun, and audit `series.membership.apply`.
@@ -137,14 +137,11 @@ rewritten automatically, so do not put project rules inside it.
   `/workspaces/[workspaceId]/series/[seriesId]` lists live members and links to
   each book's existing Write, Weave, World, and Assistant routes. Backup restore may copy
   stored Series rows verbatim and does not invent membership from `seriesName`.
-  The temporary reader switch stays in place until a later authorization
-  retires it.
-- `Project.seriesName` is the legacy label. It remains the sibling key only
-  for a database that does not have the Series tables, so an unmigrated file
-  and a restored pre-migration snapshot keep their current sharing. That
-  fallback is not a second membership authority. A partial Series schema
-  refuses sibling resolution and is not migrated by a read. A non-empty label
-  on a ready schema with the reader enabled does not create siblings.
+- `Project.seriesName` is a historical descriptive label. It is not a sibling
+  key. A database without the Series tables returns no siblings and does not
+  invent membership from that label. A partial Series schema refuses sibling
+  resolution and is not migrated by a read. A non-empty label on a ready
+  schema does not create siblings.
 - A project with no live membership opens as a standalone book for sharing,
   series-scoped relationships, series-scoped templates, and assistant series
   scope. Book scope and chapter scope stay on that project. A series in the

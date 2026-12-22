@@ -6,6 +6,7 @@ import {
 } from "@/domain/worldProfile";
 import { listContinuityLedger, suppressContinuityIssue } from "@/server/services/continuityService";
 import { createProject, createWorkspace } from "@/server/services/projectService";
+import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { createRecord, updateRecord } from "@/server/services/recordService";
 import { createStoryEvent, linkStoryEventScene } from "@/server/services/storyEventService";
 import {
@@ -66,6 +67,9 @@ async function seed() {
   await createProject(t.db, { id: BOOK2, workspaceId: WSP, title: "Book Two" });
   await t.db.project.update({ where: { id: BOOK1 }, data: { seriesName: SERIES, bookName: "Book One" } });
   await t.db.project.update({ where: { id: BOOK2 }, data: { seriesName: SERIES, bookName: "Book Two" } });
+  const series = await createSeries(t.db, { workspaceId: WSP, name: SERIES });
+  await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK1 });
+  await createSeriesMembership(t.db, { seriesId: series.id, projectId: BOOK2 });
 
   const open = await createStoryEvent(t.db, BOOK1, { title: "Station opens" });
   const before = await createStoryEvent(t.db, BOOK2, { title: "Before close" });

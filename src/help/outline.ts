@@ -120,6 +120,7 @@ export const HELP_SECTIONS = [
     title: "Plan and Weave",
     children: [
       { id: "plan-weave", title: "Weave" },
+      { id: "plan-character-world", title: "Character and world planning" },
       { id: "weave-build-from-draft", title: "Build grid from draft" },
       { id: "analyze-chapter", title: "Analyze chapter" },
       { id: "weave-setup-payoff", title: "Setup and payoff" },
@@ -296,6 +297,7 @@ export const HELP_ROUTES = [
   "/projects/[projectId]/import-docx-review",
   "/projects/[projectId]/plan",
   "/projects/[projectId]/plan/weave",
+  "/projects/[projectId]/plan/character-world",
   "/projects/[projectId]/plan/weave/[gridId]",
   "/projects/[projectId]/plan/weave/build",
   "/projects/[projectId]/plan/weave/build/[runId]",

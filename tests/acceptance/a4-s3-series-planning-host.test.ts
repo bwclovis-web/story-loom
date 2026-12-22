@@ -63,10 +63,10 @@ describe("A4-S3 series-overview planning host", () => {
     }
   });
 
-  it("lists overview members and grids when the membership reader is off and seriesName labels do not match", async () => {
+  it("lists overview members and grids from confirmed membership when leftover seriesName labels do not match", async () => {
     const t = await createTestDb();
     try {
-      const workspace = await createWorkspace(t.db, { name: "Reader off press" });
+      const workspace = await createWorkspace(t.db, { name: "Confirmed membership press" });
       const first = await createProject(t.db, { workspaceId: workspace.id, title: "Membership One" });
       const second = await createProject(t.db, { workspaceId: workspace.id, title: "Membership Two" });
       const series = await createSeries(t.db, { workspaceId: workspace.id, name: "Confirmed only" });
@@ -100,7 +100,7 @@ describe("A4-S3 series-overview planning host", () => {
       expect(inspected[1]?.listedBeatCount).toBe(1);
 
       const siblingBeats = await listSeriesWeaveBeats(t.db, first.id);
-      expect(siblingBeats.map((beat) => beat.projectId)).toEqual([first.id]);
+      expect(siblingBeats.map((beat) => beat.projectId).sort()).toEqual([first.id, second.id].sort());
     } finally {
       await t.cleanup();
     }

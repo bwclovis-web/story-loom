@@ -7,7 +7,6 @@ import {
 } from "@/world/calendarDate";
 import type { DbOrTx } from "../db";
 import { listSeriesBookProjects } from "./projectService";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { calendarDefs, loadWorldCalendar } from "./worldCalendarService";
 
@@ -43,11 +42,11 @@ export interface SeriesChronologyBook {
   events: SeriesChronologyEvent[];
 }
 
-/** How the sibling list was resolved. A legacy series name is never confirmed membership. */
-export type SeriesChronologyMembershipBasis = "confirmed" | "legacy-label" | "none";
+/** How the sibling list was resolved. A stored series name is never confirmed membership. */
+export type SeriesChronologyMembershipBasis = "confirmed" | "none";
 
 export interface SeriesChronologyListing {
-  /** True only when the membership reader is on, the Series schema is ready, and member books were returned. */
+  /** True only when the Series schema is ready and member books were returned. */
   confirmedMembership: boolean;
   membershipBasis: SeriesChronologyMembershipBasis;
   /** Resolver order. Not series position and not story chronology. */
@@ -59,17 +58,16 @@ export async function listSeriesStoryChronology(
   projectId: string,
 ): Promise<SeriesChronologyListing> {
   const siblings = await listSeriesBookProjects(db, projectId);
-  const readerOn = membershipReaderEnabled();
-  const schema = readerOn ? await seriesSchemaStatus(db) : null;
-  const usesConfirmedMembership = readerOn && schema?.status === "ready";
-  if (siblings.length === 0) return { confirmedMembership: false, membershipBasis: "none", books: [] };
+  const schema = await seriesSchemaStatus(db);
+  const usesConfirmedMembership = schema.status === "ready";
+  if (!usesConfirmedMembership || siblings.length === 0) {
+    return { confirmedMembership: false, membershipBasis: "none", books: [] };
+  }
 
-  const positions = usesConfirmedMembership
-    ? await db.seriesMembership.findMany({
-        where: { projectId: { in: siblings.map((book) => book.id) } },
-        select: { projectId: true, seriesPosition: true },
-      })
-    : [];
+  const positions = await db.seriesMembership.findMany({
+    where: { projectId: { in: siblings.map((book) => book.id) } },
+    select: { projectId: true, seriesPosition: true },
+  });
   const positionByProject = new Map(positions.map((row) => [row.projectId, row.seriesPosition]));
 
   const books: SeriesChronologyBook[] = [];
@@ -123,8 +121,8 @@ export async function listSeriesStoryChronology(
     });
   }
   return {
-    confirmedMembership: usesConfirmedMembership,
-    membershipBasis: usesConfirmedMembership ? "confirmed" : "legacy-label",
+    confirmedMembership: true,
+    membershipBasis: "confirmed",
     books,
   };
 }

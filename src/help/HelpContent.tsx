@@ -433,7 +433,8 @@ export function HelpContent() {
           <p>
             <L>{WORLD.worldCalendar}</L> on <L>{SHELL.world}</L> defines months, day counts, and eras once per project.
             After a calendar is saved, <L>{WORLD.worldCalendarYearView}</L> and <L>{WORLD.worldCalendarMonthView}</L> show
-            that definition. On <L>{WORLD.storyTimeline}</L> you can still use free-text times; structured dates are
+            that definition and list story events whose complete structured dates fall on the visible day or slot. On{" "}
+            <L>{WORLD.storyTimeline}</L> you can still use free-text times; structured dates are
             optional and never override explicit earlier/later links by themselves. Details:{" "}
             <See anchor="world-calendar" /> and <See anchor="story-events" />.
           </p>
@@ -788,16 +789,17 @@ export function HelpContent() {
           <p>
             On the same series overview, <strong>Series plan inspection</strong> lists the same live member books shown in
             Books in this series and each member&apos;s existing Weave grids. It does not drop a book because stored
-            series names differ or because the membership reader is off. Each book keeps its own grids. Links open that
+            series names differ. Sibling listing uses confirmed membership only. Each book keeps its own grids. Links open that
             book&apos;s Weave library or a specific grid. Story Loom does not create grids from the overview and does not
             add a separate series Plan route. Series position on that list is presentation only; it is not story
             chronology.
           </p>
           <p>
             When the series has no live books, plan inspection shows that empty explanation. A member book with no grids
-            shows the no-grids empty state instead. Open Weave on that book when you want to plan. When membership reading
-            is active, planning beat counts follow the same sibling listing used in book Weave. When it is not, each row
-            counts only that book&apos;s own beats. Counts do not claim chronology or promote canon.
+            shows the no-grids empty state instead. Open Weave on that book when you want to plan. Planning beat counts
+            follow the same confirmed-membership sibling listing used in book Weave. A missing Series schema returns no
+            siblings. An incomplete Series schema fails safely and does not invent membership. Counts do not claim
+            chronology or promote canon.
           </p>
         </Sub>
 
@@ -2270,6 +2272,32 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="plan-character-world">
+          <p>
+            <L>{WEAVE.characterWorldInspectionHeading}</L> on Plan is read-only. It inspects series plans, arcs,
+            book plans, milestones, and planned state already stored on ordinary character dossiers, including stored
+            Weave beat links. Planned arcs, planned and AI-suggested milestones, and planned state are labeled{" "}
+            <L>{WEAVE.characterWorldIntention}</L>. An approved series plan stays intention on this page. It is not
+            shown as established character state. Book plans name the stored book title when this inspection already
+            has one; otherwise they keep the stored project identifier. Assistant, export, and profile
+            established-state labels are unchanged.
+          </p>
+          <p>
+            From a character plan, a milestone that stores a <code>weaveBeatId</code> opens that beat. On a Weave grid,{" "}
+            <L>{WEAVE.characterWorldBeatMilestonesHeading}</L> lists milestones linked to that grid&apos;s beats. Variant
+            dossiers are omitted. This inspection does not write knowledge, apply knowledge-aware filtering, or promote
+            canon.
+          </p>
+          <p>
+            The same page lists World records available to this book and planned Living World Profile history, labeled{" "}
+            <L>{WEAVE.characterWorldPlannedUntilRealized}</L>. Series-scoped field history is visible from a sibling
+            book. Book-scoped planned or realized history stays on the book that stored it. Realized character state
+            is approved, unplanned, and not superseded. Draft and superseded unplanned rows stay distinct and keep
+            their stored approval. Planned story events stay identifiable as planned. Maps and boards stay their own
+            canvases. Opening the page does not change World records or manuscript prose.
+          </p>
+        </Sub>
+
         <Sub id="weave-build-from-draft">
           <p>
             <L>{WEAVE.buildFromDraft}</L> (Plan → Weave) uses the same optional assistant connection as discussion and
@@ -2710,7 +2738,9 @@ export function HelpContent() {
             <L>{WORLD.worldCalendarWeekStart}</L>. If no weekdays are named, Month view lists the days in order and does
             not arrange them as a seven-day week. If the year is missing or is not a whole number from 1, the view opens
             year 1, the same sample year the calendar form uses. They do not invent dates, change story-event order, or
-            follow manuscript order.
+            follow manuscript order. A story event appears on a day or slot only when its structured date is complete
+            and matches that calendar year, month or intercalary period, and day. Unknown or incomplete dates stay off
+            the day cells and the year-view slots. Opening an event uses the existing story-timeline event link.
           </p>
         </Sub>
 
@@ -2719,7 +2749,10 @@ export function HelpContent() {
             <L>{WORLD.storyTimeline}</L> is a list of events. Each event has a title, a summary, optional places,
             chapters or scenes that reveal it, a draft, and optional passages pinned to a saved revision. Several
             scenes can reveal one event. <L>{WORLD.storyEventPlanned}</L> stays marked, and it is not a scene location
-            or an established fact.
+            or an established fact. The page names four separate ideas: <L>{WORLD.timelineOccurrence}</L> is when events
+            occur, <L>{WORLD.timelineManuscriptOrder}</L> is chapter and scene placement in the book,{" "}
+            <L>{WORLD.timelineStoryTimeAnchors}</L> identify passages associated with an event, and{" "}
+            <L>{WORLD.timelineRevelation}</L> is when the reader learns information. None of these is taken from another.
           </p>
           <p>
             Leave <L>{WORLD.storyEventTime}</L> blank when the time is unknown. The app does not invent a date. On{" "}
@@ -2729,7 +2762,11 @@ export function HelpContent() {
             structured dates are fine.
             If a full structured date disagrees with an explicit <L>{WORLD.recordOrder}</L> link, the timeline warns you;
             it never changes constraints for you. <L>{WORLD.recordOrder}</L> says which event happens first. That order is
-            not the manuscript order, so a later chapter can reveal an earlier event. A circle is refused and nothing is saved.
+            story chronology, not the manuscript order, so a later chapter can reveal an earlier event. A circle is refused and nothing is saved.
+            Selecting an event lists associated chapters and scenes in manuscript order, then lists story-time anchors
+            separately. Those anchors identify passages associated with the event. They are not manuscript order and they
+            are not reveal links. Revealing chapters and scenes are listed in revelation order, which follows when the
+            reader learns the information.
             <L>{WORLD.timelineBoard}</L> places events on lanes for <L>{WORLD.timelineLaneCharacters}</L>,{" "}
             <L>{WORLD.timelineLaneFactions}</L>, or <L>{WORLD.timelineLaneLocations}</L>. A full structured date sets the
             horizontal position. Events without one stay on the recorded order and are marked{" "}
@@ -2737,9 +2774,9 @@ export function HelpContent() {
           </p>
           <p>
             <L>{WORLD.seriesChronology}</L>, opened from the story timeline, lists story events from the books the
-            sibling resolver returns. When the membership reader is on and the Series tables are ready, those books are
-            confirmed members and each row can show series position. A stored series name, used when that reader is off
-            or the Series tables are absent, is not confirmed membership and does not show series position. Each row
+            sibling resolver returns. When the Series tables are ready, those books are confirmed members and each row
+            can show series position. A stored series name is not confirmed membership. If the Series tables are absent,
+            the sibling listing returns no books and does not invent membership from leftover labels. Each row
             names the book that owns the event. <L>{SERIES_ORDER.heading}</L> on a confirmed list is the book&apos;s
             series position, not the order of the story. The list does not combine those books into one event store, and
             it does not use series position or manuscript order as story chronology. A book with no resolved siblings, a
@@ -2755,7 +2792,8 @@ export function HelpContent() {
             established), <L>{WORLD.timelineFilterTime}</L> (unknown time or time set), calendar{" "}
             <L>{WORLD.timelineFilterEra}</L> when eras exist, and <L>{WORLD.timelineFilterLinked}</L> to a linked
             character or place. These filters use events already loaded for the chosen draft. They do not change story
-            order, manuscript order, or reveal links. <L>{WORLD.timelineFilterClear}</L> resets the list filters. A
+            order, manuscript order, or reveal links. If the filters hide the selected event, the list and the detail
+            pane no longer show that hidden event. <L>{WORLD.timelineFilterClear}</L> resets the list filters. A
             passage pinned to an older revision is marked <L>{WORLD.evidenceStale}</L> after the source is saved again.
             The excerpt stays as it was pinned.
           </p>

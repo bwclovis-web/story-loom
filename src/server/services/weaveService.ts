@@ -202,8 +202,7 @@ function rejected(message: string, recordId?: string): MutationRejectedError {
 /**
  * Books whose beats this project may join with setup→payoff.
  * Confirmed membership comes only from listSeriesBookProjects. A standalone
- * book, a trashed series, or leftover seriesName with the membership reader
- * on may use this book's beats only.
+ * book, a trashed series, or leftover seriesName may use this book's beats only.
  */
 async function setupPayoffProjectIds(db: DbOrTx, projectId: string): Promise<Set<string>> {
   const siblings = await listSeriesBookProjects(db, projectId);

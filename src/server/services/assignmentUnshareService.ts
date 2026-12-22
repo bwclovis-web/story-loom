@@ -18,7 +18,6 @@ import { resolveAvailableImage } from "./imageService";
 import { listSeriesBookProjects } from "./projectService";
 import { resolveAvailableReference } from "./seriesBibleService";
 import { seriesSchemaStatus } from "./seriesMappingApplyService";
-import { membershipReaderEnabled } from "./seriesReaderMode";
 import { LIVE_PROJECT } from "./trashFilters";
 import { writeRecordWorldScopeInTx } from "./assignmentService";
 
@@ -227,12 +226,6 @@ async function gateUnshare(
   | { status: "ok"; workspaceId: string; seriesId: string; projectId: string; assignmentRevision: number }
   | { status: "rejected"; issues: Issue[] }
 > {
-  if (!membershipReaderEnabled()) {
-    return {
-      status: "rejected",
-      issues: [errorIssue("INVALID_CHANGE", "Dedicated unshare requires the membership reader. Nothing was written.")],
-    };
-  }
   const schema = await seriesSchemaStatus(db);
   if (schema.status !== "ready") {
     return { status: "rejected", issues: [errorIssue("SERIES_SCHEMA_REQUIRED", schema.message)] };

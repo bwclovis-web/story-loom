@@ -6,7 +6,7 @@ In-app steps live under **How to use** (`/help`).
 
 ## Series bible
 
-A reference can be marked for the series (`worldScope = "series"`) from **Upgrade this project**. Sibling books are other projects in the same workspace that share `Project.seriesName`.
+A reference can be marked for the series (`worldScope = "series"`) from **Upgrade this project**. Sibling books are other live confirmed members of the same Series. A stored `Project.seriesName` is a historical label and does not create siblings.
 
 - In a sibling book the reference is read-only and shows which book owns it.
 - **Edit in** that home book opens the record where it can be changed.

@@ -193,7 +193,7 @@ describe("TPCE-S3 series chronology listing", () => {
     }
   });
 
-  it("follows the sibling resolver when the membership reader is off", async () => {
+  it("does not invent chronology siblings from a leftover series label", async () => {
     const t = await createTestDb();
     try {
       const workspace = await createWorkspace(t.db, { name: "Label Press" });
@@ -212,15 +212,10 @@ describe("TPCE-S3 series chronology listing", () => {
       reader("");
       const siblings = await listSeriesBookProjects(t.db, home.id);
       const listing = await listSeriesStoryChronology(t.db, home.id);
+      expect(siblings).toEqual([]);
       expect(listing.confirmedMembership).toBe(false);
-      expect(listing.membershipBasis).toBe("legacy-label");
-      expect(listing.books.map((book) => book.projectId)).toEqual(siblings.map((book) => book.id));
-      expect(listing.books.map((book) => book.projectId)).toEqual([home.id, match.id]);
-      expect(listing.books.map((book) => book.seriesOrderKind)).toEqual(["unpositioned", "unpositioned"]);
-      expect(listing.books.flatMap((book) => book.events.map((event) => event.title)).sort()).toEqual([
-        "Home label event",
-        "Match label event",
-      ]);
+      expect(listing.membershipBasis).toBe("none");
+      expect(listing.books).toEqual([]);
     } finally {
       await t.cleanup();
     }

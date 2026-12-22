@@ -1,8 +1,7 @@
 import { WorldToolHeader } from "@/components/world/WorldToolHeader";
 import { getDb } from "@/server/db";
 import { listManuscriptDrafts } from "@/server/services/draftService";
-import { findProject, listSeriesBookProjects } from "@/server/services/projectService";
-import { membershipReaderEnabled } from "@/server/services/seriesReaderMode";
+import { listSeriesBookProjects } from "@/server/services/projectService";
 import {
   loadProjectAllConnectionsGraph,
   loadProjectRelationshipGraph,
@@ -27,14 +26,12 @@ export default async function RelationshipsPage({
   const stepsRaw = Number(query.steps ?? "2");
   const steps = Number.isFinite(stepsRaw) ? Math.min(6, Math.max(1, Math.round(stepsRaw))) : 2;
   const db = getDb();
-  const readerOn = membershipReaderEnabled();
-  const [graph, allConnections, drafts, project, availableCategories, seriesBooks] = await Promise.all([
+  const [graph, allConnections, drafts, availableCategories, seriesBooks] = await Promise.all([
     loadProjectRelationshipGraph(db, projectId),
     loadProjectAllConnectionsGraph(db, projectId),
     listManuscriptDrafts(db, projectId),
-    findProject(db, projectId),
     listAvailableWorldCategories(db, projectId),
-    readerOn ? listSeriesBookProjects(db, projectId) : Promise.resolve([]),
+    listSeriesBookProjects(db, projectId),
   ]);
   const customCategories: CustomTaxonomyCategoryOption[] = availableCategories.map((row) => ({
     slug: row.slug,
@@ -62,7 +59,7 @@ export default async function RelationshipsPage({
         allConnections={allConnections}
         drafts={drafts}
         customCategories={customCategories}
-        seriesNamed={readerOn ? seriesBooks.length > 0 : Boolean(project?.seriesName?.trim())}
+        seriesNamed={seriesBooks.length > 0}
         initialFocus={focus}
         initialSteps={steps}
         initialConnectionMode={initialConnectionMode}
