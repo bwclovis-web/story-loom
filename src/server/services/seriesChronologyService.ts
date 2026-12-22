@@ -7,6 +7,8 @@ import {
 } from "@/world/calendarDate";
 import type { DbOrTx } from "../db";
 import { listSeriesBookProjects } from "./projectService";
+import { membershipReaderEnabled } from "./seriesReaderMode";
+import { seriesSchemaStatus } from "./seriesMappingApplyService";
 import { calendarDefs, loadWorldCalendar } from "./worldCalendarService";
 
 /**
@@ -41,9 +43,13 @@ export interface SeriesChronologyBook {
   events: SeriesChronologyEvent[];
 }
 
+/** How the sibling list was resolved. A legacy series name is never confirmed membership. */
+export type SeriesChronologyMembershipBasis = "confirmed" | "legacy-label" | "none";
+
 export interface SeriesChronologyListing {
-  /** True only when the sibling resolver returns confirmed member books. */
+  /** True only when the membership reader is on, the Series schema is ready, and member books were returned. */
   confirmedMembership: boolean;
+  membershipBasis: SeriesChronologyMembershipBasis;
   /** Resolver order. Not series position and not story chronology. */
   books: SeriesChronologyBook[];
 }
@@ -53,12 +59,17 @@ export async function listSeriesStoryChronology(
   projectId: string,
 ): Promise<SeriesChronologyListing> {
   const siblings = await listSeriesBookProjects(db, projectId);
-  if (siblings.length === 0) return { confirmedMembership: false, books: [] };
+  const readerOn = membershipReaderEnabled();
+  const schema = readerOn ? await seriesSchemaStatus(db) : null;
+  const usesConfirmedMembership = readerOn && schema?.status === "ready";
+  if (siblings.length === 0) return { confirmedMembership: false, membershipBasis: "none", books: [] };
 
-  const positions = await db.seriesMembership.findMany({
-    where: { projectId: { in: siblings.map((book) => book.id) } },
-    select: { projectId: true, seriesPosition: true },
-  });
+  const positions = usesConfirmedMembership
+    ? await db.seriesMembership.findMany({
+        where: { projectId: { in: siblings.map((book) => book.id) } },
+        select: { projectId: true, seriesPosition: true },
+      })
+    : [];
   const positionByProject = new Map(positions.map((row) => [row.projectId, row.seriesPosition]));
 
   const books: SeriesChronologyBook[] = [];
@@ -111,5 +122,9 @@ export async function listSeriesStoryChronology(
       }),
     });
   }
-  return { confirmedMembership: true, books };
+  return {
+    confirmedMembership: usesConfirmedMembership,
+    membershipBasis: usesConfirmedMembership ? "confirmed" : "legacy-label",
+    books,
+  };
 }

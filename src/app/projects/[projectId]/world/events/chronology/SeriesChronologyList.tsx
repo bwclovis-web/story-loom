@@ -13,20 +13,23 @@ function seriesOrderLabel(book: SeriesChronologyBook): string {
   return WORLD.seriesChronologySeriesOrderUnset;
 }
 
-/** Read-only groups. Book sequence is the confirmed member list, not a story order. */
+/** Read-only groups. Book sequence follows the sibling resolver, not a story order. */
 export function SeriesChronologyList({ listing }: { listing: SeriesChronologyListing }) {
-  if (!listing.confirmedMembership) {
+  if (listing.membershipBasis === "none") {
     return <EmptyState>{WORLD.seriesChronologyEmpty}</EmptyState>;
   }
+  const confirmed = listing.membershipBasis === "confirmed";
   return (
     <div className="series-chronology">
-      <p className="small muted">{WORLD.seriesChronologyGroupNote}</p>
+      <p className="small muted">
+        {confirmed ? WORLD.seriesChronologyGroupNote : WORLD.seriesChronologyLegacyNote}
+      </p>
       {listing.books.map((book) => {
         const headingId = `series-chronology-${book.projectId}`;
         return (
           <section key={book.projectId} className="series-chronology-book" aria-labelledby={headingId}>
             <h2 id={headingId}>{WORLD.seriesChronologyOwningBook(book.bookName, book.title)}</h2>
-            <p>{seriesOrderLabel(book)}</p>
+            <p>{confirmed ? seriesOrderLabel(book) : WORLD.seriesChronologyNotConfirmed}</p>
             {book.events.length === 0 ? (
               <EmptyState>{WORLD.seriesChronologyBookEmpty}</EmptyState>
             ) : (

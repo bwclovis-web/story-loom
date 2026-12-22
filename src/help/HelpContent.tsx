@@ -2725,11 +2725,14 @@ export function HelpContent() {
             <L>{WORLD.timelineUnknownTime}</L>. The list under the board stays available from the keyboard.
           </p>
           <p>
-            <L>{WORLD.seriesChronology}</L>, opened from the story timeline, lists story events that already belong to
-            confirmed member books. Each row names the book that owns it. <L>{SERIES_ORDER.heading}</L> on that page is
-            the book&apos;s series position, not the order of the story. The list does not combine those books into one
-            event store, and it does not use series position or manuscript order as story chronology. A book with no
-            confirmed series membership, a series in the Trash, and a book in the Trash are left out. A{" "}
+            <L>{WORLD.seriesChronology}</L>, opened from the story timeline, lists story events from the books the
+            sibling resolver returns. When the membership reader is on and the Series tables are ready, those books are
+            confirmed members and each row can show series position. A stored series name, used when that reader is off
+            or the Series tables are absent, is not confirmed membership and does not show series position. Each row
+            names the book that owns the event. <L>{SERIES_ORDER.heading}</L> on a confirmed list is the book&apos;s
+            series position, not the order of the story. The list does not combine those books into one event store, and
+            it does not use series position or manuscript order as story chronology. A book with no resolved siblings, a
+            series in the Trash, and a book in the Trash are left out. A{" "}
             <L>{WORLD.plannedEvent}</L> stays marked. An event with no story time stays <L>{WORLD.timeUnknown}</L>. An
             event without a full structured date stays <L>{WORLD.undatedEvent}</L>.
           </p>

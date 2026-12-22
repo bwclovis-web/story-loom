@@ -75,6 +75,7 @@ describe("TPCE-S3 series chronology listing", () => {
 
       expect(afterIds).toEqual(beforeIds);
       expect(listing.confirmedMembership).toBe(true);
+      expect(listing.membershipBasis).toBe("confirmed");
       expect(listing.books.map((book) => book.projectId)).toEqual(siblings.map((book) => book.id));
       expect(listing.books.map((book) => book.bookName)).toEqual(["Alpha", "Middling", "Yearling", "Zebra"]);
       expect(listing.books.map((book) => book.seriesOrder)).toEqual([2, null, 0, 1]);
@@ -143,7 +144,7 @@ describe("TPCE-S3 series chronology listing", () => {
       reader("on");
       expect(await listSeriesBookProjects(t.db, alone.id)).toEqual([]);
       const listing = await listSeriesStoryChronology(t.db, alone.id);
-      expect(listing).toEqual({ confirmedMembership: false, books: [] });
+      expect(listing).toEqual({ confirmedMembership: false, membershipBasis: "none", books: [] });
     } finally {
       await t.cleanup();
     }
@@ -186,7 +187,7 @@ describe("TPCE-S3 series chronology listing", () => {
         confirmed: true,
       });
       const afterSeriesTrash = await listSeriesStoryChronology(t.db, home.id);
-      expect(afterSeriesTrash).toEqual({ confirmedMembership: false, books: [] });
+      expect(afterSeriesTrash).toEqual({ confirmedMembership: false, membershipBasis: "none", books: [] });
     } finally {
       await t.cleanup();
     }
@@ -211,6 +212,8 @@ describe("TPCE-S3 series chronology listing", () => {
       reader("");
       const siblings = await listSeriesBookProjects(t.db, home.id);
       const listing = await listSeriesStoryChronology(t.db, home.id);
+      expect(listing.confirmedMembership).toBe(false);
+      expect(listing.membershipBasis).toBe("legacy-label");
       expect(listing.books.map((book) => book.projectId)).toEqual(siblings.map((book) => book.id));
       expect(listing.books.map((book) => book.projectId)).toEqual([home.id, match.id]);
       expect(listing.books.map((book) => book.seriesOrderKind)).toEqual(["unpositioned", "unpositioned"]);

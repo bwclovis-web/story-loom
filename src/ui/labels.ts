@@ -3218,9 +3218,12 @@ export const WORLD = {
   seriesChronology: "Series chronology",
   seriesChronologyOpen: "Series chronology",
   seriesChronologyLead:
-    "Read-only list of story events that already belong to confirmed member books. Each event stays in the book that owns it. Series order is that book's series position, not story chronology. This list does not follow manuscript order.",
+    "Read-only list of story events from the books this timeline resolves. Each event stays in the book that owns it. Confirmed membership and a stored series name are not the same thing. Series position is not story chronology, and this list does not follow manuscript order.",
   seriesChronologyGroupNote:
-    "Books stay in the series list opened from this book. That sequence is not series order and not story chronology. Events inside a book stay in that book's recorded story order.",
+    "These books are confirmed series members. Their sequence here is the resolved member list, not series order and not story chronology. Events inside a book stay in that book's recorded story order.",
+  seriesChronologyLegacyNote:
+    "These books share the stored series name. That match is not confirmed series membership. Series position is not taken from membership rows.",
+  seriesChronologyNotConfirmed: "Not confirmed series membership.",
   seriesChronologyEmpty:
     "This book has no confirmed series membership, so there is no series chronology to list. A standalone book, a series in the Trash, and a book in the Trash are not included.",
   seriesChronologyBookEmpty: "No story events in this book.",
