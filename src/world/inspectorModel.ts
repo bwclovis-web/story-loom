@@ -70,7 +70,7 @@ export interface ReferenceInspectorModel {
   manuscriptLinks: InspectorManuscriptLink[];
   placements: RecordPlacement[];
   supportsEstablished: boolean;
-  /** Character dossier, organization, or place records may use record relationships. */
+  /** Character dossier, organization, or place records may create typed record relationships. */
   supportsRecordRelations: boolean;
   /** Set on worldbuilding records: kind label, or null when kind is unset. */
   worldKindLabel?: string | null;

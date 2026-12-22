@@ -1,5 +1,11 @@
 # Progress
 
+## Combined SL2-018 remainder and Write sensory panel candidate (Dec 22, 2026)
+
+- Isolated combined candidate in `local/integration-mra-write-panel` on branch `integration/mra-write-panel` from baseline `ec0b5d1ef1a690e122372f03e198c01e9293d8d2`. The author accepted SL2-018 remainder candidate `ea70291389c3e508102fc5574fe3e0f6d6d677470f4eb61d3d4f8ea1c96c7180` and authorized integration with the independently reviewed Write sensory panel candidate `b950b24b432560acbccaff16501f7bbe5ef683f40e9ba740a0eddf2afd0750f7`. Shared `WriteEditor.tsx`, record `page.tsx`, Help, labels, and `PROGRESS.md` keep both the sensory panel and the reference-connectivity changes. Simple explicit world links now join available standalone references other than glossary terms. Nested-record and glossary refusals stay distinct. The inspector Relationships tab lists stored `Linked` rows on newly eligible standalone references. A series-shared sibling page lists those rows in the At a glance summary. Typed creation stays limited to characters, organizations, and places. **Insert reference title** writes the chosen title into the open editor and does not create an explicit link. A chapter or scene Write page has a closed-by-default read-only Sensory analysis panel that reuses the existing sensory engine, jumps to saved passages, and recomputes after save or coalesced autosave. Timeline interactive work, A4-S5, chronology export, TPCE-S4, and A4-S6 stay out of this candidate. This note does not complete A2, SL2-018, or MRA, and does not deploy.
+
+## Combined three-slice publication (Dec 22, 2026)
+
 ## Combined three-slice publication (Dec 22, 2026)
 
 - Combined candidate `6910347e349e51a8430dea990377182c67e92107616f58474e0a7713564a59b9` is accepted and published. Application commit `79bd0feb390edf078e3a54fe27fd6fe63c24974d`. Merge commit `da03cb8d98eaf570fabb730553240da717734345`. Publication commit `746e916d651de8a4e71f486a5572da1bc45e9de7`. Isolated BUILD_ID `k_ihwcZCiQhBBZ0rIXpeV`. Ownership transfer, A3 Slice 2 filtering, and calendar-save preview are published. Chronology export stays withheld. This note does not complete A1, A3, TPCE, SL2-011, or SL2-019, and does not deploy.

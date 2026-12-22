@@ -41,3 +41,16 @@ export function insertCodexTitle(text: string, trigger: CodexTrigger, title: str
   const next = text.slice(0, trigger.start) + title + text.slice(trigger.end);
   return { text: next, cursor: trigger.start + title.length };
 }
+
+/** Insert a reference title at the current selection. Saving stays on the editor path. */
+export function insertReferenceTitleAt(
+  text: string,
+  start: number,
+  end: number,
+  title: string,
+): { text: string; cursor: number } {
+  const from = Math.max(0, Math.min(start, end, text.length));
+  const to = Math.max(from, Math.min(Math.max(start, end), text.length));
+  const next = text.slice(0, from) + title + text.slice(to);
+  return { text: next, cursor: from + title.length };
+}

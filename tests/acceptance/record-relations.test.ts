@@ -4,9 +4,12 @@ import { addRecordCard, createBoard, moveBoardCard } from "@/server/services/boa
 import { MutationRejectedError } from "@/server/services/errors";
 import {
   addRecordRelation,
+  isRecordRelationEndpoint,
   listRecordRelationsForRecord,
+  recordShowsRecordRelations,
   removeRecordRelation,
 } from "@/server/services/recordRelationService";
+import { loadReferenceInspector } from "@/server/services/referenceInspectorService";
 import { addWorldMapPin, createWorldMap } from "@/server/services/worldMapService";
 import { addRecordImages } from "@/server/services/imageService";
 import { createRecord, getRecord, updateRecord } from "@/server/services/recordService";
@@ -53,6 +56,23 @@ describe("record relationships", () => {
       outgoing: [],
       incoming: [],
     });
+  });
+
+  it("keeps typed relationship listing on a character after a Linked row is stored", async () => {
+    await addRecordRelation(t.db, IDS.project, {
+      fromRecordId: IDS.dossier,
+      toRecordId: IDS.world,
+      kind: "member_of",
+    });
+    expect(isRecordRelationEndpoint("character_dossier", { name: "Mara Venn" })).toBe(true);
+    expect(recordShowsRecordRelations("character_dossier", { name: "Mara Venn" })).toBe(true);
+    const inspector = await loadReferenceInspector(t.db, IDS.project, IDS.dossier);
+    expect(inspector.ok).toBe(true);
+    if (!inspector.ok) return;
+    expect(inspector.model.supportsRecordRelations).toBe(true);
+    expect(
+      inspector.model.relations.some((row) => row.otherRecordId === IDS.world && row.kindLabel === "Member of"),
+    ).toBe(true);
   });
 
   it("stores relations independently of board and map moves", async () => {

@@ -9,10 +9,23 @@ import {
   listLinkingPickerEntries,
   removeExplicitReferenceLink,
 } from "@/server/services/referenceConnectivityService";
-import { addRecordRelation, removeRecordRelation } from "@/server/services/recordRelationService";
+import { createGlossaryTerm } from "@/server/services/glossaryService";
+import { addRecordRelation, listRecordRelationsForRecord, removeRecordRelation } from "@/server/services/recordRelationService";
+import { loadReferenceInspector } from "@/server/services/referenceInspectorService";
 import { createSeries, createSeriesMembership } from "@/server/services/seriesIdentityService";
 import { SERIES_MEMBERSHIP_READER_ENV } from "@/server/services/seriesReaderMode";
+import { buildReferenceInfobox } from "@/world/referenceInfobox";
 import { createTestDb, IDS, seedProject, type TestDb } from "../helpers";
+
+const EMPTY_CROSS_REFS = {
+  defined: [],
+  files: [],
+  ids: [],
+  mentionedBy: [],
+  names: [],
+  namedIn: [],
+  nameForms: [],
+};
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -71,7 +84,7 @@ describe("persistent reference connectivity", () => {
     }
   });
 
-  it("refuses a duplicate link and a deferred reference type", async () => {
+  it("refuses a duplicate link", async () => {
     const t = await createTestDb();
     try {
       const book = await seedStandaloneWorld(t.db);
@@ -79,12 +92,170 @@ describe("persistent reference connectivity", () => {
       await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_quay")).rejects.toBeInstanceOf(
         MutationRejectedError,
       );
-      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_note", "rec_link_quay")).rejects.toBeInstanceOf(
-        MutationRejectedError,
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("links a research note to another standalone reference with the Linked label", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await createRecord(t.db, book.id, {
+        recordId: "rec_link_magic",
+        type: "worldbuilding",
+        title: "Tide magic",
+        body: "A working.",
+        fields: { kind: "magic_system", name: "Tide magic" },
+        authorityStatus: "draft",
+      });
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_note", "rec_link_magic");
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_note");
+      const fromNote = await listExplicitLinksForRecord(t.db, book.id, "rec_link_note");
+      const fromMagic = await listExplicitLinksForRecord(t.db, book.id, "rec_link_magic");
+      expect(fromNote.outgoing[0]).toMatchObject({
+        otherRecordId: "rec_link_magic",
+        store: "record_relation",
+        kindLabel: "Linked",
+      });
+      expect(fromNote.incoming.some((row) => row.otherRecordId === "rec_link_mara")).toBe(true);
+      expect(fromMagic.incoming[0]?.otherRecordId).toBe("rec_link_note");
+      const typedList = await listRecordRelationsForRecord(t.db, book.id, "rec_link_mara");
+      expect(typedList.outgoing.some((row) => row.toRecordId === "rec_link_note" && row.kindLabel === "Linked")).toBe(
+        true,
       );
-      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_mara", "rec_link_note")).rejects.toBeInstanceOf(
-        MutationRejectedError,
-      );
+      await expect(
+        addRecordRelation(t.db, book.id, {
+          fromRecordId: "rec_link_note",
+          toRecordId: "rec_link_mara",
+          kind: "member_of",
+        }),
+      ).rejects.toBeInstanceOf(MutationRejectedError);
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("lists a stored Linked association on the inspector and infobox of a newly eligible standalone reference", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      await createRecord(t.db, book.id, {
+        recordId: "rec_link_magic",
+        type: "worldbuilding",
+        title: "Tide magic",
+        body: "A working.",
+        fields: { kind: "magic_system", name: "Tide magic" },
+        authorityStatus: "draft",
+      });
+      await addExplicitReferenceLink(t.db, book.id, "rec_link_note", "rec_link_magic");
+      await addRecordRelation(t.db, book.id, {
+        fromRecordId: "rec_link_mara",
+        toRecordId: "rec_link_quay",
+        kind: "member_of",
+      });
+
+      const noteInspector = await loadReferenceInspector(t.db, book.id, "rec_link_note");
+      expect(noteInspector.ok).toBe(true);
+      if (!noteInspector.ok) return;
+      expect(noteInspector.model.supportsRecordRelations).toBe(false);
+      expect(
+        noteInspector.model.relations.some(
+          (row) => row.otherRecordId === "rec_link_magic" && row.kindLabel === "Linked",
+        ),
+      ).toBe(true);
+
+      const magicInspector = await loadReferenceInspector(t.db, book.id, "rec_link_magic");
+      expect(magicInspector.ok).toBe(true);
+      if (!magicInspector.ok) return;
+      expect(magicInspector.model.supportsRecordRelations).toBe(false);
+      expect(
+        magicInspector.model.relations.some(
+          (row) => row.otherRecordId === "rec_link_note" && row.kindLabel === "Linked",
+        ),
+      ).toBe(true);
+
+      const characterInspector = await loadReferenceInspector(t.db, book.id, "rec_link_mara");
+      expect(characterInspector.ok).toBe(true);
+      if (!characterInspector.ok) return;
+      expect(characterInspector.model.supportsRecordRelations).toBe(true);
+      expect(
+        characterInspector.model.relations.some(
+          (row) => row.otherRecordId === "rec_link_quay" && row.kindLabel === "Member of",
+        ),
+      ).toBe(true);
+
+      const note = await getRecord(t.db, book.id, "rec_link_note");
+      const noteRelations = await listRecordRelationsForRecord(t.db, book.id, note.id);
+      const noteInfobox = buildReferenceInfobox({
+        projectId: book.id,
+        record: note,
+        bookOrderIds: [],
+        crossRefs: EMPTY_CROSS_REFS,
+        acceptedFacts: [],
+        placeRelations: { outgoing: [], incoming: [] },
+        recordRelations: noteRelations,
+        placements: [],
+      });
+      expect(noteInfobox?.relationships.some((row) => row.label === "Linked Tide magic")).toBe(true);
+
+      const character = await getRecord(t.db, book.id, "rec_link_mara");
+      const characterRelations = await listRecordRelationsForRecord(t.db, book.id, character.id);
+      const characterInfobox = buildReferenceInfobox({
+        projectId: book.id,
+        record: character,
+        bookOrderIds: [],
+        crossRefs: EMPTY_CROSS_REFS,
+        acceptedFacts: [],
+        placeRelations: { outgoing: [], incoming: [] },
+        recordRelations: characterRelations,
+        placements: [],
+      });
+      expect(characterInfobox?.relationships.some((row) => row.label === "Member of Solo Quay")).toBe(true);
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("keeps glossary terms off generic world-link endpoints", async () => {
+    const t = await createTestDb();
+    try {
+      const book = await seedStandaloneWorld(t.db);
+      const term = await createGlossaryTerm(t.db, book.id, {
+        title: "Brine",
+        body: "Salt water.",
+        term: { definition: "Salt water." },
+      });
+      await expect(addExplicitReferenceLink(t.db, book.id, "rec_link_note", term.record.id)).rejects.toMatchObject({
+        issues: [expect.objectContaining({ message: "Glossary terms stay on the glossary." })],
+      });
+      await expect(addExplicitReferenceLink(t.db, book.id, term.record.id, "rec_link_note")).rejects.toMatchObject({
+        issues: [expect.objectContaining({ message: "Glossary terms stay on the glossary." })],
+      });
+      const picker = await listLinkingPickerEntries(t.db, book.id, "rec_link_note", "explicit-link");
+      expect(picker.ineligibleReasons[term.record.id]).toBe("glossary-term");
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("refuses a nested scene note with the nested-record reason", async () => {
+    const t = await createTestDb();
+    try {
+      await seedProject(t.db);
+      await createRecord(t.db, IDS.project, {
+        recordId: "rec_link_scene_note",
+        type: "scene_note",
+        title: "Tide reminder",
+        body: "Check the tide tables.",
+        authorityStatus: "draft",
+        parentRecordId: IDS.chapter,
+      });
+      await expect(
+        addExplicitReferenceLink(t.db, IDS.project, "rec_link_scene_note", IDS.dossier),
+      ).rejects.toMatchObject({
+        issues: [expect.objectContaining({ message: "Nested records cannot take a simple explicit link." })],
+      });
     } finally {
       await t.cleanup();
     }

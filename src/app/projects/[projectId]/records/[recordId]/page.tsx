@@ -24,6 +24,7 @@ import { listRecordImages } from "@/server/services/imageService";
 import { listEstablishedFactsForSubject } from "@/server/services/establishedFactService";
 import { listPlaceRelationsForRecord } from "@/server/services/placeRelationService";
 import {
+  isRecordRelationEndpoint,
   listRecordRelationEndpointChoices,
   listRecordRelationsForRecord,
   recordShowsRecordRelations,
@@ -88,6 +89,7 @@ import {
 import { CrossRefsPanel } from "@/components/CrossRefsPanel";
 import { CompareSection, HistorySection, ProtectionSection, StatusSection, TrashSection, type InsideRecord } from "./RecordSections";
 import { ReferenceView } from "./ReferenceView";
+import { SensoryWritePanel } from "@/components/writing/SensoryWritePanel";
 import { WriteEditor } from "./WriteEditor";
 
 export const dynamic = "force-dynamic";
@@ -392,6 +394,16 @@ export default async function RecordPage({
         manuscriptSplitOptions={manuscriptSplitOptions}
         preferredSplitIds={sources.map((s) => s.toRecordId)}
         bookOrderIds={bookOrderIds}
+        sensoryPanel={
+          record.type === "manuscript_chapter" || record.type === "manuscript_scene" ? (
+            <SensoryWritePanel
+              projectId={projectId}
+              recordId={record.id}
+              revision={record.currentRevision}
+              body={record.body}
+            />
+          ) : null
+        }
         codexEntries={codexEntries}
         styleCheckNames={styleCheckNameTerms(crossRefs)}
         synopsisBody={synopsis?.body ?? ""}
@@ -429,6 +441,7 @@ export default async function RecordPage({
     drafts.find((d) => d.kind === "author_manuscript")?.id ?? drafts[0]?.id ?? null,
   );
   const showRecordRelations = recordShowsRecordRelations(record.type, record.fields);
+  const typedRecordRelationEndpoints = isRecordRelationEndpoint(record.type, record.fields);
   const [linking, reviewItems, proposals, importedFiles, images, supersededBy, worldPins, placeRelations, recordRelations, recordRelationChoices, referenceChoices, establishedFacts, placements, mentionedBy, explicitLinks] =
     await Promise.all([
       listLinkingRecords(db, projectId, record.id),
@@ -444,7 +457,7 @@ export default async function RecordPage({
       showRecordRelations
         ? listRecordRelationsForRecord(db, projectId, record.id)
         : Promise.resolve({ outgoing: [], incoming: [] }),
-      showRecordRelations ? listRecordRelationEndpointChoices(db, projectId) : Promise.resolve([]),
+      typedRecordRelationEndpoints ? listRecordRelationEndpointChoices(db, projectId) : Promise.resolve([]),
       listAvailableReferences(db, projectId, { linkableOnly: true }),
       listEstablishedFactsForSubject(db, projectId, record.id).catch(() => [] as Awaited<ReturnType<typeof listEstablishedFactsForSubject>>),
       listRecordPlacements(db, projectId, record.id).catch(() => []),
@@ -609,7 +622,7 @@ export default async function RecordPage({
       draftScopeId={worldPinScope === "" ? null : worldPinScope}
       initialPins={worldPins}
       placeRelations={placeRelations}
-      recordRelations={showRecordRelations ? recordRelations : null}
+      recordRelations={typedRecordRelationEndpoints ? recordRelations : null}
       recordRelationChoices={recordRelationChoices}
       placeChoices={referenceChoices.map((c) => ({
         id: c.record.id,

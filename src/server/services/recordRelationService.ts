@@ -1,6 +1,7 @@
 import type { RelationScope } from "@/domain/assignments";
 import { newId } from "@/domain/ids";
 import { errorIssue } from "@/domain/issues";
+import { isSimpleWorldLinkEndpoint, SIMPLE_REFERENCE_LINK_LABEL } from "@/domain/referenceConnectivity";
 import { isLinkableReferenceType, isRecordType, RECORD_TYPE_LABELS } from "@/domain/recordTypes";
 import { isAuthorityStatus } from "@/domain/statuses";
 import {
@@ -39,8 +40,9 @@ export {
 
 /*
  * Explicit relationships between characters, organizations, and places the author
- * chose as endpoints. Independent of board cards and map pins: moving cards or
- * pins never creates or changes these rows.
+ * chose as endpoints. A simple Linked association may also join other standalone
+ * references. Independent of board cards and map pins: moving cards or pins never
+ * creates or changes these rows.
  */
 
 const UI_ACTOR = "author";
@@ -86,7 +88,7 @@ async function loadEndpoint(db: DbOrTx, projectId: string, recordId: string) {
   if (!isLinkableReferenceType(available.record.type) || available.record.type === "glossary_term") {
     throw rejected("Relationships are only between reference records.", recordId);
   }
-  if (!isRecordRelationEndpoint(available.record.type, available.record.fields)) {
+  if (!isSimpleWorldLinkEndpoint(available.record.type, available.record.fields)) {
     throw rejected("This record type cannot be a relationship endpoint.", recordId);
   }
   if (!isAuthorityStatus(available.record.authorityStatus)) throw rejected("Unknown authority status.", recordId);
@@ -188,6 +190,12 @@ export async function addRecordRelation(
     if (!project) throw new NotFoundError(`Project ${projectId} not found`);
     const from = await loadEndpoint(tx, projectId, input.fromRecordId);
     const to = await loadEndpoint(tx, projectId, input.toRecordId);
+    const typedEndpoints =
+      isRecordRelationEndpoint(from.record.type, from.record.fields) &&
+      isRecordRelationEndpoint(to.record.type, to.record.fields);
+    if (!typedEndpoints && (input.kind !== "custom" || customLabel !== SIMPLE_REFERENCE_LINK_LABEL)) {
+      throw rejected("Typed relationships stay between characters, organizations, and places.", from.record.id);
+    }
     const scope = await resolveWritableRelationScope(tx, projectId, from, to, input.scope);
     const existing = await tx.recordRelation.findUnique({
       where: {

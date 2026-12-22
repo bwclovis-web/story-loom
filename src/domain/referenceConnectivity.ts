@@ -1,5 +1,6 @@
-import { canCreateManuscriptReferenceLink } from "@/domain/referenceCapabilities";
-import { isManuscriptType, type RecordType } from "@/domain/recordTypes";
+import { isGlossaryTermType } from "@/domain/glossaryTerm";
+import { canCreateManuscriptReferenceLink, isSimpleWorldLinkType } from "@/domain/referenceCapabilities";
+import { isManuscriptType, requiresParent, type RecordType } from "@/domain/recordTypes";
 import { isRecordRelationEndpoint } from "@/world/recordRelations";
 import { worldbuildingKindFromFields } from "@/world/worldKinds";
 
@@ -19,11 +20,37 @@ export type LinkingIneligibleCode =
   | "manuscript-target"
   | "relation-endpoint"
   | "place-target"
-  | "source-cannot-link";
+  | "source-cannot-link"
+  | "nested-record"
+  | "glossary-term";
+
+/** Why this record cannot start a simple explicit link. Null means it can. */
+export function simpleLinkSourceIneligibleReason(
+  type: RecordType,
+  fields: unknown,
+): Extract<LinkingIneligibleCode, "nested-record" | "glossary-term" | "source-cannot-link"> | null {
+  if (canCreateSimpleReferenceLink(type, fields)) return null;
+  if (requiresParent(type)) return "nested-record";
+  if (isGlossaryTermType(type)) return "glossary-term";
+  return "source-cannot-link";
+}
+
+function nestedOrGlossaryReason(
+  type: RecordType,
+): Extract<LinkingIneligibleCode, "nested-record" | "glossary-term"> | null {
+  if (requiresParent(type)) return "nested-record";
+  if (isGlossaryTermType(type)) return "glossary-term";
+  return null;
+}
+
+/** Simple explicit world links may use any standalone reference except a glossary term. */
+export function isSimpleWorldLinkEndpoint(type: RecordType, _fields?: unknown): boolean {
+  return isSimpleWorldLinkType(type);
+}
 
 export function canCreateSimpleReferenceLink(type: RecordType, fields: unknown): boolean {
   if (isManuscriptType(type)) return true;
-  return isRecordRelationEndpoint(type, fields);
+  return isSimpleWorldLinkEndpoint(type, fields);
 }
 
 export function isComputedMentionKind(kind: string): boolean {
@@ -47,23 +74,32 @@ export function linkingTargetIneligibleReason(input: {
   if (input.source.home) return "sibling-read-only";
 
   if (input.operation === "explicit-link") {
-    if (!canCreateSimpleReferenceLink(input.source.type, input.source.fields)) return "source-cannot-link";
+    const sourceReason = simpleLinkSourceIneligibleReason(input.source.type, input.source.fields);
+    if (sourceReason) return sourceReason;
     if (isManuscriptType(input.source.type)) {
       if (!canCreateManuscriptReferenceLink(input.target.type)) return "manuscript-target";
       if (input.target.home || input.target.projectId !== input.viewingProjectId) return "manuscript-same-project";
       return null;
     }
-    if (!isRecordRelationEndpoint(input.target.type, input.target.fields)) return "relation-endpoint";
+    if (!isSimpleWorldLinkEndpoint(input.target.type, input.target.fields)) {
+      return nestedOrGlossaryReason(input.target.type) ?? "relation-endpoint";
+    }
     return null;
   }
 
   if (input.operation === "record-relation") {
-    if (!isRecordRelationEndpoint(input.source.type, input.source.fields)) return "source-cannot-link";
-    if (!isRecordRelationEndpoint(input.target.type, input.target.fields)) return "relation-endpoint";
+    if (!isRecordRelationEndpoint(input.source.type, input.source.fields)) {
+      return nestedOrGlossaryReason(input.source.type) ?? "source-cannot-link";
+    }
+    if (!isRecordRelationEndpoint(input.target.type, input.target.fields)) {
+      return nestedOrGlossaryReason(input.target.type) ?? "relation-endpoint";
+    }
     return null;
   }
 
-  if (!isPlaceRecord(input.source.type, input.source.fields)) return "source-cannot-link";
+  if (!isPlaceRecord(input.source.type, input.source.fields)) {
+    return nestedOrGlossaryReason(input.source.type) ?? "source-cannot-link";
+  }
   if (!isPlaceRecord(input.target.type, input.target.fields)) return "place-target";
   return null;
 }

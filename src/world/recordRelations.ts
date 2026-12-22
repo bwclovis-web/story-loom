@@ -1,5 +1,6 @@
 import type { RelationScope } from "@/domain/assignments";
 import type { AuthorityStatus } from "@/domain/statuses";
+import { isSimpleWorldLinkType } from "@/domain/referenceCapabilities";
 import type { RecordType } from "@/domain/recordTypes";
 import { parseJsonObject } from "@/domain/json";
 import { worldbuildingKindFromFields } from "@/world/worldKinds";
@@ -43,7 +44,7 @@ export function recordRelationKindLabel(kind: RecordRelationKind, customLabel = 
   return RECORD_RELATION_LABELS[kind];
 }
 
-/** Records that may appear on the Relationships tab or as relation endpoints. */
+/** Records that may be typed relationship endpoints. */
 export function isRecordRelationEndpoint(type: RecordType, fields: unknown): boolean {
   if (type === "character_dossier") return true;
   if (type === "worldbuilding") {
@@ -53,8 +54,12 @@ export function isRecordRelationEndpoint(type: RecordType, fields: unknown): boo
   return false;
 }
 
-export function recordShowsRecordRelations(type: RecordType, fields: unknown): boolean {
-  return isRecordRelationEndpoint(type, fields);
+/**
+ * Records that may list stored RecordRelation rows, including a simple Linked
+ * association. Typed creation stays on isRecordRelationEndpoint.
+ */
+export function recordShowsRecordRelations(type: RecordType, _fields: unknown): boolean {
+  return isSimpleWorldLinkType(type);
 }
 
 export interface RecordRelationView {

@@ -90,4 +90,22 @@ describe("How to use help", () => {
     expect(helpText).toContain("Glossary terms stay on the glossary");
     expect(helpText).not.toContain("Move-to-book is unavailable");
   });
+
+  it("documents nested-record and glossary link refusals separately", () => {
+    expect(helpSource).toContain("REFERENCE_LINKS.createUnavailable");
+    expect(helpText).toContain("Scene notes and other nested records show");
+    expect(helpText).toContain("A glossary term is refused with that glossary rule");
+    expect(helpText).not.toContain("This record cannot take a simple explicit link. Glossary terms stay on the glossary.");
+  });
+
+  it("documents that Relationships lists stored Linked rows", () => {
+    expect(helpText).toContain("including typed edges and any simple");
+    expect(helpText).toContain("Typed creation stays limited to characters, organizations, and places");
+    expect(helpText).toContain("including a simple");
+    expect(helpText).toContain("on a newly eligible standalone reference");
+    expect(helpSource).toContain("WORLD.recordRelations");
+    expect(helpSource).toContain("WORLD.inspectorRelationships");
+    expect(helpSource).toContain("INFOBOX.heading");
+    expect(helpText).toContain("series-shared sibling page");
+  });
 });
