@@ -2392,7 +2392,9 @@ button.context-select[aria-pressed="true"] {
 }
 
 /* Weave plot-grid (manuscript rows × story-thread columns) */
-.plot-grid-wrap { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.05rem 0 0.2rem; }
+.plot-grid-wrap {
+  display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.05rem 0 0.2rem;
+}
 .plot-grid-wrap.density-compact .plot-grid-table th,
 .plot-grid-wrap.density-compact .plot-grid-table td { padding: 0.3rem 0.4rem; }
 .plot-grid-wrap.density-compact button.plot-grid-beat { padding: 0.32rem 0.45rem 0.32rem 0.65rem; }
@@ -2402,7 +2404,16 @@ button.context-select[aria-pressed="true"] {
   overflow: auto; max-width: 100%; max-height: min(72vh, 48rem);
   border: 1px solid var(--border); border-radius: var(--radius-lg);
   background: var(--color-accent-wash);
+  zoom: var(--weave-board-zoom, 1);
 }
+.board-zoom {
+  display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap;
+}
+.board-zoom-readout {
+  min-width: 2.6rem; text-align: center; font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted); font-size: 0.82rem;
+}
+.board-canvas-zoom { position: relative; }
 .plot-grid-scroll:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .plot-grid-table {
   border-collapse: separate; border-spacing: 0; width: max(100%, 40rem);
@@ -2422,7 +2433,41 @@ button.context-select[aria-pressed="true"] {
   min-width: 12rem; background: color-mix(in srgb, var(--color-surface) 88%, var(--color-surface-sunken));
   font-size: 0.78rem; letter-spacing: 0.02em; color: var(--color-text-muted);
 }
+.plot-grid-table thead th.plot-grid-corner {
+  position: sticky; top: 0; left: 0; z-index: 5;
+}
 .plot-grid-thread-head { min-width: 9.5rem; }
+.plot-grid-table-threads-rows .plot-grid-scene-head {
+  min-width: 8.5rem; max-width: 12rem;
+}
+.plot-grid-table-threads-rows .plot-grid-chapter-col {
+  background: color-mix(in srgb, var(--color-surface-sunken) 92%, var(--color-border));
+  padding: 0.35rem 0.55rem;
+}
+.plot-grid-table-threads-rows thead {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-surface-sunken));
+}
+.plot-grid-table-threads-rows thead th {
+  position: relative; top: auto;
+}
+.plot-grid-table-threads-rows thead .plot-grid-corner {
+  position: sticky; left: 0; z-index: 6;
+}
+.plot-grid-table-threads-rows thead tr.plot-grid-chapter-head-row th {
+  z-index: 5;
+}
+.plot-grid-table-threads-rows thead tr.plot-grid-scene-head-row th {
+  z-index: 4;
+}
+.plot-grid-table-threads-rows .plot-grid-corner {
+  left: 0; z-index: 6;
+}
+.plot-grid-table-threads-rows thead tr.plot-grid-chapter-head-row th.plot-grid-corner,
+.plot-grid-table-threads-rows thead tr.plot-grid-scene-head-row th.plot-grid-corner {
+  position: sticky; left: 0; z-index: 8;
+}
+.plot-grid-scene-collapsed { min-width: 4.5rem; color: var(--color-text-muted); }
 .plot-grid-thread-head-row {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 0.35rem;
 }
@@ -2464,6 +2509,7 @@ button.context-select[aria-pressed="true"] {
   display: inline-flex; align-items: center; gap: 0.45rem;
   border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0.1rem 0;
   font-family: var(--font-document); font-size: 0.95rem; font-weight: 600;
+  min-height: 0;
 }
 .plot-grid-rowhead {
   position: sticky; left: 0; z-index: 2;

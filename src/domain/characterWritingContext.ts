@@ -141,6 +141,7 @@ export function collectCharacterContinuityFindings(input: {
   profile: CharacterDevelopment;
   point: NarrativePoint;
   edges?: readonly OrderEdge[];
+  liveProjectIds?: ReadonlySet<string> | readonly string[];
 }): CharacterContinuityFinding[] {
   const edges = input.edges ?? [];
   const findings: CharacterContinuityFinding[] = [];
@@ -183,7 +184,7 @@ export function collectCharacterContinuityFindings(input: {
     });
   }
 
-  const knowledge = resolveKnowledgeAtPoint(input.profile, input.point, edges);
+  const knowledge = resolveKnowledgeAtPoint(input.profile, input.point, edges, input.liveProjectIds);
   const secretsWithoutAnchor = input.profile.knowledge.filter(
     (item) =>
       item.approval === "approved" &&
@@ -270,8 +271,9 @@ export function summarizeKnowledgeOmissions(
   point: NarrativePoint,
   edges: readonly OrderEdge[],
   policy: WritingContextPolicy,
+  liveProjectIds?: ReadonlySet<string> | readonly string[],
 ): Pick<AssembledCharacterContextMeta, "omittedSpoilers" | "omittedPlanned" | "omittedOtherHolders" | "knowledgeCount"> {
-  const atPoint = resolveKnowledgeAtPoint(profile, point, edges);
+  const atPoint = resolveKnowledgeAtPoint(profile, point, edges, liveProjectIds);
   const planned = profile.knowledge.filter((item) => item.approval === "approved" && item.planned);
   const included = filterKnowledgeForWriting(
     policy.includePlanned ? [...atPoint, ...planned] : atPoint,
@@ -338,6 +340,7 @@ export function collectOmittedCharacterPhrases(input: {
   edges?: readonly OrderEdge[];
   mode: WritingContextMode;
   unrestrictedView?: boolean;
+  liveProjectIds?: ReadonlySet<string> | readonly string[];
 }): string[] {
   const filter = slice2NarrativeFilter(input.mode, input.unrestrictedView === true);
   const unrestricted = slice2UnrestrictedView(filter);
@@ -351,7 +354,7 @@ export function collectOmittedCharacterPhrases(input: {
       for (const key of BOOK_PLAN_TEXT_KEYS) pushOmittedPhrase(phrases, book[key]);
     }
   }
-  const atPoint = resolveKnowledgeAtPoint(input.profile, input.point, input.edges ?? []);
+  const atPoint = resolveKnowledgeAtPoint(input.profile, input.point, input.edges ?? [], input.liveProjectIds);
   const planned = policy.includePlanned
     ? input.profile.knowledge.filter((item) => item.approval === "approved" && item.planned)
     : [];
@@ -507,7 +510,11 @@ export function refilterConversationSummary(summary: string, input: Conversation
 export function redactCharacterFieldsForExport(
   fields: JsonObject,
   policy: WritingContextPolicy,
-  scope?: { point?: NarrativePoint | null; edges?: readonly OrderEdge[] },
+  scope?: {
+    point?: NarrativePoint | null;
+    edges?: readonly OrderEdge[];
+    liveProjectIds?: ReadonlySet<string> | readonly string[];
+  },
 ): JsonObject {
   const copy: JsonObject = { ...fields };
   delete copy[DOSSIER_MARKDOWN_ARCHIVE_KEY];
@@ -520,7 +527,7 @@ export function redactCharacterFieldsForExport(
   const edges = scope?.edges ?? [];
   const filteredKnowledge = filterKnowledgeForWriting(read.profile.knowledge, policy).filter((item) => {
     if (!point || policy.includeSpoilers) return true;
-    return knowledgeWindowOpen(item, point, edges);
+    return knowledgeWindowOpen(item, point, edges, read.profile, scope?.liveProjectIds);
   });
   const filteredChanges = policy.includePlanned
     ? read.profile.stateChanges

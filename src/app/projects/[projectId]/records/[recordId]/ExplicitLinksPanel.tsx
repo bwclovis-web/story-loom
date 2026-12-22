@@ -22,7 +22,10 @@ function availabilityLabel(link: ExplicitLinkView): string {
   if (link.availability === "series") {
     return link.homeLabel ? `${REFERENCE_PICKER.series} · ${REFERENCE_PICKER.home(link.homeLabel)}` : REFERENCE_PICKER.series;
   }
-  return REFERENCE_PICKER.thisBook;
+  if (link.availability === "sibling-book") {
+    return link.homeLabel ? REFERENCE_PICKER.home(link.homeLabel) : REFERENCE_LINKS.siblingManuscript;
+  }
+  return link.homeLabel ? `${REFERENCE_PICKER.thisBook} · ${REFERENCE_PICKER.home(link.homeLabel)}` : REFERENCE_PICKER.thisBook;
 }
 
 function LinkList({
@@ -55,7 +58,7 @@ function LinkList({
                   {link.typeLabel} · {availabilityLabel(link)} · {link.kindLabel}
                 </span>
               </span>
-              {onRemove ? (
+              {onRemove && link.ownedHere ? (
                 <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => onRemove(link)}>
                   {REFERENCE_LINKS.remove}
                 </Button>

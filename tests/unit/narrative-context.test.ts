@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CHARACTER_DEVELOPMENT_VERSION,
   emptyCharacterDevelopment,
+  unresolvedNamedBookProjectIds,
   type CharacterDevelopment,
   type KnowledgeItem,
   type StateChange,
@@ -88,7 +89,7 @@ describe("shared narrative-context resolver", () => {
   it("keeps overlay version 1 and this-book persistence", () => {
     expect(CHARACTER_DEVELOPMENT_VERSION).toBe(1);
     const context = assembleNarrativeContext(baseInput());
-    expect(context.knowledgePersistence).toBe("this_book");
+    expect(context.knowledgePersistence).toBe("item");
     expect(context.seriesOrderUsedAsKnowledgeChronology).toBe(false);
   });
 
@@ -345,5 +346,37 @@ describe("shared narrative-context resolver", () => {
     expect(resolveReaderKnowledgeForContext(profile, earlyPresentation, ["evt-quay"]).map((item) => item.id)).toEqual([
       "reader-reveal",
     ]);
+  });
+
+  it("keeps unresolved named-book IDs stored and excludes them from effective knowledge", () => {
+    const profile = emptyCharacterDevelopment();
+    profile.knowledge = [
+      knowledge({
+        id: "know-named",
+        statement: "Named carry",
+        bookProjectId: "book-1",
+        persistMode: "named_books",
+        persistBookProjectIds: ["book-2", "book-missing"],
+      }),
+    ];
+    expect(unresolvedNamedBookProjectIds(profile.knowledge[0]!, ["book-1", "book-2"])).toEqual(["book-missing"]);
+
+    const laterLive = assembleNarrativeContext(
+      baseInput({
+        projectId: "book-2",
+        siblingProjectIds: ["book-1", "book-2"],
+        point: { bookProjectId: "book-2", storyEventId: "evt-archive", sequence: null },
+      }),
+    );
+    expect(resolveHolderKnowledgeForContext(profile, laterLive).map((item) => item.id)).toEqual(["know-named"]);
+
+    const missingPoint = assembleNarrativeContext(
+      baseInput({
+        projectId: "book-missing",
+        siblingProjectIds: ["book-1", "book-2"],
+        point: { bookProjectId: "book-missing", storyEventId: "evt-archive", sequence: null },
+      }),
+    );
+    expect(resolveHolderKnowledgeForContext(profile, missingPoint)).toEqual([]);
   });
 });

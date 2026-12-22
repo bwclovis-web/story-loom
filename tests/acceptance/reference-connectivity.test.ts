@@ -422,6 +422,66 @@ describe("persistent reference connectivity", () => {
       await addExplicitReferenceLink(t.db, first.id, "rec_ms_home_chapter", "rec_ms_shared_quay");
       const homeLinks = await listExplicitLinksForRecord(t.db, first.id, "rec_ms_home_chapter");
       expect(homeLinks.outgoing[0]?.otherRecordId).toBe("rec_ms_shared_quay");
+
+      await t.db.recordLink.create({
+        data: {
+          id: "lnk_ms_sibling_shared",
+          projectId: second.id,
+          fromRecordId: "rec_ms_chapter",
+          toRecordId: "rec_ms_shared_quay",
+        },
+      });
+      const homeIncoming = await listExplicitLinksForRecord(t.db, first.id, "rec_ms_shared_quay");
+      const siblingIncoming = await listExplicitLinksForRecord(t.db, second.id, "rec_ms_shared_quay");
+      expect(homeIncoming.incoming).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            otherRecordId: "rec_ms_home_chapter",
+            ownedHere: true,
+            href: `/projects/${first.id}/records/rec_ms_home_chapter`,
+          }),
+          expect.objectContaining({
+            otherRecordId: "rec_ms_chapter",
+            ownedHere: false,
+            availability: "sibling-book",
+            homeLabel: "Second Ledger",
+            href: `/projects/${second.id}/records/rec_ms_chapter`,
+          }),
+        ]),
+      );
+      expect(siblingIncoming.incoming).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            otherRecordId: "rec_ms_chapter",
+            ownedHere: true,
+            href: `/projects/${second.id}/records/rec_ms_chapter`,
+          }),
+          expect.objectContaining({
+            otherRecordId: "rec_ms_home_chapter",
+            ownedHere: false,
+            availability: "sibling-book",
+            homeLabel: "First Ledger",
+            href: `/projects/${first.id}/records/rec_ms_home_chapter`,
+          }),
+        ]),
+      );
+    } finally {
+      await t.cleanup();
+    }
+  });
+
+  it("lists only this book's manuscript links on a standalone reference", async () => {
+    const t = await createTestDb();
+    try {
+      await seedProject(t.db);
+      await addExplicitReferenceLink(t.db, IDS.project, IDS.chapter, IDS.dossier);
+      const listed = await listExplicitLinksForRecord(t.db, IDS.project, IDS.dossier);
+      expect(listed.incoming.filter((row) => row.store === "record_link")).toEqual([
+        expect.objectContaining({
+          otherRecordId: IDS.chapter,
+          ownedHere: true,
+        }),
+      ]);
     } finally {
       await t.cleanup();
     }

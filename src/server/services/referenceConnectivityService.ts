@@ -12,10 +12,10 @@ import {
 } from "@/domain/referenceConnectivity";
 import type { ReferencePickerEntry } from "@/domain/referencePicker";
 import { isLinkableReferenceType, isManuscriptType, isRecordType, RECORD_TYPE_LABELS, type RecordType } from "@/domain/recordTypes";
-import { seriesRecordHref } from "@/world/seriesHome";
+import { seriesBookLabel, seriesRecordHref } from "@/world/seriesHome";
 import type { Db, DbOrTx } from "../db";
 import { MutationRejectedError } from "./errors";
-import { linkReference, listLinkedReferences, listLinkingRecords, unlinkReference } from "./linkService";
+import { linkReference, listLinkedReferences, unlinkReference } from "./linkService";
 import {
   addRecordRelation,
   listRecordRelationsForRecord,
@@ -37,6 +37,8 @@ export type ExplicitLinkView = {
   availability: ExplicitLinkAvailability;
   kindLabel: string;
   href: string;
+  /** False when the stored manuscript link belongs to a sibling book. */
+  ownedHere: boolean;
 };
 
 function rejected(message: string, recordId?: string): MutationRejectedError {
@@ -189,6 +191,65 @@ async function describeTarget(
   };
 }
 
+async function listIncomingManuscriptBacklinks(
+  db: DbOrTx,
+  projectId: string,
+  recordId: string,
+): Promise<ExplicitLinkView[]> {
+  const siblings = await listSeriesBookProjects(db, projectId);
+  const books = siblings.length > 0 ? siblings : [{ id: projectId, title: "", bookName: null }];
+  const bookById = new Map(books.map((book) => [book.id, book]));
+  const rows = await db.recordLink.findMany({
+    where: {
+      toRecordId: recordId,
+      projectId: { in: books.map((book) => book.id) },
+      from: { trashedAt: null },
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: { from: { select: { id: true, title: true, type: true, projectId: true } } },
+  });
+  const incoming: ExplicitLinkView[] = [];
+  for (const row of rows) {
+    if (!isRecordType(row.from.type) || !isManuscriptType(row.from.type)) continue;
+    if (row.from.projectId !== row.projectId) continue;
+    const ownedHere = row.projectId === projectId;
+    if (ownedHere) {
+      const described = await describeTarget(
+        db,
+        projectId,
+        row.from.id,
+        row.from.title,
+        RECORD_TYPE_LABELS[row.from.type],
+      );
+      incoming.push({
+        id: `${row.from.id}:${recordId}`,
+        store: "record_link",
+        direction: "incoming",
+        otherRecordId: row.from.id,
+        kindLabel: "Linked from manuscript",
+        ownedHere: true,
+        ...described,
+      });
+      continue;
+    }
+    const owner = bookById.get(row.projectId);
+    incoming.push({
+      id: `${row.from.id}:${recordId}`,
+      store: "record_link",
+      direction: "incoming",
+      otherRecordId: row.from.id,
+      title: row.from.title,
+      typeLabel: RECORD_TYPE_LABELS[row.from.type],
+      homeLabel: owner ? seriesBookLabel(owner) : null,
+      availability: "sibling-book",
+      kindLabel: "Linked from manuscript",
+      href: recordHref(row.projectId, row.from.id),
+      ownedHere: false,
+    });
+  }
+  return incoming;
+}
+
 export async function listExplicitLinksForRecord(
   db: DbOrTx,
   projectId: string,
@@ -209,6 +270,7 @@ export async function listExplicitLinksForRecord(
         direction: "outgoing",
         otherRecordId: link.recordId,
         kindLabel: "Linked reference",
+        ownedHere: true,
         ...described,
       });
     }
@@ -216,24 +278,8 @@ export async function listExplicitLinksForRecord(
   }
 
   if (isRecordType(source.record.type) && isLinkableReferenceType(source.record.type)) {
-    const manuscriptLinks = await listLinkingRecords(db, projectId, recordId);
-    for (const link of manuscriptLinks) {
-      const described = await describeTarget(
-        db,
-        projectId,
-        link.recordId,
-        link.title,
-        isRecordType(link.type) ? RECORD_TYPE_LABELS[link.type] : link.type,
-      );
-      incoming.push({
-        id: `${link.recordId}:${recordId}`,
-        store: "record_link",
-        direction: "incoming",
-        otherRecordId: link.recordId,
-        kindLabel: "Linked from manuscript",
-        ...described,
-      });
-    }
+    const manuscriptLinks = await listIncomingManuscriptBacklinks(db, projectId, recordId);
+    incoming.push(...manuscriptLinks);
   }
 
   if (isRecordType(source.record.type) && isSimpleWorldLinkEndpoint(source.record.type, source.record.fields)) {
@@ -246,6 +292,7 @@ export async function listExplicitLinksForRecord(
         direction: "outgoing",
         otherRecordId: row.toRecordId,
         kindLabel: row.kindLabel,
+        ownedHere: true,
         ...described,
       });
     }
@@ -257,6 +304,7 @@ export async function listExplicitLinksForRecord(
         direction: "incoming",
         otherRecordId: row.fromRecordId,
         kindLabel: row.kindLabel,
+        ownedHere: true,
         ...described,
       });
     }
@@ -271,6 +319,7 @@ export async function listExplicitLinksForRecord(
       direction: "outgoing",
       otherRecordId: row.toRecordId,
       kindLabel: row.kindLabel,
+      ownedHere: true,
       ...described,
     });
   }
@@ -282,6 +331,7 @@ export async function listExplicitLinksForRecord(
       direction: "incoming",
       otherRecordId: row.fromRecordId,
       kindLabel: row.kindLabel,
+      ownedHere: true,
       ...described,
     });
   }

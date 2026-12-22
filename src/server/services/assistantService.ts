@@ -311,6 +311,7 @@ export function referenceText(body: string, fieldsJson: string, opts?: Character
         knowledgeHolders: holders,
         includePlannedKnowledge: allowFuture,
         narrativeFilter: opts.narrativeSlice2 === true ? slice2NarrativeFilter(mode) : null,
+        liveProjectIds: opts.bookIds,
       });
       return opts.inheritanceLines?.length ? `${sliceText}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : sliceText;
     }
@@ -904,7 +905,7 @@ async function collectAssistOmittedPhrases(
   },
 ): Promise<string[]> {
   const focus = await loadFocusManuscript(db, projectId, input.focusRecordId);
-  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
+  const { point, edges, bookIds } = await narrativePointForManuscript(db, projectId, focus);
   const phrases: string[] = [];
   for (const doc of input.documents) {
     if (doc.type !== "character_dossier") continue;
@@ -927,6 +928,7 @@ async function collectAssistOmittedPhrases(
         point,
         edges,
         mode: input.mode,
+        liveProjectIds: bookIds,
       }),
     );
   }

@@ -2249,8 +2249,13 @@ export function HelpContent() {
             <L>{WEAVE.seriesPanelToggle}</L> lists beats from confirmed sibling books in this series (read-only; open
             that book&apos;s grid to edit). A standalone book does not list beats from other books. One toolbar sits
             above the grid: Grid / Freeform, Threads visibility, decision filter,{" "}
-            <L>{WEAVE.filterLinks}</L>, status and continuity filters, density, and gold <L>{WEAVE.addBeatPrimary}</L>.
-            Compact scope chips show the project name as plain text; book switches among series siblings when more than
+            <L>{WEAVE.filterLinks}</L>, status and continuity filters, density, orientation, zoom, and gold{" "}
+            <L>{WEAVE.addBeatPrimary}</L>.{" "}
+            <L>{WEAVE.orientation}</L> starts as <L>{WEAVE.orientationScenesRows}</L>.{" "}
+            <L>{WEAVE.orientationThreadsRows}</L> swaps the same beats so threads are rows and scenes are columns.
+            Changing orientation stays in this session. It does not reorder the manuscript, rewrite beat placement, or
+            save a preference. <L>{WEAVE.zoomIn}</L>, <L>{WEAVE.zoomOut}</L>, and <L>{WEAVE.zoomReset}</L> change the
+            plot grid or freeform canvas for this session only. Compact scope chips show the project name as plain text; book switches among series siblings when more than
             one exists; plan switches the Write draft when drafts exist. On narrow screens the grid becomes a
             single-thread scene list. Switching layout keeps freeform positions and never reorders the manuscript — use
             Book order on Write for that. <L>{WEAVE.openSceneInWrite}</L> opens the linked scene; Write&apos;s{" "}
@@ -2262,11 +2267,14 @@ export function HelpContent() {
             beat opens the shared context rail with thread, scene, note, setup/payoff links,{" "}
             <L>{WEAVE.openSceneInWrite}</L>, and <L>{WEAVE.compareZeroDraft}</L> when the linked rewrite scene has pinned
             Zero-draft sources (a chooser appears when several are pinned). On the freeform canvas, filter by decision,
-            use <L>{WEAVE.fitSelection}</L> / <L>{WEAVE.fitAll}</L>, and move between beats with the arrow keys. Setup→payoff
+            use <L>{WEAVE.fitSelection}</L> / <L>{WEAVE.fitAll}</L>, <L>{WEAVE.zoomIn}</L>, <L>{WEAVE.zoomOut}</L>, or{" "}
+            <L>{WEAVE.zoomReset}</L>, and move between beats with the arrow keys. Fit selection and Fit all stay
+            available. Zoom does not persist. Setup→payoff
             links draw as lines between the beat cards, with an arrow toward the payoff. Moving a beat moves its line and
             does not change the link or the manuscript. On the plot grid, arrow keys move between cells; Shift+Arrow moves
             the selected beat into the neighbouring cell; Enter selects or adds in a blank cell; drag relocates beats
-            without changing book order. Create scene from beat still goes through the usual manuscript create path.
+            without changing book order. When threads are rows, Left and Right follow scenes and Up and Down follow
+            threads. Create scene from beat still goes through the usual manuscript create path.
             Unsaved title and notes stay across refreshes and draft switches on this grid. Older projects open in freeform
             with their existing canvas intact.
           </p>
@@ -2946,7 +2954,10 @@ export function HelpContent() {
             shows the originating record, foundational baseline, and current effective value. Approved opening and closing notes for one book stay put when you edit another book,
             unless you tick <L>{CHARACTER_DEVELOPMENT.confirmRewrite}</L>. If a save, analysis apply, or export cannot
             preserve unknown nested knowledge fields, that write or export is refused and the stored profile stays
-            unchanged.
+            unchanged. Missing knowledge persistence stays this book only. <L>{CHARACTER_DEVELOPMENT.knowledgePersist}</L>{" "}
+            can keep an item in this book, carry it to later books by narrative book order, or name specific books.
+            Series list order is not used. Named-book IDs that cannot be resolved stay stored, are reported unresolved,
+            and are not used when resolving knowledge. Overlay version stays 1.
           </p>
           <p>
             <L>{CHARACTER_DEVELOPMENT.extract}</L> and <L>{CHARACTER_DEVELOPMENT.review}</L> need the assistant key on
@@ -3532,11 +3543,13 @@ export function HelpContent() {
             chapter or scene cannot link a series-shared reference that lives in another book. After you choose an
             eligible row, confirm the title, type, and id. The stored link uses that id.{" "}
             <L>{REFERENCE_LINKS.outgoing}</L> lists links from the open record. <L>{REFERENCE_LINKS.incoming}</L> lists
-            links to it. Each row shows the title, type, <L>{REFERENCE_PICKER.thisBook}</L> or{" "}
-            <L>{REFERENCE_PICKER.series}</L>, the home book when the other record lives elsewhere, and a direct link to
-            that record in this book. A duplicate link is refused. <L>{REFERENCE_LINKS.remove}</L> asks for confirmation,
-            then removes only the link. Both records stay. A book can remove a link it owns even when the other record is
-            series-shared.
+            links to it. Each row shows the title, type, availability, the home book when the other record lives
+            elsewhere, and a direct link to that record. A same-book row says <L>{REFERENCE_PICKER.thisBook}</L>. A
+            series-shared row says <L>{REFERENCE_PICKER.series}</L>. A sibling book's manuscript backlink names that
+            owning book and does not say <L>{REFERENCE_PICKER.thisBook}</L>. <L>{REFERENCE_LINKS.siblingManuscript}</L>{" "}
+            A duplicate link is refused.{" "}
+            <L>{REFERENCE_LINKS.remove}</L> asks for confirmation, then removes only a link this book owns. Both records
+            stay. A book can remove a link it owns even when the other record is series-shared.
           </p>
           <p>
             Computed names and cross-references stay in <L>{MENTIONED_BY.heading}</L>. Creating a mention does not create
@@ -5318,7 +5331,8 @@ export function HelpContent() {
             character development, and saved collection filters are rewired to those new IDs; archive notes and other
             prose that merely mention an old id stay as written.
             A version 3 backup restores only when the editorial vocabulary tables are already present. Restore does not
-            migrate the database. Optional unresolved editorial citations are kept and reported after restore.
+            migrate the database. Optional unresolved editorial citations and unresolved named-book knowledge IDs are
+            kept and reported after restore.
           </p>
           <p>
             Applying migrations with <code>pnpm db:deploy</code> takes a full backup first. That snapshot keeps compile
@@ -5331,7 +5345,7 @@ export function HelpContent() {
               <Cmd script="db:restore" args="<file> --dry-run" /> checks a backup and summarises it without changing
               anything. <Cmd script="db:restore" args="<file> --new-database <path>" /> restores it into a separate new
               database file, keeping the original IDs. A successful terminal restore also reports any unresolved
-              editorial citations kept from the backup.
+              editorial citations and unresolved named-book knowledge IDs kept from the backup.
             </p>
           </details>
         </Sub>

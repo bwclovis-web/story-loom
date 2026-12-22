@@ -204,6 +204,33 @@ describe("character development preserve-or-refuse writers", () => {
     expect(saved).not.toHaveProperty("acquisitionHistory");
   });
 
+  it("lets a later save change stored persistMode and persistBookProjectIds", async () => {
+    const profile = emptyCharacterDevelopment();
+    profile.knowledge = [
+      knowledge({
+        id: "know_keep_01",
+        statement: "Knows the quay office",
+        persistMode: "later_books",
+        persistBookProjectIds: ["prj_named_book"],
+      }),
+    ];
+    const before = await storeOverlay(t, withCharacterDevelopment({}, profile).characterDevelopment as JsonObject);
+    profile.knowledge[0] = {
+      ...profile.knowledge[0]!,
+      persistMode: "named_books",
+      persistBookProjectIds: ["prj_named_book", "prj_other_book"],
+    };
+    await saveCharacterDevelopment(t.db, IDS.project, {
+      recordId: IDS.dossier,
+      expectedRevision: before.revision,
+      profile,
+    });
+    const after = await getRecord(t.db, IDS.project, IDS.dossier);
+    const item = ((after.fields.characterDevelopment as Record<string, unknown>).knowledge as Record<string, unknown>[])[0];
+    expect(item?.persistMode).toBe("named_books");
+    expect(item?.persistBookProjectIds).toEqual(["prj_named_book", "prj_other_book"]);
+  });
+
   it("refuses save when nested knowledge keys cannot be matched, and leaves the overlay unchanged", async () => {
     const overlay = {
       version: 1,

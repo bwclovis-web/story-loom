@@ -142,8 +142,8 @@ export interface NarrativeContext {
   identity: ContextDimension<IdentityPerspectiveValue>;
   authority: ContextDimension<AuthorityValue>;
   operation: ContextDimension<OperationPermissionValue>;
-  /** Slice 1: missing persistence is this-book only. */
-  knowledgePersistence: "this_book";
+  /** Missing persistence stays this-book. Explicit persistMode may carry knowledge forward. */
+  knowledgePersistence: "this_book" | "item";
   seriesOrderUsedAsKnowledgeChronology: false;
 }
 
@@ -219,7 +219,7 @@ export function assembleNarrativeContext(input: AssembleNarrativeContextInput): 
     identity,
     authority,
     operation,
-    knowledgePersistence: "this_book",
+    knowledgePersistence: "item",
     seriesOrderUsedAsKnowledgeChronology: false,
   };
 }
@@ -395,7 +395,7 @@ export function resolveHolderKnowledgeForContext(
   context: NarrativeContext,
   holders?: readonly KnowledgeHolder[],
 ): KnowledgeItem[] {
-  const atPoint = resolveKnowledgeAtPoint(profile, context.point, context.edges);
+  const atPoint = resolveKnowledgeAtPoint(profile, context.point, context.edges, context.ownership.value?.siblingProjectIds);
   if (!holders) return atPoint;
   return atPoint.filter((item) => holders.includes(item.holder));
 }
@@ -454,6 +454,6 @@ export function eventOrderForContext(
   return orderRelation(context.edges, leftEventId, rightEventId);
 }
 
-export function knowledgePersistenceMode(): "this_book" {
-  return "this_book";
+export function knowledgePersistenceMode(): "item" {
+  return "item";
 }

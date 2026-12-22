@@ -47,7 +47,7 @@ describe("backupIdRemap", () => {
         [CHARACTER_DEVELOPMENT_KEY]: {
           version: 1,
           capabilities: { linkedRecordIds: ["rec_old"], skills: "rec_old skill name" },
-          knowledge: [{ id: "k1", bookProjectId: "prj_old", fromStoryEventId: "sev_old", establishedFactId: "fct_old", statement: "rec_old knew" }],
+          knowledge: [{ id: "k1", bookProjectId: "prj_old", fromStoryEventId: "sev_old", establishedFactId: "fct_old", statement: "rec_old knew", persistMode: "named_books", persistBookProjectIds: ["prj_old", "prj_missing"] }],
           bookVoices: [{ projectId: "prj_old", voice: { diction: "rec_old tone" } }],
           variantLinks: [{ foundationRecordId: "rec_old" }],
           variant: {
@@ -92,6 +92,10 @@ describe("backupIdRemap", () => {
     expect((char.capabilities as { skills: string }).skills).toBe("rec_old skill name");
     expect((char.knowledge as Array<Record<string, string>>)[0]!.bookProjectId).toBe("prj_new");
     expect((char.knowledge as Array<Record<string, string>>)[0]!.statement).toBe("rec_old knew");
+    expect((char.knowledge as Array<{ persistBookProjectIds: string[] }>)[0]!.persistBookProjectIds).toEqual([
+      "prj_new",
+      "prj_missing",
+    ]);
     expect((char.bookVoices as Array<{ projectId: string }>)[0]!.projectId).toBe("prj_new");
     expect((char.variantLinks as Array<{ foundationRecordId: string }>)[0]!.foundationRecordId).toBe("rec_new");
     const variant = char.variant as {

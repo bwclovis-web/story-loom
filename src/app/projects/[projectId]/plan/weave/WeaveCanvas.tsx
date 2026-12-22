@@ -67,6 +67,20 @@ import {
   setWeavePreferredSurfaceAction,
   updateWeaveBeatAction,
 } from "./actions";
+import {
+  DEFAULT_BOARD_ZOOM,
+  DEFAULT_PLOT_ORIENTATION,
+  boardZoomPercent,
+  canZoomBoardIn,
+  canZoomBoardOut,
+  isDefaultBoardZoom,
+  parsePlotOrientation,
+  resetBoardZoom,
+  scalePointerDelta,
+  zoomBoardIn,
+  zoomBoardOut,
+  type PlotOrientation,
+} from "@/weave/boardView";
 import { WeavePlotGrid, type PlotDensity, type PlotGridChapter } from "./WeavePlotGrid";
 
 export interface SeriesBookOption {
@@ -208,6 +222,8 @@ export function WeaveCanvas({
   const [continuityFilter, setContinuityFilter] = useState<WeaveBoardExtraFilter["continuity"]>("all");
   const [showSeriesPanel, setShowSeriesPanel] = useState(false);
   const [density, setDensity] = useState<PlotDensity>("compact");
+  const [orientation, setOrientation] = useState<PlotOrientation>(DEFAULT_PLOT_ORIENTATION);
+  const [zoom, setZoom] = useState(DEFAULT_BOARD_ZOOM);
   const [hiddenThreadIds, setHiddenThreadIds] = useState<string[]>([]);
   const [mobileThreadId, setMobileThreadId] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(false);
@@ -379,11 +395,11 @@ export function WeaveCanvas({
     const midX = (minX + maxX) / 2;
     const midY = (minY + maxY) / 2;
     el.scrollTo({
-      left: Math.max(0, midX - el.clientWidth / 2),
-      top: Math.max(0, midY - el.clientHeight / 2 + pad / 2),
+      left: Math.max(0, midX * zoom - el.clientWidth / 2),
+      top: Math.max(0, midY * zoom - el.clientHeight / 2 + pad / 2),
       behavior: "smooth",
     });
-  }, []);
+  }, [zoom]);
 
   const onPointerDown = (e: ReactPointerEvent, beat: WeaveBeatView) => {
     if (e.button !== 0) return;
@@ -401,8 +417,8 @@ export function WeaveCanvas({
   const onPointerMove = (e: ReactPointerEvent) => {
     const drag = dragRef.current;
     if (!drag || drag.beatId !== e.currentTarget.getAttribute("data-beat-id")) return;
-    const x = Math.max(0, Math.round(drag.originX + (e.clientX - drag.startX)));
-    const y = Math.max(0, Math.round(drag.originY + (e.clientY - drag.startY)));
+    const x = Math.max(0, Math.round(drag.originX + scalePointerDelta(e.clientX - drag.startX, zoom)));
+    const y = Math.max(0, Math.round(drag.originY + scalePointerDelta(e.clientY - drag.startY, zoom)));
     markDirty(drag.beatId);
     setBeats((list) => list.map((b) => (b.id === drag.beatId ? { ...b, x, y } : b)));
   };
@@ -431,7 +447,7 @@ export function WeaveCanvas({
   const dropPoint = () => {
     const el = surfaceRef.current;
     if (!el) return { x: 40, y: 40 };
-    return { x: Math.round(el.scrollLeft + 48), y: Math.round(el.scrollTop + 48) };
+    return { x: Math.round(el.scrollLeft / zoom + 48), y: Math.round(el.scrollTop / zoom + 48) };
   };
 
   const onSurfaceKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -808,6 +824,53 @@ export function WeaveCanvas({
                 </select>
               </label>
             ) : null}
+            {isPlotGrid && !narrow ? (
+              <label className="small board-toolbar-select">
+                <span className="sr-only">{WEAVE.orientation}</span>
+                <select
+                  value={orientation}
+                  aria-label={WEAVE.orientation}
+                  onChange={(e) => setOrientation(parsePlotOrientation(e.target.value))}
+                >
+                  <option value="scenes-rows">{WEAVE.orientationLabeled(WEAVE.orientationScenesRows)}</option>
+                  <option value="threads-rows">{WEAVE.orientationLabeled(WEAVE.orientationThreadsRows)}</option>
+                </select>
+              </label>
+            ) : null}
+            <div className="board-zoom" role="group" aria-label={WEAVE.zoom}>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                aria-label={WEAVE.zoomOut}
+                disabled={!canZoomBoardOut(zoom)}
+                onClick={() => setZoom((current) => zoomBoardOut(current))}
+              >
+                −
+              </Button>
+              <span className="board-zoom-readout" aria-live="polite">
+                {WEAVE.zoomReadout(boardZoomPercent(zoom))}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                aria-label={WEAVE.zoomIn}
+                disabled={!canZoomBoardIn(zoom)}
+                onClick={() => setZoom((current) => zoomBoardIn(current))}
+              >
+                +
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={isDefaultBoardZoom(zoom)}
+                onClick={() => setZoom(resetBoardZoom())}
+              >
+                {WEAVE.zoomReset}
+              </Button>
+            </div>
             {isPlotGrid && narrow && threads.length ? (
               <label className="small">
                 <span className="sr-only">{WEAVE.chooseMobileThread}</span>
@@ -1005,6 +1068,8 @@ export function WeaveCanvas({
             setupPayoffs={grid.setupPayoffs}
             continuityByRecord={continuityMap}
             density={density}
+            orientation={orientation}
+            zoom={zoom}
             hiddenThreadIds={hiddenThreadIds}
             mobileThreadId={narrow ? mobileThreadId ?? threads[0]?.id ?? null : null}
             onSelectBeat={(beat) => {
@@ -1052,7 +1117,19 @@ export function WeaveCanvas({
           onClick={() => setSelectedId(null)}
           onKeyDown={onSurfaceKeyDown}
         >
-          <div className="board-canvas-size" style={{ width: canvasSize.width, height: canvasSize.height }}>
+          <div
+            className="board-canvas-size"
+            style={{ width: canvasSize.width * zoom, height: canvasSize.height * zoom }}
+          >
+          <div
+            className="board-canvas-zoom"
+            style={{
+              width: canvasSize.width,
+              height: canvasSize.height,
+              transform: `scale(${zoom})`,
+              transformOrigin: "0 0",
+            }}
+          >
           <svg
             className="board-links-layer sized"
             width={canvasSize.width}
@@ -1147,6 +1224,7 @@ export function WeaveCanvas({
               </div>
             );
           })}
+          </div>
           </div>
         </div>
         ) : null}

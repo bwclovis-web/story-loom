@@ -29,7 +29,7 @@ const FACT_ID_KEYS = new Set(["establishedFactId"]);
 const RELATION_ID_KEYS = new Set(["relationId"]);
 const WEAVE_ID_KEYS = new Set(["weaveBeatId"]);
 
-const STRING_ARRAY_ID_KEYS = new Set(["linkedRecordIds", "participantRecordIds"]);
+const STRING_ARRAY_ID_KEYS = new Set(["linkedRecordIds", "participantRecordIds", "persistBookProjectIds"]);
 
 function remapId(value: string, map: ReadonlyMap<string, string>): string {
   return map.get(value) ?? value;

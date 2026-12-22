@@ -9,7 +9,7 @@ export const SIMPLE_REFERENCE_LINK_LABEL = "Linked";
 
 export type ExplicitLinkStore = "record_link" | "record_relation" | "place_relation";
 
-export type ExplicitLinkAvailability = "this-book" | "series" | "unavailable";
+export type ExplicitLinkAvailability = "this-book" | "series" | "sibling-book" | "unavailable";
 
 /** Linking operations that reuse the shared picker. Reading availability is separate. */
 export type LinkingOperation = "explicit-link" | "record-relation" | "place-relation";

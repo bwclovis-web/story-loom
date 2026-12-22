@@ -400,6 +400,7 @@ async function assembleContext(
         knowledgeHolders: policy.knowledgeHolders,
         includePlannedKnowledge: policy.includePlanned,
         narrativeFilter: slice2NarrativeFilter(policy.mode),
+        liveProjectIds: bookIds,
       });
       profileBlocks.push(`<<SOURCE character dossier id=${JSON.stringify(characterId)}>>\n${text}\n<<END-SOURCE>>`);
       catalog.set(characterId, {

@@ -76,7 +76,10 @@ import {
   type ImportanceLevel,
   type InheritableKey,
   type InheritedTrait,
+  KNOWLEDGE_PERSIST_MODES,
+  unresolvedNamedBookProjectIds,
   type KnowledgeItem,
+  type KnowledgePersistMode,
   type LivedExperienceTextKey,
   type MilestoneKind,
   type MilestoneLink,
@@ -1556,6 +1559,8 @@ function KnowledgeFields({
     aiVisibility: "include",
     establishedFactId: null,
     provenance: { origin: "author", note: "" },
+    persistMode: "this_book",
+    persistBookProjectIds: [],
   });
   return (
     <div className="stack">
@@ -1717,6 +1722,67 @@ function KnowledgeFields({
               })
             }
           />
+          <RadioGroup
+            name={`knowledge-persist-${item.id}`}
+            legend={LABELS.knowledgePersist}
+            value={item.persistMode ?? "this_book"}
+            options={KNOWLEDGE_PERSIST_MODES.map((mode) => ({
+              value: mode,
+              label:
+                mode === "later_books"
+                  ? LABELS.knowledgePersistLaterBooks
+                  : mode === "named_books"
+                    ? LABELS.knowledgePersistNamedBooks
+                    : LABELS.knowledgePersistThisBook,
+            }))}
+            onValueChange={(persistMode) =>
+              onChange({
+                ...profile,
+                knowledge: profile.knowledge.map((row) =>
+                  row.id === item.id ? { ...row, persistMode: persistMode as KnowledgePersistMode } : row,
+                ),
+              })
+            }
+          />
+          {(item.persistMode ?? "this_book") === "named_books" ? (
+            <fieldset className="stack">
+              <legend className="small">{LABELS.knowledgePersistNamedBooks}</legend>
+              <p className="small muted">{LABELS.knowledgePersistNamedHint}</p>
+              {catalog.books.map((book) => (
+                <Checkbox
+                  key={book.id}
+                  className="small"
+                  checked={(item.persistBookProjectIds ?? []).includes(book.id)}
+                  label={book.label}
+                  onChange={(event) =>
+                    onChange({
+                      ...profile,
+                      knowledge: profile.knowledge.map((row) => {
+                        if (row.id !== item.id) return row;
+                        const current = new Set(row.persistBookProjectIds ?? []);
+                        if (event.target.checked) current.add(book.id);
+                        else current.delete(book.id);
+                        return { ...row, persistBookProjectIds: [...current] };
+                      }),
+                    })
+                  }
+                />
+              ))}
+              {unresolvedNamedBookProjectIds(
+                item,
+                catalog.books.map((book) => book.id),
+              ).length ? (
+                <p className="small muted">
+                  {LABELS.knowledgePersistUnresolved(
+                    unresolvedNamedBookProjectIds(
+                      item,
+                      catalog.books.map((book) => book.id),
+                    ).join(", "),
+                  )}
+                </p>
+              ) : null}
+            </fieldset>
+          ) : null}
           <Button
             type="button"
             variant="secondary"
@@ -2779,7 +2845,12 @@ function HistoricalStateViewer({
     sceneRecordId: "",
   });
   const resolved = resolveCharacterState(profile, point, edges);
-  const knowledge = resolveKnowledgeAtPoint(profile, point, edges);
+  const knowledge = resolveKnowledgeAtPoint(
+    profile,
+    point,
+    edges,
+    catalog.books.map((book) => book.id),
+  );
   const comparison = showCompare ? compareCharacterStates(profile, comparePoint, point, edges) : null;
 
   return (

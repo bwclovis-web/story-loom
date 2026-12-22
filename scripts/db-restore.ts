@@ -80,6 +80,12 @@ main(async () => {
         console.log(`  ${row.kind} ${row.id}${row.preferenceId ? ` citing ${row.preferenceId}` : ""}`);
       }
     }
+    if (outcome.unresolvedNamedBookKnowledge.length > 0) {
+      console.log(BACKUP.unresolvedNamedBookKnowledge);
+      for (const row of outcome.unresolvedNamedBookKnowledge) {
+        console.log(`  ${row.knowledgeId} citing ${row.projectId}`);
+      }
+    }
     if (newDatabase) console.log(`\nTo open it, set DATABASE_URL="${fileUrl(targetFile)}" in .env and restart the app.`);
   } finally {
     await db.$disconnect();
