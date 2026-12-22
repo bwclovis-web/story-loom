@@ -811,4 +811,37 @@ describe("analyze chapter", () => {
     expect(reloaded.decisions[lane!.key]?.action).toBe("edit");
     expect(reloaded.assessments[event!.key]).toBe("correct");
   });
+
+  it("sends linked scenes with the chapter and pins a scene quotation on the scene", async () => {
+    const rewrite = await startAuthorRewrite(t.db, IDS.project);
+    const sceneBody = "The blue kettle whistled once in the lamp room.";
+    await createRecord(t.db, IDS.project, {
+      recordId: "rec_whole_scene",
+      type: "manuscript_scene",
+      title: "Lamp room",
+      body: sceneBody,
+      authorityStatus: "draft",
+      parentRecordId: IDS.chapter,
+      draftId: rewrite.zeroDraft.id,
+    });
+    const preview = await previewChapterAnalysis(t.db, runtime, {
+      projectId: IDS.project,
+      chapterRecordId: IDS.chapter,
+      pinnedRevision: 1,
+    });
+    expect(preview.userText).toContain(CHAPTER_PROSE);
+    expect(preview.userText).toContain(sceneBody);
+    expect(preview.userText).toContain("linked scenes");
+    const run = await analyze(t, IDS.chapter, 1, [
+      suggestion({ kind: "event", title: "The kettle whistled", excerpt: sceneBody }),
+    ]);
+    expect(run.status).toBe("proposed");
+    expect(run.proposal?.suggestions[0]?.quoteValid).toBe(true);
+    const applied = await applyChapterAnalysis(t.db, IDS.project, run.id, run.contentHash, decision(run, "The kettle whistled", "create"));
+    expect(applied.status).toBe("applied");
+    const evidence = await t.db.storyEventEvidence.findFirst({ where: { sourceRecordId: "rec_whole_scene" } });
+    expect(evidence?.passageExcerpt).toBe(sceneBody);
+    expect(evidence?.passageStart).toBe(0);
+    expect((await getRecord(t.db, IDS.project, IDS.chapter)).body).toBe(CHAPTER_PROSE);
+  });
 });

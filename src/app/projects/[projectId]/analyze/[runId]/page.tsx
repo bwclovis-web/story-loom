@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProjectPageHeader } from "@/components/library/ProjectPageHeader";
 import { getDb } from "@/server/db";
-import { getChapterAnalysis } from "@/server/services/chapterAnalysisService";
+import { analysisReadingBody, getChapterAnalysis } from "@/server/services/chapterAnalysisService";
 import { NotFoundError } from "@/server/services/errors";
 import { LIVE_RECORD } from "@/server/services/trashFilters";
 import { ANALYZE, SHELL } from "@/ui/labels";
@@ -25,16 +25,13 @@ export default async function AnalyzeReviewPage({ params }: { params: Promise<{ 
     }
     throw error;
   }
-  const [characters, pinned] = await Promise.all([
+  const [characters, chapterBody] = await Promise.all([
     db.record.findMany({
       where: { projectId, ...LIVE_RECORD, type: "character_dossier" },
       select: { id: true, title: true },
       orderBy: { title: "asc" },
     }),
-    db.revision.findUnique({
-      where: { recordId_revisionNumber: { recordId: run.chapterRecordId, revisionNumber: run.pinnedRevision } },
-      select: { body: true },
-    }),
+    analysisReadingBody(db, projectId, run.chapterRecordId, run.pinnedRevision, run.sourceHash),
   ]);
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const retry = `${base}/analyze?chapter=${encodeURIComponent(run.chapterRecordId)}&revision=${run.pinnedRevision}`;
@@ -64,7 +61,7 @@ export default async function AnalyzeReviewPage({ params }: { params: Promise<{ 
           runId={run.id}
           contentHash={run.contentHash}
           proposal={run.proposal}
-          chapterBody={pinned?.body ?? ""}
+          chapterBody={chapterBody}
           initialDecisions={run.decisions}
           initialAssessments={run.assessments}
           appliedKeys={run.appliedKeys}

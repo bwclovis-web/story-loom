@@ -249,6 +249,17 @@ export async function runManuscriptStyleCheck(
       issues,
     });
   }
+  const sceneWordsByChapter = new Map<string, number>();
+  for (const row of rows) {
+    if (row.type !== "manuscript_scene") continue;
+    const parentId = parentById.get(row.id);
+    if (!parentId) continue;
+    sceneWordsByChapter.set(parentId, (sceneWordsByChapter.get(parentId) ?? 0) + countWords(row.body));
+  }
+  for (const bar of pacing) {
+    const extra = sceneWordsByChapter.get(bar.id);
+    if (extra) bar.words += extra;
+  }
   const pov = [...povTotals.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))

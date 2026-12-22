@@ -2,7 +2,19 @@
 
 ## Feature-group candidate accepted (Dec 21, 2026)
 
-- Accepted fingerprint `cf857bc90d2e545cc684db08f690e38e3c026ae99cbe560139c9408b74a5cba5`. Application commit `e8b6f71db54d96f708f81188e2b67c430c0474fd`. Isolated BUILD_ID `f9qn41EZSweVhMQTUrXgv`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, and manuscript review are accepted. GitHub publication to `main` is withheld while the primary checkout has overlapping uncommitted work. This note does not deploy or restart production.
+- Accepted fingerprint `cf857bc90d2e545cc684db08f690e38e3c026ae99cbe560139c9408b74a5cba5`. Application commit `e8b6f71db54d96f708f81188e2b67c430c0474fd`. Isolated BUILD_ID `f9qn41EZSweVhMQTUrXgv`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, and manuscript review are accepted. Preserved primary work from `b730f0393f4a342b18e875d7d24106c764af53f8` is reconciled with that candidate. This note does not deploy or restart production.
+
+## Profile section nav stays put (Dec 21, 2026)
+
+- On a long character or Living World profile, Profile sections stays beside the fields while the page scrolls, and Back to top returns to the start of the profile. Narrow windows keep the section list as a disclosure. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Character profile labels and collapsed sections (Dec 21, 2026)
+
+- Character profile sections, baseline groups, and variant field groups start collapsed. Field names use the written labels, such as Lines they avoid, instead of stored paths such as `voice.linesTheyAvoid`. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Chapter view: scene markers, whole-chapter word count, and review (Dec 21, 2026)
+
+- On a chapter, scene-break markers and nested scene labels open the linked scene. This chapter’s word count, the chapter progress target, the Outliner chapter row, and the style-check chapter bar include that chapter’s linked scenes. The book total still counts each scene once. Analyze chapter sends the saved chapter and its linked scenes together. A quotation in a scene is pinned to that scene. Chapters with no scenes keep the previous review pin. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
 
 ## Manuscript review first-delivery slice (MRA-04, MRA-05, MRA-06, MRA-09) candidate (Dec 21, 2026)
 

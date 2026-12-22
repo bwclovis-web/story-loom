@@ -9,6 +9,7 @@ import {
   type FieldInheritanceState,
   type InheritanceResolution,
 } from "@/domain/characterInheritance";
+import { characterFieldLabel } from "./characterFieldLabel";
 
 const COPY = {
   inherit: "Inherit this field",
@@ -65,7 +66,7 @@ export function InheritanceFieldControls({
   return (
     <details className="stack">
       <summary className="small">
-        Inheritance · {String(current).replaceAll("_", " ")}
+        {characterFieldLabel(path)} · {String(current).replaceAll("_", " ")}
         {field?.effectiveDisplay ? ` · ${COPY.effective}: ${field.effectiveDisplay.slice(0, 60)}` : ""}
       </summary>
       {field?.originTitle ? (
@@ -77,7 +78,7 @@ export function InheritanceFieldControls({
         <p className="small">Foundation unavailable. Local values stay. Inherited values are not shown.</p>
       ) : null}
       <RadioGroup
-        legend={`Inheritance for ${path}`}
+        legend={characterFieldLabel(path)}
         name={`inherit-${path}`}
         value={current}
         onValueChange={(value) => setState(value as FieldInheritanceState | "unset")}

@@ -11,6 +11,7 @@ import { RadioGroup } from "@/components/ui/RadioGroup";
 import { IssueList } from "@/components/IssueList";
 import { setUnsaved } from "@/components/shell/unsaved";
 import { useReferenceProfileEditRequest, useReferenceProfileEditState } from "@/components/world/ReferenceProfileEditContext";
+import { BackToTop } from "@/components/world/referenceWorkspaceUi";
 import {
   AI_VISIBILITY,
   ARCHETYPE_LIBRARY,
@@ -114,6 +115,7 @@ import {
 import { CharacterAnalysisWorkspace } from "./CharacterAnalysisWorkspace";
 import { CharacterProfileView } from "./CharacterProfileView";
 import { CharacterBaselineInspection } from "./CharacterBaselineInspection";
+import { characterFieldLabel } from "./characterFieldLabel";
 import { CreateCharacterVariantPanel } from "./CreateCharacterVariantPanel";
 import { InheritanceFieldControls } from "./InheritanceFieldControls";
 import type { InheritanceResolution } from "@/domain/characterInheritance";
@@ -560,7 +562,13 @@ export function CharacterDevelopmentPanel({
   );
 
   return (
-    <div className={cn("stack character-profile-panel", editing && "is-editing")} aria-labelledby={headingId} aria-busy={pending || undefined}>
+    <div
+      className={cn("stack character-profile-panel", editing && "is-editing")}
+      aria-labelledby={headingId}
+      aria-busy={pending || undefined}
+      tabIndex={-1}
+    >
+      <BackToTop label={LABELS.backToTop} />
       <div className="world-profile-header row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
         <div>
           <h3 id={headingId} className="sr-only">
@@ -1055,7 +1063,7 @@ export function CharacterDevelopmentPanel({
             <ul className="small">
               {resolution.pendingProtected.map((field) => (
                 <li key={field.path}>
-                  {field.path}: {field.previousAcceptedDisplay || "(empty)"} → {field.proposedDisplay || "(empty)"}
+                  {characterFieldLabel(field.path)}: {field.previousAcceptedDisplay || "(empty)"} → {field.proposedDisplay || "(empty)"}
                 </li>
               ))}
             </ul>
@@ -1246,7 +1254,7 @@ function FoundationFields({
           />
         </label>
       ))}
-      <details className="stack" open={!appearance.every((key) => !profile.foundation[key].trim())}>
+      <details className="stack">
         <summary>{LABELS.appearanceGroup}</summary>
         {appearance.map((key) => (
           <label key={key}>
@@ -1260,7 +1268,7 @@ function FoundationFields({
           </label>
         ))}
       </details>
-      <details className="stack" open={!background.every((key) => !profile.foundation[key].trim())}>
+      <details className="stack">
         <summary>{LABELS.backgroundGroup}</summary>
         {background.map((key) => (
           <label key={key}>
@@ -2185,7 +2193,7 @@ function ArcFields({
     <div className="stack">
       {arcs.length === 0 ? <EmptyState>{LABELS.noArcs}</EmptyState> : null}
       {arcs.map((arc) => (
-        <details key={arc.id} open>
+        <details key={arc.id}>
           <summary>{arc.title || LABELS.arcTitle}</summary>
           <div className="stack">
             <label>
@@ -2575,7 +2583,7 @@ function SeriesPlanFields({
 }) {
   const plan = profile.seriesPlan ?? emptySeriesPlan();
   return (
-    <details className="stack" open={SERIES_PLAN_TEXT_KEYS.some((key) => plan[key].trim())}>
+    <details className="stack">
       <summary>{LABELS.seriesPlan}</summary>
       <p className="small muted">{LABELS.seriesPlanLead}</p>
       {SERIES_PLAN_TEXT_KEYS.map((key) => (
@@ -2636,7 +2644,7 @@ function BookPlanFields({
     });
   };
   return (
-    <details className="stack" open>
+    <details className="stack">
       <summary>{LABELS.bookPlan}</summary>
       <p className="small muted">{LABELS.bookPlanLead}</p>
       <Select
@@ -2775,7 +2783,7 @@ function HistoricalStateViewer({
   const comparison = showCompare ? compareCharacterStates(profile, comparePoint, point, edges) : null;
 
   return (
-    <details className="stack" open>
+    <details className="stack">
       <summary>{LABELS.historicalState}</summary>
       <p className="small muted">{LABELS.historicalStateLead}</p>
       <div className="grid2">
@@ -3198,7 +3206,7 @@ function HistoryFields({
                       <ul className="small">
                         {proposal.current.map((trait) => (
                           <li key={`${trait.key}-${trait.source}`}>
-                            {trait.key}: {trait.value} ({trait.source})
+                            {characterFieldLabel(trait.key)}: {trait.value} ({trait.source})
                           </li>
                         ))}
                       </ul>
@@ -3206,7 +3214,7 @@ function HistoryFields({
                       <ul className="small">
                         {proposal.affected.map((row) => (
                           <li key={row.path}>
-                            {row.path}: {row.current || "(empty)"} → {row.proposed || "(empty)"}
+                            {characterFieldLabel(row.path)}: {row.current || "(empty)"} → {row.proposed || "(empty)"}
                           </li>
                         ))}
                       </ul>
@@ -3228,7 +3236,7 @@ function HistoryFields({
                         variant: profile.variant ? { ...profile.variant, inheritedKeys } : null,
                       });
                     }}
-                    label={key}
+                    label={characterFieldLabel(key)}
                   />
                 ))}
                 <Button
