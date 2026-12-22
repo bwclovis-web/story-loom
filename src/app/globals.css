@@ -3765,20 +3765,24 @@ a.write-brand-link:hover { color: var(--color-text); }
   position: sticky; bottom: 0.75rem; z-index: 4; padding: 0.25rem 1.25rem 0.25rem 1.25rem;
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
 }
-.sensory-write-panel.panel {
-  flex: none;
-  margin: 0;
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-  box-shadow: none;
-  padding: 0.4rem 1.5rem;
-}
-.sensory-write-panel > summary { cursor: pointer; }
-.sensory-write-panel[open] {
+.sensory-write-launch { position: relative; }
+.sensory-write-panel.tool-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+  z-index: 50;
+  min-width: min(24rem, calc(100vw - 2rem));
+  max-width: min(28rem, calc(100vw - 2rem));
   max-height: min(40vh, 22rem);
   overflow: auto;
+  padding: 0.7rem 0.8rem;
 }
+.sensory-write-panel-title {
+  margin: 0;
+  font-weight: 650;
+}
+.sensory-write-panel-body { gap: 0.45rem; }
+.write-nested-banner { margin-bottom: 0.35rem; }
+.write-nested-banner p { margin: 0; }
 .write-details { padding: 1.5rem 2rem 3rem; border-top: 1px solid var(--border); background: var(--color-surface-sunken); container: details / inline-size; }
 .record-meta { margin-bottom: 0.9rem; }
 .write-details .panel { scroll-margin-top: 1rem; }
@@ -4855,7 +4859,7 @@ button.link-button:where(:hover:not(:disabled)) { background: none; color: var(-
      focusing cm-content scrolls .write-column to the chapter start. */
   .app-shell[data-write="on"] .write-column .markdown-editor.manuscript-text {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: min(16rem, 42dvh);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -4871,7 +4875,7 @@ button.link-button:where(:hover:not(:disabled)) { background: none; color: var(-
   .app-shell[data-write="on"] textarea.manuscript-text {
     flex: 1 0 auto;
     height: auto;
-    min-height: 10rem;
+    min-height: min(16rem, 42dvh);
     field-sizing: fixed;
     resize: none;
   }
@@ -4900,6 +4904,18 @@ button.link-button:where(:hover:not(:disabled)) { background: none; color: var(-
     height: 100%;
     max-height: 100%;
   }
+}
+@media (max-height: 900px) {
+  .app-shell[data-write="on"] .write-chrome-inset {
+    padding: 0.4rem 1rem 0.3rem;
+  }
+  .app-shell[data-write="on"] .write-column {
+    padding-top: 0.4rem;
+    padding-bottom: 0.75rem;
+  }
+  .app-shell[data-write="on"] .write-title-tools { gap: 0.45rem; }
+  .app-shell[data-write="on"] .protect-row { min-height: 2rem; margin-top: 0.15rem; }
+  .app-shell[data-write="on"] .editor-toolbar { margin-top: 0.25rem; }
 }
 @media (max-width: 1179px) {
   .write-panes.is-split { flex-direction: column; }
