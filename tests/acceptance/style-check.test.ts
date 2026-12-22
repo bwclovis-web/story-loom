@@ -19,6 +19,10 @@ describe("manuscript style check", () => {
     const before = await snapshotState(t.db);
     const result = await runManuscriptStyleCheck(t.db, { projectId: IDS.project });
     expect(result.records.length).toBeGreaterThanOrEqual(0);
+    for (const row of result.records) {
+      expect(row.currentRevision).toBeGreaterThanOrEqual(1);
+      expect(row.savedBodyIdentity).toMatch(/^[0-9a-f]{64}$/);
+    }
     expect(await snapshotState(t.db)).toEqual(before);
   });
 

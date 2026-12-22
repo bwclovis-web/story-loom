@@ -5,7 +5,16 @@ import type { DbOrTx } from "@/server/db";
 import { readManuscriptMeta } from "@/writing/manuscriptStructure";
 import { crossRefReport } from "@/writing/crossRefs";
 import { countWords } from "@/writing/wordCount";
-import { dialogueRatio, povCounts, runStyleCheck, styleCheckNameTerms, type DialogueRatio, type PovCount, type StyleIssue } from "@/writing/styleCheck";
+import {
+  dialogueRatio,
+  povCounts,
+  runStyleCheck,
+  styleCheckNameTerms,
+  styleSavedBodyIdentity,
+  type DialogueRatio,
+  type PovCount,
+  type StyleIssue,
+} from "@/writing/styleCheck";
 import { getWeaveGrid, listWeaveGrids, type WeaveBeatView } from "./weaveService";
 import { listChapterWritingGoals } from "./writingGoalService";
 import { listManuscriptInBookOrder } from "./searchService";
@@ -15,6 +24,8 @@ export interface ManuscriptStyleRecord {
   type: RecordType;
   title: string;
   parentTitle: string | null;
+  currentRevision: number;
+  savedBodyIdentity: string;
   issues: StyleIssue[];
 }
 
@@ -246,6 +257,8 @@ export async function runManuscriptStyleCheck(
       type: row.type,
       title: row.title,
       parentTitle: row.parentTitle,
+      currentRevision: row.currentRevision,
+      savedBodyIdentity: styleSavedBodyIdentity(row.body),
       issues,
     });
   }

@@ -1494,10 +1494,14 @@ export function HelpContent() {
             <L>{STYLE_CHECK.resultsHeading}</L>
           </h4>
           <p>
-            Below the insights, deterministic checks flag echoed words, common filter words, many <code>-ly</code>{" "}
-            adverbs, long sentences, names repeated close together, possible passive voice, and a short list of weak
-            verbs. Each hit opens that chapter or scene and selects the passage (offsets match the saved revision;
-            unsaved edits can shift them).
+            Below the insights, deterministic checks flag echoed words, common filter words, filler, vague language,
+            unnecessary qualifiers, redundancy, many <code>-ly</code> adverbs, long sentences, names repeated close
+            together, possible passive voice, and a short list of weak verbs. Existing filter-word checks stay. The
+            extra filler, vague, qualifier, and redundancy rows are advisory heuristics. Counts are not a quota, and a
+            manuscript is not failed for density. Each hit opens that chapter or scene and selects the passage. Offsets
+            match the Markdown source of the pinned saved revision and saved-body identity. If you save again, or a
+            coalesced autosave rewrites the saved text in place, the old link is marked stale and those offsets are not
+            applied to the new text. Open <L>{STYLE_CHECK.heading}</L> again to recompute.
           </p>
           <p>
             On a chapter or scene, open <L>{STYLE_CHECK.toolbar}</L> beside <L>{WRITE.spellcheck}</L>. That panel reads

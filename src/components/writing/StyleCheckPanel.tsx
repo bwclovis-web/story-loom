@@ -9,6 +9,10 @@ import { scrollTextareaToSelection, selectRange } from "./textareaEdit";
 const KIND_LABEL: Record<StyleCheckKind, string> = {
   echo: STYLE_CHECK.kindEcho,
   filter: STYLE_CHECK.kindFilter,
+  filler: STYLE_CHECK.kindFiller,
+  vague: STYLE_CHECK.kindVague,
+  qualifier: STYLE_CHECK.kindQualifier,
+  redundancy: STYLE_CHECK.kindRedundancy,
   adverb: STYLE_CHECK.kindAdverb,
   long_sentence: STYLE_CHECK.kindLongSentence,
   name_repeat: STYLE_CHECK.kindName,

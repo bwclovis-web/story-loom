@@ -1,7 +1,19 @@
+import { sha256 } from "@/domain/json";
 import type { CrossRefIndex } from "./crossRefs";
 import { findMatches } from "./findReplace";
 
-export type StyleCheckKind = "echo" | "filter" | "adverb" | "long_sentence" | "name_repeat" | "passive" | "weak_verb";
+export type StyleCheckKind =
+  | "echo"
+  | "filter"
+  | "filler"
+  | "vague"
+  | "qualifier"
+  | "redundancy"
+  | "adverb"
+  | "long_sentence"
+  | "name_repeat"
+  | "passive"
+  | "weak_verb";
 
 export interface StyleIssue {
   kind: StyleCheckKind;
@@ -57,6 +69,77 @@ export const FILTER_WORDS = [
   "hopefully",
   "finally",
 ] as const;
+
+/**
+ * Extra filler tokens beyond FILTER_WORDS. Existing filter-word checks stay.
+ * Whole-word, case-insensitive. These lists are heuristics, not a quota.
+ */
+export const FILLER_WORDS = ["um", "uh", "er", "ah", "hmm"] as const;
+
+export const FILLER_PHRASES = ["you know", "i mean", "or something", "or whatever", "and stuff", "and things"] as const;
+
+/** Placeholder or underspecified wording. Advisory only. */
+export const VAGUE_WORDS = ["thing", "things", "stuff", "something", "someone", "somewhere", "somehow", "whatever", "etc"] as const;
+
+export const VAGUE_PHRASES = ["and so on", "and so forth", "a lot", "lots of", "some kind of", "some sort of"] as const;
+
+/** Hedges and softeners that are not already in FILTER_WORDS. */
+export const QUALIFIER_WORDS = ["slightly", "fairly"] as const;
+
+export const QUALIFIER_PHRASES = [
+  "a bit",
+  "a little",
+  "a tad",
+  "more or less",
+  "in a way",
+  "in some ways",
+  "to some extent",
+  "to a degree",
+  "i think",
+  "i guess",
+  "i suppose",
+  "i believe",
+  "kind of",
+  "sort of",
+  "pretty much",
+] as const;
+
+/** Tautological phrases. Adjacent duplicate words are flagged separately. */
+export const REDUNDANCY_PHRASES = [
+  "past history",
+  "end result",
+  "close proximity",
+  "free gift",
+  "unexpected surprise",
+  "added bonus",
+  "each and every",
+  "first and foremost",
+  "absolutely essential",
+  "completely unique",
+  "join together",
+  "joined together",
+  "revert back",
+  "reverted back",
+  "advance planning",
+  "future plans",
+  "true facts",
+  "personal opinion",
+  "final outcome",
+  "collaborate together",
+  "repeat again",
+  "return back",
+  "returned back",
+  "still remains",
+  "already existing",
+  "exact same",
+  "combine together",
+  "plan ahead",
+  "sufficient enough",
+  "reason why",
+] as const;
+
+/** Consecutive repeats that are ordinary grammar, not redundancy flags. */
+const ADJACENT_REPEAT_EXCEPTIONS = new Set(["had", "that"]);
 
 /** Words ending in -ly that are usually not adverbs. */
 const ADVERB_EXCEPTIONS = new Set([
@@ -163,6 +246,85 @@ function findFilterWords(text: string, opts: typeof DEFAULT_OPTS, out: StyleIssu
       ) {
         return;
       }
+    }
+  }
+}
+
+function findListedMatches(
+  text: string,
+  terms: readonly string[],
+  kind: StyleCheckKind,
+  label: string,
+  opts: typeof DEFAULT_OPTS,
+  out: StyleIssue[],
+): void {
+  const ordered = [...terms].sort((a, b) => b.length - a.length || a.localeCompare(b));
+  for (const term of ordered) {
+    if (out.length >= opts.maxIssues) return;
+    for (const m of findMatches(text, term, { matchCase: false, wholeWord: true })) {
+      if (
+        !pushIssue(
+          out,
+          {
+            kind,
+            start: m.start,
+            end: m.end,
+            detail: `${label} “${text.slice(m.start, m.end)}” (${snippet(text, m.start, m.end)})`,
+          },
+          opts.maxIssues,
+        )
+      ) {
+        return;
+      }
+    }
+  }
+}
+
+function findFiller(text: string, opts: typeof DEFAULT_OPTS, out: StyleIssue[]): void {
+  findListedMatches(text, FILLER_WORDS, "filler", "Filler", opts, out);
+  findListedMatches(text, FILLER_PHRASES, "filler", "Filler", opts, out);
+}
+
+function findVague(text: string, opts: typeof DEFAULT_OPTS, out: StyleIssue[]): void {
+  findListedMatches(text, VAGUE_WORDS, "vague", "Vague language", opts, out);
+  findListedMatches(text, VAGUE_PHRASES, "vague", "Vague language", opts, out);
+}
+
+function findQualifiers(text: string, opts: typeof DEFAULT_OPTS, out: StyleIssue[]): void {
+  findListedMatches(text, QUALIFIER_WORDS, "qualifier", "Unnecessary qualifier", opts, out);
+  findListedMatches(text, QUALIFIER_PHRASES, "qualifier", "Unnecessary qualifier", opts, out);
+}
+
+function onlyWhitespaceBetween(text: string, start: number, end: number): boolean {
+  for (let i = start; i < end; i++) {
+    if (!/\s/.test(text[i]!)) return false;
+  }
+  return true;
+}
+
+function findRedundancy(text: string, tokens: WordToken[], opts: typeof DEFAULT_OPTS, out: StyleIssue[]): void {
+  findListedMatches(text, REDUNDANCY_PHRASES, "redundancy", "Redundancy", opts, out);
+  for (let i = 1; i < tokens.length; i++) {
+    if (out.length >= opts.maxIssues) return;
+    const prev = tokens[i - 1]!;
+    const here = tokens[i]!;
+    if (here.lower !== prev.lower) continue;
+    if (here.lower.length < 2) continue;
+    if (ADJACENT_REPEAT_EXCEPTIONS.has(here.lower)) continue;
+    if (!onlyWhitespaceBetween(text, prev.end, here.start)) continue;
+    if (
+      !pushIssue(
+        out,
+        {
+          kind: "redundancy",
+          start: prev.start,
+          end: here.end,
+          detail: `Repeated “${text.slice(here.start, here.end)}” (${snippet(text, prev.start, here.end)})`,
+        },
+        opts.maxIssues,
+      )
+    ) {
+      return;
     }
   }
 }
@@ -297,6 +459,10 @@ export function runStyleCheck(text: string, options: StyleCheckOptions = {}): St
   const tokens = tokenizeWords(text);
   findLongSentences(text, opts, out);
   findFilterWords(text, opts, out);
+  findFiller(text, opts, out);
+  findVague(text, opts, out);
+  findQualifiers(text, opts, out);
+  findRedundancy(text, tokens, opts, out);
   findAdverbs(text, opts, out);
   findNameRepeats(text, tokens, opts, out);
   findEchoes(text, tokens, opts, out);
@@ -396,4 +562,63 @@ export function parseStyleRangeQuery(input: {
   const end = Number(input.styleEnd);
   if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start) return null;
   return { start: Math.floor(start), end: Math.floor(end) };
+}
+
+/** SHA-256 of the saved Markdown body. Coalesced autosave can rewrite that body in place. */
+export function styleSavedBodyIdentity(body: string): string {
+  return sha256(body);
+}
+
+export function parseStylePinnedRangeQuery(input: {
+  styleStart?: string;
+  styleEnd?: string;
+  styleRevision?: string;
+  styleBody?: string;
+}): { start: number; end: number; revision: number; bodyIdentity: string } | null {
+  if (
+    input.styleStart === undefined ||
+    input.styleEnd === undefined ||
+    input.styleRevision === undefined ||
+    input.styleBody === undefined
+  ) {
+    return null;
+  }
+  const start = Number(input.styleStart);
+  const end = Number(input.styleEnd);
+  const revision = Number(input.styleRevision);
+  const bodyIdentity = input.styleBody.trim().toLowerCase();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(revision)) return null;
+  if (start < 0 || end < start || revision < 1 || !Number.isInteger(revision)) return null;
+  if (!/^[0-9a-f]{64}$/.test(bodyIdentity)) return null;
+  return { start: Math.floor(start), end: Math.floor(end), revision, bodyIdentity };
+}
+
+/** Apply offsets only when the pinned revision and saved-body identity still match. */
+export function resolveStyleOccurrenceSelection(
+  query: { start: number; end: number; revision: number; bodyIdentity: string } | null,
+  current: { revision: number; bodyIdentity: string },
+): { stale: boolean; range: { start: number; end: number } | null } {
+  if (!query) return { stale: false, range: null };
+  if (query.revision !== current.revision || query.bodyIdentity !== current.bodyIdentity) {
+    return { stale: true, range: null };
+  }
+  return { stale: false, range: { start: query.start, end: query.end } };
+}
+
+/**
+ * Manuscript-wide style links pin revision and saved-body identity.
+ * Unpinned styleStart/styleEnd links stay available for other occurrence jumps.
+ */
+export function resolveStyleRangeFromQuery(
+  query: {
+    styleStart?: string;
+    styleEnd?: string;
+    styleRevision?: string;
+    styleBody?: string;
+  },
+  current: { revision: number; bodyIdentity: string },
+): { stale: boolean; range: { start: number; end: number } | null } {
+  const pinned = parseStylePinnedRangeQuery(query);
+  if (pinned) return resolveStyleOccurrenceSelection(pinned, current);
+  return { stale: false, range: parseStyleRangeQuery(query) };
 }

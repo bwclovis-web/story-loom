@@ -11,6 +11,10 @@ import {
 const STYLE_KINDS: readonly StyleCheckKind[] = [
   "echo",
   "filter",
+  "filler",
+  "vague",
+  "qualifier",
+  "redundancy",
   "adverb",
   "long_sentence",
   "name_repeat",

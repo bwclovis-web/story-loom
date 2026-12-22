@@ -70,12 +70,12 @@ import { listWeaveBeatsForManuscript } from "@/server/services/weaveService";
 import { DesignationLine } from "@/components/series/DesignationLine";
 import { readProjectSeriesContext } from "@/server/services/seriesWorkspaceService";
 import { manuscriptEyebrow } from "@/ui/library";
-import { MANUSCRIPT_REVIEW, RECORD, SENSORY_ANALYSIS, SHELL, WORLD, WRITE, XREF } from "@/ui/labels";
+import { MANUSCRIPT_REVIEW, RECORD, SENSORY_ANALYSIS, SHELL, STYLE_CHECK, WORLD, WRITE, XREF } from "@/ui/labels";
 import { buildManuscriptTree, manuscriptIdsInBookOrder } from "@/ui/manuscriptTree";
 import { buildReferenceInfobox } from "@/world/referenceInfobox";
 import { crossRefsFor, type RecordCrossRefs } from "@/writing/crossRefs";
 import { splitOptionsFromTree } from "@/writing/splitPeers";
-import { parseStyleRangeQuery, styleCheckNameTerms } from "@/writing/styleCheck";
+import { resolveStyleRangeFromQuery, styleCheckNameTerms, styleSavedBodyIdentity } from "@/writing/styleCheck";
 import {
   manuscriptSavedBodyIdentity,
   parseManuscriptRangeQuery,
@@ -107,6 +107,8 @@ export default async function RecordPage({
     case?: string;
     styleStart?: string;
     styleEnd?: string;
+    styleRevision?: string;
+    styleBody?: string;
     sensoryStart?: string;
     sensoryEnd?: string;
     sensoryRevision?: string;
@@ -287,6 +289,10 @@ export default async function RecordPage({
       revision: record.currentRevision,
       bodyIdentity: manuscriptSavedBodyIdentity(record.body),
     });
+    const styleNav = resolveStyleRangeFromQuery(query, {
+      revision: record.currentRevision,
+      bodyIdentity: styleSavedBodyIdentity(record.body),
+    });
     return (
       <>
         {chapterProgress ? (
@@ -310,6 +316,14 @@ export default async function RecordPage({
           </ButtonLink>
         </Banner>
       ) : null}
+      {styleNav.stale ? (
+        <Banner tone="warn">
+          {STYLE_CHECK.stale}{" "}
+          <ButtonLink href={`/projects/${encodeURIComponent(projectId)}/write/style`} variant="secondary" size="sm">
+            {STYLE_CHECK.reopen}
+          </ButtonLink>
+        </Banner>
+      ) : null}
       <WriteEditor
         key={record.id}
         projectId={projectId}
@@ -326,7 +340,7 @@ export default async function RecordPage({
         scenes={chapterScenes}
         canvasBack={canvasBack}
         initialFind={query.find?.trim() ? { query: query.find.trim(), matchCase: query.case === "1" } : null}
-        initialStyleRange={parseStyleRangeQuery(query)}
+        initialStyleRange={styleNav.range}
         initialSensoryRange={sensoryNav.range}
         initialMraRange={manuscriptReviewNav.range}
         otherChaptersWords={bookWords ? sumWordCounts(bookWords, record.id) : null}

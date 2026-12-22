@@ -19,6 +19,10 @@ export const dynamic = "force-dynamic";
 const KIND_LABEL: Record<StyleCheckKind, string> = {
   echo: STYLE_CHECK.kindEcho,
   filter: STYLE_CHECK.kindFilter,
+  filler: STYLE_CHECK.kindFiller,
+  vague: STYLE_CHECK.kindVague,
+  qualifier: STYLE_CHECK.kindQualifier,
+  redundancy: STYLE_CHECK.kindRedundancy,
   adverb: STYLE_CHECK.kindAdverb,
   long_sentence: STYLE_CHECK.kindLongSentence,
   name_repeat: STYLE_CHECK.kindName,
@@ -64,7 +68,7 @@ export default async function ManuscriptStylePage({ params }: { params: Promise<
         ]}
       />
       <HelpHint anchor="manuscript-style-check" topic="style check and insights">
-        {STYLE_CHECK.insightsLead} {STYLE_CHECK.panelNote}
+        {STYLE_CHECK.insightsLead} {STYLE_CHECK.advisoryNote} {STYLE_CHECK.panelNote}
       </HelpHint>
 
       <div className="row" style={{ marginBottom: "1rem" }}>
@@ -252,6 +256,7 @@ export default async function ManuscriptStylePage({ params }: { params: Promise<
                     <span className="small muted">
                       {RECORD_TYPE_LABELS[row.type]}
                       {row.parentTitle ? ` · ${STYLE_CHECK.inParent(row.parentTitle)}` : null}
+                      {` · ${STYLE_CHECK.revisionPin(row.currentRevision)}`}
                     </span>
                   </div>
                   <p className="small muted">
@@ -265,6 +270,8 @@ export default async function ManuscriptStylePage({ params }: { params: Promise<
                           href={`${base}/records/${encodeURIComponent(row.id)}?${new URLSearchParams({
                             styleStart: String(issue.start),
                             styleEnd: String(issue.end),
+                            styleRevision: String(row.currentRevision),
+                            styleBody: row.savedBodyIdentity,
                           })}`}
                         >
                           {issue.detail}
