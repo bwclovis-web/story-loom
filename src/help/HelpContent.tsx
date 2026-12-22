@@ -1513,9 +1513,10 @@ export function HelpContent() {
           <p>
             <L>{SENSORY_ANALYSIS.heading}</L> is on <L>{SHELL.write}</L> under project tools (
             <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/sensory</code>. A chapter or scene also has a
-            closed-by-default <L>{SENSORY_ANALYSIS.heading}</L> panel above the editor. It never stores results and never
-            changes the manuscript. The book-wide page uses the same active draft as Write and reads saved chapter and
-            scene text only. The Write panel reads the saved revision of the open chapter or scene.
+            closed-by-default <L>{SENSORY_ANALYSIS.writePanelToggle}</L> control in the status bar. It opens{" "}
+            <L>{SENSORY_ANALYSIS.heading}</L> over the manuscript and never stores results or changes the text. The
+            book-wide page uses the same active draft as Write and reads saved chapter and scene text only. The Write
+            panel reads the saved revision of the open chapter or scene.
           </p>
           <p>
             The report counts eight built-in senses: <L>{SENSORY_ANALYSIS.sight}</L>, <L>{SENSORY_ANALYSIS.sound}</L>,{" "}
@@ -1578,8 +1579,9 @@ export function HelpContent() {
           <p>
             {WRITING_GOALS.lead} On <L>{SHELL.write}</L> and the library home feature, the progress strip shows{" "}
             <L>{WRITING_GOALS.today}</L>, <L>{WRITING_GOALS.session}</L> (from your first visit to Write in this browser
-            session, up to 24 hours), and <L>{WRITING_GOALS.book}</L> against the book target when one is set. Opening a
-            chapter can show its chapter target on the same strip.             Targets and deadlines are listed in the audit log when you
+            session, up to 24 hours), and <L>{WRITING_GOALS.book}</L> against the book target when one is set. Chapter
+            targets stay on <L>{WRITING_GOALS.heading}</L>. The chapter editor keeps that strip off the manuscript so
+            the writing area can use the window height. Targets and deadlines are listed in the audit log when you
             save or clear them. When both a book target and a deadline are set, the page shows{" "}
             <L>{WRITING_GOALS.dailyPace}</L> and <L>{WRITING_GOALS.streak}</L> from saved revisions, plus{" "}
             <L>{WRITING_GOALS.chartHeading}</L>. <L>{WRITING_GOALS.sprint}</L> on a chapter or scene is a local timer
@@ -2081,7 +2083,8 @@ export function HelpContent() {
             <L>{WRITE.layoutGroup}</L> is <L>{WRITE.modeDesk}</L>, <L>{WRITE.modeFocus}</L>, and{" "}
             <L>{WRITE.modeCompanion}</L>. The header, protection row, toolbar, and footer stay the same control, in the
             same order, when you switch. What changes is whether the chapter list is open, whether{" "}
-            <L>{WRITE.besideManuscript}</L> is open, and how wide the text column is.
+            <L>{WRITE.besideManuscript}</L> is open, and how wide the text column is. On a short laptop window the
+            manuscript keeps the remaining height under that chrome.
           </p>
           <ul>
             <li>

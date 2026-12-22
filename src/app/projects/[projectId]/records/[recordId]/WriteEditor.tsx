@@ -1075,7 +1075,7 @@ export function WriteEditor(props: {
               </Banner>
             ) : null}
             {props.kind === "chapter" && showNestedScenes && sceneList.length > 0 && !hasUnresolvedNestedLocks ? (
-              <Banner tone="info" role="status">
+              <Banner tone="info" role="status" className="write-nested-banner">
                 <p>{WRITE.nestedScenesActive(sceneList.length)}</p>
               </Banner>
             ) : null}
@@ -1167,8 +1167,6 @@ export function WriteEditor(props: {
             </div>
             </div>
           </header>
-
-          {props.sensoryPanel}
 
           <div className={`write-panes${splitOpen ? " is-split" : ""}${previewOpen ? " is-preview" : ""}`}>
           <div className={`write-column${writeMode === "desk" ? " has-tools" : ""}`}>
@@ -1381,6 +1379,7 @@ export function WriteEditor(props: {
                 linkedSceneWords={linkedSceneWords}
               />
             }
+            tools={props.sensoryPanel}
             language={<SpellingLanguageSelect value={language} onChange={setLanguage} />}
             checker={checker}
             status={spell.status}
