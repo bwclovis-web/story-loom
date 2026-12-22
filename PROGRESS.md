@@ -1,5 +1,9 @@
 # Progress
 
+## Combined three-slice publication (Dec 22, 2026)
+
+- Combined candidate `6910347e349e51a8430dea990377182c67e92107616f58474e0a7713564a59b9` is accepted and published. Application commit `79bd0feb390edf078e3a54fe27fd6fe63c24974d`. Merge commit `da03cb8d98eaf570fabb730553240da717734345`. Isolated BUILD_ID `k_ihwcZCiQhBBZ0rIXpeV`. Ownership transfer, A3 Slice 2 filtering, and calendar-save preview are published. Chronology export stays withheld. This note does not complete A1, A3, TPCE, SL2-011, or SL2-019, and does not deploy.
+
 ## Combined three-slice candidate (Dec 21, 2026)
 
 - Isolated integration candidate in `local/integration-three-slices` on branch `integration/three-slices` from baseline `aab45dc91fc9ac60ef7c437ddaec621b771c0ef6`. It combines the independently reviewed ownership-transfer writer, A3 Slice 2 pre-transmission filtering, and TPCE-S2 calendar-save preview. Shared Help, labels, and this file were lead-reconciled. Chronology export stays withheld. This note does not accept the combined candidate, complete A1, A3, TPCE, SL2-011, or SL2-019, merge, publish, or deploy.

@@ -55,7 +55,7 @@ Published to `main` at merge `9f91b29b1061fdac9a03b02e4c870ea6e42315f0`:
 
 ## Later authorizations
 
-These authorizations are recorded here. They are not completed implementation.
+These authorizations were recorded here as later work. Ownership transfer, A3 Slice 2, and calendar-save preview were later accepted and published. Chronology export remains withheld.
 
 - Ownership transfer: bounded Option A writer, with reviewed `Record.projectId` relocation, PROJECT_RULES writer naming, replacement Help and leave-preview wording, and disposable-database recovery proof. No schema change, format bump, or new Source kinds. Option C remains the fallback and requires review if Option A cannot meet the recovery invariants.
 - A3 Slice 2: story-point filtering, conversation-history filtering, dossier restrictions, and mode-aware context rules. No new persistence fields. A3 Slice 3 remains unauthorized.
