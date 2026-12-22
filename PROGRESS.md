@@ -2,7 +2,7 @@
 
 ## Feature-group release published (Dec 21, 2026)
 
-- Reconciled application commit `a7c94861181642b98147eed4936ba7809872250c`. Merge commit `9f91b29b1061fdac9a03b02e4c870ea6e42315f0`. Isolated BUILD_ID `jHrchv5aOHfGIguG0ZP2P`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, manuscript review, and the preserved chapter, character-profile, and profile-navigation work are published to `main`. Series chronology names confirmed membership only when the membership reader and Series schema support it. A stored series name is not called confirmed membership. Production was not deployed or restarted.
+- Reconciled application commit `a7c94861181642b98147eed4936ba7809872250c`. Merge commit `9f91b29b1061fdac9a03b02e4c870ea6e42315f0`. Publication commit `b85063dbf066911daec4f12898ef7d6111336af9`. Isolated BUILD_ID `jHrchv5aOHfGIguG0ZP2P`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, manuscript review, and the preserved chapter, character-profile, and profile-navigation work are published to `main`. Series chronology names confirmed membership only when the membership reader and Series schema support it. A stored series name is not called confirmed membership. Production was not deployed or restarted.
 
 ## Profile section nav stays put (Dec 21, 2026)
 
