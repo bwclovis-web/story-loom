@@ -29,3 +29,14 @@ export function sumWordCounts(counts: ReadonlyMap<string, number>, excludeId?: s
   for (const [id, n] of counts) if (id !== excludeId) total += n;
   return total;
 }
+
+/** Chapter body plus the saved words of the scenes linked to it. */
+export function rollupChapterWords(
+  counts: ReadonlyMap<string, number>,
+  chapterId: string,
+  sceneIds: readonly string[],
+): number {
+  let total = counts.get(chapterId) ?? 0;
+  for (const id of sceneIds) total += counts.get(id) ?? 0;
+  return total;
+}

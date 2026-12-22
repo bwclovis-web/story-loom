@@ -1,3 +1,4 @@
+export { BackToTop } from "./BackToTop";
 export { CharacterProfile } from "./CharacterProfile";
 export { LivingWorldProfile } from "./LivingWorldProfile";
 export { ReferenceCollection } from "./ReferenceCollection";

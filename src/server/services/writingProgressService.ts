@@ -3,7 +3,7 @@ import { countWords } from "@/writing/wordCount";
 import type { DbOrTx } from "../db";
 import { manuscriptDraftWhere, type DraftScope } from "./draftService";
 import { getChapterWritingGoal, getProjectWritingGoal } from "./writingGoalService";
-import { manuscriptWordCounts, resolveDraftScope, sumWordCounts } from "./wordCountService";
+import { manuscriptWordCounts, resolveDraftScope, rollupChapterWords, sumWordCounts } from "./wordCountService";
 
 export interface WritingProgressSnapshot {
   bookWords: number;
@@ -155,7 +155,21 @@ export async function buildWritingProgress(
     wordsWrittenSince(db, input.projectId, scope, today),
     input.sessionSince ? wordsWrittenSince(db, input.projectId, scope, input.sessionSince) : Promise.resolve(0),
   ]);
-  const chapterWords = input.chapterRecordId ? (counts.get(input.chapterRecordId) ?? 0) : 0;
+  const sceneIds = input.chapterRecordId
+    ? (
+        await db.record.findMany({
+          where: {
+            projectId: input.projectId,
+            parentRecordId: input.chapterRecordId,
+            type: "manuscript_scene",
+            trashedAt: null,
+            ...manuscriptDraftWhere(scope),
+          },
+          select: { id: true },
+        })
+      ).map((scene) => scene.id)
+    : [];
+  const chapterWords = input.chapterRecordId ? rollupChapterWords(counts, input.chapterRecordId, sceneIds) : 0;
   return {
     bookWords,
     projectTarget: projectGoal?.targetWords ?? null,

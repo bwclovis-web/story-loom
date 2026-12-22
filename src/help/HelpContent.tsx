@@ -21,6 +21,7 @@ import {
   KIND_TEMPLATE,
   REFERENCE_META,
   SERIES,
+  SERIES_ORDER,
   SERIES_LIFECYCLE,
   SERIES_BOOK_CREATE,
   SERIES_TRASH,
@@ -58,6 +59,7 @@ import {
   SPELLING,
   SMART_COLLECTIONS,
   SENSORY_ANALYSIS,
+  MANUSCRIPT_REVIEW,
   STYLE_CHECK,
   EDITORIAL,
   TEXT_APPEARANCE,
@@ -201,7 +203,8 @@ export function HelpContent() {
               while you pause (<See anchor="protection" />).
             </li>
             <li>
-              <See anchor="manuscript-style-check" />, <See anchor="manuscript-sensory" />, <See anchor="writing-goals" />,{" "}
+              <See anchor="manuscript-style-check" />, <See anchor="manuscript-sensory" />, <See anchor="manuscript-review" />,{" "}
+              <See anchor="writing-goals" />,{" "}
               <See anchor="manuscript-annotations" />, and <See anchor="manuscript-outliner" />: style insights, sensory
               counts, goals, synopsis, corkboard, and the Outliner table.
             </li>
@@ -780,6 +783,23 @@ export function HelpContent() {
           </p>
         </Sub>
 
+        <Sub id="series-plan-inspection">
+          <p>
+            On the same series overview, <strong>Series plan inspection</strong> lists the same live member books shown in
+            Books in this series and each member&apos;s existing Weave grids. It does not drop a book because stored
+            series names differ or because the membership reader is off. Each book keeps its own grids. Links open that
+            book&apos;s Weave library or a specific grid. Story Loom does not create grids from the overview and does not
+            add a separate series Plan route. Series position on that list is presentation only; it is not story
+            chronology.
+          </p>
+          <p>
+            When the series has no live books, plan inspection shows that empty explanation. A member book with no grids
+            shows the no-grids empty state instead. Open Weave on that book when you want to plan. When membership reading
+            is active, planning beat counts follow the same sibling listing used in book Weave. When it is not, each row
+            counts only that book&apos;s own beats. Counts do not claim chronology or promote canon.
+          </p>
+        </Sub>
+
         <Sub id="series-order">
           <p>
             After membership is confirmed, open <code>/workspaces/…/series/…</code> for that series to set series
@@ -818,7 +838,9 @@ export function HelpContent() {
           </p>
           <p>
             The overview lists each live member with its book designation, series position, and links to that
-            book&apos;s Write, Weave, World, and Assistant pages. Series order controls stay on the overview. A member
+            book&apos;s Write, Weave, World, and Assistant pages. Series plan inspection on the same page lists each
+            member&apos;s existing Weave grids with links into that book&apos;s plan. Series order controls stay on the
+            overview. A member
             project page shows the series name as the eyebrow and, where that page already has breadcrumbs, a series
             crumb back to the overview. Designation and series position appear after the page title. A designation that
             matches the book title is not repeated. A book with no membership shows the workspace name and has no series
@@ -1217,8 +1239,9 @@ export function HelpContent() {
           <L>{RECORD.saveAsRevision("N")}</L>. Saving works the same way. See <See anchor="write" />. On a chapter,
           turn on <L>{WRITE.nestedScenes}</L> to show each scene’s text after the next scene break (<L>---</L>,{" "}
           <L>***</L>, or <L>* * *</L>), in book order. Nested scene text is off by default so long chapters stay
-          quicker to edit, and it is never saved into the chapter. While it is on, those passages stay locked in
-          the chapter editor (labelled by scene title) — open the scene to edit, or turn{" "}
+          quicker to edit, and it is never saved into the chapter. The scene marker — the label when nested scenes
+          are on, and the break itself when they are off — opens that scene. While nested scenes are on, those
+          passages stay locked in the chapter editor (labelled by scene title) — open the scene to edit, or turn{" "}
           <L>{WRITE.nestedScenes}</L> off. Nested ranges are editor locks only (not record protection). If a lock
           can no longer be placed in the document, Story Loom warns, blocks saving until you rebuild locks from the
           live scene list, and does not silently attach the range to nearby chapter prose. Chapter prose stays
@@ -1443,8 +1466,9 @@ export function HelpContent() {
           </p>
           <ul>
             <li>
-              <L>{STYLE_CHECK.pacing}</L> — bar chart of chapter and scene word counts; a target mark appears when a
-              chapter has a word target (see <See anchor="writing-goals" />).
+              <L>{STYLE_CHECK.pacing}</L> — bar chart of chapter and scene word counts. A chapter bar includes that
+              chapter’s linked scenes. Each scene still has its own bar, so the columns are not a sum of the book. A
+              target mark appears when a chapter has a word target (see <See anchor="writing-goals" />).
             </li>
             <li>
               <L>{STYLE_CHECK.povSequence}</L> — chapters and scenes in book order with the saved{" "}
@@ -1509,6 +1533,31 @@ export function HelpContent() {
           <p className="small muted">
             This stays separate from <L>{STYLE_CHECK.heading}</L>, <L>{WRITE.proofread}</L>, and{" "}
             <L>{CONTINUITY.nav}</L>. It does not send manuscript text to an assistant.
+          </p>
+        </Sub>
+
+        <Sub id="manuscript-review">
+          <p>
+            <L>{MANUSCRIPT_REVIEW.heading}</L> is on <L>{SHELL.write}</L> under project tools (
+            <L>{SHELL.moreActions}</L>), or open <code>/projects/…/write/review</code>. It never stores results and never
+            changes the manuscript. The page uses the same active draft as Write and reads saved chapter and scene text
+            only.
+          </p>
+          <p>
+            Measured statistics cover dialogue proportion and sentence rhythm. Heuristic findings cover echoed and
+            near-repeated words, repeated phrases, repeated sentence openings, and long sentences. These findings are
+            reported for inspection; nothing is rewritten automatically.
+          </p>
+          <p>
+            Each finding opens that chapter or scene and selects the passage without opening <L>{STYLE_CHECK.heading}</L>
+            . Offsets match the Markdown source of the pinned saved revision and saved-body identity. If you save again,
+            or a coalesced autosave rewrites the saved text in place, the old link is marked stale and those offsets are
+            not applied to the new text. Open <L>{MANUSCRIPT_REVIEW.heading}</L> again to recompute.
+          </p>
+          <p className="small muted">
+            This stays separate from <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>,{" "}
+            <L>{WRITE.proofread}</L>, and <L>{CONTINUITY.nav}</L>. It does not send manuscript text to an assistant.
+            Dialogue tags and speaker clarity are not judged yet.
           </p>
         </Sub>
 
@@ -1593,7 +1642,8 @@ export function HelpContent() {
               Continuity. It is not edited here.
             </li>
             <li>
-              Word counts are from saved text. Sorting and filtering on this tab never change book order — use{" "}
+              Word counts are from saved text. A chapter’s count includes its linked scenes; each scene row still shows
+              that scene alone. Sorting and filtering on this tab never change book order — use{" "}
               <L>{BOOK_ORDER.heading}</L> under <L>{SHELL.moreActions}</L> or the corkboard for that (
               <See anchor="book-order" />).
             </li>
@@ -2162,6 +2212,16 @@ export function HelpContent() {
             <L>{WEAVE.decisionMove}</L>, <L>{WEAVE.decisionCombine}</L>, and <L>{WEAVE.decisionRebuild}</L>.
           </p>
           <p>
+            Every book Weave grid includes <L>{WEAVE.planInspectionHeading}</L>. It is read-only.{" "}
+            <L>{WEAVE.viewOriginal}</L> stays the intended plan. Manuscript links are the mapping, including extra
+            placements on the same beat. Selected-draft evidence is a passage pinned to a saved revision of a chapter
+            or scene on the Write draft you have selected. A zero-draft map and an author rewrite plan stay separate
+            grids and are not copied onto the original plan. <L>{WEAVE.planInspectionProgress}</L> counts mapped
+            original-plan beats, unmapped beats, open setup→payoff links, and planned events. Those counts do not
+            approve canon, write prose, or close a link. Manuscript order, series order, story chronology, knowledge
+            chronology, and planned revelation stay separate, and this inspection does not infer one from another.
+          </p>
+          <p>
             Each grid has two layouts. <L>{WEAVE.layoutFreeform}</L> is the original drag canvas: repositioning a beat
             never changes book order or a scene&apos;s chapter (see <See anchor="book-order" />).{" "}
             <L>{WEAVE.layoutPlotGrid}</L> shows scenes as rows grouped by collapsible chapters (for the current writing
@@ -2233,7 +2293,9 @@ export function HelpContent() {
             What leaves the app is the application instructions, the user message, the catalogs you can expand before
             sending (character titles, place titles, accepted fact statements with how many passages are pinned,
             story-event titles with their time text, and plot beats already linked to this chapter), and the full text
-            of this pinned chapter. Other chapters&apos; prose is not included. Your Correct / Needs editing /
+            of this pinned chapter, including the saved text of its linked scenes in book order. A quotation in a
+            linked scene is checked against that scene and, if you apply it, is pinned to the scene rather than copied
+            into the chapter. Other chapters&apos; prose is not included. Your Correct / Needs editing /
             Unsupported / Duplicate marks stay in the app. They are not sent, and they do not change canon.
           </p>
           <p>
@@ -2663,14 +2725,33 @@ export function HelpContent() {
             <L>{WORLD.timelineUnknownTime}</L>. The list under the board stays available from the keyboard.
           </p>
           <p>
+            <L>{WORLD.seriesChronology}</L>, opened from the story timeline, lists story events from the books the
+            sibling resolver returns. When the membership reader is on and the Series tables are ready, those books are
+            confirmed members and each row can show series position. A stored series name, used when that reader is off
+            or the Series tables are absent, is not confirmed membership and does not show series position. Each row
+            names the book that owns the event. <L>{SERIES_ORDER.heading}</L> on a confirmed list is the book&apos;s
+            series position, not the order of the story. The list does not combine those books into one event store, and
+            it does not use series position or manuscript order as story chronology. A book with no resolved siblings, a
+            series in the Trash, and a book in the Trash are left out. A{" "}
+            <L>{WORLD.plannedEvent}</L> stays marked. An event with no story time stays <L>{WORLD.timeUnknown}</L>. An
+            event without a full structured date stays <L>{WORLD.undatedEvent}</L>.
+          </p>
+          <p>
             Selecting an event shows its passages and revealing scenes in the right rail.{" "}
             <L>{WORLD.openSceneInWrite}</L> follows the link. <L>{WORLD.showOnMap}</L> appears when a linked place has
             a marker. If more than one map has that place, choose the map first. Selecting a place lists its events.
-            Filter the list by draft. A passage pinned to an older revision is marked{" "}
-            <L>{WORLD.evidenceStale}</L> after the source is saved again. The excerpt stays as it was pinned.
+            Filter the list by draft. You can also narrow the list by <L>{WORLD.timelineFilterPlanned}</L> (planned or
+            established), <L>{WORLD.timelineFilterTime}</L> (unknown time or time set), calendar{" "}
+            <L>{WORLD.timelineFilterEra}</L> when eras exist, and <L>{WORLD.timelineFilterLinked}</L> to a linked
+            character or place. These filters use events already loaded for the chosen draft. They do not change story
+            order, manuscript order, or reveal links. <L>{WORLD.timelineFilterClear}</L> resets the list filters. A
+            passage pinned to an older revision is marked <L>{WORLD.evidenceStale}</L> after the source is saved again.
+            The excerpt stays as it was pinned.
           </p>
           <p>
-            <L>{WORLD.timelineWarnings}</L> are notes, not contradictions the app will fix. An event whose title or
+            <L>{WORLD.timelineWarnings}</L> are notes, not contradictions the app will fix. The board and list name each
+            note (same date across places, reveal order, before birth, or <L>{WORLD.timelineAdvisoryDateOrder}</L> when a
+            structured date disagrees with <L>{WORLD.recordOrder}</L>). An event whose title or
             summary contains the word birth or born, with a full structured date, is that character&apos;s birth. Later
             dated events for the same character show <L>{WORLD.timelineAge("Name", "N")}</L>. A character linked to two
             different places on the same structured date is listed with <L>{WORLD.timelineSameDate("Name", "Place, Place")}</L>.
@@ -2745,7 +2826,10 @@ export function HelpContent() {
             On a character dossier, <L>{CHARACTER_DEVELOPMENT.heading}</L> adds optional structured notes beside the
             Markdown body you already have. Name, aliases, images, and relationship edges stay on their existing panels;
             the profile does not replace them. Leaving the profile blank changes nothing. The Character profile tab opens
-            as a readable view of saved notes (optional empties hidden until you choose{" "}
+            as a readable view of saved notes, with each section collapsed until you open it. On a wide window,{" "}
+            <L>{CHARACTER_DEVELOPMENT.sectionsNav}</L> stays beside the notes while you scroll. When the page is long,{" "}
+            <L>{CHARACTER_DEVELOPMENT.backToTop}</L> returns to the start of the profile. Field names use the written
+            labels. Optional empties stay hidden until you choose{" "}
             <L>{CHARACTER_DEVELOPMENT.showEmptyFields}</L>). On that tab the identity strip offers{" "}
             <L>{CHARACTER_DEVELOPMENT.editProfile}</L> (document editing stays under{" "}
             <L>{REFERENCE_FORM.editDocument}</L> on the Document tab). The strip hides that edit action while the
@@ -3312,7 +3396,9 @@ export function HelpContent() {
               <L>{REFERENCE_FORM.tabProfile}</L> when this record type supports a Living World Profile, or{" "}
               <L>{REFERENCE_FORM.tabCharacterProfile}</L> on a character dossier. Types without a profile omit the tab.
               Both profile tabs open as a readable view of saved fields (empty optional fields hidden; Show empty fields
-              reveals them). The strip <L>{CHARACTER_DEVELOPMENT.editProfile}</L> /{" "}
+              reveals them). On a wide window, <L>{CHARACTER_DEVELOPMENT.sectionsNav}</L> stays beside those fields
+              while you scroll. When the page is long, <L>{CHARACTER_DEVELOPMENT.backToTop}</L> returns to the start of
+              the profile. The strip <L>{CHARACTER_DEVELOPMENT.editProfile}</L> /{" "}
               <L>{WORLD_PROFILE.editProfile}</L> action (or Add profile details in the panel) opens a draft form with
               Save profile and Cancel. Saving the profile never rewrites the Markdown body, and editing the document
               never changes the profile.
@@ -4007,7 +4093,9 @@ export function HelpContent() {
           <ul>
             <li>
               <L>{WRITING.documentCount}</L> (<L>{WRITING.chapterCount}</L> for a chapter, <L>{WRITING.sceneCount}</L>{" "}
-              for a scene): words in the text box now.
+              for a scene): words in the text box now. On a chapter, <L>{WRITING.chapterCount}</L> also includes the
+              saved words of its linked scenes ({WRITING.chapterIncludesScenes}). Those scene words are already in the
+              book total, so they are not added again.
             </li>
             <li>
               <L>{WRITING.selectionCount}</L>: words in the text you have selected.
@@ -5368,8 +5456,9 @@ export function HelpContent() {
           </li>
           <li>
             <L>{PROOFREAD.heading}</L> checks spelling, grammar and punctuation only, in one record&apos;s saved text at a
-            time. <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>, and <L>{CONTINUITY.nav}</L> are
-            separate and do not change the manuscript. Suggestions are not kept after you leave the page.
+            time. <L>{STYLE_CHECK.heading}</L>, <L>{SENSORY_ANALYSIS.heading}</L>, <L>{MANUSCRIPT_REVIEW.heading}</L>, and{" "}
+            <L>{CONTINUITY.nav}</L> are separate and do not change the manuscript. Suggestions are not kept after you
+            leave the page.
           </li>
           <li>
             Spelling is checked in US or UK English only. The Story Loom checker and your dictionary apply to a record&apos;s

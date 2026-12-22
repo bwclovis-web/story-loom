@@ -117,12 +117,22 @@ export interface StoryEventDetail {
   orders: StoryEventOrderView[];
 }
 
+export interface StoryTimelineFilterLink {
+  id: string;
+  title: string;
+  kind: "character" | "place";
+}
+
 export interface StoryEventListItem {
   id: string;
   title: string;
   summary: string;
   timeLabel: string;
   structuredTime: string | null;
+  structEraId: string | null;
+  /** Character dossiers and places linked to this event (for list filters). */
+  linkFilterRecordIds: string[];
+  dateWarnings: DateConflictWarning[];
   planned: boolean;
   draftScope: string;
   draftLabel: string;
@@ -144,6 +154,7 @@ export interface StoryTimeline {
   events: StoryEventListItem[];
   selected: StoryEventDetail | null;
   drafts: StoryChoice[];
+  filterLinks: StoryTimelineFilterLink[];
   locationChoices: StoryChoice[];
   sceneChoices: StoryChoice[];
   sourceChoices: StorySourceChoice[];
@@ -310,9 +321,34 @@ export async function loadStoryTimeline(
     edges,
   );
   const byId = new Map(events.map((event) => [event.id, event]));
+  const linkFilterByEvent = new Map<string, string[]>();
+  const filterLinkSeen = new Map<string, StoryTimelineFilterLink>();
+  for (const row of eventLocations) {
+    if (row.location.trashedAt) continue;
+    let fields: unknown = {};
+    try {
+      fields = JSON.parse(row.location.fields);
+    } catch {
+      fields = {};
+    }
+    const lane = referenceLane(row.location.type, fields);
+    if (!lane || (lane.kind !== "character" && !lane.place)) continue;
+    const list = linkFilterByEvent.get(row.eventId) ?? [];
+    if (!list.includes(row.location.id)) list.push(row.location.id);
+    linkFilterByEvent.set(row.eventId, list);
+    if (!filterLinkSeen.has(row.location.id)) {
+      filterLinkSeen.set(row.location.id, {
+        id: row.location.id,
+        title: row.location.title,
+        kind: lane.kind === "character" ? "character" : "place",
+      });
+    }
+  }
+  const filterLinks = [...filterLinkSeen.values()].sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
   const list = orderedIds.flatMap((id) => {
     const event = byId.get(id);
     if (!event || !visibleInDraft(event.draftScope, draft)) return [];
+    const parts = structuredDateFromRow(event);
     return [
       {
         id: event.id,
@@ -320,6 +356,9 @@ export async function loadStoryTimeline(
         summary: event.summary,
         timeLabel: event.timeLabel,
         structuredTime: listStructuredTime(event, defs),
+        structEraId: event.structEraId,
+        linkFilterRecordIds: linkFilterByEvent.get(event.id) ?? [],
+        dateWarnings: dateConflictWarningsForEvent(event.id, parts, orders, events, defs),
         planned: event.planned,
         draftScope: event.draftScope,
         draftLabel: draftLabel(event.draftScope, draftNames),
@@ -336,6 +375,7 @@ export async function loadStoryTimeline(
       ? await eventDetail(db, projectId, selectedId, draftNames, calendar, events, orders)
       : null,
     drafts: drafts.map((item) => ({ id: item.id, title: item.label })),
+    filterLinks,
     locationChoices: locations.flatMap((record) => {
       if (!isRecordType(record.type) || !isLinkableReferenceType(record.type) || record.type === "glossary_term") return [];
       return [{ id: record.id, title: record.title }];

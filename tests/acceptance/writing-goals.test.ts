@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWorkspaceBackup, restoreWorkspaceBackup } from "@/server/services/backupService";
 import { applyMutations } from "@/server/services/mutationService";
+import { createRecord } from "@/server/services/recordService";
 import {
   getProjectWritingGoal,
   upsertChapterWritingGoal,
   upsertProjectWritingGoal,
 } from "@/server/services/writingGoalService";
 import { buildWritingProgress, wordsWrittenSince } from "@/server/services/writingProgressService";
+import { countWords } from "@/writing/wordCount";
 import { CHAPTER_PROSE, createTestDb, IDS, seedProject, type TestDb } from "../helpers";
 import { resolveDraftScope } from "@/server/services/draftService";
 
@@ -75,5 +77,25 @@ describe("Writing goals and progress", () => {
     });
     expect(progress.wordsToday).toBeGreaterThanOrEqual(added);
     expect(progress.wordsSession).toBe(added);
+  });
+
+  it("counts a chapter target against the chapter and its linked scenes", async () => {
+    const sceneBody = "One two three four.";
+    await createRecord(t.db, IDS.project, {
+      recordId: "rec_goal_scene",
+      type: "manuscript_scene",
+      title: "Lamp room",
+      body: sceneBody,
+      authorityStatus: "draft",
+      parentRecordId: IDS.chapter,
+    });
+    const progress = await buildWritingProgress(t.db, {
+      projectId: IDS.project,
+      hasDrafts: false,
+      draftId: null,
+      sessionSince: null,
+      chapterRecordId: IDS.chapter,
+    });
+    expect(progress.chapterWords).toBe(countWords(CHAPTER_PROSE) + countWords(sceneBody));
   });
 });

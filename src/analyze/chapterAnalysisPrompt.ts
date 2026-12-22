@@ -47,6 +47,8 @@ export function buildChapterAnalysisRequest(input: {
   events: AnalysisCatalogItem[];
   beats: AnalysisCatalogItem[];
   categories: readonly AnalysisKind[];
+  /** True when linked scene prose is included in `body`. */
+  includeScenes?: boolean;
 }): { instructions: string; input: ProviderMessage[]; userText: string; totalChars: number } {
   const categories = input.categories.length ? input.categories : [...ANALYSIS_KINDS];
   const lines = [
@@ -67,9 +69,17 @@ export function buildChapterAnalysisRequest(input: {
     ...input.facts.map((item) => `- ${item.id}: ${item.title}${item.detail ? ` (${item.detail})` : ""}`),
     "CATALOG — story events",
     ...input.events.map((item) => `- ${item.id}: ${item.title}${item.detail ? ` [${item.detail}]` : ""}`),
-    "CATALOG — plot beats already linked to this chapter",
+    input.includeScenes
+      ? "CATALOG — plot beats already linked to this chapter or its scenes"
+      : "CATALOG — plot beats already linked to this chapter",
     ...input.beats.map((item) => `- ${item.id}: ${item.title}`),
     "",
+    ...(input.includeScenes
+      ? [
+          "The chapter text includes this chapter and its linked scenes in book order. Scene prose sits with the scene break it belongs to, or after the chapter when there is no break. Quote either part exactly.",
+          "",
+        ]
+      : []),
     "CHAPTER TEXT:",
     input.body,
   ];

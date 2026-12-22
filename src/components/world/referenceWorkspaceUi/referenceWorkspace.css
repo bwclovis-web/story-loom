@@ -497,7 +497,13 @@
 
 .rw-nav {
   min-width: 0;
-  position: relative;
+  position: sticky;
+  top: 1rem;
+  z-index: 2;
+  align-self: start;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--color-workspace);
 }
 
 .rw-nav-title {
@@ -896,6 +902,13 @@
     grid-column: 1;
   }
 
+  .rw-nav {
+    position: relative;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
   .rw-nav-desktop,
   .rw-split-desktop {
     display: none;
@@ -927,6 +940,24 @@
     border: 0;
     padding: 0.2rem 0;
   }
+}
+
+.character-profile-panel:focus-visible,
+.world-profile-panel:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.rw-back-to-top {
+  position: fixed;
+  z-index: 30;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.character-profile-panel.is-editing .rw-back-to-top,
+.world-profile-panel.is-editing .rw-back-to-top {
+  bottom: max(7.5rem, calc(env(safe-area-inset-bottom) + 6.5rem));
 }
 
 @media (prefers-reduced-motion: reduce) {

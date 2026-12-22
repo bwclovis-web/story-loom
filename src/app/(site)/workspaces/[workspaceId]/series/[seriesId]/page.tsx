@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HelpHint } from "@/components/HelpHint";
 import { EditorialSeriesPanel } from "@/components/series/EditorialSeriesPanel";
 import { SeriesBookList } from "@/components/series/SeriesBookList";
+import { SeriesPlanningInspection } from "@/components/series/SeriesPlanningInspection";
 import { Banner } from "@/components/ui/Banner";
 import { ButtonLink } from "@/components/ui/Atoms/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -82,6 +83,7 @@ export default async function SeriesOrderPage({
           <h2 id="series-order-books">{SERIES_ORDER.booksHeading}</h2>
           <SeriesBookList workspaceId={view.workspaceId} seriesId={view.seriesId} members={view.members} />
         </section>
+        <SeriesPlanningInspection db={getDb()} members={view.members} />
         <EditorialSeriesPanel db={getDb()} workspaceId={view.workspaceId} seriesId={view.seriesId} />
         {view.members.length > 0 ? (
           <section aria-labelledby="series-detach-previews">

@@ -43,7 +43,7 @@ import {
   type WorldHistoryCatalog,
 } from "@/components/world/WorldProfileHistorySection";
 import { saveWorldProfileAction } from "@/app/projects/[projectId]/records/[recordId]/world-upgrade/actions";
-import { SectionNavigator } from "@/components/world/referenceWorkspaceUi";
+import { BackToTop, SectionNavigator } from "@/components/world/referenceWorkspaceUi";
 import "@/components/world/referenceWorkspaceUi/referenceWorkspace.css";
 import { cn } from "@/ui/cn";
 
@@ -1128,7 +1128,9 @@ export function WorldProfilePanel({
       id="world-profile"
       aria-labelledby={headingId}
       aria-busy={pending || undefined}
+      tabIndex={-1}
     >
+      <BackToTop label={WORLD_PROFILE.backToTop} />
       <div className="world-profile-header row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
         <div>
           <h2 id={headingId}>

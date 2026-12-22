@@ -1,5 +1,40 @@
 # Progress
 
+## Feature-group candidate accepted (Dec 21, 2026)
+
+- Accepted fingerprint `cf857bc90d2e545cc684db08f690e38e3c026ae99cbe560139c9408b74a5cba5`. Application commit `e8b6f71db54d96f708f81188e2b67c430c0474fd`. Isolated BUILD_ID `f9qn41EZSweVhMQTUrXgv`. Timeline filters, series chronology, series plan inspection, Weave progress inspection, and manuscript review are accepted. Preserved primary work from `b730f0393f4a342b18e875d7d24106c764af53f8` is reconciled with that candidate. This note does not deploy or restart production.
+
+## Profile section nav stays put (Dec 21, 2026)
+
+- On a long character or Living World profile, Profile sections stays beside the fields while the page scrolls, and Back to top returns to the start of the profile. Narrow windows keep the section list as a disclosure. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Character profile labels and collapsed sections (Dec 21, 2026)
+
+- Character profile sections, baseline groups, and variant field groups start collapsed. Field names use the written labels, such as Lines they avoid, instead of stored paths such as `voice.linesTheyAvoid`. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Chapter view: scene markers, whole-chapter word count, and review (Dec 21, 2026)
+
+- On a chapter, scene-break markers and nested scene labels open the linked scene. This chapter’s word count, the chapter progress target, the Outliner chapter row, and the style-check chapter bar include that chapter’s linked scenes. The book total still counts each scene once. Analyze chapter sends the saved chapter and its linked scenes together. A quotation in a scene is pinned to that scene. Chapters with no scenes keep the previous review pin. This note does not accept an increment, change schema, migrate the author database, publish, or deploy.
+
+## Manuscript review first-delivery slice (MRA-04, MRA-05, MRA-06, MRA-09) candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-mra-first-delivery` on branch `impl/mra-first-delivery` from baseline `25857f782ae14c4d9eb2053e8279b1841158551c`. This note does not accept the candidate, complete MRA, merge, publish, or deploy.
+- **Manuscript review** adds a local read-only report on saved chapters and scenes for the active Write draft. Measured statistics cover dialogue proportion and sentence rhythm and length. Heuristic findings cover echo and near-repetition, repeated phrases, repeated sentence openings, and long sentences. Occurrence links pin the saved revision and saved-body identity; a later save or coalesced autosave marks links stale. MRA-07, MRA-08, dialogue tags, and speaker clarity stay deferred.
+
+## A4-S4 read-only plan, mapping, and progress inspection (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-a4-s4` on branch `impl/a4-s4` from baseline `25857f782ae14c4d9eb2053e8279b1841158551c`. A book Weave grid shows a read-only inspection of the original plan, explicit manuscript links, and selected-draft evidence, plus advisory counts for mapped beats, unmapped beats, open setup→payoff, and planned events. The inspection does not write canon, prose, revisions, protection, Weave structure, or story events, and it does not infer manuscript order, series order, story chronology, knowledge chronology, or planned revelation from one another. This note does not accept the candidate, complete A4, authorize A4-S5 or A4-S6, authorize CHAR-CTX-05, merge, publish, or deploy.
+
+## A4-S3 Series-overview planning host candidate (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-a4-s3` on branch `impl/a4-s3` from baseline `25857f782ae14c4d9eb2053e8279b1841158551c`. The series overview lists each confirmed member book's existing Weave grids with links into that book's plan routes. No series Plan route, no series-owned grid, and no new planning store. Empty series and books without grids show empty states. Help and labels describe read-only inspection only. This note does not accept the candidate, complete A4, merge, publish, or deploy.
+
+## TPCE-S3 read-only series chronology listing (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-tpce-s3` on branch `impl/tpce-s3` from HEAD `25857f782ae14c4d9eb2053e8279b1841158551c`. The story timeline links to a nested read-only series chronology page. After the sibling resolver returns member books, that page lists existing story events from each book and names the owning book. Series position is labeled as series order, not story chronology. Book groups follow the resolver list and are not sorted into one story. Unknown time, planned, and undated events stay labeled. Standalone books and trashed series or books are not included.
+- No schema change, backup-format change, Trash path, export, knowledge write, shared event store, or edit to the book timeline filters, Series overview, Weave, calendar save, or manuscript analysis. This note does not accept the candidate, complete TPCE or SL2-011, merge, publish, or deploy.
+- Targeted check: `node node_modules/vitest/vitest.mjs run tests/acceptance/tpce-s3-series-chronology.test.ts` with `DATABASE_URL` under this worktree `local/verify`. Exit 0. 1 file, 5 tests passed. The author database was not opened.
+
 ## Combined sensory, glossary, editorial vocabulary, calendar, Weave citations, and A3 Slice 1 accepted and published (Dec 21, 2026)
 
 - Combined candidate `089cdd7efe3c71e5496730c297a839de921b737bf9d1d1fd838fd2a65e07fd92` is accepted and published. Application commit `b94a7dd`. Publication commit `3e8e169`. Isolated BUILD_ID `riLCoDtCpwQ_crCUsTnQL`. Reused serial suite: 264 files / 1530 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. Disposable editorial migration and version 3 restore passed. Isolated checks covered glossary, calendar month view, sensory analysis, editorial vocabulary, Weave, and the World hub.
@@ -13,6 +48,11 @@
 
 - Isolated candidate in `local/spec-mra-sensory` on branch `spec/mra-sensory` from baseline `f1bf1a5caaab6915da065f6b2f5dc5673717fd99`. This note does not accept the candidate, complete MRA, change schema, merge, publish, or deploy.
 - **Sensory analysis** is a local read-only report on saved chapters and scenes for the active Write draft. It counts sight, sound, smell, taste, touch, temperature, internal sensation, and proprioception, with density and manuscript, chapter, and scene distribution. Occurrence links pin the saved revision and saved-body identity. A later save, or a coalesced autosave that rewrites the saved text in place, marks the link stale and does not apply old offsets. Sensory navigation selects the passage without opening Style check. Author-defined categories stay deferred. Results are approximate lexical classification, not defects, and there is no sensory quota.
+
+## TPCE-S1b timeline list filters and advisory display (Dec 21, 2026)
+
+- Isolated candidate in `local/impl-tpce-s1b` on branch `impl/tpce-s1b` from baseline `25857f782ae14c4d9eb2053e8279b1841158551c`. The story timeline list adds filters for planned versus established, unknown time, calendar era, linked character or place, alongside the existing draft filter. Board and list warnings from `timelineBoard.ts` and date-versus-order notes from `storyEventDates.ts` are labeled in the UI. Filters and notes are advisory only; they do not change events, order, or prose.
+- No schema change, backup-format change, event Trash, calendar-save change, series chronology host, or knowledge writes. This note does not accept the candidate, complete TPCE, merge, publish, or deploy.
 
 ## TPCE-S1a read-only calendar month and year view (Dec 21, 2026)
 
