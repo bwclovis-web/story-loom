@@ -220,7 +220,7 @@ export async function assembleCharacterWritingContexts(
   },
 ): Promise<{ point: NarrativePoint; edges: OrderEdge[]; contexts: RenderedCharacterContext[] }> {
   const focus = await loadFocusManuscript(db, projectId, input.focusRecordId);
-  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
+  const { point, edges, bookIds } = await narrativePointForManuscript(db, projectId, focus);
   const policy = writingContextPolicy(input.mode ?? "editorial", input.allowFuturePlans === true);
   const ids = await selectRelevantCharacterIds(db, projectId, focus, {
     limit: input.limit,
@@ -245,14 +245,16 @@ export async function assembleCharacterWritingContexts(
       knowledgeHolders: policy.knowledgeHolders,
       includePlannedKnowledge: policy.includePlanned,
       narrativeFilter: slice2NarrativeFilter(policy.mode),
+      liveProjectIds: bookIds,
     });
-    const omissions = summarizeKnowledgeOmissions(effectiveProfile, point, edges, policy);
+    const omissions = summarizeKnowledgeOmissions(effectiveProfile, point, edges, policy, bookIds);
     const state = collectCharacterContinuityFindings({
       characterRecordId: id,
       characterTitle: row.title,
       profile: effectiveProfile,
       point,
       edges,
+      liveProjectIds: bookIds,
     });
     contexts.push({
       recordId: id,
@@ -307,7 +309,7 @@ export async function characterContinuityFindingsForProject(
   options: { recordId?: string | null; focusRecordId?: string | null } = {},
 ): Promise<CharacterContinuityFinding[]> {
   const focus = await loadFocusManuscript(db, projectId, options.focusRecordId ?? options.recordId);
-  const { point, edges } = await narrativePointForManuscript(db, projectId, focus);
+  const { point, edges, bookIds } = await narrativePointForManuscript(db, projectId, focus);
   const profiles = await listCharacterProfiles(db, projectId);
   let allowed: Set<string> | null = null;
   if (options.recordId) {
@@ -327,6 +329,7 @@ export async function characterContinuityFindingsForProject(
         profile: profileWithoutSeriesBookOrderFallback(inherited.profile),
         point,
         edges,
+        liveProjectIds: bookIds,
       }),
     );
   }

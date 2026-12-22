@@ -44,6 +44,7 @@ import {
 } from "@/backup/ownershipTransferLineage";
 import { remapRecordFields, remapSmartCollectionFilterJson } from "./backupIdRemap";
 import { NotFoundError } from "./errors";
+import { LIVE_PROJECT } from "./trashFilters";
 
 /*
  * Full workspace backup and restore. Restore replicates stored history
@@ -5101,6 +5102,11 @@ export interface RestoreResult {
     id: string;
     preferenceId: string | null;
   }>;
+  unresolvedNamedBookKnowledge: Array<{
+    recordId: string;
+    knowledgeId: string;
+    projectId: string;
+  }>;
 }
 
 export type RestoreOutcome = RestoreResult | { ok: false; issues: Issue[] };
@@ -6567,7 +6573,47 @@ export async function restoreWorkspaceBackup(db: Db, input: string | unknown, op
     projects: b.projects.map((p) => ({ originalId: p.id, id: m(p.id), title: p.title })),
     counts: b.counts,
     unresolvedEditorialCitations: await collectUnresolvedEditorialCitations(db, workspaceId),
+    unresolvedNamedBookKnowledge: await collectUnresolvedNamedBookKnowledge(db, workspaceId),
   };
+}
+
+async function collectUnresolvedNamedBookKnowledge(
+  db: Db,
+  workspaceId: string,
+): Promise<RestoreResult["unresolvedNamedBookKnowledge"]> {
+  const [projects, records] = await Promise.all([
+    db.project.findMany({ where: { workspaceId, ...LIVE_PROJECT }, select: { id: true } }),
+    db.record.findMany({
+      where: { project: { workspaceId }, type: "character_dossier" },
+      select: { id: true, fields: true },
+    }),
+  ]);
+  const live = new Set(projects.map((row) => row.id));
+  const unresolved: RestoreResult["unresolvedNamedBookKnowledge"] = [];
+  for (const record of records) {
+    let fields: Record<string, unknown> = {};
+    try {
+      fields = parseJsonObject(record.fields) as Record<string, unknown>;
+    } catch {
+      fields = {};
+    }
+    const overlay =
+      fields.characterDevelopment && typeof fields.characterDevelopment === "object" && !Array.isArray(fields.characterDevelopment)
+        ? (fields.characterDevelopment as { knowledge?: unknown })
+        : null;
+    const knowledge = overlay && Array.isArray(overlay.knowledge) ? overlay.knowledge : [];
+    for (const item of knowledge) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const row = item as { id?: unknown; persistBookProjectIds?: unknown };
+      if (typeof row.id !== "string" || !Array.isArray(row.persistBookProjectIds)) continue;
+      for (const projectId of row.persistBookProjectIds) {
+        if (typeof projectId === "string" && projectId && !live.has(projectId)) {
+          unresolved.push({ recordId: record.id, knowledgeId: row.id, projectId });
+        }
+      }
+    }
+  }
+  return unresolved;
 }
 
 async function collectUnresolvedEditorialCitations(

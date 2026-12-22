@@ -150,7 +150,7 @@ export async function loadWritingPointContext(
     if (!row || developmentIsEmpty(row.profile)) continue;
     const effective = profileWithoutSeriesBookOrderFallback(row.profile);
     const state = resolveCharacterState(effective, point, edges);
-    const knowledge = resolveKnowledgeAtPoint(effective, point, edges).filter((item) =>
+    const knowledge = resolveKnowledgeAtPoint(effective, point, edges, bookIds).filter((item) =>
       policy.knowledgeHolders.includes(item.holder),
     );
     characters.push({

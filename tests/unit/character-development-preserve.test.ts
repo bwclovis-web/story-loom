@@ -58,7 +58,7 @@ describe("character development nested-key preserve-or-refuse", () => {
     expect(item?.persistMode).toBe("later_books");
     expect(item?.futureHint).toEqual({ keep: true });
     expect(item?.statement).toBe("Knows the quay office");
-    expect("persistMode" in (readCharacterDevelopment(stored).profile.knowledge[0] ?? {})).toBe(false);
+    expect(readCharacterDevelopment(stored).profile.knowledge[0]?.persistMode).toBe("later_books");
   });
 
   it("lets an author-deleted knowledge item take its nested keys with it", () => {
@@ -189,6 +189,22 @@ describe("character development nested-key preserve-or-refuse", () => {
     expect(
       characterDevelopmentStoredWriteProblems(stored, {
         overlay: stored.characterDevelopment,
+      }),
+    ).toEqual([]);
+    expect(
+      characterDevelopmentStoredWriteProblems(stored, {
+        overlay: {
+          version: 1,
+          knowledge: [
+            {
+              id: "know_keep_01",
+              kind: "knowledge",
+              statement: "Knows the quay office",
+              persistMode: "named_books",
+              persistBookProjectIds: ["book-2"],
+            },
+          ],
+        },
       }),
     ).toEqual([]);
     expect(

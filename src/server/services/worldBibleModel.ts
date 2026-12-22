@@ -709,6 +709,7 @@ export async function buildWorldBibleExportModel(
         fields = redactCharacterFieldsForExport(fields, worldPolicy, {
           point: point ?? undefined,
           edges,
+          liveProjectIds: bookIds,
         });
       }
       const read = readCharacterDevelopment(fields);
@@ -733,6 +734,7 @@ export async function buildWorldBibleExportModel(
           knowledgeHolders: worldPolicy.knowledgeHolders,
           includePlannedKnowledge: false,
           narrativeFilter: slice2NarrativeFilter(worldPolicy.mode),
+          liveProjectIds: bookIds,
         });
         const inheritance = inheritanceExportLines(inherited.resolution);
         characterSlice = inheritance.length ? `${slice}\n\n## Inheritance\n${inheritance.join("\n")}` : slice;

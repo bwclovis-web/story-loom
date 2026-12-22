@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CHARACTER_DEVELOPMENT_VERSION,
+  emptyBookState,
   emptyCharacterDevelopment,
   withCharacterDevelopment,
   type KnowledgeItem,
@@ -125,7 +126,7 @@ describe("narrative-context read resolver", () => {
     expect(resolved.context.eventTime.status).toBe("unresolved");
     expect(resolved.context.point.storyEventId).toBeNull();
     expect(resolved.context.history.value?.kind).toBe("implicit");
-    expect(resolved.context.knowledgePersistence).toBe("this_book");
+    expect(resolved.context.knowledgePersistence).toBe("item");
     expect(CHARACTER_DEVELOPMENT_VERSION).toBe(1);
     expect(await snapshotState(t.db)).toEqual(before);
   });
@@ -228,7 +229,7 @@ describe("narrative-context read resolver", () => {
     );
   });
 
-  it("does not infer later-book carry-forward from a stored persistMode key", async () => {
+  it("carries later-book knowledge only when persistMode and narrative book order are set", async () => {
     const book2 = "prj_persist_book2";
     await createProject(t.db, { id: book2, workspaceId: IDS.workspace, title: "Book Two" });
     await confirmSeriesMembership(t.db, book2, "Persist Series");
@@ -236,10 +237,19 @@ describe("narrative-context read resolver", () => {
     await assignSeriesLabel(t.db, book2, "Persist Series", "Book Two");
 
     const profile = emptyCharacterDevelopment();
-    profile.knowledge = [knowledge({ id: "know-carry", statement: "Carry if persisted", bookProjectId: IDS.project })];
+    profile.bookStates = [
+      { ...emptyBookState(IDS.project), narrativeIndex: 1 },
+      { ...emptyBookState(book2), narrativeIndex: 2 },
+    ];
+    profile.knowledge = [
+      knowledge({
+        id: "know-carry",
+        statement: "Carry if persisted",
+        bookProjectId: IDS.project,
+        persistMode: "later_books",
+      }),
+    ];
     const fields = withCharacterDevelopment({ name: "Mara Venn" }, profile) as Record<string, unknown>;
-    const overlay = fields.characterDevelopment as { knowledge: Array<Record<string, unknown>> };
-    overlay.knowledge[0] = { ...overlay.knowledge[0], persistMode: "later_books" };
     await updateRecord(t.db, IDS.project, {
       recordId: IDS.dossier,
       expectedRevision: 1,
@@ -251,8 +261,8 @@ describe("narrative-context read resolver", () => {
       projectId: book2,
       characterRecordId: IDS.dossier,
     });
-    expect(fromBook2.characterKnowledge.map((item) => item.id)).toEqual([]);
-    expect(fromBook2.context.knowledgePersistence).toBe("this_book");
+    expect(fromBook2.characterKnowledge.map((item) => item.id)).toEqual(["know-carry"]);
+    expect(fromBook2.context.knowledgePersistence).toBe("item");
   });
 
   it("consumes accepted A2 effective fields for a variant and does not copy knowledge", async () => {

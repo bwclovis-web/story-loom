@@ -66,7 +66,12 @@ export const KNOWLEDGE_ITEM_KNOWN_KEYS = [
   "aiVisibility",
   "establishedFactId",
   "provenance",
+  "persistMode",
+  "persistBookProjectIds",
 ] as const;
+
+export const KNOWLEDGE_PERSIST_MODES = ["this_book", "later_books", "named_books"] as const;
+export type KnowledgePersistMode = (typeof KNOWLEDGE_PERSIST_MODES)[number];
 
 export const CHARACTER_DEVELOPMENT_UNSUPPORTED_MESSAGE =
   "This character development version is not supported. The stored profile was left unchanged.";
@@ -739,6 +744,9 @@ export interface KnowledgeItem {
   aiVisibility: AiVisibility;
   establishedFactId: string | null;
   provenance: ClaimProvenance;
+  /** Missing persistence keeps current this-book behavior. */
+  persistMode?: KnowledgePersistMode | null;
+  persistBookProjectIds?: string[];
 }
 
 /** Held upgrade passages that must not silently become approved structured fields. */
@@ -1600,6 +1608,10 @@ function readKnowledge(raw: unknown): KnowledgeItem[] {
         aiVisibility: oneOf(row.aiVisibility, AI_VISIBILITY) ?? defaultVisibility,
         establishedFactId: text(row.establishedFactId) || null,
         provenance: readProvenance(row.provenance),
+        persistMode: oneOf(row.persistMode, KNOWLEDGE_PERSIST_MODES),
+        persistBookProjectIds: Array.isArray(row.persistBookProjectIds)
+          ? [...new Set(row.persistBookProjectIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0))]
+          : [],
       },
     ];
   });
@@ -1868,6 +1880,17 @@ function unknownKnowledgeKeys(row: Record<string, unknown>): JsonObject {
   return extra;
 }
 
+function storedKnowledgePersistKeys(row: Record<string, unknown>): JsonObject {
+  const persist: JsonObject = {};
+  if ("persistMode" in row) persist.persistMode = row.persistMode as JsonValue;
+  if ("persistBookProjectIds" in row) persist.persistBookProjectIds = row.persistBookProjectIds as JsonValue;
+  return persist;
+}
+
+function knowledgeKeysRequiringPreserve(row: Record<string, unknown>): JsonObject {
+  return { ...unknownKnowledgeKeys(row), ...storedKnowledgePersistKeys(row) };
+}
+
 function knowledgeItemReadable(row: Record<string, unknown>): boolean {
   return !!oneOf(row.kind, KNOWLEDGE_KINDS) && !!text(row.statement);
 }
@@ -1893,7 +1916,7 @@ function preserveUnknownKnowledgeKeys(previousKnowledge: unknown, nextKnowledge:
     if (!row) {
       refuseNestedPreserve();
     }
-    const extras = unknownKnowledgeKeys(row);
+    const extras = knowledgeKeysRequiringPreserve(row);
     const hasUnknown = Object.keys(extras).length > 0;
     const id = storedKnowledgeId(row.id);
     if (!id) {
@@ -1901,7 +1924,7 @@ function preserveUnknownKnowledgeKeys(previousKnowledge: unknown, nextKnowledge:
       continue;
     }
     if (previousById.has(id)) {
-      if (hasUnknown || Object.keys(unknownKnowledgeKeys(previousById.get(id)!)).length > 0) {
+      if (hasUnknown || Object.keys(knowledgeKeysRequiringPreserve(previousById.get(id)!)).length > 0) {
         refuseNestedPreserve();
       }
     }
@@ -1917,7 +1940,7 @@ function preserveUnknownKnowledgeKeys(previousKnowledge: unknown, nextKnowledge:
     if (!id) return item;
     if (seenNextIds.has(id)) {
       const previous = previousById.get(id);
-      if (previous && Object.keys(unknownKnowledgeKeys(previous)).length > 0) refuseNestedPreserve();
+      if (previous && Object.keys(knowledgeKeysRequiringPreserve(previous)).length > 0) refuseNestedPreserve();
     }
     seenNextIds.add(id);
     const previous = previousById.get(id);
@@ -1925,6 +1948,29 @@ function preserveUnknownKnowledgeKeys(previousKnowledge: unknown, nextKnowledge:
     const extras = unknownKnowledgeKeys(previous);
     if (!Object.keys(extras).length) return item;
     return { ...(row as JsonObject), ...extras };
+  }) as JsonValue;
+}
+
+function mergeStoredKnowledgePersistKeys(previousKnowledge: unknown, nextKnowledge: JsonValue): JsonValue {
+  if (!Array.isArray(nextKnowledge) || !Array.isArray(previousKnowledge)) return nextKnowledge;
+  const previousById = new Map<string, Record<string, unknown>>();
+  for (const item of previousKnowledge) {
+    const row = asRecord(item);
+    const id = row ? storedKnowledgeId(row.id) : null;
+    if (row && id) previousById.set(id, row);
+  }
+  return nextKnowledge.map((item) => {
+    const row = asRecord(item);
+    if (!row) return item;
+    const id = storedKnowledgeId(row.id);
+    const previous = id ? previousById.get(id) : undefined;
+    if (!previous) return item;
+    const next = { ...(row as JsonObject) };
+    if (!("persistMode" in row) && "persistMode" in previous) next.persistMode = previous.persistMode as JsonValue;
+    if (!("persistBookProjectIds" in row) && "persistBookProjectIds" in previous) {
+      next.persistBookProjectIds = previous.persistBookProjectIds as JsonValue;
+    }
+    return next;
   }) as JsonValue;
 }
 
@@ -1947,7 +1993,10 @@ export function withCharacterDevelopment(fields: JsonObject, profile: CharacterD
       if (!knownSet.has(key) && !(key in known)) merged[key] = previous[key] as JsonValue;
     }
     if ("knowledge" in merged) {
-      merged.knowledge = preserveUnknownKnowledgeKeys(previous.knowledge, merged.knowledge);
+      merged.knowledge = preserveUnknownKnowledgeKeys(
+        previous.knowledge,
+        mergeStoredKnowledgePersistKeys(previous.knowledge, merged.knowledge),
+      );
     }
   }
   return { ...fields, [CHARACTER_DEVELOPMENT_KEY]: merged };
@@ -1962,7 +2011,7 @@ function storedOverlayHasUnknownKnowledgeKeys(fields: Readonly<Record<string, un
   if (!previous || !Array.isArray(previous.knowledge)) return false;
   return previous.knowledge.some((item) => {
     const row = asRecord(item);
-    return !!row && Object.keys(unknownKnowledgeKeys(row)).length > 0;
+    return !!row && (Object.keys(unknownKnowledgeKeys(row)).length > 0 || Object.keys(storedKnowledgePersistKeys(row)).length > 0);
   });
 }
 
@@ -2029,17 +2078,19 @@ export function characterDevelopmentStoredWriteProblems(
       return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
     }
     const extras = unknownKnowledgeKeys(row);
+    const persistKeys = storedKnowledgePersistKeys(row);
     const hasUnknown = Object.keys(extras).length > 0;
+    const hasPersist = Object.keys(persistKeys).length > 0;
     const id = storedKnowledgeId(row.id);
     if (!id) {
-      if (hasUnknown) return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+      if (hasUnknown || hasPersist) return [{ path: "knowledge", message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
       continue;
     }
-    if (seenStoredIds.has(id) && (hasUnknown || incomingById.has(id))) {
+    if (seenStoredIds.has(id) && (hasUnknown || hasPersist || incomingById.has(id))) {
       return [{ path: `knowledge.${id}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
     }
     seenStoredIds.add(id);
-    if (!hasUnknown) continue;
+    if (!hasUnknown && !hasPersist) continue;
     if (!knowledgeItemReadable(row)) {
       return [{ path: `knowledge.${id}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
     }
@@ -2048,6 +2099,13 @@ export function characterDevelopmentStoredWriteProblems(
     const nextExtras = unknownKnowledgeKeys(next);
     for (const key of Object.keys(extras)) {
       if (!(key in nextExtras) || stableStringify(nextExtras[key]) !== stableStringify(extras[key])) {
+        return [{ path: `knowledge.${id}.${key}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
+      }
+    }
+    for (const key of Object.keys(persistKeys)) {
+      // This writer owns persistMode and persistBookProjectIds, so a later save may change them.
+      // Dropping a stored persist key is refused. Older writers that omit these keys are refused here.
+      if (!(key in next)) {
         return [{ path: `knowledge.${id}.${key}`, message: CHARACTER_DEVELOPMENT_NESTED_PRESERVE_MESSAGE }];
       }
     }
@@ -2556,8 +2614,52 @@ export function buildCharacterTimeline(
   });
 }
 
-export function knowledgeWindowOpen(item: KnowledgeItem, point: NarrativePoint, edges: readonly OrderEdge[]): boolean {
-  if (item.bookProjectId && point.bookProjectId && item.bookProjectId !== point.bookProjectId) return false;
+export function knowledgePersistModeOf(item: KnowledgeItem): KnowledgePersistMode {
+  return item.persistMode === "later_books" || item.persistMode === "named_books" ? item.persistMode : "this_book";
+}
+
+export function unresolvedNamedBookProjectIds(
+  item: KnowledgeItem,
+  liveProjectIds: ReadonlySet<string> | readonly string[],
+): string[] {
+  const live = liveProjectIds instanceof Set ? liveProjectIds : new Set(liveProjectIds);
+  return (item.persistBookProjectIds ?? []).filter((id) => !live.has(id));
+}
+
+function knowledgeBookOpen(
+  item: KnowledgeItem,
+  point: NarrativePoint,
+  profile?: CharacterDevelopment | null,
+  liveProjectIds?: ReadonlySet<string> | readonly string[],
+): boolean {
+  if (!item.bookProjectId || !point.bookProjectId || item.bookProjectId === point.bookProjectId) return true;
+  const mode = knowledgePersistModeOf(item);
+  if (mode === "this_book") return false;
+  if (mode === "later_books") {
+    const books = profile?.bookStates ?? [];
+    const originIndex = books.find((book) => book.projectId === item.bookProjectId)?.narrativeIndex ?? null;
+    const hereIndex = books.find((book) => book.projectId === point.bookProjectId)?.narrativeIndex ?? null;
+    if (originIndex == null || hereIndex == null) return false;
+    return hereIndex > originIndex;
+  }
+  const named = item.persistBookProjectIds ?? [];
+  const live = liveProjectIds
+    ? liveProjectIds instanceof Set
+      ? liveProjectIds
+      : new Set(liveProjectIds)
+    : null;
+  const effectiveNamed = live ? named.filter((id) => live.has(id)) : named;
+  return Boolean(point.bookProjectId && effectiveNamed.includes(point.bookProjectId));
+}
+
+export function knowledgeWindowOpen(
+  item: KnowledgeItem,
+  point: NarrativePoint,
+  edges: readonly OrderEdge[],
+  profile?: CharacterDevelopment | null,
+  liveProjectIds?: ReadonlySet<string> | readonly string[],
+): boolean {
+  if (!knowledgeBookOpen(item, point, profile, liveProjectIds)) return false;
   // Secrets are not automatic bible knowledge: they need a story-event or scene anchor.
   if (item.kind === "secret" && !item.fromStoryEventId && !item.sceneRecordId) return false;
   if (item.fromStoryEventId && point.storyEventId) {
@@ -2597,9 +2699,11 @@ export function resolveKnowledgeAtPoint(
   profile: CharacterDevelopment,
   point: NarrativePoint,
   edges: readonly OrderEdge[] = [],
+  liveProjectIds?: ReadonlySet<string> | readonly string[],
 ): KnowledgeItem[] {
   return profile.knowledge.filter(
-    (item) => item.approval === "approved" && !item.planned && knowledgeWindowOpen(item, point, edges),
+    (item) =>
+      item.approval === "approved" && !item.planned && knowledgeWindowOpen(item, point, edges, profile, liveProjectIds),
   );
 }
 
@@ -3227,13 +3331,15 @@ export function renderCharacterContextSlice(input: {
   includePlannedKnowledge?: boolean;
   /** When set, apply A3 Slice 2 drafting / reader-safe omission rules. */
   narrativeFilter?: CharacterSliceNarrativeFilter | null;
+  /** Live book IDs used to exclude unresolved named-book knowledge. */
+  liveProjectIds?: ReadonlySet<string> | readonly string[];
 }): string {
   const profile = input.profile;
   const voice = effectiveVoice(profile, input.bookProjectId ?? null);
   const point = input.point ?? { bookProjectId: input.bookProjectId ?? null, storyEventId: null, sequence: null };
   const edges = input.edges ?? [];
   const state = resolveCharacterState(profile, point, edges);
-  const established = resolveKnowledgeAtPoint(profile, point, edges);
+  const established = resolveKnowledgeAtPoint(profile, point, edges, input.liveProjectIds);
   const planned =
     input.includePlannedKnowledge === true
       ? profile.knowledge.filter((item) => item.approval === "approved" && item.planned)

@@ -239,7 +239,11 @@ export async function exportContextBundle(
       const policy = writingContextPolicy(exportMode, selection.allowFuturePlans === true);
       for (const record of records) {
         if (record.type === "character_dossier") {
-          record.fields = redactCharacterFieldsForExport(record.fields, policy, { point, edges });
+          record.fields = redactCharacterFieldsForExport(record.fields, policy, {
+            point,
+            edges,
+            liveProjectIds: evidence.books.map((book) => book.id),
+          });
         }
       }
     }

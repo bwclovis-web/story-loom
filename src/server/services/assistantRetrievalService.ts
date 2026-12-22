@@ -90,6 +90,7 @@ function referenceText(
           knowledgeHolders: drafting ? ["character", "both"] : ["character", "reader", "both"],
           includePlannedKnowledge: false,
           narrativeFilter: slice2NarrativeFilter(drafting ? "drafting" : "editorial"),
+          liveProjectIds: opts?.bookIds,
         });
         return opts?.inheritanceLines?.length ? `${slice}\n\n## Inheritance\n${opts.inheritanceLines.join("\n")}` : slice;
       }

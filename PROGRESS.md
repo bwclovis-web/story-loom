@@ -1,5 +1,21 @@
 # Progress
 
+## Combined A3 Slice 3, cross-book backlinks, and WPE-09 candidate (Dec 22, 2026)
+
+- Isolated combined candidate in `local/integration-a3-backlinks-wpe` on branch `integration/a3-backlinks-wpe` from published `main` `211171e3037fb25cdc8630b6cbe2ed58ed982777`. It includes independently accepted A3 Slice 3 `e79bd62839d24d8b777978f534f84edaac6a59f366d8423d0e12c9940ccc5ad0`, cross-book manuscript backlinks `eac5053024220bbc9fb812bff8762b6643a7d8e6e5489123fc88c93b3168decc`, and WPE-09 `8cbce64453c05e899ee18f8e0af240cb88f98af45562ee86634ca14ab668517d`. Overlay version stays 1. Knowledge items may store `persistMode` and `persistBookProjectIds`. Incoming explicit links list sibling-book manuscript `RecordLink` rows and open them in the storing book. Weave orientation and zoom stay session-only. Chronology export stays withheld. This note does not accept, publish, or deploy the combined candidate.
+
+## A3 Slice 3 knowledge persistence candidate (Dec 22, 2026)
+
+- Isolated candidate in `local/impl-a3-slice3` on branch `impl/a3-slice3` from published `main` `56299efda8594a281129cfffac57e304401cc086`. Overlay version stays 1. Knowledge items may store `persistMode` and `persistBookProjectIds`. Missing persistence stays this book only. Later-book carry uses narrative book order, not series list order. Named-book IDs remap on restore; unresolved IDs stay stored, are reported, and are excluded from effective knowledge. Disposable restore keeps those IDs and reports the unresolved ones. `acquisitionHistory` stays deferred. A later save may change those two keys. Older writers that omit them are refused, or the stored keys stay. This note does not accept, publish, or deploy the candidate.
+
+## Cross-book manuscript backlinks candidate (Dec 22, 2026)
+
+- Incoming explicit links on a reference now list stored manuscript `RecordLink` rows from confirmed live sibling books as well as this book. Each sibling row names the owning book and opens the chapter or scene there. Manuscript-link creation stays same-project. Book-scoped world relationships from another book stay hidden. Computed mentions stay in Mentioned by. No schema or backup-format change. This note does not complete SL2-018, publish, or deploy.
+
+## WPE-09 board orientation and zoom candidate (Dec 22, 2026)
+
+- Isolated candidate in `local/impl-wpe-09` on branch `impl/wpe-09` from published `main` `56299efda8594a281129cfffac57e304401cc086`. The plot grid keeps scenes as rows and threads as columns by default. A session-only Orientation control can swap to threads as rows and scenes as columns. Threads-as-rows keeps chapter headers and scene headers together in one sticky header block. The sticky corner stays above chapter, scene, and thread headers on horizontal scroll. Plot-grid zoom scales the scroll area so those headers stay sticky, and the zoomed scroll box stays aligned with the wrap so it does not cover the toolbar. Zoom in, zoom out, and reset zoom apply to the plot grid and the freeform canvas for this session only. Existing density, Fit selection, and Fit all stay. Orientation and zoom do not persist, reorder the manuscript, rewrite beat placement, or change Weave storage. This note does not accept the candidate, complete WPE, merge, publish, or deploy.
+
 ## A1 closeout publication (Dec 22, 2026)
 
 - A1-WP7f completion and A1-WP8 closeout records are published. Reader-switch retirement remains published on `main` `56299efda8594a281129cfffac57e304401cc086` and deployed in BUILD_ID `rxnAbVnZ-J9HAQ-vgXz-q`. Applicable A1 gates are satisfied, so A1 is closed. WP7D-COPY-U1 through WP7D-COPY-U8 remain deferred. Combined-release Low residuals remain non-blocking. A-G01 through A-G16 remain unverified. This note does not complete A2, A3, A4, TPCE, SL2-011, SL2-018, or SL2-019, and does not deploy.

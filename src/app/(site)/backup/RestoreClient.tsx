@@ -126,6 +126,18 @@ export function RestoreClient() {
               </ul>
             </div>
           ) : null}
+          {outcome.unresolvedNamedBookKnowledge.length > 0 ? (
+            <div>
+              {BACKUP.unresolvedNamedBookKnowledge}
+              <ul>
+                {outcome.unresolvedNamedBookKnowledge.map((row) => (
+                  <li key={`${row.recordId}-${row.knowledgeId}-${row.projectId}`}>
+                    {row.knowledgeId} citing {row.projectId}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </Banner>
       ) : null}
       {outcome && !outcome.ok ? (
