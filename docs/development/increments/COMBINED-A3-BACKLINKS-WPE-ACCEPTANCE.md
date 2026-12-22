@@ -14,6 +14,7 @@ This record publishes that combined candidate only. It does not complete A3, SL2
 - Combined fingerprint: `9c7c9d1b4c3dafc96e64f3e69dce6f6f961011cad7ce98684139d572472acab3`
 - Application commit: `49f73cd63d6cbf7e9f20c66ef0c5802756e350d3`
 - Merge commit: `d3ba0a2f0c8dea86fa7a695da21f38259f7bc9f8`
+- Publication commit: `6a86a990191721a9e25870a171fc6347c0d2ead1`
 - Isolated BUILD_ID: `1LBST3g1xfAZiXfw52q9B`
 
 ## Review
