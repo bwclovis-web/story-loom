@@ -1029,6 +1029,13 @@ Status: accepted and published. Reviewer: lead coordinator. This section accepts
 
 Combined candidate `d4d4fbc524c9e7ce35169d7fbecc7f874ea242c1c0c2446502dd483af640ebbd` in `local/integration-timeline-a4-a1` is accepted. The acceptance record is [increments/COMBINED-TIMELINE-A4-A1-ACCEPTANCE.md](increments/COMBINED-TIMELINE-A4-A1-ACCEPTANCE.md). Isolated BUILD_ID `1GeJrhQTfTaTN8bc0GyFq`. Full suite: 280 files, 1622 tests passed, exit 0. Typecheck exit 0. Isolated production build exit 0. No new migration or backup-format change. Isolated browser checks on disposable invented data covered the four timeline orders, calendar-day listing, confirmed-member chronology, character and world planning inspection, and the closed-by-default Write sensory panel. Application commit `acd3b8dfd4f7acf7e80bcba83f7faf8024834772`. Merge commit `e7262ff3df3bf7b63afbba451fa6331a47a90766`. Publication commit `612873ac6bb0a8aca5c58a1c5287eb01da728bb7`. Production 2112 was not restarted. The author database was not opened.
 
+## Three-slice production deployment acceptance (2026-12-22, t257u / t259u)
+
+Status: deployed and accepted. Reviewer: lead coordinator. This section records the completed production deployment of published `main` `ec0b5d1ef1a690e122372f03e198c01e9293d8d2` and the author's later acceptance of that deployment. It does not complete A1, A3, A4, TPCE, SL2-011, or SL2-019. Chronology export stays withheld. A-G01 through A-G16 remain unverified.
+
+Backup `backups/2026-12-22T12-40-53-443Z-combined-ec0b5d1-release` restored and matched the pre-deploy inventory: 2 workspaces, 9 projects, 438 records, 95 trashed, 274 protected, 1292 revisions, 0 invalid hashes, 53 chapters, 146 scenes, 7 links, 97 images, 79 packages, 77 imports, 72 dictionary entries, 52 migrations. No migration, reset, or reseed ran. Live BUILD_ID `ttnvLMBhlq3drZqEceqii`. Previous BUILD_ID `tXymMnyd6Q5ZL108PfW-v` retained. Isolated restore recovered moved home, historical source home, ownership-transfer lineage, and the structured calendar date. Writing has resumed. Production remains protected.
+
+
 ## A1-WP7f completion (2026-12-22, t260u)
 
 Status: accepted. Reviewer: lead coordinator. This section completes A1-WP7f from reused published and deployed ownership-transfer recovery evidence. It does not complete A1-WP8, retire the membership reader switch, close A1, or certify A-G01 through A-G16.

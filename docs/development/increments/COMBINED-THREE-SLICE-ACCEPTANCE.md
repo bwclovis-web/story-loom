@@ -52,10 +52,12 @@ Published to `main` at merge `da03cb8d98eaf570fabb730553240da717734345`:
 
 ## Deployment requirements
 
-Production deployment remains unauthorized. When later authorized:
+The historical publication recording above required separate production-deployment authorization. That deployment later completed and was accepted on 2026-12-22.
 
-- No new migration. Do not reset or reseed the author database.
-- Portable format stays version 3 when editorial rows exist. Versions 1 and 2 stay readable.
-- Take a fresh backup, verify restore, and compare inventories before replacing the running server.
-- Build to a new `WORDLY_DIST_DIR`. Keep the previous published dist until the new process is confirmed.
-- During this publication, port 2112 was still the previously published server, BUILD_ID `tXymMnyd6Q5ZL108PfW-v`. This publication did not restart it.
+- Published `main` `ec0b5d1ef1a690e122372f03e198c01e9293d8d2`
+- Backup `backups/2026-12-22T12-40-53-443Z-combined-ec0b5d1-release` restored and matched inventories
+- No migration, reset, or reseed
+- Live BUILD_ID `ttnvLMBhlq3drZqEceqii`
+- Previous BUILD_ID `tXymMnyd6Q5ZL108PfW-v` retained
+- Writing has resumed
+- Production remains protected

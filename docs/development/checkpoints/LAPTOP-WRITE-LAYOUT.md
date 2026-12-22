@@ -18,4 +18,13 @@ The primary checkout remains dirty and undisturbed. This branch copies only the 
 - `src/ui/labels.ts`: `5c03ef535f38a048189574a9b88e5499bc474798cc66adc27deb1ba7216e02c8`
 - `tests/unit/sensory-write-panel.test.ts`: `8b6577a45c98f7394b1864472b04a59656690855b490f1f1cec98a5b70f447ab`
 
-Dirty primary governance files were not copied onto this branch. This checkpoint does not publish, deploy, reopen A1, or advance any increment.
+## Unpublished primary governance files
+
+These dirty primary documentation files are also preserved on this branch:
+
+- `PROGRESS.md`: `be17a7f050d5af539e46425c697abb58adcf2d21f4059e8782e4827932a7f592`
+- `docs/development/ACCEPTANCE-REGISTER.md`: `0d1b45d17eb2f4f928fe52f0a3d6d9817dbaf3b89159869abe52bfcdc2a216f5`
+- `docs/development/CURRENT-INCREMENT.md`: `0e280ae7359a8f9ae43c904d87a45f11f2c1794fdd9d4bc33c57ae6d2050c5ca`
+- `docs/development/increments/COMBINED-THREE-SLICE-ACCEPTANCE.md`: `2c515bd1eb3c2d33d75c5febf7fadd33f9962a23729b00fcca7d32a977b1e488`
+
+The primary checkout remains dirty and undisturbed. This checkpoint does not publish, deploy, reopen A1, or advance any increment.
